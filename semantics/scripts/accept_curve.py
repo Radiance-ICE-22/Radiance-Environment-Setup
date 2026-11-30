@@ -35,6 +35,7 @@ def main(argv=None):
     ap.add_argument("--set", default=DEFAULT_SET)
     ap.add_argument("--variants", nargs="+", required=True)
     ap.add_argument("--score", default="peak", help="record field used as the acceptance score")
+    ap.add_argument("--split", choices=["dev", "test"], help="only this split of the enlarged pool (records carry 'split')")
     ap.add_argument("--curve", action="store_true", help="print every operating point")
     ap.add_argument("--json", help="write the curves here")
     a = ap.parse_args(argv)
@@ -43,6 +44,8 @@ def main(argv=None):
           f"{'@0abs':>6} {'@10%':>5} {'hitAUC':>7}")
     for v in a.variants:
         recs, have = pooled(Path(a.project_root), a.scenes, v, a.set)
+        if a.split:
+            recs = [r for r in recs if r.get("split") == a.split]
         if not recs:
             print(f"{v:<22} (no eval files)")
             continue

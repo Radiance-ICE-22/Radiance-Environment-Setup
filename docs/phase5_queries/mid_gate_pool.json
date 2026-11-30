@@ -1,0 +1,568 @@
+{
+  "version": 1,
+  "frame": "course (x, -y, -z), z down",
+  "queries": [
+    {
+      "text": "beach ball",
+      "set": "pool",
+      "group": "beach ball",
+      "kind": "object",
+      "position": [
+        -3.383,
+        -2.737,
+        -0.846
+      ],
+      "note": "on a stool by the wall; spread 0.10 m; picks 0024, 0066, 0120",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "inflatable ball",
+      "set": "pool",
+      "group": "beach ball",
+      "kind": "synonym",
+      "position": [
+        -3.383,
+        -2.737,
+        -0.846
+      ],
+      "note": "synonym of beach ball; picks 0024, 0066, 0120",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "cereal box",
+      "set": "pool",
+      "group": "cereal box",
+      "kind": "object",
+      "position": [
+        0.67,
+        -2.62,
+        -0.853
+      ],
+      "note": "small; Cheerios box on the white-cloth table; spread 0.07 m; picks 0024, 0066, 0072, 0270",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "box of Cheerios",
+      "set": "pool",
+      "group": "cereal box",
+      "kind": "synonym",
+      "position": [
+        0.67,
+        -2.62,
+        -0.853
+      ],
+      "note": "brand synonym of cereal box; picks 0024, 0066, 0072, 0270",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "microwave",
+      "set": "pool",
+      "group": "microwave",
+      "kind": "object",
+      "position": [
+        1.454,
+        -2.592,
+        -0.833
+      ],
+      "note": "on the white-cloth table; spread 0.10 m; picks 0066, 0072, 0240, 0270",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "table with a white tablecloth",
+      "set": "pool",
+      "group": "tablecloth table",
+      "kind": "object",
+      "position": [
+        1.123,
+        -2.34,
+        -0.432
+      ],
+      "note": "folding table under a white cloth; spread 0.12 m; picks 0066, 0072, 0270",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "toy penguin",
+      "set": "pool",
+      "group": "penguin",
+      "kind": "object",
+      "position": [
+        -1.636,
+        -2.451,
+        -0.786
+      ],
+      "note": "small plush penguin on a stool by the whiteboards; spread 0.03 m; picks 0024, 0072",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "water jug",
+      "set": "pool",
+      "group": "water jug",
+      "kind": "object",
+      "position": [
+        2.65,
+        -2.748,
+        -1.047
+      ],
+      "note": "5-gallon jug standing on a log stump; one in the room (checked 0093, 0243, 0249); spread 0.07 m; picks 0240, 0252, 0270",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "log stump",
+      "set": "pool",
+      "group": "log stump",
+      "kind": "object",
+      "instances": [
+        [
+          2.695,
+          -2.646,
+          -0.404
+        ],
+        [
+          4.443,
+          -2.485,
+          -0.691
+        ]
+      ],
+      "position": [
+        2.695,
+        -2.646,
+        -0.404
+      ],
+      "note": "2 instances: under the water jug (0240, 0252, 0270; 0.06 m), upright on an X stand with a foam collar (0240, 0150, 0174; 0.09 m)",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "tree trunk",
+      "set": "pool",
+      "group": "log stump",
+      "kind": "synonym",
+      "instances": [
+        [
+          2.695,
+          -2.646,
+          -0.404
+        ],
+        [
+          4.443,
+          -2.485,
+          -0.691
+        ]
+      ],
+      "position": [
+        2.695,
+        -2.646,
+        -0.404
+      ],
+      "note": "synonym of log stump",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "garden cart",
+      "set": "pool",
+      "group": "garden cart",
+      "kind": "object",
+      "position": [
+        7.599,
+        -0.619,
+        -0.494
+      ],
+      "note": "black Gorilla cart with a yellow handle; spread 0.22 m; picks 0150, 0204, 0228",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "wheelbarrow",
+      "set": "pool",
+      "group": "garden cart",
+      "kind": "synonym",
+      "position": [
+        7.599,
+        -0.619,
+        -0.494
+      ],
+      "note": "synonym of garden cart; picks 0150, 0204, 0228",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "orange board",
+      "set": "pool",
+      "group": "orange board",
+      "kind": "object",
+      "position": [
+        7.953,
+        -2.087,
+        -0.399
+      ],
+      "note": "orange panel leaning on the black bins; spread 0.08 m; picks 0150, 0228, 0252",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "black storage bin",
+      "set": "pool",
+      "group": "black bin",
+      "kind": "object",
+      "instances": [
+        [
+          7.976,
+          -2.494,
+          -0.552
+        ],
+        [
+          7.833,
+          -1.566,
+          -0.287
+        ]
+      ],
+      "position": [
+        7.976,
+        -2.494,
+        -0.552
+      ],
+      "note": "2 instances: a stack of two lidded totes (0228, 0150; 0.15 m) and an open black tub (0228; checked in 0226, 0229, 0232)",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "softbox light",
+      "set": "pool",
+      "group": "softbox",
+      "kind": "object",
+      "position": [
+        8.734,
+        1.958,
+        -2.056
+      ],
+      "note": "black octagonal photo softbox on a stand by the netting; spread 0.11 m; picks 0090, 0204",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "camera tripod",
+      "set": "pool",
+      "group": "tripod",
+      "kind": "object",
+      "position": [
+        8.66,
+        3.128,
+        -1.782
+      ],
+      "note": "thin; tripod right of the softbox; spread 0.47 m (thin legs), checked in 0170, 0087, 0231; picks 0090, 0204",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "round table",
+      "set": "pool",
+      "group": "round table",
+      "kind": "object",
+      "position": [
+        3.745,
+        1.088,
+        -0.759
+      ],
+      "note": "wooden round table with monitor, keyboard, cup; mean of two top picks 0.28 m apart; picks 0150, 0174",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "red cup",
+      "set": "pool",
+      "group": "red cup",
+      "kind": "object",
+      "position": [
+        3.969,
+        0.687,
+        -0.85
+      ],
+      "note": "small; on the round table; spread 0.03 m; picks 0090, 0174",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "water bottle",
+      "set": "pool",
+      "group": "water bottle",
+      "kind": "object",
+      "instances": [
+        [
+          4.11,
+          0.74,
+          -0.848
+        ]
+      ],
+      "position": [
+        4.11,
+        0.74,
+        -0.848
+      ],
+      "note": "small; on the round table; 0174 (the 0090 pick hit the background and was dropped)",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "paper plate",
+      "set": "pool",
+      "group": "paper plate",
+      "kind": "object",
+      "position": [
+        3.892,
+        0.706,
+        -0.781
+      ],
+      "note": "small; blue-patterned plate under the red cup; 0174, checked in 0159, 0215, 0146; picks 0174",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "keyboard",
+      "set": "pool",
+      "group": "keyboard",
+      "kind": "object",
+      "position": [
+        4.106,
+        1.226,
+        -0.805
+      ],
+      "note": "small; on the round table; 0150, checked in 0165, 0207, 0210, 0172; picks 0150",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "floor lamp",
+      "set": "pool",
+      "group": "floor lamp",
+      "kind": "object",
+      "position": [
+        4.523,
+        0.802,
+        -1.476
+      ],
+      "note": "torchiere with a reading arm by the round table; mean of the reading shade (0150) and the top bowl (0090), i.e. mid-height on the pole; picks 0090, 0150",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "armchair",
+      "set": "pool",
+      "group": "armchair",
+      "kind": "object",
+      "position": [
+        4.517,
+        1.8,
+        -0.693
+      ],
+      "note": "grey upholstered armchair by the round table; 0090, checked in 0207, 0209, 0189; picks 0090",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "stuffed animal",
+      "set": "pool",
+      "group": "stuffed animal",
+      "kind": "object",
+      "position": [
+        4.693,
+        1.69,
+        -0.771
+      ],
+      "note": "small; plush bear on the armchair seat; 0090, checked in 0207, 0209, 0236; picks 0090",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "teddy bear",
+      "set": "pool",
+      "group": "stuffed animal",
+      "kind": "synonym",
+      "position": [
+        4.693,
+        1.69,
+        -0.771
+      ],
+      "note": "synonym of stuffed animal; picks 0090",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "office chair",
+      "set": "pool",
+      "group": "office chair",
+      "kind": "object",
+      "position": [
+        -4.988,
+        -2.997,
+        -0.561
+      ],
+      "note": "the one black office chair in the room (0120, 0072; 0.33 m); more office chairs stand BEHIND the netting (out of the flight area, not annotated); picks 0072, 0120",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "whiteboard",
+      "set": "pool",
+      "group": "whiteboard",
+      "kind": "object",
+      "instances": [
+        [
+          -1.893,
+          -2.862,
+          -0.941
+        ],
+        [
+          -0.816,
+          -2.873,
+          -0.98
+        ]
+      ],
+      "position": [
+        -1.893,
+        -2.862,
+        -0.941
+      ],
+      "note": "2 boards on easels side by side (0024, 0072; 0.08 / 0.04 m)",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "basketball",
+      "set": "pool",
+      "group": "basketball",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room or behind the netting/windows (checked every 3rd frame, 2026-11-30); hard negative: beach ball look-alike",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude",
+      "split": "dev"
+    },
+    {
+      "text": "toaster",
+      "set": "pool",
+      "group": "toaster",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room or behind the netting/windows (checked every 3rd frame, 2026-11-30); hard negative: microwave look-alike",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "coffee mug",
+      "set": "pool",
+      "group": "coffee mug",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room or behind the netting/windows (checked every 3rd frame, 2026-11-30); hard negative: red cup look-alike",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "potted plant",
+      "set": "pool",
+      "group": "potted plant",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room or behind the netting/windows (checked every 3rd frame, 2026-11-30)",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "traffic cone",
+      "set": "pool",
+      "group": "traffic cone",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room or behind the netting/windows (checked every 3rd frame, 2026-11-30); hard negative: orange board / orange ladder parts look-alike",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude",
+      "split": "dev"
+    },
+    {
+      "text": "bicycle",
+      "set": "pool",
+      "group": "bicycle",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room or behind the netting/windows (checked every 3rd frame, 2026-11-30)",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "guitar",
+      "set": "pool",
+      "group": "guitar",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room or behind the netting/windows (checked every 3rd frame, 2026-11-30)",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude",
+      "split": "dev"
+    },
+    {
+      "text": "refrigerator",
+      "set": "pool",
+      "group": "refrigerator",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room or behind the netting/windows (checked every 3rd frame, 2026-11-30); hard negative: microwave look-alike",
+      "updated": "2026-11-30T19:00:00",
+      "author": "claude",
+      "split": "test"
+    }
+  ],
+  "pool": {
+    "status": "frozen 2026-11-30",
+    "method": "splat-depth picks in training photos (scripts/annot_tools.py batch), each checked in 4 views it was not picked in (annot_tools check); picks in pool_picks/mid_gate.json",
+    "left_out": "stepladders and PVC drone gates (see-through / thin, instance count not verified), stools (count not complete), red round pad (no confident name), fiducial board",
+    "split": "by object group, seed 20261130, ~0.33 dev, present and absent groups separately (scripts/pool_freeze.py)"
+  }
+}

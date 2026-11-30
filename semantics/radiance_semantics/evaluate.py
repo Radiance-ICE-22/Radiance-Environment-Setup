@@ -208,6 +208,7 @@ def evaluate(table, scene, queries, encoder, settings=None, log=print):
                "peak": res["peak"], "tau": res["tau"], "ambiguous": bool(res["ambiguous"]), "margin": res["margin"],
                "top": top and {k: top[k] for k in ("centroid", "box", "approach", "gap", "gap_ok", "n", "score")},
                "gap_ok": top and top["gap_ok"], "ms": ms}
+        rec.update({k: q[k] for k in ("split", "kind", "group") if k in q})         # enlarged pool (pool_freeze.py)
         if not rec["negative"]:
             from .annotations import instances
             rec.update(score_instances(res, instances(q)))

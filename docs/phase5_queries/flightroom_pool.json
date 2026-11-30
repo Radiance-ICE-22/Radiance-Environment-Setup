@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "frame": "course (x, -y, -z), z down",
+  "queries": [
+    {
+      "text": "microwave",
+      "set": "pool",
+      "group": "microwave",
+      "kind": "object",
+      "position": [
+        0.016,
+        -1.859,
+        -0.825
+      ],
+      "note": "black microwave on the wooden round table; spread 0.13 m; picks 0105, 0351",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "microwave oven",
+      "set": "pool",
+      "group": "microwave",
+      "kind": "synonym",
+      "position": [
+        0.016,
+        -1.859,
+        -0.825
+      ],
+      "note": "synonym of microwave; picks 0105, 0351",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "paper plate",
+      "set": "pool",
+      "group": "paper plate",
+      "kind": "object",
+      "position": [
+        -0.263,
+        -1.499,
+        -0.721
+      ],
+      "note": "small; blue-patterned plate under the red cup; spread 0.08 m; picks 0105, 0351",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "drone",
+      "set": "pool",
+      "group": "drone",
+      "kind": "object",
+      "position": [
+        -7.049,
+        3.098,
+        -1.373
+      ],
+      "note": "quadrotor hanging from a white rolling rack by the netting; spread 0.20 m. A second drone is visible THROUGH an interior window in the neighbouring lab (out of the flight area, not annotated); picks 0291, 0273, 0399, 0267",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "quadcopter",
+      "set": "pool",
+      "group": "drone",
+      "kind": "synonym",
+      "position": [
+        -7.049,
+        3.098,
+        -1.373
+      ],
+      "note": "synonym of drone; picks 0291, 0273, 0399, 0267",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "black bag",
+      "set": "pool",
+      "group": "black bag",
+      "kind": "object",
+      "position": [
+        -7.002,
+        3.422,
+        -0.211
+      ],
+      "note": "small; black tool bag on the base of the drone rack; spread 0.09 m; picks 0291, 0399, 0273, 0267",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "dev"
+    },
+    {
+      "text": "log stump",
+      "set": "pool",
+      "group": "log stump",
+      "kind": "object",
+      "position": [
+        7.504,
+        -0.51,
+        -0.475
+      ],
+      "note": "upright log on a foam base with a camera on top; 0351 pick (9.5 m away) dropped; spread 0.07 m; picks 0057, 0357",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "tree trunk",
+      "set": "pool",
+      "group": "log stump",
+      "kind": "synonym",
+      "position": [
+        7.504,
+        -0.51,
+        -0.475
+      ],
+      "note": "synonym of log stump; picks 0057, 0357",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
+      "split": "test"
+    },
+    {
+      "text": "basketball",
+      "set": "pool",
+      "group": "basketball",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the scene (checked every 3rd frame, 2026-11-30)",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "beach ball",
+      "set": "pool",
+      "group": "beach ball",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the scene (checked every 3rd frame, 2026-11-30); hard negative: a mid_gate/backroom object",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "toaster",
+      "set": "pool",
+      "group": "toaster",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the scene (checked every 3rd frame, 2026-11-30); hard negative: microwave look-alike",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude",
+      "split": "dev"
+    },
+    {
+      "text": "potted plant",
+      "set": "pool",
+      "group": "potted plant",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the scene (checked every 3rd frame, 2026-11-30)",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "traffic cone",
+      "set": "pool",
+      "group": "traffic cone",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the scene (checked every 3rd frame, 2026-11-30); hard negative: orange ladder parts look-alike",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "guitar",
+      "set": "pool",
+      "group": "guitar",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the scene (checked every 3rd frame, 2026-11-30)",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude",
+      "split": "dev"
+    },
+    {
+      "text": "refrigerator",
+      "set": "pool",
+      "group": "refrigerator",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the scene (checked every 3rd frame, 2026-11-30); hard negative: microwave look-alike",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude",
+      "split": "dev"
+    },
+    {
+      "text": "cereal box",
+      "set": "pool",
+      "group": "cereal box",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the scene (checked every 3rd frame, 2026-11-30); hard negative: a mid_gate object",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "toy penguin",
+      "set": "pool",
+      "group": "toy penguin",
+      "kind": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the scene (checked every 3rd frame, 2026-11-30); hard negative: a mid_gate object",
+      "updated": "2026-11-30T20:00:00",
+      "author": "claude",
+      "split": "test"
+    }
+  ],
+  "pool": {
+    "status": "frozen 2026-11-30",
+    "method": "splat-depth picks (scripts/annot_tools.py batch), each checked in 4 views it was not picked in (annot_tools check); picks in pool_picks/flightroom.json",
+    "left_out": "stepladders, tripods, PVC gates (thin / see-through, instance counts not verified), stools, foam pillars, doors; the floor lamp's reading arm is part of the annotated floor lamp, not a desk lamp",
+    "split": "by object group, seed 20261130, ~0.33 dev, present and absent groups separately (scripts/pool_freeze.py)"
+  }
+}

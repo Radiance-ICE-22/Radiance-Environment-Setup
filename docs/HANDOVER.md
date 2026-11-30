@@ -228,6 +228,51 @@ python figs/semantic_pipeline.py --scene mid_gate --backend lift
 python figs/semantic_pipeline.py --scene mid_gate --backend lift --clip-mode langsplat --table-suffix _ls --uncovered skip
 ```
 
+## 10. Progress, 30 Nov evening (branch `semantic/pool`, off `semantic/new` + main; nothing pushed)
+
+**Metric for false positives.** `evaluate.accept_curve` and `semantics/scripts/accept_curve.py`: hits vs absent firing
+as a stricter acceptance threshold sweeps over each query's fixed top candidate. Reports hits at 0 and at ≤ 10 % absent
+firing and hit_auc, and records carry `split` / `kind` / `group`. On the old 29 + 6 the best method keeps only 19–20
+hits at 0 absent firing (SEMANTIC_EXPERIMENTS.md §4b). Report this curve, not one floor.
+
+**Enlarged pool, frozen 30 Nov, before any method was run on it** (`docs/phase5_queries/<scene>_pool.json`, set `pool`,
+picks in `pool_picks/`, installed into each scene's `queries.json` by `scripts/pool_freeze.py`; backups
+`queries.before_pool_2026-11-30.json`):
+
+| Scene | Present | Absent (hard negatives: look-alikes, other scenes' objects) | dev / test (present + absent) |
+| --- | --- | --- | --- |
+| mid_gate | 27 (incl. 6 synonyms; multi-instance: log stump, black bin, whiteboard) | 8 | 9+3 / 18+5 |
+| flightroom | 8 (microwave, paper plate, drone, black bag, log stump + synonyms) | 9 | 3+3 / 5+6 |
+| backroom | 3 (model airplane, beach ball + synonym) | 8 | 2+3 / 1+5 |
+| **total** | **38** | **25** | 14+9 / **24+16** |
+
+The split is by object group (synonyms share a split), seed 20261130, a third dev. The old 29 + 6 are dev too. **The
+test split is still far below the ~100 + 20 target**: next are src_open (the hardest: almost every class also stands
+behind the lab glass) and more on the existing scenes, as a second frozen file per scene (`<scene>_pool2.json`).
+
+**How the pool was annotated** (`semantics/scripts/annot_tools.py`, replaces the lost grid/reproj helpers):
+`sheet` (contact sheets, also used to verify absence, every 3rd frame), `tile` (four photos with full-resolution pixel
+grids), `batch` (splat-depth placement of many objects in one model load, ~25 s; held-out frames are skipped) and
+`check` (crops around each placed point in 4 views it was **not** picked in). Every present object was picked in 1–4
+views and checked in 4 others. Picks more than ~9 m away, and picks on thin or see-through parts, are unreliable and
+were dropped.
+
+**Left out on purpose:** stepladders, PVC gates and tripods (picks through rungs hit the wall; instance counts not
+verified), stools (count incomplete), foam pillars, doors. Office chairs, monitors and drones also stand behind
+the netting/windows in flightroom and mid_gate, so those classes are never absents there, and the present ones carry a
+note.
+
+**Ground-truth problems found in the dev set (old phase5 queries), to verify and amend with dated notes:**
+- backroom "white bucket": several white buckets are visible (frames 19, 79, 193/217) but one is annotated, and its
+  miss was "wrong object, 1.8 m away". It may be a hit on an unannotated bucket.
+- backroom "recycling bin": there seem to be two blue bins (139/265 tall with a bag, 199/223 by a chair).
+- backroom "glass door cabinet": glass-door wall cabinets line several walls, but one is annotated.
+- flightroom "drone gate": 3+ PVC gates (0240, 0256, 0272), but one is annotated; its miss was "bad position".
+- flightroom "computer monitor": a second monitor stands on the workbench behind the netting (out of the flight area).
+
+**Needs the GPU (ask first, a teammate's job uses ~2.7 GB):** mid_gate has no semantic tables yet. Per-query-scale
+pyramid teachers + lift take ~1 h; LangSplat features ~5 h, then lift and Occam ~1 h (HANDOVER §5b).
+
 ## 9. Rules that bit us (all of them are in CLAUDE.md)
 
 - **Pushing.** Ask Suhan before every push. Commit with `git -c user.name="Platinum-Saber" -c user.email="sansikasuhan5@gmail.com"`,

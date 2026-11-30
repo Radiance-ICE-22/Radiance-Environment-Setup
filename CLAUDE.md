@@ -27,6 +27,8 @@ Read only the sections you need; they are long.
 
 ## Where we left off (30 Nov 2026) — start with `docs/HANDOVER.md`
 
+**30 Nov evening (branch `semantic/pool`, unpushed):** acceptance curve added (best method keeps 19–20/29 hits at 0 absent firing); enlarged pool frozen for mid_gate/flightroom/backroom (38 present + 25 absent, test 24+16), tools in `semantics/scripts/annot_tools.py`; dev-set GT problems and next steps in HANDOVER.md §10.
+
 **Next task:** optimise the top semantic methods to **> 90 % top-1** and **enlarge the test pool** first (protocol, miss
 analysis, ranked ideas, new scenes `mid_gate` / `src_open`: HANDOVER.md §0–5). All results so far, named by method (never
 A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`.

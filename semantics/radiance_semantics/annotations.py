@@ -133,11 +133,12 @@ def locate(tf, xyz, stem, u, v, radius=20.0, band=0.25):
     return R @ pcam + t, int(len(sel))
 
 
-def locate_depth(run, picks, width=960, window=2, log=print):
+def locate_depth(run, picks, width=960, window=2, log=print, skip_missing=False):
     """Like locate, but from the frozen splat's own rendered depth (dense, so thin panels and far walls
     work): each (stem, u, v) is read from the expected depth (camera-space z of the Gaussians, alpha-
     normalised) rendered from that photo's REFINED pose, median over a (2·window+1)² patch with alpha ≥ 0.5,
-    and unprojected. GPU. Returns [(xyz splat frame, depth m)]."""
+    and unprojected. GPU. Returns [(xyz splat frame, depth m)]; with skip_missing, a pick in a photo that is not a
+    training view (held out, or a pose outlier) gives None instead of raising."""
     import torch
     from .cameras import in_workspace, load_pipeline, train_views
     from .lift import gaussians_from_model, render_size, view_K, views_from_pipeline
@@ -152,6 +153,10 @@ def locate_depth(run, picks, width=960, window=2, log=print):
     out = []
     for stem, u, v in picks:
         if stem not in views:
+            if skip_missing:
+                log(f"  {stem} is not a training view — pick skipped")
+                out.append(None)
+                continue
             raise KeyError(f"{stem} is not a training view (held out, or dropped as a pose outlier)")
         vw = views[stem]
         W, H = render_size(vw, width)

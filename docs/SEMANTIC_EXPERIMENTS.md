@@ -122,6 +122,28 @@ The region-level methods (LangSplat SAM ViT-H) keep 24–25 hits with only one a
 is why they are the most robust choice. The per-query-scale pyramid's lead at 0.55 is a floor effect: taking the
 maximum over scale groups raises every peak by ~0.045, including those of absent objects.
 
+### 4b. Acceptance curve (30 Nov, post-hoc, same eval files): how many hits survive when absent objects must stay silent
+
+Each query's top candidate is fixed by the floor-0.55 evaluation; a stricter acceptance threshold on the peak relevancy
+then decides whether that candidate is reported (`evaluate.accept_curve`, `semantics/scripts/accept_curve.py`, commit
+`7d36ace`, intellisense08). Pooled over backroom + flightroom, 29 present / 6 absent.
+
+| Method | Hits at floor 0.55 · absent firing | Hits with 0 absent firing | hit_auc |
+| --- | --- | --- | --- |
+| Occam's LGS on LangSplat SAM ViT-H | 25 · 1 | **19** | 0.828 |
+| LangSplat SAM ViT-H, our lift, skip | 24 · 1 | **20** | 0.805 |
+| LangSplat SAM ViT-H, our lift, fill | 23 · 1 | 19 | 0.770 |
+| Per-query-scale CLIP pyramid | 22 · 2 | 13 | 0.695 |
+| SAM ViT-B area levels + fallback | 21 · 2 | 11 | 0.655 |
+| Averaged CLIP pyramid | 20 · 2 | 10 | 0.632 |
+| LUDVIG pipeline | 19 · 1 | 9 | 0.598 |
+| CLIP ViT-L/14 pyramid | 19 · 1 | 7 | 0.586 |
+
+hit_auc = area under hit rate vs absent-firing rate (its maximum is the hit rate). With peak height as the only
+"is it there?" signal, silencing the one absent object that fires costs the best method 6 hits: the peak of "ceiling
+fan" in backroom is higher than the peaks of 6 correctly localised present objects. This is the false-positive gap
+the next round has to close with better acceptance signals than the peak (HANDOVER §4, §10).
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

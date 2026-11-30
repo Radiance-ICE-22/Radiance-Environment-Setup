@@ -151,3 +151,12 @@ def test_aggregate_reports_the_curve_summary():
                      for r in [{"negative": False, "peak": 0.7, "hit": True, "n_candidates": 1},
                                {"negative": True, "peak": 0.6, "n_candidates": 1}]])
     assert m["hits_at_0_absent"] == 1 and m["hit_auc"] == 1.0
+
+
+def test_pool_splits_keep_synonyms_together_and_cover_both_kinds():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import pool_freeze as PF
+    qs = [{"group": g} for g in "abcdefghi"] + [{"group": "a"}] + [{"group": n, "negative": True} for n in "xyz"]
+    sp = PF.assign_splits(qs, "scene")
+    assert sp == PF.assign_splits(qs, "scene")                                  # deterministic
+    assert sum(sp[g] == "dev" for g in "abcdefghi") == 3 and sum(sp[g] == "dev" for g in "xyz") == 1
