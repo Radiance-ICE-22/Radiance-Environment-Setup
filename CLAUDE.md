@@ -16,6 +16,7 @@ host itself** — run the tests, the probes and the gates yourself, read the log
 | File | What it holds |
 | --- | --- |
 | `docs/SEMANTICS.md` | Semantics status (§1), what each phase added (§2–3e), decisions, every measurement and gate result (§4–10). **Authoritative status.** |
+| `docs/SEMANTIC_EXPERIMENTS.md` | Every semantic experiment's results in one set of tables, named by method (key from the old A/B/C labels). |
 | `docs/SEMANTICS_PLAN.md` | The phase plan P0–P6 with tasks, tests and gates. Live copy with tick-boxes: https://claude.ai/code/artifact/d12ee1d2-3737-424f-bca9-6827f3e195aa |
 | `docs/GALLEY_UI.md` | Galley status (§1), running it (§2), architecture (§3), next steps (§6), **traps (§7)**. |
 | `docs/FiGS_pipeline_script_guide.md` | `figs/figs_pipeline.py` (capture → splat → course → expert flight). |
@@ -24,35 +25,24 @@ host itself** — run the tests, the probes and the gates yourself, read the log
 
 Read only the sections you need; they are long.
 
-## Where we left off (12 Oct 2026) — start with `docs/HANDOVER.md`
+## Where we left off (30 Nov 2026) — start with `docs/HANDOVER.md`
 
-`docs/HANDOVER.md` is the hand-over: current state, decisions waiting for Suhan, what is on the host, which document
-holds what. Full history with every problem and fix: `docs/report/project_chronicle.pdf`.
+**Next task:** optimise the top semantic methods to **> 90 % top-1** and **enlarge the test pool** first (protocol, miss
+analysis, ranked ideas, new scenes `mid_gate` / `src_open`: HANDOVER.md §0–5). All results so far, named by method (never
+A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`.
 
 | Semantics phase | State |
 | --- | --- |
-| P0 env + poses | DONE (refined poses +4.22 dB PSNR over raw → lift and FMGS use refined poses) |
-| P1 teachers + lift + CLI query | DONE, 5/5 on backroom (dev set) |
-| P2 Galley backend + CPU query worker | DONE (warm query ~0.74 s, cold 5.8 s) |
-| P3 splat editor `#/splat/<scene>` | DONE (query → Send to course → flight) |
-| P4 FMGS backend | DONE — gate PASSED 6 Oct (7344e7a): split tcnn grid, expandable segments, GradScaler |
-| P5 evaluation + teacher study | DONE (SEMANTICS.md §13–16). Default lift = multi-scale A (22/29); B2 21, C2 19, Old 20 at floor 0.55, but A's lead is a floor effect — at equal false positives B2 flat is best (24/29). Open: browser check of View ▸ Compare |
+| P0–P4 | DONE (refined poses, lift, Galley worker, splat editor, FMGS gate 6 Oct) |
+| P5 evaluation + teacher study | DONE. Best: **Occam's LGS on LangSplat SAM ViT-H features 25/29** (1/6 absent firing); LangSplat SAM ViT-H levels with our lift 24/29 (`semantic/new`, unmerged); default on main = per-query-scale CLIP pyramid 22/29. FMGS dropped 13 Oct |
 | P6 instruction → semantic-course → SV-Net | Not started (experiment waits on SV-Net flying) |
 
-13 Oct: FMGS dropped (too heavy for the lab GPU); the lift continues. Original LUDVIG / Occam's LGS code run against our lift
-(branches `semantic/LUDVIG`, `semantic/LGS`; `semantic/new` reserved for our own architecture): LUDVIG's lift = ours exactly,
-Occam's centre-pixel lift 6.5–18× faster, ±1–2 queries (SEMANTICS.md §17, `Research notes/experiment results/`).
-14 Oct: full pipelines — **Occam's LGS on LangSplat SAM ViT-H features: 25/29 at 1/6 false positives** (best so far; A 22/29),
-LUDVIG full (DINOv2 ViT-g + diffusion) 19/29 (SEMANTICS.md §18). LangSplat extraction ~5 GPU-h per scene on the 2080.
-16 Oct (`semantic/new`): `--clip-mode langsplat` (region teachers, our lift) 24/29 at 1/6 FP; `--uncovered skip|fill` differ by
-one query (SEMANTICS.md §19). Switching the default lift mode to langsplat is Suhan's call.
+Remaining misses of the top methods are mostly localisation near-misses on thin/tall objects (floor lamp, drone gate,
+water jug), one cluster-size miss (keyboard) and one wrong object (white bucket). Work from `semantic/new`. Separate
+thread: the SV-Net student (Maverick, cohort `p4_smoke`) does not fly; next is cohort `p4_beta` (`docs/GALLEY_UI.md` §6).
+Node 22 for frontend builds: `export PATH=~/Radiance/tools/node/bin:$PATH`.
 
-Next (Suhan to choose, HANDOVER.md §2): per-table floor calibration, then decide the default lift; query-time fusion /
-ViT-L re-ranker / FMGS baking fixes; merging B2/C2 (branches pushed, unmerged); disk cleanup of variant teachers and
-tables (ask first). Separate thread: the SV-Net student (Maverick, cohort `p4_smoke`) does not fly; next is cohort
-`p4_beta` (`docs/GALLEY_UI.md` §6). Node 22 for frontend builds: `export PATH=~/Radiance/tools/node/bin:$PATH`.
-
-Open questions for Suhan (don't decide these alone): the default lift (A vs a calibrated Old/B2-flat); rule-based vs
+Open questions for Suhan (don't decide these alone): the default lift (per-query-scale pyramid vs LangSplat levels, skip); rule-based vs
 LLM instruction parser in Phase 6; whether sparse-point clearance is good enough for the collision metric; a re-shoot
 of the intellisense lab with the ArUco marker as our own scene.
 

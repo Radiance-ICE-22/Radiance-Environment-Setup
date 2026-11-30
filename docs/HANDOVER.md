@@ -1,158 +1,241 @@
-# Handover — state of the project on 12 Oct 2026
+# Handover — 30 Nov 2026
 
 For the next session (Claude Code on intellisense08, or a human). Read this, then `CLAUDE.md` (rules), then only the
-sections of the docs you need. Everything below was true at commit `02b4654` (main = origin/main, working tree clean).
+sections of the docs you need. The previous handover (12 Oct) is in git history (`git show d298648:docs/HANDOVER.md`).
+Name experiments by **method**, not by the old letters A/B/C (key in `docs/SEMANTIC_EXPERIMENTS.md`).
+
+## 0. The next task
+
+1. **Optimise the top-performing semantic methods to above 90 % accuracy** (top-1 hit rate on present objects).
+2. **Enlarge the test pool**, so that "above 90 %" means something. Today it is 29 present + 6 absent objects over two
+   scenes, so one query is 3.4 points and nothing measured so far is statistically significant.
+
+Do (2) before tuning anything on (1), and keep the protocol in §3. Otherwise we would tune on the very queries we
+report.
 
 ## 1. Where things stand
 
-| Area | State | Where the detail is |
+| Area | State |
+| --- | --- |
+| Semantics P0–P5 | Done. Full results, named by method: **`docs/SEMANTIC_EXPERIMENTS.md`** (one set of tables); history and every measurement: `docs/SEMANTICS.md` §13–19 |
+| FMGS | Dropped 13 Oct (too heavy for the RTX 2080). Code and tables are still there; never beat the lift |
+| Default lift on `main` | **Per-query-scale CLIP pyramid** (`--clip-mode scales`): 22/29, 2 absent firing |
+| Best measured | **Occam's LGS pipeline on LangSplat SAM ViT-H features: 25/29 (86 %), 1 absent firing**; **LangSplat SAM ViT-H levels with our lift, skip uncovered: 24/29 (83 %), 1 absent** |
+| Phase 6 (instruction → course → SV-Net) | Not started; its experiment waits on the SV-Net student flying (it doesn't; next cohort `p4_beta`, `docs/GALLEY_UI.md` §6) |
+| Unpushed on `main` | `437d7f7` (SEMANTIC_EXPERIMENTS.md), `1ab17bc` (game-assets note) and this handover — **ask Suhan before pushing** |
+
+**Branches, all pushed and none merged into `main`:**
+
+| Branch | What it holds |
+| --- | --- |
+| `semantic/new` | Our region-teacher mode `--clip-mode langsplat` with `--uncovered skip\|fill`. It also carries the Occam/LangSplat baseline code (`semantics/baselines/{langsplat_features,occam_lift,install_occamlgs}.py`). **Work from here** |
+| `semantic/LGS` | Occam's LGS baselines |
+| `semantic/LUDVIG` | LUDVIG baselines |
+| `sem/variant-b-sam` | SAM ViT-B area levels |
+| `sem/variant-c-clipl` | ViT-L/14 with calibrated floor |
+
+Whether to merge `semantic/new` into `main`, and make `langsplat` + skip the default, is Suhan's decision (§6).
+
+## 2. The top methods today: where the misses are
+
+Both scored on the frozen Phase 5 sets, at floor 0.55 (the hit rule is in §3).
+
+| Query (scene) | Occam's LGS on LangSplat | LangSplat levels, our lift | Failure | Detail |
+| --- | --- | --- | --- | --- |
+| white bucket (backroom) | miss | miss | wrong object | top candidate 1.8 m away; peak 0.63 / 0.62 |
+| keyboard (flightroom) | miss | miss | no candidate | peak 0.556 just clears τ 0.553, but no cluster reaches the 15-Gaussian minimum (`Settings.min_gaussians`) |
+| floor lamp (flightroom) | miss | miss | **bad position** | centroid 0.87 / 0.83 m from the annotation (rule: 0.75 m) |
+| drone gate (flightroom) | miss | miss | **bad position** | 0.97 / 1.06 m |
+| water jug (flightroom) | hit | miss | **bad position** | 0.757 m (just over 0.75) |
+| absent "ceiling fan" (backroom) | fires | fires | false positive | probably a real look-alike in the room |
+
+**What this means:**
+- The top methods already recognise almost everything.
+- **Three of the five misses are localisation near-misses** on thin or tall objects (floor lamp, drone gate, water jug). Our annotation is one point, while those objects are 1–1.5 m across.
+- One miss is a cluster-size threshold (keyboard).
+- Only one is a genuine recognition error (white bucket).
+
+So the cheapest gains are in **ground truth and clustering, not new features**. Fixing the three near-misses alone would
+put Occam's pipeline at 27/29 (93 %) and ours at 26–27/29. But that would be tuning on the test set (see §3), so these
+fixes must be developed on a dev split and confirmed on fresh queries.
+
+## 3. Evaluation protocol for the next round (keep it)
+
+- **Freeze before tuning.** Annotate the enlarged pool, then commit it to `docs/phase5_queries/` *before* running any
+  method on it (as with `f38225b`).
+- **Split the pool.** Make about a third of it a dev split, and do all tuning on that (thresholds, clustering, prompts,
+  centroid rules). Report the test split once, at the end. The 29 current queries have now been seen many times, so
+  treat them as **dev**, not test.
+- **Report post-hoc sweeps as post-hoc** (the floor sweeps in SEMANTIC_EXPERIMENTS.md §4 are).
+- **Floor calibration without test queries.** Use a neutral vocabulary, as `semantics/scripts/calibrate_floor.py` did
+  for ViT-L/14.
+- **Hit rule:** the top candidate's box (+0.3 m) holds an annotated instance, or its centroid is within 0.75 m. If you
+  change the rule (e.g. boxes, §4.1), keep reporting the old rule alongside.
+- **Size target:** at least ~100 present + 20 absent objects in the test split. At 90 % that gives a 95 % interval of
+  about ±6 points; 29 queries give ±11.
+
+## 4. Ways to optimise the top methods (ranked by expected gain per effort)
+
+**1. Ground truth and the hit rule** (no GPU)
+- Annotate **extents** (a box per instance) instead of one point, for objects larger than ~0.5 m, and score
+  "centroid inside the box, or within 0.75 m of it".
+- Re-check the floor lamp, drone gate and water jug annotations by reprojection. Their annotation points sit on the
+  shade, one bar of the frame, and the jug's near face.
+- Verify the absent set: "ceiling fan" (backroom) and "recycling bin" (flightroom) fire for every method.
+- Code: `semantics/radiance_semantics/annotations.py` (`instances`, `locate`, `locate_depth`), `evaluate.py`
+  (`score_instances`). Galley's editor mirrors the rule in `ui/frontend/src/pages/SplatEditor.tsx` (`isHit`).
+
+**2. Clustering and centroids** (`query.py`, CPU)
+- Make `min_gaussians` (15) adaptive to object size or voxel count. The keyboard has selected Gaussians but no cluster
+  of 15.
+- Compute the centroid on the high-relevancy core (e.g. top 50 % by score), or as a medoid. The current
+  score-weighted mean is pulled along thin objects.
+- Try DBSCAN or HDBSCAN instead of 0.1 m voxel connected components for thin structures (gates, lamps).
+- Fuse candidates across LangSplat's three levels.
+
+**3. Recognition** (CPU at query time, unless noted)
+- Prompt ensembles ("a photo of a {}", "a {} in a lab").
+- Scene-specific or extended canonical negatives.
+- A **CLIP ViT-L/14 crop re-ranker on the top-5 candidates**: render or crop the candidate from the best training view,
+  re-score it with a larger CLIP. Small GPU cost.
+- Per-level selection rules (Occam gains +2 from level choice; ours gains 0).
+
+**4. Fusion**
+- Combine the LangSplat-level table with the per-query-scale pyramid table at query time (max or mean relevancy, or
+  rank fusion). They miss different queries (the pyramid hits hose reel and moving box with a higher peak).
+
+**5. Better 2D masks** (GPU-heavy)
+- SAM 2 or HQ-SAM masks for LangSplat features, or a finer level split.
+- LangSplat extraction already costs ~5 GPU-h per scene on the 2080, so budget for it.
+
+**6. Speed, not accuracy**
+- Occam's centre-pixel lift as our fast option: 30 s instead of 20 min, ±1 query (`semantics/baselines/occam_lift.py`).
+
+Measure each change on the dev split, keep a per-query diff, and record every result in `docs/SEMANTIC_EXPERIMENTS.md`,
+named by method.
+
+## 5. Enlarging the test pool
+
+**a. More queries on the existing scenes** (backroom, flightroom). Aim for ~30 present + 5 absent per scene. Add:
+- small objects;
+- more multi-instance classes, now with the splat-depth tool: the ladders, tripods, foam pillars and stools left out
+  before;
+- more synonyms;
+- relational phrases, kept separate.
+
+How to annotate:
+- Use `python -m radiance_semantics.annotations --scene <s> locate --depth <frame> <u> <v> …` (GPU, splat depth), with
+  2+ views per instance.
+- Reproject every point into another photo to check it. The scratch helpers `grid.py` and `reproj.py` were in the old
+  scratchpad and are gone; they're about 40 lines each: a labelled pixel grid, and a projection with `frame_camera`.
+- Splat depth is reliable on mocap scenes (flightroom), and on SfM scenes only where the splat is clean.
+- See-through objects (ladders, tripods) need a pick on a solid part, checked from two views.
+
+**b. Two new scenes already on the host, with trained models but no semantics:**
+
+| Scene | Content | Frames |
 | --- | --- | --- |
-| FiGS install + `figs_pipeline.py` | Working on intellisense08 (`~/Radiance/figs`) | `docs/FiGS_pipeline_script_guide.md`, `LAB_MACHINE.md` |
-| Galley console | Running (tmux `galley`, port 8800, idle). All features through the splat editor and the Phase 5 evaluation tile | `docs/GALLEY_UI.md` |
-| SV-Net | Pipeline runs through Galley; **the student (Maverick, cohort `p4_smoke`) does not fly the course**. Next: watch its video, then cohort `p4_beta` (`data_beta`) | `GALLEY_UI.md` §6 |
-| Semantics P0–P4 | Done, all gates passed | `docs/SEMANTICS.md` §1–11 |
-| Semantics P5 (evaluation) | Done, plus the teacher study (A, B/B2, C/C2) and a floor sweep. Only open item: the browser check of View ▸ Compare | `SEMANTICS.md` §12–16 |
-| Semantics P6 (instruction → course → SV-Net) | Not started | `docs/SEMANTICS_PLAN.md` |
+| `mid_gate` | The MSL flight room (same room as flightroom, another day and layout): office chairs, beach ball, stools, whiteboards, foam pillars, PVC gates, ladders, armchair, round table, floor lamp, red cup, water jug, garden cart, log stumps, tool chest, black bins | 300 |
+| `src_open` | An open-plan robotics lab, a different building: TVs, monitors, blue lounge chairs, an orange robot, cardboard boxes, standing desks, whiteboard, backpacks, glass offices | 267 |
 
-**Current default** (`--backend lift`): multi-scale CLIP teachers, variant A (`--clip-mode scales`). FMGS keeps the
-scale-averaged pyramid.
+- Both are upstream samples, with poses from `post_filter_poses.pt`; Galley reports them loadable.
+- **Check first** that their frames are metric (they should be: FiGS flies them) and that `semantic_pipeline.py
+  --scene <s> --backend lift` loads them (`cameras` step).
+- mid_gate shares objects with flightroom, so report it separately as well as pooled.
+- Cost per scene:
+  - CLIP pyramid teachers: ~30–50 min.
+  - LangSplat features: ~5 GPU-h.
+  - Lift: ~20 min.
+  - Disk: ~7–10 GB of LangSplat cache, plus 2 GB per table.
 
-**The key finding from the last session.** A beats Old at the default floor of 0.55 (22/29 vs 20/29), but that lead is a
-floor effect. A takes the maximum over three scale groups, which raises every peak by about 0.045, including the peaks of
-objects that aren't in the scene.
+**c. Our own scene.** Re-shoot the intellisense lab with the ArUco marker (DICT_4X4 id 0, 0.18 m) visible in 30+
+frames spread through the clip. Use linear (not fisheye) lens mode and HDR off. The 29 Jul footage had no marker
+(verified on the 4K original).
 
-At an equal number of false detections:
+**Disk: 226 GB free (86 % used).** About 137 GB of old variant teachers and tables could go (SAM ViT-B teachers 37 GB;
+the `fmgs*` variant tables and `*_train` dirs), but **ask Suhan first**. Keep the LangSplat caches (`teachers/4f4bdb1a08`:
+9.7 / 7.2 GB) and the SAM ViT-B mask cache (`sam_masks_vitb_p32`).
 
-| Teachers | Hits /29 | Absent objects firing (of 6) | Floor |
-| --- | --- | --- | --- |
-| B2 flat (B2 without level choice) | 24 | 2 | 0.46–0.48 |
-| Old | 23 | 2 | 0.51 |
-| B2 | 23 | 2 | 0.51 |
-| A | 22 | 2 | 0.55 |
+## 6. Decisions waiting for Suhan (don't decide alone)
 
-These floors were read off the evaluation set itself, so the numbers are optimistic. No difference between designs is
-statistically significant on 29 queries. FMGS's "no candidate" misses come from high-relevancy Gaussians scattered over
-the room, not from the floor.
+1. Merge `semantic/new` and make `langsplat` + skip the default lift (one line in `default_clip_mode`), or keep the
+   per-query-scale pyramid, or wait for the optimisation round.
+2. Adopting box annotations and the new hit rule (keep reporting the old one too).
+3. Disk cleanup of the old variant artefacts (§5).
+4. Merging or closing the other branches; then remove the worktrees `~/Radiance/rese-b` and `~/Radiance/rese-c`.
+5. Phase 6: a rule-based vs LLM instruction parser; whether sparse-point clearance is enough for the collision metric.
+6. The intellisense re-shoot as our own scene.
 
-All of this is in `docs/report/semantic_embedding_report.pdf` §9–10 and `SEMANTICS.md` §16.
+## 7. Where things are on the host
 
-## 2. Decisions waiting for Suhan (don't decide alone)
-
-1. **Default lift.** Keep A, or switch to Old/B2-flat with a floor calibrated per table (no evaluation queries)? The
-   report recommends calibrating first, then deciding. A costs about 5× the lift time and 2.7× the table size, and its
-   queries take 2.0–2.7 s.
-2. **Next semantics work.** The report's ranked proposals (§10, table "Proposals in suggested order"):
-   1. Calibrate the floor per table and per scoring rule; verify the absent-object set and enlarge it.
-   2. B2 flat as a lift option, fused with Old/A at query time.
-   3. A ViT-L/14 crop re-ranker on the top-5 candidates.
-   4. FMGS: bake only supervised Gaussians, plus smoothing at query time.
-   5. Prompt ensembles, and size/height priors.
-
-   The full A×B×C teacher combinations were judged not worth running: the ceiling is 24/29.
-3. **Merging B2 / C2.** Both live only on branches (`sem/variant-b-sam` 83e0cc0, `sem/variant-c-clipl` 7ac2cb0, both
-   pushed). Neither is merged.
-4. **Disk cleanup.** B2's teacher maps take 37 GB (`teachers/d869f497f5` on both scenes). The suffixed variant tables
-   and their `*_train` directories take a further ~100 GB. Ask before deleting anything; keep the SAM mask cache
-   (`sam_masks_vitb_p32`, 32 MB). Disk: 323 GB free of 1.6 TB.
-5. **Ground truth.** "ceiling fan" (backroom) and "recycling bin" (flightroom) fire for every design at every floor.
-   They are probably look-alikes that really are in the rooms, so the absent-object set needs checking.
-6. **Phase 6 choices still open:** a rule-based vs LLM instruction parser; whether sparse-point clearance is good
-   enough for the collision metric.
-7. **Own scene.** The intellisense lab footage failed alignment (no ArUco marker visible), so it needs a re-shoot
-   with the marker. The GTN_lab_v1 video is kept in `~/Radiance/video_captures/`, but its reconstruction was folded.
-
-## 3. What is on the host
-
-**Repo and worktrees**
-- `~/Radiance/Radiance-Environment-Setup` is `main`.
-- `~/Radiance/rese-b` is a worktree of `sem/variant-b-sam`; `~/Radiance/rese-c` is a worktree of `sem/variant-c-clipl`.
-  Remove them with `git worktree remove` once the branches are settled.
-
-**Tables per scene** in `SousVide/gsplats/workspace/<scene>/semantics/<run>/`
+**Tables** in `SousVide/gsplats/workspace/<scene>/semantics/<run>/`
 (backroom `2026-09-26_190524`, flightroom `2026-09-29_163855`):
 
-| Table | Contents |
+| Table | Method |
 | --- | --- |
-| `lift` | official, A |
-| `lift_pyr` | Old |
-| `lift_ms` | A |
-| `lift_sam2` | B2 |
-| `lift_clipl` | C, with the C2 floor in `index.json` |
-| `lift_sam` | B |
-| `lift_w480`, `lift_w720` | feature-width sweep |
-| `fmgs`, `fmgs_c` | Old FMGS |
-| `fmgs*_{ms,sam,sam2,clipl}` | FMGS per variant |
+| `lift` = `lift_ms` | Per-query-scale CLIP pyramid |
+| `lift_pyr` | Averaged CLIP pyramid |
+| `lift_sam`, `lift_sam2` | SAM ViT-B unfilled; area levels with fallback |
+| `lift_clipl` | ViT-L/14 |
+| `lift_ls`, `lift_lsfill` | LangSplat SAM ViT-H levels with our lift, skip / fill |
+| `lift_occamfull` | Occam's LGS pipeline on LangSplat features |
+| `lift_ludvig*`, `lift_occam{pyr,ms}` | Lift baselines |
+| `fmgs*` | FMGS (dropped) |
+
+Evaluations are in `<run>/eval/` (Phase 5 set) and `<run>/eval/<set>/` (other sets).
 
 **Teacher caches** in `<scene>/semantics/teachers/<tag>`:
 
-| Tag | Teachers |
+| Tag | Method |
 | --- | --- |
-| `d7a30d7264` | Old |
-| `9c437cce68` | A |
-| `96588ef160` | B |
-| `d869f497f5` | B2 |
-| `f38313b31f` | C (ViT-L/14) |
+| `d7a30d7264` | Averaged pyramid |
+| `9c437cce68` | Per-query-scale pyramid |
+| `96588ef160` | SAM ViT-B unfilled |
+| `d869f497f5` | SAM ViT-B area levels |
+| `f38313b31f` | ViT-L/14 |
+| `4f4bdb1a08` | LangSplat SAM ViT-H. `~/Radiance/third_party/langsplat_features/<scene>` symlinks here |
 
-**Evaluations** in `<run>/`:
-- `eval/` holds the current per-variant JSONs (`L-C@ms`, `@sam2`, `@clipl`, `L-Cflat@sam2`, …).
-- `eval_amended_pyramid_2026-10-07/` is Old, `eval_frozen_2026-10-06/` the original frozen set, and
-  `eval_clipl_uncalibrated/` is C.
+**Third-party code and environments**
+- `~/Radiance/third_party/{LangSplat,OccamLGS,ludvig,segment-anything-langsplat,checkpoints}`.
+- Conda envs `occamlgs` and `ludvig` in `~/Radiance/figs/miniconda3/envs/` (never install into `kitchen`). Activate
+  with `source semantics/baselines/env.sh occamlgs` from a `semantic/new` checkout.
 
-**Logs and runner scripts in `~/Radiance`**
-- `variant_{a,b,c,b2}.log`, `eval_c2.log`, `floor_sweep.{log,json}`, `run_variant*.sh`.
-- `run_variant.sh` was restored after being overwritten while it ran: never edit a script while it is running.
-- These scripts are scratch: they are not in the repo.
+**Run scripts** (scratch, not in the repo): `~/Radiance/third_party/run_*.sh`.
+- `run_occam_full.sh` covers LangSplat features → Occam lift → export → evaluate.
+- `run_ls_teacher.sh` covers `--clip-mode langsplat --table-suffix _ls --uncovered skip|fill`.
+- **Never edit a script while it runs.**
 
-**Other**
-- Node 22 is at `~/Radiance/tools/node` (`export PATH=~/Radiance/tools/node/bin:$PATH`) for frontend builds.
-- The frozen kitchen constraints are in `~/Radiance/kitchen_constraints_2026-10-06.txt`.
+**Results and reports**
+- `Research notes/experiment results/2026-10-1{3,4,6}_*` (raw, csv, scripts, report each).
+- `docs/phase5_results/teacher_variants_final_2026-10-08/`.
+- Frozen query sets in `docs/phase5_queries/`.
+- Node 22 for frontend builds: `export PATH=~/Radiance/tools/node/bin:$PATH`.
 
-## 4. Documents (all in the repo)
-
-| File | What |
-| --- | --- |
-| `docs/SEMANTICS.md` | Authoritative semantics status and every measurement (§16 is the latest) |
-| `docs/PROJECT_CHRONICLE.md` → `docs/report/project_chronicle.pdf` | The whole project in order, with every problem and fix. Rebuild with `docs/report/chronicle/build.sh` |
-| `docs/report/semantic_embedding_report.pdf` | Full semantic pipeline and the Old / A / B2 / C2 comparison, with analysis and proposals |
-| `docs/report/semantics_primer.pdf` | Prerequisites: splats, CLIP, DINOv2, SAM, the lift, FMGS |
-| `docs/report/teacher_variants.pdf`, `semantics_pipeline.pdf`, `backend_implementation.pdf` | Earlier reports (6–8 Oct) |
-| `docs/phase5_results/teacher_variants_final_2026-10-08/` | `variants.csv`, `per_query.csv`, `floor_sweep.json` |
-| `docs/phase5_queries/` | Frozen query sets (f38225b); amended backroom set (7 Oct) |
-
-## 5. Useful commands
+## 8. Commands
 
 ```bash
 source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance-Environment-Setup
-nvidia-smi; curl -s localhost:8800/api/health                          # before any GPU work
+nvidia-smi; curl -s localhost:8800/api/health                          # before any GPU work (one GPU job at a time)
+git checkout semantic/new                                             # region-teacher code + baselines live here
 (cd semantics && CUDA_VISIBLE_DEVICES= python -m pytest -q tests)      # semantics tests (CPU)
 (cd ui/backend && .venv/bin/python -m pytest -q)                       # Galley tests
-python figs/semantic_query.py --scene backroom --backend lift "red tool chest"
-python -m radiance_semantics.evaluate --scene flightroom --variants L-C L-C@sam2 L-Cflat@sam2   # from semantics/
-CUDA_VISIBLE_DEVICES= python semantics/scripts/floor_sweep.py --out /tmp/fs.json \
-    --tables Old=lift_pyr A=lift_ms B2=lift_sam2 B2-flat=lift_sam2:flat          # CPU, a few minutes
-python figs/semantic_pipeline.py --scene backroom --backend lift --table-suffix _x --clip-mode sam2   # GPU, tmux
+# evaluate the top methods (CPU, from semantics/)
+python -m radiance_semantics.evaluate --scene flightroom --variants L-C@occamfull L-C@ls L-C@lsfill
+# post-hoc floor sweep (CPU)
+CUDA_VISIBLE_DEVICES= python semantics/scripts/floor_sweep.py --out /tmp/fs.json --tables Occam=lift_occamfull LS=lift_ls
+# a new scene's tables (GPU, in tmux with a log): pyramid teachers + lift, then LangSplat region teachers
+python figs/semantic_pipeline.py --scene mid_gate --backend lift
+python figs/semantic_pipeline.py --scene mid_gate --backend lift --clip-mode langsplat --table-suffix _ls --uncovered skip
 ```
 
-## 6. Working rules that bit us (see CLAUDE.md for all)
+## 9. Rules that bit us (all of them are in CLAUDE.md)
 
-- **Pushing:** ask Suhan before every push. Commit with `git -c user.name="Platinum-Saber"
-  -c user.email="sansikasuhan5@gmail.com"`, because the shared account has no git identity.
-- **GPU:** one job at a time. Long runs go in tmux with a log file. Don't stop Galley while a job runs.
-- **Kitchen env:** never install anything into kitchen without `--no-deps`, the constraints file and a torch re-check;
-  ask first.
-- **Shared account:** stay inside `~/Radiance` and `~/.local/share/galley`.
-- **Evaluation:** settings must not be tuned on the evaluation sets. Report any post-hoc sweep as post-hoc.
-
-## 7. Project website (12 Oct 2026)
-
-- Live at **https://radiance-ice-22.github.io/** (repo `Radiance-ICE-22/radiance-ice-22.github.io`, cloned at
-  `~/Radiance/radiance-ice-22.github.io`; Pages source = GitHub Actions, deploys on every push to `main`). The poster's QR
-  code should point here.
-- Static HTML, no build. Phrase demo, approach, results (numbers from SEMANTICS.md §15–16), Galley feature clips,
-  expert flights, SV-Net status (student not flying), drone CAD viewer and the prop-guard modal study (PropGuard v9,
-  first mode 259 Hz; the poster still shows 219 → 263 → 284 Hz).
-- Clips were recorded on intellisense08 by driving Galley in headless Chrome (`~/Radiance/tools/recorder/`: `lib.mjs`
-  places the 3D camera through the R3F store, CDP screencast → ffmpeg). Re-record with e.g.
-  `node rec_phrases.mjs` (Node 22 on PATH, Galley idle). Unused clips: `~/Radiance/site_unused/`.
-- Drone GLB: `~/Radiance/tools/drone/decimate.py` (kitchen's trimesh/open3d, CPU, 15 s) from
-  `~/Radiance/site_assets/Drone/Drone_5_2205.obj`; FEA images from Savinu's Fusion study report.
+- **Pushing.** Ask Suhan before every push. Commit with `git -c user.name="Platinum-Saber" -c user.email="sansikasuhan5@gmail.com"`,
+  because the shared account has no git identity.
+- **GPU.** One job at a time. Long runs go in tmux with a log file. Don't stop Galley while a job runs. The lab has
+  power cuts (lightning, 6 Oct). FMGS checkpoints resume; LangSplat extraction is resumable.
+- **Kitchen env.** Nothing goes in without `--no-deps`, the constraints file (`~/Radiance/kitchen_constraints_2026-10-06.txt`)
+  and a torch re-check; ask first.
+- **Shared account.** Stay inside `~/Radiance` and `~/.local/share/galley`. Ask before deleting runs, caches or captures.
+- **Wait loops.** A background wait must also stop if the thing it watches disappears (e.g. its tmux session ends);
+  one looped for 1.5 h on 6 Oct.
