@@ -308,16 +308,31 @@ def normalise_rows(x):
     return np.where(n > EPS, x / np.maximum(n, EPS), 0.0).astype(np.float32)
 
 
+def pose_mode():
+    """'refined' (default: the camera optimizer's corrections, cameras.optimized_c2w) or 'raw' (transforms.json's
+    poses), from $RADIANCE_POSES. Raw is for a checkpoint whose refined poses render WORSE than its raw ones
+    (mid_gate: −0.72 dB over 60 views); semantic_pipeline.py --poses sets it for every step."""
+    import os
+    m = os.environ.get("RADIANCE_POSES", "refined")
+    if m not in ("refined", "raw"):
+        raise ValueError(f"RADIANCE_POSES must be refined or raw, not {m!r}")
+    return m
+
+
 def views_from_pipeline(model, cameras, files, log=None):
-    """View list for every training camera, with refined poses; SfM pose outliers are dropped
-    (query.pose_inliers — none on backroom, 3 of 600 on GTN_lab_v1)."""
+    """View list for every training camera, with refined poses (or raw ones, see pose_mode); SfM pose outliers
+    are dropped (query.pose_inliers — none on backroom, 3 of 600 on GTN_lab_v1)."""
     from pathlib import Path
     from .cameras import optimized_c2w
     from .query import pose_inliers
+    raw = pose_mode() == "raw"
+    if raw and log:
+        log("  poses: RAW (transforms.json), not the camera optimizer's refined poses")
     out = []
     for i in range(len(cameras)):
         c = cameras[i:i + 1]
-        out.append(View(stem=Path(str(files[i])).stem, c2w=optimized_c2w(model, cameras, i).detach(),
+        c2w = cameras.camera_to_worlds[i].to(model.device) if raw else optimized_c2w(model, cameras, i).detach()
+        out.append(View(stem=Path(str(files[i])).stem, c2w=c2w,
                         fx=float(c.fx.reshape(-1)[0]), fy=float(c.fy.reshape(-1)[0]),
                         cx=float(c.cx.reshape(-1)[0]), cy=float(c.cy.reshape(-1)[0]),
                         width=int(c.width.reshape(-1)[0]), height=int(c.height.reshape(-1)[0])))

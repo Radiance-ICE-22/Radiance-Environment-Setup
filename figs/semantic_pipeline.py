@@ -225,15 +225,24 @@ def step_preflight(c):
 
 def step_cameras(c):
     from radiance_semantics import cameras
-    rc = cameras.main(["--project-root", str(c.project_root), "--scene", c.a.scene, "--views", "6", "--record"])
-    if rc != 0:
-        raise StepFailed("refined poses do not render at least as well as transforms.json's — the lift would "
-                         "project features through the wrong cameras. See the per-view PSNR above.")
+    raw = c.a.poses == "raw"
+    rc = cameras.main(["--project-root", str(c.project_root), "--scene", c.a.scene,
+                       "--views", "30" if raw else "6", "--record"])
     rec = sorted(c.run.runs_dir.glob(f"semantics_p0_cameras_{c.a.scene}_*.json"))
-    if rec:
-        r = json.loads(rec[-1].read_text())
+    r = json.loads(rec[-1].read_text()) if rec else {}
+    if raw:                                      # the gate inverted: raw poses must render at least as well
+        if not (r.get("psnr_raw_mean", -1) >= r.get("psnr_refined_mean", 1e9) - 0.05):
+            raise StepFailed("--poses raw, but the refined poses render better than the raw ones on this checkpoint "
+                             "— use the default --poses refined. See the per-view PSNR above.")
+        info("--poses raw: raw poses render at least as well as the refined ones — the lift uses the raw poses")
+    elif rc != 0:
+        raise StepFailed("refined poses do not render at least as well as transforms.json's — the lift would "
+                         "project features through the wrong cameras. See the per-view PSNR above (if the raw "
+                         "poses render better, rerun with --poses raw).")
+    if r:
         c.results["cameras"] = {k: r.get(k) for k in ("psnr_refined_mean", "psnr_raw_mean", "eval_psnr_mean",
                                                        "corrections")}
+        c.results["cameras"]["poses"] = c.a.poses
 
 
 def step_teachers(c):
@@ -283,6 +292,8 @@ def step_lift(c):
         np.save(raw / f"{name}.npy", f.astype(np.float16))
     np.save(raw / "weight.npy", w.astype(np.float32))
     stats.update(peak_vram_mib=vm.peak, teacher_tag=c.teacher_settings().tag(), key=c.a.key)
+    from radiance_semantics.lift import pose_mode
+    stats["poses"] = pose_mode()
     _atomic(raw / "lift.json", json.dumps(stats, indent=2) + "\n")
     ok(f"lifted {', '.join(feats)} onto {stats['seen']:,} of {stats['n']:,} Gaussians "
        f"({stats['seen_frac']:.0%} seen) in {stats['seconds']:.0f} s, {stats['passes']} render passes")
@@ -533,6 +544,7 @@ def run_step_child(c, name):
     if getattr(c.a, "table_suffix", None):
         argv += ["--table-suffix", c.a.table_suffix]
     argv += ["--clip-mode", c.a.clip_mode, "--clip-model", c.a.clip_model, "--clip-pretrained", c.a.clip_pretrained]
+    argv += ["--poses", c.a.poses]
     env = os.environ.copy()
     env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "max_split_size_mb:128")
     env["PYTHONUNBUFFERED"] = "1"
@@ -579,11 +591,15 @@ def main(argv=None):
                     help="write a variant table semantics/<run>/<backend><SUFFIX> (e.g. _w480 for a feature-width sweep) "
                          "with its own step state; the main table and its settings stay untouched")
     ap.add_argument("--only", metavar="STEP")
+    ap.add_argument("--poses", choices=["refined", "raw"], default=os.environ.get("RADIANCE_POSES", "refined"),
+                    help="training poses for the lift: refined (camera optimizer, default) or raw (transforms.json) for "
+                         "a checkpoint whose refined poses render worse; the cameras step checks the choice")
     ap.add_argument("--stop-after", metavar="STEP")
     ap.add_argument("--list-steps", action="store_true")
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--in-step", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
+    os.environ["RADIANCE_POSES"] = a.poses             # read by lift.views_from_pipeline in every step
     if not a.backend:
         a.backend = "lift"
     steps = steps_for(a.backend)

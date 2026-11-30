@@ -270,8 +270,19 @@ note.
 - flightroom "drone gate": 3+ PVC gates (0240, 0256, 0272), but one is annotated; its miss was "bad position".
 - flightroom "computer monitor": a second monitor stands on the workbench behind the netting (out of the flight area).
 
-**Needs the GPU (ask first, a teammate's job uses ~2.7 GB):** mid_gate has no semantic tables yet. Per-query-scale
-pyramid teachers + lift take ~1 h; LangSplat features ~5 h, then lift and Occam ~1 h (HANDOVER §5b).
+**mid_gate tables (started 30 Nov 17:3x in tmux `midgate`, log `~/Radiance/third_party/logs/mid_gate_tables.log`,
+script `~/Radiance/third_party/run_mid_gate.sh`; a teammate's CIFAR job shares the GPU, ~2.7 GB):** per-query-scale
+pyramid teachers (~40 min, 7.7 s/frame) + lift + export, then LangSplat SAM ViT-H region teachers (~5 h) + our lift
+(`lift_ls`, skip), then the Occam's LGS lift on the same features (`lift_occamfull`). No evaluation in the script:
+score the dev split first.
+
+**mid_gate uses RAW poses.** Its cameras gate failed: on this 2024 upstream checkpoint the SO3xR3-refined poses render
+worse than transforms.json's (60 views: 22.64 vs 23.36 dB; 30 views: 22.77 vs 23.40 dB; corrections 1.6 cm / 0.4°
+mean). New `semantic_pipeline.py --poses refined|raw` (default refined, so backroom/flightroom are unchanged) sets
+`RADIANCE_POSES` for every step (`lift.views_from_pipeline`, `export_scene.py`, `annotations.locate_depth`). In raw mode
+the gate is inverted (raw must render at least as well), and `lift.json` records `poses`. The pool's mid_gate picks
+were placed with refined-pose depth renders; the poses differ by ~2 cm, which is negligible against the 0.75 m hit
+radius.
 
 ## 9. Rules that bit us (all of them are in CLAUDE.md)
 

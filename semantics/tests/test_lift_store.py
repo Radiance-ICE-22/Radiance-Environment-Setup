@@ -158,3 +158,15 @@ def test_segment_lift_skip_ignores_uncovered_pixels_and_fill_mixes_them_in():
 def test_segment_lift_rejects_unknown_mode():
     with pytest.raises(ValueError):
         L.lift_segment_views(scene(), views(), lambda s: None, uncovered="nearest", backend="reference")
+
+
+def test_pose_mode_reads_the_environment(monkeypatch):
+    import pytest
+    from radiance_semantics.lift import pose_mode
+    monkeypatch.delenv("RADIANCE_POSES", raising=False)
+    assert pose_mode() == "refined"
+    monkeypatch.setenv("RADIANCE_POSES", "raw")
+    assert pose_mode() == "raw"
+    monkeypatch.setenv("RADIANCE_POSES", "bogus")
+    with pytest.raises(ValueError):
+        pose_mode()
