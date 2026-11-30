@@ -16,6 +16,7 @@ host itself** — run the tests, the probes and the gates yourself, read the log
 | File | What it holds |
 | --- | --- |
 | `docs/SEMANTICS.md` | Semantics status (§1), what each phase added (§2–3e), decisions, every measurement and gate result (§4–10). **Authoritative status.** |
+| `docs/SEMANTIC_EXPERIMENTS.md` | Every semantic experiment's results in one set of tables, named by method (key from the old A/B/C labels). |
 | `docs/SEMANTICS_PLAN.md` | The phase plan P0–P6 with tasks, tests and gates. Live copy with tick-boxes: https://claude.ai/code/artifact/d12ee1d2-3737-424f-bca9-6827f3e195aa |
 | `docs/GALLEY_UI.md` | Galley status (§1), running it (§2), architecture (§3), next steps (§6), **traps (§7)**. |
 | `docs/FiGS_pipeline_script_guide.md` | `figs/figs_pipeline.py` (capture → splat → course → expert flight). |
