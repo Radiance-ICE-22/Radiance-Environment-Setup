@@ -275,6 +275,7 @@ script `~/Radiance/third_party/run_mid_gate.sh`; a teammate's CIFAR job shares t
 pyramid teachers (~40 min, 7.7 s/frame) + lift + export, then LangSplat SAM ViT-H region teachers (~5 h) + our lift
 (`lift_ls`, skip), then the Occam's LGS lift on the same features (`lift_occamfull`). No evaluation in the script:
 score the dev split first.
+**Status 30 Nov 18:50:** step 1 done (`lift` table, 265,631 rows, teachers 39 min, lift 7 min). The LangSplat step ran out of memory (SAM ViT-H peaks ~5.1 GB, and the teammate's job holds 2.7 GB of the 8 GB). Steps 2–5 now wait in tmux `midgate_ls` (`run_mid_gate_ls.sh`, log `logs/mid_gate_ls.log`) until that process (pid 149909) has exited and ≥ 6 GB is free. It checks every 5 min, gives up after 36 h, and never touches other processes.
 
 **mid_gate uses RAW poses.** Its cameras gate failed: on this 2024 upstream checkpoint the SO3xR3-refined poses render
 worse than transforms.json's (60 views: 22.64 vs 23.36 dB; 30 views: 22.77 vs 23.40 dB; corrections 1.6 cm / 0.4°
