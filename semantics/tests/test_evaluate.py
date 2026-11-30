@@ -129,3 +129,25 @@ def test_run_variants_on_another_set_leaves_phase5_files_alone(tmp_path, monkeyp
     assert json.loads(phase5.read_text())["metrics"]["hits"] == 22                 # the Phase 5 result survives
     assert E.report_rows(tmp_path, ["backroom"], ["L-C"])[0]["hits"] == 22
     assert E.report_rows(tmp_path, ["backroom"], ["L-C"], "phase1_gate")[0]["hits"] == out["metrics"]["hits"]
+
+
+def test_accept_curve_counts_hits_wrong_goals_and_absent_firing():
+    R = lambda neg, peak, hit=False, n=1: {"negative": neg, "peak": peak, "hit": hit, "n_candidates": n}  # noqa: E731
+    recs = [R(False, 0.80, True), R(False, 0.70, True), R(False, 0.65, False), R(False, 0.60, True),
+            R(False, 0.90, False, n=0),                                   # no candidate: never accepted
+            R(True, 0.68), R(True, 0.58), R(True, 0.95, n=0)]
+    pts, s = E.accept_curve(recs)
+    assert [p["t"] for p in pts] == [None, 0.8, 0.7, 0.68, 0.65, 0.6, 0.58]
+    assert pts[-1] == {"t": 0.58, "hits": 3, "wrong": 1, "fire": 2}
+    assert s["hits_at_0_absent"] == 2 and s["hits_at_10pct_absent"] == 2      # floor(0.3) = 0 firing allowed
+    # hit rate vs absent rate: (0, 0.4) → (1/3, 0.4) → (1/3, 0.6) → (2/3, 0.6) → (1, 0.6)
+    assert abs(s["hit_auc"] - (0.4 / 3 + 0.6 * 2 / 3)) < 1e-3
+    perfect = [R(False, 0.9, True), R(True, 0.6)]
+    assert E.accept_curve(perfect)[1]["hit_auc"] == 1.0
+
+
+def test_aggregate_reports_the_curve_summary():
+    m = E.aggregate([dict(r, error=0.1, ambiguous=False, gap_ok=True, ms=1) if not r["negative"] else dict(r, ms=1)
+                     for r in [{"negative": False, "peak": 0.7, "hit": True, "n_candidates": 1},
+                               {"negative": True, "peak": 0.6, "n_candidates": 1}]])
+    assert m["hits_at_0_absent"] == 1 and m["hit_auc"] == 1.0

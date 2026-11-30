@@ -102,6 +102,45 @@ def auroc(pos, neg):
     return float(gt / (len(pos) * len(neg)))
 
 
+def accept_curve(records, score="peak"):
+    """Operating curve of the "is it there?" decision, threshold-free.
+
+    Every query has a top candidate (or none) fixed by the evaluation floor; a second, stricter acceptance
+    threshold t on `score` (the peak relevancy today; any per-query confidence later) decides whether that
+    candidate is reported at all. Sweeping t gives, per operating point:
+        hits     present queries accepted AND hit (correct goal)
+        wrong    present queries accepted but missed (a confident wrong goal: as bad as a false positive)
+        fire     absent queries accepted (false positives)
+    A query without a candidate is never accepted. t only rises above the floor, so the curve is exact for the
+    candidates the evaluation produced (a stricter floor would also raise τ and could reshape clusters; the
+    floor sweep in scripts/floor_sweep.py measures that).
+    Returns (points, summary): points sorted from strict to permissive, summary = hits at 0 absent firing,
+    hits at ≤ 10 % absent firing, and hit_auc = area under hit-rate vs absent-firing-rate (its maximum is the
+    hit rate; equal to hit_rate × AUROC-of-hits-vs-absents)."""
+    pos = [r for r in records if not r["negative"]]
+    neg = [r for r in records if r["negative"]]
+    acc = lambda r: r["n_candidates"] > 0                                      # noqa: E731
+    s = lambda r: float(r.get(score) if r.get(score) is not None else -np.inf)  # noqa: E731
+    ts = sorted({s(r) for r in records if acc(r)}, reverse=True)
+    pts = [{"t": None, "hits": 0, "wrong": 0, "fire": 0}]
+    for t in ts:
+        pts.append({"t": round(t, 4),
+                    "hits": sum(acc(r) and r["hit"] and s(r) >= t for r in pos),
+                    "wrong": sum(acc(r) and not r["hit"] and s(r) >= t for r in pos),
+                    "fire": sum(acc(r) and s(r) >= t for r in neg)})
+    n_pos, n_neg = len(pos), len(neg)
+    summ = {"n_pos": n_pos, "n_neg": n_neg}
+    if n_pos:
+        best_at = lambda fmax: max(p["hits"] for p in pts if p["fire"] <= fmax)   # noqa: E731
+        summ["hits_at_0_absent"] = best_at(0)
+        summ["hits_at_10pct_absent"] = best_at(int(np.floor(0.10 * n_neg))) if n_neg else None
+        if n_neg:
+            x = [p["fire"] / n_neg for p in pts] + [1.0]
+            y = [p["hits"] / n_pos for p in pts] + [pts[-1]["hits"] / n_pos]
+            summ["hit_auc"] = round(float(np.sum(np.diff(x) * (np.array(y[1:]) + np.array(y[:-1])) / 2)), 3)
+    return pts, summ
+
+
 def aggregate(records):
     pos = [r for r in records if not r["negative"]]
     neg = [r for r in records if r["negative"]]
@@ -127,6 +166,8 @@ def aggregate(records):
     }
     if m["neg_auroc"] is not None:
         m["neg_auroc"] = round(m["neg_auroc"], 3)
+    _, c = accept_curve(records)
+    m.update({k: c.get(k) for k in ("hits_at_0_absent", "hits_at_10pct_absent", "hit_auc")})
     return m
 
 
