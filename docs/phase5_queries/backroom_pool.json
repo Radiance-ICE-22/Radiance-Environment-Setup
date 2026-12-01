@@ -12,7 +12,7 @@
         1.935,
         -0.465
       ],
-      "note": "white foam fixed-wing airframe on the floor by the red tool chest; spread 0.36 m (1.5 m wing); picks frame_00247, frame_00295, frame_00073; AMENDED 2026-12-01: second instance added, a white RC airplane lying on the bench by the orange RC helicopter (splat depth 24 + 75, spread 0.24 m; checked in 74, 149, 209, 210). It was missed when the pool was annotated and found while scoring the dev split (the per-query-scale pyramid's top candidate). Dev split only.",
+      "note": "white foam fixed-wing airframe on the floor by the red tool chest; spread 0.36 m (1.5 m wing); picks frame_00247, frame_00295, frame_00073; AMENDED 2026-12-01: second instance added, a white RC airplane lying on the bench by the orange RC helicopter (splat depth 24 + 75, spread 0.24 m; checked in 74, 149, 209, 210). It was missed when the pool was annotated and found while scoring the dev split (the per-query-scale pyramid's top candidate). Dev split only.; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-12-01T17:00:00",
       "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
       "split": "dev",
@@ -27,6 +27,39 @@
           -0.545,
           -1.074
         ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            0.234,
+            1.528,
+            -0.572
+          ],
+          "hi": [
+            2.11,
+            2.994,
+            -0.045
+          ]
+        },
+        {
+          "lo": [
+            2.365,
+            -1.409,
+            -1.328
+          ],
+          "hi": [
+            3.196,
+            0.478,
+            -0.906
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
       ]
     },
     {
@@ -39,7 +72,7 @@
         1.935,
         -0.465
       ],
-      "note": "synonym of model airplane; picks frame_00247, frame_00295, frame_00073; AMENDED 2026-12-01: second instance added, a white RC airplane lying on the bench by the orange RC helicopter (splat depth 24 + 75, spread 0.24 m; checked in 74, 149, 209, 210). It was missed when the pool was annotated and found while scoring the dev split (the per-query-scale pyramid's top candidate). Dev split only.",
+      "note": "synonym of model airplane; picks frame_00247, frame_00295, frame_00073; AMENDED 2026-12-01: second instance added, a white RC airplane lying on the bench by the orange RC helicopter (splat depth 24 + 75, spread 0.24 m; checked in 74, 149, 209, 210). It was missed when the pool was annotated and found while scoring the dev split (the per-query-scale pyramid's top candidate). Dev split only.; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-12-01T17:00:00",
       "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
       "split": "dev",
@@ -54,6 +87,39 @@
           -0.545,
           -1.074
         ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            0.234,
+            1.528,
+            -0.572
+          ],
+          "hi": [
+            2.11,
+            2.994,
+            -0.045
+          ]
+        },
+        {
+          "lo": [
+            2.365,
+            -1.409,
+            -1.328
+          ],
+          "hi": [
+            3.196,
+            0.478,
+            -0.906
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
       ]
     },
     {
@@ -175,6 +241,9 @@
     "split": "by object group, seed 20261130, ~0.33 dev, present and absent groups separately (scripts/pool_freeze.py)",
     "amended": [
       "2026-12-01: 'model airplane' / 'airplane' (dev): second instance on the bench added; see the query notes"
+    ],
+    "amended_log": [
+      "2026-12-01: amendments_2026-12-01_boxes.json"
     ]
   }
 }

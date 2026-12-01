@@ -69,19 +69,21 @@ def eval_dir(run, set_name=DEFAULT_SET):
 NEAR = 1.5          # m: a miss whose top centroid is this close to an instance is "bad position"
 
 
-def score_instances(result, instances):
-    """Best score_against over the annotated instances, plus the nearest-instance error."""
+def score_instances(result, instances, boxes=None):
+    """Best score_against over the annotated instances, under both rules (old: hit/error/rank_of_hit; box rule:
+    hit_box/error_box/rank_of_hit_box, see query.score_against), plus the nearest-instance error."""
+    boxes = list(boxes or []) + [None] * (len(instances) - len(boxes or []))
     if not result["candidates"]:
-        return {"hit": False, "error": None, "rank_of_hit": None, "instance": None}
-    best = None
-    for i, p in enumerate(instances):
-        sc = score_against(result, p)
-        key = (sc["hit"], -(sc["error"] if sc["error"] is not None else 1e9))
-        if best is None or key > best[0]:
-            best = (key, dict(sc, instance=i))
-    sc = best[1]
-    ranks = [r for r in (score_against(result, p)["rank_of_hit"] for p in instances) if r is not None]
-    sc["rank_of_hit"] = min(ranks) if ranks else None
+        return {"hit": False, "error": None, "rank_of_hit": None, "instance": None,
+                "hit_box": False, "error_box": None, "rank_of_hit_box": None}
+    scs = [dict(score_against(result, p, gt_box=b), instance=i) for i, (p, b) in enumerate(zip(instances, boxes))]
+    big = 1e9
+    sc = dict(max(scs, key=lambda c: (c["hit"], -(c["error"] if c["error"] is not None else big))))
+    sb = max(scs, key=lambda c: (c["hit_box"], -(c["error_box"] if c["error_box"] is not None else big)))
+    sc.update(hit_box=sb["hit_box"], error_box=sb["error_box"], instance_box=sb["instance"])
+    r = [c["rank_of_hit"] for c in scs if c["rank_of_hit"] is not None]
+    rb = [c["rank_of_hit_box"] for c in scs if c["rank_of_hit_box"] is not None]
+    sc["rank_of_hit"], sc["rank_of_hit_box"] = (min(r) if r else None), (min(rb) if rb else None)
     return sc
 
 
@@ -102,7 +104,7 @@ def auroc(pos, neg):
     return float(gt / (len(pos) * len(neg)))
 
 
-def accept_curve(records, score="peak"):
+def accept_curve(records, score="peak", hit_key="hit"):
     """Operating curve of the "is it there?" decision, threshold-free.
 
     Every query has a top candidate (or none) fixed by the evaluation floor; a second, stricter acceptance
@@ -125,8 +127,8 @@ def accept_curve(records, score="peak"):
     pts = [{"t": None, "hits": 0, "wrong": 0, "fire": 0}]
     for t in ts:
         pts.append({"t": round(t, 4),
-                    "hits": sum(acc(r) and r["hit"] and s(r) >= t for r in pos),
-                    "wrong": sum(acc(r) and not r["hit"] and s(r) >= t for r in pos),
+                    "hits": sum(acc(r) and bool(r.get(hit_key)) and s(r) >= t for r in pos),
+                    "wrong": sum(acc(r) and not r.get(hit_key) and s(r) >= t for r in pos),
                     "fire": sum(acc(r) and s(r) >= t for r in neg)})
     n_pos, n_neg = len(pos), len(neg)
     summ = {"n_pos": n_pos, "n_neg": n_neg}
@@ -168,6 +170,11 @@ def aggregate(records):
         m["neg_auroc"] = round(m["neg_auroc"], 3)
     _, c = accept_curve(records)
     m.update({k: c.get(k) for k in ("hits_at_0_absent", "hits_at_10pct_absent", "hit_auc")})
+    hb = [r for r in pos if r.get("hit_box")]                       # box rule (1 Dec 2026), reported alongside
+    m["hits_box"] = len(hb)
+    m["hit_rate_box"] = round(len(hb) / len(pos), 3) if pos else None
+    _, cb = accept_curve(records, hit_key="hit_box")
+    m.update({k + "_box": cb.get(k) for k in ("hits_at_0_absent", "hit_auc")})
     return m
 
 
@@ -210,8 +217,8 @@ def evaluate(table, scene, queries, encoder, settings=None, log=print):
                "gap_ok": top and top["gap_ok"], "ms": ms}
         rec.update({k: q[k] for k in ("split", "kind", "group") if k in q})         # enlarged pool (pool_freeze.py)
         if not rec["negative"]:
-            from .annotations import instances
-            rec.update(score_instances(res, instances(q)))
+            from .annotations import instance_boxes, instances
+            rec.update(score_instances(res, instances(q), instance_boxes(q)))
             rec["failure"] = failure_kind(rec)
         recs.append(rec)
         tag = ("NEG " + ("fp" if rec["n_candidates"] else "ok")) if rec["negative"] else \

@@ -368,18 +368,31 @@ def run_query(table, scene, text, encoder, s=None, return_relevancy=False):
     return (out, rel) if return_relevancy else out
 
 
-def score_against(result, position_course, hit_radius=0.75, box_pad=0.3):
+def box_distance(p, lo, hi):
+    """Euclidean distance from point p to the axis-aligned box [lo, hi] (0 inside)."""
+    p, lo, hi = (np.asarray(v, float) for v in (p, lo, hi))
+    return float(np.linalg.norm(np.maximum(0.0, np.maximum(lo - p, p - hi))))
+
+
+def score_against(result, position_course, hit_radius=0.75, box_pad=0.3, gt_box=None):
     """Gate metric for one annotated query: is the TOP candidate the annotated object?
-    Hit = annotation inside the top box grown by box_pad, or within hit_radius of its centroid."""
+    Old rule (kept, reported as "hit"): annotation inside the top box grown by box_pad, or within hit_radius of its centroid.
+    Box rule ("hit_box", 1 Dec 2026), when the instance has an annotated extent gt_box {"lo", "hi"} (course frame):
+    the old rule OR the top centroid within hit_radius of that box (inside = 0). Without gt_box, hit_box = hit."""
     if not result["candidates"]:
-        return {"hit": False, "error": None, "inside_box": False, "rank_of_hit": None}
+        return {"hit": False, "error": None, "inside_box": False, "rank_of_hit": None,
+                "hit_box": False, "error_box": None, "rank_of_hit_box": None}
     p = np.asarray(position_course, float)
 
     def check(c):
         e = float(np.linalg.norm(np.asarray(c["centroid"]) - p))
         lo, hi = np.asarray(c["box"]["lo"]) - box_pad, np.asarray(c["box"]["hi"]) + box_pad
         inside = bool(np.all(p >= lo) and np.all(p <= hi))
-        return e, inside, inside or e <= hit_radius
-    e, inside, hit = check(result["candidates"][0])
+        hit = inside or e <= hit_radius
+        eb = box_distance(c["centroid"], gt_box["lo"], gt_box["hi"]) if gt_box else e
+        return e, inside, hit, eb, hit or (gt_box is not None and eb <= hit_radius)
+    e, inside, hit, eb, hitb = check(result["candidates"][0])
     rank = next((c["rank"] for c in result["candidates"] if check(c)[2]), None)
-    return {"hit": hit, "error": round(e, 3), "inside_box": inside, "rank_of_hit": rank}
+    rankb = next((c["rank"] for c in result["candidates"] if check(c)[4]), None)
+    return {"hit": hit, "error": round(e, 3), "inside_box": inside, "rank_of_hit": rank,
+            "hit_box": hitb, "error_box": round(eb, 3), "rank_of_hit_box": rankb}

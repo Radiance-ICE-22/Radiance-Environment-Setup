@@ -75,15 +75,19 @@ def main(argv=None):
                       flush=True)
                 Path(a.out).write_text(json.dumps(out) + "\n")
     print("\nPOOLED (all dev queries, all scenes)")
-    print(f"{'table|negatives':<20} {'subset':<6} {'pos':>4} {'abs':>4} {'hits':>5} {'fire':>5} {'@0abs':>6} {'hitAUC':>7}")
+    print(f"{'table|negatives':<20} {'subset':<6} {'pos':>4} {'abs':>4} {'hits':>5} {'fire':>5} {'@0abs':>6} {'hitAUC':>7}   (old rule)")
     summary = {}
     for key, recs in out["records"].items():
         for subset in ("all", "old", "pool"):
             rs = recs if subset == "all" else [r for r in recs if r["subset"] == subset]
             pts, s = accept_curve(rs)
-            summary[f"{key}|{subset}"] = {"hits": pts[-1]["hits"], "fire": pts[-1]["fire"], **s}
+            ptb, sb = accept_curve(rs, hit_key="hit_box")
+            summary[f"{key}|{subset}"] = {"hits": pts[-1]["hits"], "fire": pts[-1]["fire"], **s,
+                                          "hits_box": ptb[-1]["hits"], "hits_at_0_absent_box": sb.get("hits_at_0_absent"),
+                                          "hit_auc_box": sb.get("hit_auc")}
             print(f"{key:<20} {subset:<6} {s['n_pos']:>4} {s['n_neg']:>4} {pts[-1]['hits']:>5} {pts[-1]['fire']:>5} "
-                  f"{s.get('hits_at_0_absent', ''):>6} {str(s.get('hit_auc', '')):>7}")
+                  f"{s.get('hits_at_0_absent', ''):>6} {str(s.get('hit_auc', '')):>7}   box rule: hits {ptb[-1]['hits']}, "
+                  f"@0abs {sb.get('hits_at_0_absent')}, hitAUC {sb.get('hit_auc')}")
     out["summary"] = summary
     Path(a.out).write_text(json.dumps(out) + "\n")
     print("ALL_DONE")

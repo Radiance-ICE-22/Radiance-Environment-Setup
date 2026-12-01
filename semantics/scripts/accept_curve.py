@@ -35,6 +35,7 @@ def main(argv=None):
     ap.add_argument("--set", default=DEFAULT_SET)
     ap.add_argument("--variants", nargs="+", required=True)
     ap.add_argument("--score", default="peak", help="record field used as the acceptance score")
+    ap.add_argument("--hit-key", default="hit", choices=["hit", "hit_box"], help="old rule (hit) or box rule (hit_box)")
     ap.add_argument("--split", choices=["dev", "test"], help="only this split of the enlarged pool (records carry 'split')")
     ap.add_argument("--curve", action="store_true", help="print every operating point")
     ap.add_argument("--json", help="write the curves here")
@@ -49,7 +50,7 @@ def main(argv=None):
         if not recs:
             print(f"{v:<22} (no eval files)")
             continue
-        pts, s = accept_curve(recs, a.score)
+        pts, s = accept_curve(recs, a.score, a.hit_key)
         full = pts[-1]
         print(f"{v:<22} {','.join(have):<22} {s['n_pos']:>4} {s['n_neg']:>4} {full['hits']:>5} {full['fire']:>5} "
               f"{s.get('hits_at_0_absent', ''):>6} {str(s.get('hits_at_10pct_absent', '')):>5} {str(s.get('hit_auc', '')):>7}")

@@ -160,3 +160,23 @@ def test_pool_splits_keep_synonyms_together_and_cover_both_kinds():
     sp = PF.assign_splits(qs, "scene")
     assert sp == PF.assign_splits(qs, "scene")                                  # deterministic
     assert sum(sp[g] == "dev" for g in "abcdefghi") == 3 and sum(sp[g] == "dev" for g in "xyz") == 1
+
+
+def test_box_rule_is_a_superset_of_the_old_rule():
+    box = {"lo": [-0.2, -1.0, -1.0], "hi": [0.2, 1.0, 0.0]}           # a 2 m long object annotated at its middle
+    far_end = {"candidates": [cand([0.0, 0.95, -0.5])]}                 # centroid on its far end: 0.95 m from the point
+    sc = E.score_instances(far_end, [[0, 0, -0.5]], [box])
+    assert not sc["hit"] and sc["hit_box"] and sc["error_box"] == 0.0 and sc["rank_of_hit_box"] == 1
+    just_off = {"candidates": [cand([0.0, 1.7, -0.5])]}                 # 0.7 m beyond the box end
+    sc = E.score_instances(just_off, [[0, 0, -0.5]], [box])
+    assert not sc["hit"] and sc["hit_box"] and abs(sc["error_box"] - 0.7) < 1e-9
+    assert not E.score_instances({"candidates": [cand([0.0, 1.9, -0.5])]}, [[0, 0, -0.5]], [box])["hit_box"]
+    near = {"candidates": [cand([0.1, 0, -0.5])]}                       # old hit stays a box hit; no box = old rule
+    assert E.score_instances(near, [[0, 0, -0.5]], [box])["hit_box"]
+    assert E.score_instances(far_end, [[0, 0, -0.5]])["hit_box"] is False
+
+
+def test_accept_curve_can_count_box_hits():
+    R = [{"negative": False, "peak": 0.7, "hit": False, "hit_box": True, "n_candidates": 1},
+         {"negative": True, "peak": 0.6, "n_candidates": 1}]
+    assert E.accept_curve(R)[0][-1]["hits"] == 0 and E.accept_curve(R, hit_key="hit_box")[0][-1]["hits"] == 1

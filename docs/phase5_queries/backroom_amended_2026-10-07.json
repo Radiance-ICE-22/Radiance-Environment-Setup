@@ -65,9 +65,30 @@
         -5.859,
         -0.374
       ],
-      "note": "single instance; 4 views (f41, f141, f201, f261) within 0.3 m",
+      "note": "single instance; 4 views (f41, f141, f201, f261) within 0.3 m; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-10-06T15:01:42",
-      "author": "claude (photo picks, locate)"
+      "author": "claude (photo picks, locate)",
+      "boxes": [
+        {
+          "lo": [
+            0.321,
+            -6.189,
+            -0.806
+          ],
+          "hi": [
+            0.594,
+            -5.556,
+            -0.075
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "blue trash can",
@@ -77,9 +98,30 @@
         -5.859,
         -0.374
       ],
-      "note": "synonym of recycling bin",
+      "note": "synonym of recycling bin; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-10-06T15:01:42",
-      "author": "claude (photo picks, locate)"
+      "author": "claude (photo picks, locate)",
+      "boxes": [
+        {
+          "lo": [
+            0.321,
+            -6.189,
+            -0.806
+          ],
+          "hi": [
+            0.594,
+            -5.556,
+            -0.075
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "office chair",
@@ -106,9 +148,43 @@
         -5.223,
         -0.708
       ],
-      "note": "3 instances: by the bin (3 views), mid-room (f121), at the play-mat desk (f61+f241)",
+      "note": "3 instances: by the bin (3 views), mid-room (f121), at the play-mat desk (f61+f241); AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-10-06T15:01:42",
-      "author": "claude (photo picks, locate)"
+      "author": "claude (photo picks, locate)",
+      "boxes": [
+        {
+          "lo": [
+            0.174,
+            -5.605,
+            -1.102
+          ],
+          "hi": [
+            0.758,
+            -4.739,
+            0.041
+          ]
+        },
+        null,
+        {
+          "lo": [
+            -0.728,
+            -2.203,
+            -1.007
+          ],
+          "hi": [
+            -0.187,
+            -1.277,
+            -0.004
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "swivel chair",
@@ -135,9 +211,43 @@
         -5.223,
         -0.708
       ],
-      "note": "synonym of office chair",
+      "note": "synonym of office chair; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-10-06T15:01:42",
-      "author": "claude (photo picks, locate)"
+      "author": "claude (photo picks, locate)",
+      "boxes": [
+        {
+          "lo": [
+            0.174,
+            -5.605,
+            -1.102
+          ],
+          "hi": [
+            0.758,
+            -4.739,
+            0.041
+          ]
+        },
+        null,
+        {
+          "lo": [
+            -0.728,
+            -2.203,
+            -1.007
+          ],
+          "hi": [
+            -0.187,
+            -1.277,
+            -0.004
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "grandfather clock",
@@ -147,9 +257,30 @@
         -7.38,
         -1.328
       ],
-      "note": "f201 + f171, spread 0.09 m",
+      "note": "f201 + f171, spread 0.09 m; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-10-06T15:01:42",
-      "author": "claude (photo picks, locate)"
+      "author": "claude (photo picks, locate)",
+      "boxes": [
+        {
+          "lo": [
+            -2.105,
+            -7.59,
+            -1.579
+          ],
+          "hi": [
+            -1.818,
+            -6.99,
+            -0.11
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "clock",
@@ -159,9 +290,30 @@
         -7.38,
         -1.328
       ],
-      "note": "synonym (short form) of grandfather clock",
+      "note": "synonym (short form) of grandfather clock; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-10-06T15:01:42",
-      "author": "claude (photo picks, locate)"
+      "author": "claude (photo picks, locate)",
+      "boxes": [
+        {
+          "lo": [
+            -2.105,
+            -7.59,
+            -1.579
+          ],
+          "hi": [
+            -1.818,
+            -6.99,
+            -0.11
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "children's road play mat",
@@ -171,9 +323,30 @@
         -2.732,
         -0.322
       ],
-      "note": "foam puzzle mat printed with roads; f61, f121, f241",
+      "note": "foam puzzle mat printed with roads; f61, f121, f241; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-10-06T15:01:42",
-      "author": "claude (photo picks, locate)"
+      "author": "claude (photo picks, locate)",
+      "boxes": [
+        {
+          "lo": [
+            -2.332,
+            -3.114,
+            -0.87
+          ],
+          "hi": [
+            -2.014,
+            -2.35,
+            -0.056
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "camera tripod",
@@ -183,9 +356,30 @@
         2.518,
         -0.567
       ],
-      "note": "in front of the red tool chest; f71 + f241; thin",
+      "note": "in front of the red tool chest; f71 + f241; thin; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views; manual box (the depth band took in the tool chest behind)",
       "updated": "2026-10-06T15:01:42",
-      "author": "claude (photo picks, locate)"
+      "author": "claude (photo picks, locate)",
+      "boxes": [
+        {
+          "lo": [
+            -0.71,
+            2.218,
+            -1.4
+          ],
+          "hi": [
+            -0.11,
+            2.818,
+            0.0
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views; manual box (the depth band took in the tool chest behind)"
+        }
+      ]
     },
     {
       "text": "purple foam mat",
@@ -213,13 +407,20 @@
       "text": "white bucket",
       "set": "phase5",
       "position": [
-        0.282,
-        -3.19,
-        -0.202
+        -0.136,
+        -1.388,
+        -0.371
       ],
-      "note": "small; f121",
+      "note": "small; f121; AMENDED 2026-12-01 (set_position): position corrected by 1.84 m: the October point (from SfM sparse points) sat on a table leg / paper bag; the white bucket under the table (the one in frame 121, the original reference) is at this point by splat depth in 77, 159, 216, 78, 121 (spread 0.09 m). There is only one white bucket (checked 19, 79, 193, 121, 299)",
       "updated": "2026-10-06T15:01:42",
-      "author": "claude (photo picks, locate)"
+      "author": "claude (photo picks, locate)",
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_position",
+          "note": "position corrected by 1.84 m: the October point (from SfM sparse points) sat on a table leg / paper bag; the white bucket under the table (the one in frame 121, the original reference) is at this point by splat depth in 77, 159, 216, 78, 121 (spread 0.09 m). There is only one white bucket (checked 19, 79, 193, 121, 299)"
+        }
+      ]
     },
     {
       "text": "glass door cabinet",
@@ -312,9 +513,30 @@
         -5.856,
         -0.435
       ],
-      "note": "printed NOR-CAL moving box under the bench, f41",
+      "note": "printed NOR-CAL moving box under the bench, f41; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-10-06T15:01:42",
-      "author": "claude (photo picks, locate)"
+      "author": "claude (photo picks, locate)",
+      "boxes": [
+        {
+          "lo": [
+            -0.626,
+            -6.322,
+            -0.841
+          ],
+          "hi": [
+            0.072,
+            -5.684,
+            -0.061
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "bicycle",
@@ -341,6 +563,10 @@
   "phase5": {
     "status": "frozen 2026-10-06; amended 2026-10-07 (2 ground-truth errors, see 'amended' fields)",
     "drafted": "2026-10-06",
-    "method": "positions from SfM sparse points under picked pixels of training photos (annotations.py locate); validated on the dev set: 0.09-0.42 m from Suhan's placements"
+    "method": "positions from SfM sparse points under picked pixels of training photos (annotations.py locate); validated on the dev set: 0.09-0.42 m from Suhan's placements",
+    "amended_log": [
+      "2026-12-01: amendments_2026-12-01.json",
+      "2026-12-01: amendments_2026-12-01_boxes.json"
+    ]
   }
 }

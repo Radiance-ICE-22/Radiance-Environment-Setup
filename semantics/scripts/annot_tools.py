@@ -10,6 +10,8 @@ pixel coordinates off them, place points with the splat's depth and check every 
            --auto N picks the N photos that see the point best (in front, inside the image, near the centre)
   check    verification sheet: crops around each placed point in the K photos that see it best, other than
            the photos it was picked in (CPU)
+  boxsheet crops around each object in several photos with full-resolution grids, for reading 2D boxes (CPU)
+  box      3D extents (course-frame boxes) from 2D boxes drawn in 2+ photos, via splat depth (GPU)
   batch    splat-depth placement of many objects in one model load (GPU, like `annotations locate --depth`):
            picks JSON {"object": [[frame, u, v], ...], ...} → per-pick and mean course positions + spread
 
@@ -209,21 +211,54 @@ def cmd_reproj(fr, a, out):
         print(f"{pth}  ({n} point(s) in view)")
 
 
+def box_corners(lo, hi):
+    """The 8 corners of an axis-aligned box and its 12 edges (index pairs)."""
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+    C = np.array([[(hi if i & 1 else lo)[0], (hi if i & 2 else lo)[1], (hi if i & 4 else lo)[2]] for i in range(8)])
+    E = [(a, b) for a in range(8) for b in range(a + 1, 8) if bin(a ^ b).count("1") == 1]
+    return C, E
+
+
+def draw_box(d, fr, s, lo, hi, off=(0, 0), fill=(0, 255, 0)):
+    """Wireframe of a course-frame box projected into photo s, drawn on d (shifted by -off for a crop)."""
+    C, E = box_corners(lo, hi)
+    u, v, z = fr.project(s, course_to_splat(C))
+    for a_, b_ in E:
+        if z[a_] > 0.1 and z[b_] > 0.1:
+            d.line([(u[a_] - off[0], v[a_] - off[1]), (u[b_] - off[0], v[b_] - off[1])], fill=fill, width=2)
+
+
+def object_points(src, only=None):
+    """[(name, course xyz, used frames, box or None)] from a query file, a batch/box json, or {name: [x, y, z]}."""
+    if "queries" in src:
+        from radiance_semantics.annotations import instance_boxes, instances
+        out = []
+        for q in src["queries"]:
+            if q.get("negative"):
+                continue
+            ins, bx = instances(q), instance_boxes(q)
+            for i, p in enumerate(ins):
+                out.append((q["text"] + (f"#{i}" if len(ins) > 1 else ""), p, set(), bx[i]))
+    else:
+        out = []
+        for k, v in src.items():
+            if isinstance(v, list):
+                out.append((k, v, set(), None))
+            else:
+                c = v.get("course") or v.get("center")
+                used = {p["frame"] for p in v.get("picks", [])}
+                b = {"lo": v["lo"], "hi": v["hi"]} if "lo" in v else None
+                out.append((k, c, used, b))
+    return [p for p in out if not only or p[0].split("#")[0] in only or p[0] in only]
+
+
 def cmd_check(fr, a, out):
     """Verification sheet: for every placed point (a `batch --json` file, or a query file), crops around its
     projection in the K photos that see it best, skipping the photos it was picked in; one row per point."""
-    src = json.loads(Path(a.placed).read_text())
-    if "queries" in src:                                           # a query file
-        from radiance_semantics.annotations import instances
-        pts = [(q["text"] + (f"#{i}" if len(instances(q)) > 1 else ""), p, set())
-               for q in src["queries"] if not q.get("negative") for i, p in enumerate(instances(q))]
-    else:
-        pts = [(k, v["course"], {p["frame"] for p in v.get("picks", [])}) for k, v in src.items()]
-    if a.only:
-        pts = [p for p in pts if p[0].split("#")[0] in a.only]
+    pts = object_points(json.loads(Path(a.placed).read_text()), a.only)
     cw, ch = a.crop_size
     rows = []
-    for name, p, used in pts:
+    for name, p, used, gbox in pts:
         P = course_to_splat(p)
         views = [s for s in visible_rank(fr, P) if s not in used]
         if a.spread:                                              # spread the K views over the trajectory
@@ -242,6 +277,8 @@ def cmd_check(fr, a, out):
             d.ellipse([x - r, y - r, x + r, y + r], outline=(255, 0, 255), width=2)
             d.line([(x - 6, y), (x + 6, y)], fill=(255, 0, 255), width=2)
             d.line([(x, y - 6), (x, y + 6)], fill=(255, 0, 255), width=2)
+            if gbox:
+                draw_box(d, fr, s, gbox["lo"], gbox["hi"], off=box[:2])
             label(d, (3, ch - 20), f"{s} {z[0]:.1f}m", size=14, fill=(255, 128, 0))
             cells.append(c)
         rows.append((name, cells))
@@ -257,6 +294,185 @@ def cmd_check(fr, a, out):
     pth = out / f"check_{a.scene}_{Path(a.placed).stem}{'_' + a.tag if a.tag else ''}.jpg"
     sheet.save(pth, quality=88)
     print(pth)
+
+
+def cmd_boxsheet(fr, a, out):
+    """Sheets for drawing 2D boxes: for every object, crops around it in --views photos (best, then spread over the
+    trajectory), each with a grid in FULL-RESOLUTION pixel coordinates, so x0 y0 x1 y1 can be read off directly."""
+    pts = object_points(json.loads(Path(a.placed).read_text()), a.only)
+    vis = visibility(fr, a, pts) if a.visible else None
+    per = a.per_sheet
+    pw = a.max_width // a.views
+    paths = []
+    chosen = {}
+    for k in range(0, len(pts), per):
+        panels = []
+        for name, p, used, _ in pts[k:k + per]:
+            P = course_to_splat(p)
+            views = visible_rank(fr, P)
+            if vis is not None:                                    # unoccluded views, then angularly diverse
+                views = [v for v in views if vis.get((name, v))]
+                picked = []
+                for v in views:
+                    d = fr.camera(v)[0][:3, 3] - P
+                    d = d / np.linalg.norm(d)
+                    if all(np.dot(d, e) < np.cos(np.radians(40)) for e in picked_dirs(picked, P)):
+                        picked.append(v)
+                    if len(picked) == a.views:
+                        break
+                views = picked + [v for v in views if v not in picked]
+            elif len(views) > a.views:
+                pool = views[:max(a.views, len(views) // 2)]
+                views = [pool[int(i)] for i in np.linspace(0, len(pool) - 1, a.views)]
+            row = []
+            for s in views[:a.views]:
+                c2w, fx, fy, cx, cy, W, H = fr.camera(s)
+                u, v, z = fr.project(s, P[None])
+                hw = int(np.clip(a.extent * fx / max(z[0], 0.3), 120, W / 2))
+                hh = int(hw * 0.75)
+                x0, y0 = int(np.clip(u[0] - hw, 0, W - 2 * hw)), int(np.clip(v[0] - hh, 0, H - 2 * hh))
+                crop = (x0, y0, min(W, x0 + 2 * hw), min(H, y0 + 2 * hh))
+                im = grid_image(fr, s, crop, max_width=pw, step=50 if hw < 400 else 100)
+                d = ImageDraw.Draw(im)
+                sc = im.width / (crop[2] - crop[0])
+                X, Y = (u[0] - crop[0]) * sc, (v[0] - crop[1]) * sc
+                d.ellipse([X - 5, Y - 5, X + 5, Y + 5], outline=(255, 0, 255), width=2)
+                row.append(im.resize((pw, int(pw * 0.75))))
+            panels.append((name, row))
+            chosen[name] = list(views[:a.views])
+        ph = int(pw * 0.75)
+        sheet = Image.new("RGB", (pw * a.views, ph * len(panels)), (30, 30, 30))
+        d = ImageDraw.Draw(sheet)
+        for i, (name, row) in enumerate(panels):
+            for j, im in enumerate(row):
+                sheet.paste(im, (j * pw, i * ph))
+            label(d, (4, i * ph + ph - 28), name[:40], size=18, fill=(0, 255, 0))
+        pth = out / f"boxsheet_{a.scene}_{a.tag or Path(a.placed).stem}_{k // per:02d}.jpg"
+        sheet.save(pth, quality=88)
+        paths.append(pth)
+    (out / f"boxsheet_{a.scene}_{a.tag or Path(a.placed).stem}_views.json").write_text(json.dumps(chosen, indent=1) + "\n")
+    print("\n".join(map(str, paths)))
+    for k_, v_ in chosen.items():
+        print(f"  {k_}: {' '.join(v_)}")
+
+
+def picked_dirs(stems, P, fr=None):
+    out = []
+    for v in stems:
+        d = FR_CACHE[0].camera(v)[0][:3, 3] - P
+        out.append(d / np.linalg.norm(d))
+    return out
+
+
+FR_CACHE = [None]
+
+
+def visibility(fr, a, pts, tol=0.25, max_views=40):
+    """{(name, stem): True} where the object's point is not occluded in that training view: the splat's rendered
+    depth at its projection is at least (point depth − tol·depth). GPU (one model load)."""
+    from radiance_semantics.paths import find_scene_run, resolve_project_root
+    FR_CACHE[0] = fr
+    run = find_scene_run(resolve_project_root(a.project_root), a.scene)
+    want = {}
+    for name, p, _, _ in pts:
+        for v in visible_rank(fr, course_to_splat(p))[:max_views]:
+            want.setdefault(v, []).append((name, course_to_splat(p)))
+    D = render_depths(run, list(want))
+    out = {}
+    for v, items in want.items():
+        if v not in D:
+            continue
+        depth, alpha, vw, su, sv = D[v]
+        c2w = vw.c2w.cpu().numpy()
+        for name, P in items:
+            pc = (P - c2w[:3, 3]) @ c2w[:3, :3]
+            z = -pc[2]
+            if z <= 0.3:
+                continue
+            x, y = int((vw.cx + vw.fx * pc[0] / z) * su), int((vw.cy - vw.fy * pc[1] / z) * sv)
+            if 0 <= x < depth.shape[1] and 0 <= y < depth.shape[0]:
+                patch = depth[max(0, y - 2):y + 3, max(0, x - 2):x + 3]
+                out[(name, v)] = bool(np.median(patch) >= z * (1 - tol))
+    return out
+
+
+def render_depths(run, stems, width=960):
+    """{stem: (depth [H, W] m, alpha [H, W], view, scale_u, scale_v)} from the frozen splat, for training views
+    (poses as lift.views_from_pipeline: refined, or raw with RADIANCE_POSES=raw). GPU."""
+    import torch
+    from radiance_semantics.cameras import in_workspace, load_pipeline, train_views
+    from radiance_semantics.lift import gaussians_from_model, render_size, view_K, views_from_pipeline
+    from radiance_semantics.render import render_features, viewmat_from_c2w
+    with in_workspace(run):
+        _, pipeline, _, _ = load_pipeline(run)
+        cams, files, _ = train_views(pipeline)
+        views = {v.stem: v for v in views_from_pipeline(pipeline.model, cams, files)}
+        g = gaussians_from_model(pipeline.model)
+        del pipeline
+    dev = g.means.device
+    out = {}
+    for stem in dict.fromkeys(stems):
+        if stem not in views:
+            print(f"  {stem} is not a training view — skipped")
+            continue
+        vw = views[stem]
+        W, H = render_size(vw, width)
+        vm, K = viewmat_from_c2w(vw.c2w.to(dev).float()), view_K(vw, W, H).to(dev)
+        z = (g.means @ vm[:3, :3].T + vm[:3, 3])[:, 2:3]
+        with torch.no_grad():
+            img, alpha = render_features(g, z.contiguous(), vm, K, W, H)
+        out[stem] = ((img / alpha.clamp_min(1e-6))[..., 0].cpu().numpy(), alpha[..., 0].cpu().numpy(), vw,
+                     W / vw.width, H / vw.height)
+    return out
+
+
+def cmd_box(a):
+    """3D extents from 2D boxes: JSON {name: {"center": [course], "views": [[frame, x0, y0, x1, y1], ...],
+    "band": m (default 0.6), "radius": m (default 2.0)}}. Per view, splat-depth pixels inside the 2D box whose depth
+    is within band of the center's depth and whose 3D point lies within radius of the center are unprojected; the
+    box is the 2nd-98th percentile extent of all views' points (course frame)."""
+    from radiance_semantics.paths import find_scene_run, resolve_project_root
+    from radiance_semantics.query import to_course
+    spec = json.loads(Path(a.spec).read_text())
+    fr = Frames(a.scene)
+    run = find_scene_run(resolve_project_root(a.project_root), a.scene)
+    stems = [fr.stem(str(v[0])) for o in spec.values() for v in o["views"]]
+    D = render_depths(run, stems)
+    res = {}
+    for name, o in spec.items():
+        Pc = course_to_splat(o["center"])
+        band, radius = float(o.get("band", 0.6)), float(o.get("radius", 2.0))
+        pts, used = [], []
+        for f, x0, y0, x1, y1 in o["views"]:
+            s = fr.stem(str(f))
+            if s not in D:
+                continue
+            depth, alpha, vw, su, sv = D[s]
+            c2w = vw.c2w.cpu().numpy()
+            zc = float(-((Pc - c2w[:3, 3]) @ c2w[:3, :3])[2])           # center depth along the view axis
+            X0, X1 = int(max(0, x0 * su)), int(min(depth.shape[1], x1 * su))
+            Y0, Y1 = int(max(0, y0 * sv)), int(min(depth.shape[0], y1 * sv))
+            yy, xx = np.mgrid[Y0:Y1, X0:X1]
+            dz, al = depth[Y0:Y1, X0:X1], alpha[Y0:Y1, X0:X1]
+            m = (al >= 0.5) & (np.abs(dz - zc) <= band)
+            u, v, zz = (xx[m] + 0.5) / su, (yy[m] + 0.5) / sv, dz[m]
+            pc = np.stack([(u - vw.cx) / vw.fx * zz, -(v - vw.cy) / vw.fy * zz, -zz], 1)
+            P = pc @ c2w[:3, :3].T + c2w[:3, 3]
+            P = P[np.linalg.norm(P - Pc, axis=1) <= radius]
+            pts.append(P)
+            used.append(s)
+        if not pts or sum(len(p) for p in pts) < 20:
+            print(f"{name:<30} too few points — no box")
+            continue
+        C = np.array([to_course(p) for p in np.concatenate(pts)])
+        lo, hi = np.percentile(C, 2, axis=0), np.percentile(C, 98, axis=0)
+        res[name] = {"center": o["center"], "lo": np.round(lo, 3).tolist(), "hi": np.round(hi, 3).tolist(),
+                     "size": np.round(hi - lo, 2).tolist(), "n": int(len(C)), "views": used,
+                     "picks": [{"frame": s} for s in used]}
+        print(f"{name:<30} size {np.round(hi - lo, 2).tolist()} m  lo {res[name]['lo']} hi {res[name]['hi']}  "
+              f"({len(C)} px, {len(used)} views)")
+    if a.json:
+        Path(a.json).write_text(json.dumps(res, indent=1) + "\n")
 
 
 def cmd_batch(a):
@@ -291,7 +507,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--project-root")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("sheet", "grid", "tile", "reproj", "check", "batch"):
+    for name in ("sheet", "grid", "tile", "reproj", "check", "boxsheet", "box", "batch"):
         p = sub.add_parser(name)
         p.add_argument("--scene", required=True)
         p.add_argument("--out", default="/tmp/annot")
@@ -322,16 +538,29 @@ def main(argv=None):
     cp.add_argument("--crop-size", type=int, nargs=2, default=(360, 240))
     cp.add_argument("--spread", action="store_true", help="spread the views over the trajectory, not just the best")
     cp.add_argument("--tag", default="")
+    xp = sub.choices["boxsheet"]
+    xp.add_argument("placed", help="a query file, batch/box json or {name: [x, y, z]}")
+    xp.add_argument("--only", nargs="+")
+    xp.add_argument("--views", type=int, default=3)
+    xp.add_argument("--per-sheet", type=int, default=4)
+    xp.add_argument("--extent", type=float, default=1.3, help="half-width of the crop in metres at the object")
+    xp.add_argument("--tag", default="")
+    xp.add_argument("--visible", action="store_true", help="only unoccluded training views, >= 40 deg apart (GPU)")
+    bx = sub.choices["box"]
+    bx.add_argument("spec")
+    bx.add_argument("--json")
     bp = sub.choices["batch"]
     bp.add_argument("picks")
     bp.add_argument("--json")
     a = ap.parse_args(argv)
     if a.cmd == "batch":
         return cmd_batch(a) or 0
+    if a.cmd == "box":
+        return cmd_box(a) or 0
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     fr = Frames(a.scene)
-    {"sheet": cmd_sheet, "grid": cmd_grid, "tile": cmd_tile, "reproj": cmd_reproj, "check": cmd_check}[a.cmd](fr, a, out)
+    {"sheet": cmd_sheet, "grid": cmd_grid, "tile": cmd_tile, "reproj": cmd_reproj, "check": cmd_check, "boxsheet": cmd_boxsheet}[a.cmd](fr, a, out)
     return 0
 
 

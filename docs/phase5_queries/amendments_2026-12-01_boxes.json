@@ -1,0 +1,870 @@
+[
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "table with a white tablecloth"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     0.462,
+     -2.804,
+     -0.756
+    ],
+    "hi": [
+     1.844,
+     -2.263,
+     -0.096
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "water jug"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     2.377,
+     -3.14,
+     -1.315
+    ],
+    "hi": [
+     2.865,
+     -2.644,
+     -0.845
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "water bottle"
+  ],
+  "op": "set_boxes",
+  "value": [
+   null,
+   {
+    "lo": [
+     2.377,
+     -3.14,
+     -1.315
+    ],
+    "hi": [
+     2.865,
+     -2.644,
+     -0.845
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "log stump",
+   "tree trunk"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     2.497,
+     -2.962,
+     -0.814
+    ],
+    "hi": [
+     2.833,
+     -2.566,
+     -0.037
+    ]
+   },
+   {
+    "lo": [
+     4.172,
+     -2.654,
+     -1.006
+    ],
+    "hi": [
+     4.591,
+     -2.259,
+     -0.036
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "garden cart",
+   "wheelbarrow"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     7.246,
+     -0.974,
+     -1.047
+    ],
+    "hi": [
+     8.347,
+     0.063,
+     -0.074
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "orange board"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     7.757,
+     -2.414,
+     -0.786
+    ],
+    "hi": [
+     8.133,
+     -1.794,
+     -0.074
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "black storage bin"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     7.795,
+     -3.056,
+     -0.774
+    ],
+    "hi": [
+     8.178,
+     -2.267,
+     -0.074
+    ]
+   },
+   {
+    "lo": [
+     7.782,
+     -1.831,
+     -0.5
+    ],
+    "hi": [
+     8.18,
+     -1.384,
+     -0.091
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "softbox light"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     8.49,
+     1.446,
+     -2.369
+    ],
+    "hi": [
+     9.059,
+     2.151,
+     -1.557
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "camera tripod"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     8.262,
+     2.714,
+     -2.321
+    ],
+    "hi": [
+     8.748,
+     3.138,
+     0.0
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "round table"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     3.543,
+     0.595,
+     -0.924
+    ],
+    "hi": [
+     4.401,
+     1.398,
+     -0.055
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "floor lamp"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     4.35,
+     0.616,
+     -1.868
+    ],
+    "hi": [
+     4.775,
+     1.121,
+     0.0
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "armchair"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     3.992,
+     1.245,
+     -0.927
+    ],
+    "hi": [
+     4.875,
+     2.15,
+     -0.072
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "office chair"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -5.452,
+     -3.328,
+     -1.101
+    ],
+    "hi": [
+     -4.492,
+     -2.533,
+     0.036
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "mid_gate",
+  "set": "pool",
+  "texts": [
+   "whiteboard"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -2.295,
+     -3.234,
+     -1.49
+    ],
+    "hi": [
+     -1.477,
+     -2.533,
+     -0.095
+    ]
+   },
+   {
+    "lo": [
+     -1.374,
+     -3.172,
+     -1.498
+    ],
+    "hi": [
+     -0.519,
+     -2.496,
+     0.005
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "armchair",
+   "upholstered chair"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     2.663,
+     0.17,
+     -0.822
+    ],
+    "hi": [
+     3.566,
+     1.253,
+     -0.016
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "whiteboard"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     2.615,
+     -0.386,
+     -1.415
+    ],
+    "hi": [
+     3.111,
+     0.503,
+     -0.022
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "computer monitor"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     3.013,
+     -0.323,
+     -1.069
+    ],
+    "hi": [
+     3.492,
+     -0.135,
+     -0.77
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "floor lamp"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -0.248,
+     -2.638,
+     -1.702
+    ],
+    "hi": [
+     0.335,
+     -1.924,
+     0.0
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "water jug"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -0.048,
+     -2.372,
+     -0.417
+    ],
+    "hi": [
+     0.44,
+     -1.993,
+     0.009
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "water bottle"
+  ],
+  "op": "set_boxes",
+  "value": [
+   null,
+   {
+    "lo": [
+     -0.048,
+     -2.372,
+     -0.417
+    ],
+    "hi": [
+     0.44,
+     -1.993,
+     0.009
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "round table"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     2.909,
+     -0.663,
+     -0.709
+    ],
+    "hi": [
+     3.547,
+     0.333,
+     0.0
+    ]
+   },
+   {
+    "lo": [
+     -0.671,
+     -2.237,
+     -0.829
+    ],
+    "hi": [
+     0.442,
+     -1.456,
+     -0.04
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "drone gate",
+   "PVC pipe frame"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -6.067,
+     -1.123,
+     -1.75
+    ],
+    "hi": [
+     -4.413,
+     0.47,
+     0.119
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "poster"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -5.634,
+     -3.002,
+     -1.445
+    ],
+    "hi": [
+     -4.601,
+     -2.674,
+     -0.286
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "garden cart",
+   "wheelbarrow"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -7.239,
+     -3.074,
+     -0.983
+    ],
+    "hi": [
+     -5.876,
+     -2.119,
+     -0.004
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "phase5",
+  "texts": [
+   "cardboard box"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -6.72,
+     -2.869,
+     -1.962
+    ],
+    "hi": [
+     -6.38,
+     -2.244,
+     -0.567
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "pool",
+  "texts": [
+   "drone",
+   "quadcopter"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -7.392,
+     2.897,
+     -1.458
+    ],
+    "hi": [
+     -6.852,
+     3.661,
+     -1.121
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "flightroom",
+  "set": "pool",
+  "texts": [
+   "log stump",
+   "tree trunk"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     7.441,
+     -0.757,
+     -1.287
+    ],
+    "hi": [
+     8.004,
+     -0.466,
+     -0.165
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "backroom",
+  "set": "phase5",
+  "texts": [
+   "recycling bin",
+   "blue trash can"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     0.321,
+     -6.189,
+     -0.806
+    ],
+    "hi": [
+     0.594,
+     -5.556,
+     -0.075
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "backroom",
+  "set": "phase5",
+  "texts": [
+   "office chair",
+   "swivel chair"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     0.174,
+     -5.605,
+     -1.102
+    ],
+    "hi": [
+     0.758,
+     -4.739,
+     0.041
+    ]
+   },
+   null,
+   {
+    "lo": [
+     -0.728,
+     -2.203,
+     -1.007
+    ],
+    "hi": [
+     -0.187,
+     -1.277,
+     -0.004
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "backroom",
+  "set": "phase5",
+  "texts": [
+   "grandfather clock",
+   "clock"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -2.105,
+     -7.59,
+     -1.579
+    ],
+    "hi": [
+     -1.818,
+     -6.99,
+     -0.11
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "backroom",
+  "set": "phase5",
+  "texts": [
+   "children's road play mat"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -2.332,
+     -3.114,
+     -0.87
+    ],
+    "hi": [
+     -2.014,
+     -2.35,
+     -0.056
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "backroom",
+  "set": "phase5",
+  "texts": [
+   "camera tripod"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -0.71,
+     2.218,
+     -1.4
+    ],
+    "hi": [
+     -0.11,
+     2.818,
+     0.0
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views; manual box (the depth band took in the tool chest behind)"
+ },
+ {
+  "scene": "backroom",
+  "set": "phase5",
+  "texts": [
+   "moving box"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     -0.626,
+     -6.322,
+     -0.841
+    ],
+    "hi": [
+     0.072,
+     -5.684,
+     -0.061
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ },
+ {
+  "scene": "backroom",
+  "set": "pool",
+  "texts": [
+   "model airplane",
+   "airplane"
+  ],
+  "op": "set_boxes",
+  "value": [
+   {
+    "lo": [
+     0.234,
+     1.528,
+     -0.572
+    ],
+    "hi": [
+     2.11,
+     2.994,
+     -0.045
+    ]
+   },
+   {
+    "lo": [
+     2.365,
+     -1.409,
+     -1.328
+    ],
+    "hi": [
+     3.196,
+     0.478,
+     -0.906
+    ]
+   }
+  ],
+  "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+ }
+]

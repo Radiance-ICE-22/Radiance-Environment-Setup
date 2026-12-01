@@ -57,10 +57,31 @@
         3.098,
         -1.373
       ],
-      "note": "quadrotor hanging from a white rolling rack by the netting; spread 0.20 m. A second drone is visible THROUGH an interior window in the neighbouring lab (out of the flight area, not annotated); picks 0291, 0273, 0399, 0267",
+      "note": "quadrotor hanging from a white rolling rack by the netting; spread 0.20 m. A second drone is visible THROUGH an interior window in the neighbouring lab (out of the flight area, not annotated); picks 0291, 0273, 0399, 0267; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-11-30T20:00:00",
       "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
-      "split": "dev"
+      "split": "dev",
+      "boxes": [
+        {
+          "lo": [
+            -7.392,
+            2.897,
+            -1.458
+          ],
+          "hi": [
+            -6.852,
+            3.661,
+            -1.121
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "quadcopter",
@@ -72,10 +93,31 @@
         3.098,
         -1.373
       ],
-      "note": "synonym of drone; picks 0291, 0273, 0399, 0267",
+      "note": "synonym of drone; picks 0291, 0273, 0399, 0267; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-11-30T20:00:00",
       "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
-      "split": "dev"
+      "split": "dev",
+      "boxes": [
+        {
+          "lo": [
+            -7.392,
+            2.897,
+            -1.458
+          ],
+          "hi": [
+            -6.852,
+            3.661,
+            -1.121
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "black bag",
@@ -102,10 +144,31 @@
         -0.51,
         -0.475
       ],
-      "note": "upright log on a foam base with a camera on top; 0351 pick (9.5 m away) dropped; spread 0.07 m; picks 0057, 0357",
+      "note": "upright log on a foam base with a camera on top; 0351 pick (9.5 m away) dropped; spread 0.07 m; picks 0057, 0357; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-11-30T20:00:00",
       "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
-      "split": "test"
+      "split": "test",
+      "boxes": [
+        {
+          "lo": [
+            7.441,
+            -0.757,
+            -1.287
+          ],
+          "hi": [
+            8.004,
+            -0.466,
+            -0.165
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "tree trunk",
@@ -117,10 +180,31 @@
         -0.51,
         -0.475
       ],
-      "note": "synonym of log stump; picks 0057, 0357",
+      "note": "synonym of log stump; picks 0057, 0357; AMENDED 2026-12-01 (set_boxes): extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views",
       "updated": "2026-11-30T20:00:00",
       "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
-      "split": "test"
+      "split": "test",
+      "boxes": [
+        {
+          "lo": [
+            7.441,
+            -0.757,
+            -1.287
+          ],
+          "hi": [
+            8.004,
+            -0.466,
+            -0.165
+          ]
+        }
+      ],
+      "amended": [
+        {
+          "date": "2026-12-01",
+          "op": "set_boxes",
+          "note": "extents for the box hit rule: splat-depth pixels inside 2D boxes drawn in 1-2 unoccluded views (scripts/annot_tools.py box), 2-98th percentile, checked as wireframes in 3 other views"
+        }
+      ]
     },
     {
       "text": "basketball",
@@ -235,6 +319,9 @@
     "status": "frozen 2026-11-30",
     "method": "splat-depth picks (scripts/annot_tools.py batch), each checked in 4 views it was not picked in (annot_tools check); picks in pool_picks/flightroom.json",
     "left_out": "stepladders, tripods, PVC gates (thin / see-through, instance counts not verified), stools, foam pillars, doors; the floor lamp's reading arm is part of the annotated floor lamp, not a desk lamp",
-    "split": "by object group, seed 20261130, ~0.33 dev, present and absent groups separately (scripts/pool_freeze.py)"
+    "split": "by object group, seed 20261130, ~0.33 dev, present and absent groups separately (scripts/pool_freeze.py)",
+    "amended_log": [
+      "2026-12-01: amendments_2026-12-01_boxes.json"
+    ]
   }
 }

@@ -1,0 +1,8 @@
+[
+ {"scene": "backroom", "set": "phase5", "texts": ["white bucket"], "op": "set_position", "value": [-0.136, -1.388, -0.371],
+  "note": "position corrected by 1.84 m: the October point (from SfM sparse points) sat on a table leg / paper bag; the white bucket under the table (the one in frame 121, the original reference) is at this point by splat depth in 77, 159, 216, 78, 121 (spread 0.09 m). There is only one white bucket (checked 19, 79, 193, 121, 299)"},
+ {"scene": "mid_gate", "set": "pool", "texts": ["water bottle"], "op": "add_instance", "value": [2.65, -2.748, -1.047],
+  "note": "the 5-gallon water jug (a water-cooler bottle) also answers 'water bottle'; added as a second accepted instance (dev split)"},
+ {"scene": "flightroom", "set": "phase5", "texts": ["water bottle"], "op": "add_instance", "value": [0.32, -2.032, -0.302],
+  "note": "the 5-gallon water jug (a water-cooler bottle) also answers 'water bottle'; added as a second accepted instance, as in mid_gate"}
+]

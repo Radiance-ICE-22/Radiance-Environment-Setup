@@ -101,6 +101,14 @@ def instances(q):
     return [list(q["position"])] if q.get("position") is not None else []
 
 
+def instance_boxes(q):
+    """Annotated extents, one per instance (None where none): q["boxes"] = [{"lo": [x, y, z], "hi": [...]} | None, ...]
+    in the course frame, parallel to instances(q). Used by the box hit rule (query.score_against)."""
+    n = len(instances(q))
+    b = list(q.get("boxes") or [])
+    return (b + [None] * n)[:n]
+
+
 def frame_camera(tf, stem):
     """(c2w [4, 4] OpenGL, fx, fy, cx, cy) of the transforms.json frame whose file stem is `stem`."""
     for f in tf["frames"]:
