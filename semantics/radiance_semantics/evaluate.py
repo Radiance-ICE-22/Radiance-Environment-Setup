@@ -220,7 +220,7 @@ def evaluate(table, scene, queries, encoder, settings=None, log=print):
     return recs
 
 
-def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print):
+def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print, split=None):
     from .annotations import load, path_for
     from .paths import find_scene_run
     from .query import TextEncoder
@@ -228,11 +228,13 @@ def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print)
     run = find_scene_run(project_root, scene)
     data = load(path_for(run))
     queries = [q for q in data["queries"] if q.get("set") == set_name and (q.get("negative") or q.get("position") is not None)]
+    if split:                     # enlarged pool: run ONLY this split, so the other one is never looked at
+        queries = [q for q in queries if q.get("split") == split]
     if not queries:
         raise SystemExit(f"no annotated '{set_name}' queries in {path_for(run)}")
     sc = load_scene(run.scene_dir)
     enc = TextEncoder()
-    outdir = eval_dir(run, set_name)
+    outdir = eval_dir(run, set_name if not split else f"{set_name}_{split}")
     outdir.mkdir(parents=True, exist_ok=True)
     tmeta = None
     tdirs = sorted((run.semantics_dir / "teachers").glob("*/meta.json"), key=lambda p: p.stat().st_mtime)
@@ -359,6 +361,8 @@ def main(argv=None):
     ap.add_argument("--project-root")
     ap.add_argument("--scene", help="evaluate this scene's variants")
     ap.add_argument("--variants", nargs="+", default=list(VARIANTS), help="L-C L-CD F-C F-CD, optionally @<width> (e.g. L-C@480)")
+    ap.add_argument("--split", choices=["dev", "test"],
+                    help="enlarged pool only: evaluate just this split (writes eval/<set>_<split>/); report test once, at the end")
     ap.add_argument("--set", default=DEFAULT_SET,
                     help="query set in queries.json (default phase5; other sets write and read eval/<set>/)")
     ap.add_argument("--report", metavar="DIR", help="write variants.csv and variants.tex from the eval files")
@@ -370,7 +374,7 @@ def main(argv=None):
     if a.scene and a.sweep:
         sweep(root, a.scene, a.sweep, a.set)
     elif a.scene:
-        run_variants(root, a.scene, a.variants, a.set)
+        run_variants(root, a.scene, a.variants, a.set, split=a.split)
     if a.report:
         rows = report_rows(root, a.scenes or ([a.scene] if a.scene else []), a.variants, a.set)
         out = Path(a.report)

@@ -144,6 +144,29 @@ hit_auc = area under hit rate vs absent-firing rate (its maximum is the hit rate
 fan" in backroom is higher than the peaks of 6 correctly localised present objects. This is the false-positive gap
 the next round has to close with better acceptance signals than the peak (HANDOVER §4, §10).
 
+### 4c. Enlarged pool — DEV split only (1 Dec 2026, intellisense08, branch `semantic/pool`, floor 0.55)
+
+`python -m radiance_semantics.evaluate --scene <s> --set pool --split dev` (runs and writes only dev queries, to
+`eval/pool_dev/`; the test split has not been run). 14 present / 9 absent over mid_gate, flightroom and backroom. mid_gate
+tables use raw poses (HANDOVER §10).
+
+| Method | mid_gate (9 / 3) | flightroom (3 / 3) | backroom (2 / 3) | **Pooled hits · absent firing** | Hits with 0 absent firing | hit_auc |
+| --- | --- | --- | --- | --- | --- | --- |
+| Per-query-scale CLIP pyramid | 8 · 1 | 3 · 1 | 0 · 2 | **11/14 · 4/9** | 7 | 0.730 |
+| LangSplat SAM ViT-H, our lift, skip | 8 · 2 | 1 · 3 | 0 · 2 | 9/14 · 7/9 | 6 | 0.579 |
+| Occam's LGS on LangSplat SAM ViT-H | 8 · 1 | 1 · 1 | 0 · 2 | 9/14 · 4/9 | 4 | 0.579 |
+
+Where the misses landed (checked by reprojection, `annot_tools check`):
+- **Ceiling.** LangSplat and Occam put "drone", "quadcopter" (flightroom), "model airplane" and "airplane" (backroom) and
+  "camera tripod" (mid_gate) on bare ceiling or light fixtures (z ≈ −3.2 to −5.6 m). Large uniform SAM regions seem to carry
+  generic embeddings, which probably also drives LangSplat's absent firing (7/9). The pyramid does not do this.
+- **Ground truth (my annotation):** backroom has a second model airplane on a bench (frames 23–25). The pyramid's
+  "model airplane" goes there, so it is scored a miss but is correct. "airplane" lands on the annotated plane's wing, 1.7 m from
+  the centre point (the large-object extent problem).
+- **Ambiguous query:** mid_gate "water bottle" goes to the 5-gallon jug (pyramid), which is literally a water bottle.
+- **Look-alike:** Occam's "camera tripod" goes to the stepladder.
+- Absent firing comes from the hard negatives: traffic cone (orange board), toaster (microwave), guitar, refrigerator.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |
