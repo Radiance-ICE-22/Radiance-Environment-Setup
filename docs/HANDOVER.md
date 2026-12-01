@@ -317,6 +317,8 @@ The test set is still small and mid_gate-heavy. Next:
 - decide (Suhan) whether floor 0.50 + structure negatives + the verifier become the default query, and the default lift;
 - put the verifier and the box rule into Galley.
 
+**Summary report (1 Dec):** before/after comparison tables for this round: https://claude.ai/artifact/FDpFZTQz98CMofDyCFmXQ4 (private until shared).
+
 ## 9. Rules that bit us (all of them are in CLAUDE.md)
 
 - **Pushing.** Ask Suhan before every push. Commit with `git -c user.name="Platinum-Saber" -c user.email="sansikasuhan5@gmail.com"`,
