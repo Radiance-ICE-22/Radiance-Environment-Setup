@@ -1,0 +1,18 @@
+{
+  "frozen": "2026-12-01, before the pool's test split was run by any method (HANDOVER §3, §10)",
+  "chosen_on": "dev only: old Phase 5 sets + pool dev split, 43 present / 15 absent (SEMANTIC_EXPERIMENTS §4c-4f)",
+  "test_set": "pool test split: docs/phase5_queries/{mid_gate,flightroom,backroom}_pool.json, split == test (24 present / 16 absent)",
+  "methods": {"pyramid": "lift (per-query-scale CLIP pyramid)", "langsplat": "lift_ls (LangSplat SAM ViT-H levels, our lift, skip)",
+              "occam": "lift_occamfull (Occam's LGS on LangSplat SAM ViT-H features)"},
+  "query": {"floor": 0.50, "rel_alpha": 0.5, "negatives": ["object", "things", "stuff", "texture", "ceiling", "wall", "floor", "ceiling light", "window"],
+            "other_settings": "query.Settings defaults"},
+  "verifier": {"model": "google/owlv2-base-patch16-ensemble", "prompt": "a photo of a {}", "views": "<= 4 unoccluded, >= 20 deg apart",
+               "candidate_score": "mean of the best two views"},
+  "acceptance_score": "peak relevancy x OWLv2 score of the top candidate (fixed formula; the rank mean was better on dev but is data-dependent)",
+  "operating_threshold": {"pyramid": 0.1593, "langsplat": 0.17, "occam": 0.1759,
+                          "rule": "just above the highest-scoring dev absent object (0 absent firing on dev)"},
+  "dev_at_threshold": {"pyramid": "33/43 hits, 0 wrong goals, 0/15 absent", "langsplat": "33/43, 0, 0/15", "occam": "33/43, 0, 0/15"},
+  "hit_rule": "box rule (primary) and old rule, both reported",
+  "report": ["hits with every candidate accepted", "absent firing", "hits / wrong goals / absent firing at the operating threshold",
+             "threshold-free: hits at 0 absent firing, hit_auc"]
+}
