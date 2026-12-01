@@ -301,7 +301,7 @@ The configuration was frozen on dev and committed before any method saw the test
 
 The box rule and the old rule give identical numbers on test.
 
-| Method | **Frozen operating point**: hits · wrong goals · absent firing | All candidates accepted (floor 0.50): hits · absent firing | Threshold-free, peak × OWLv2: hits at 0 absent firing · hit_auc | Today's default for comparison (floor 0.55, accept by peak): hits · absent · @0abs |
+| Method | **Frozen operating point**: hits · wrong goals · absent firing | All candidates accepted (floor 0.50): hits · absent firing | Threshold-free, peak × OWLv2: hits at 0 absent firing · hit_auc | Floor 0.55, accept by peak (structure negatives; the old default with LERF's 4 negatives was not run on test): hits · absent · @0abs |
 | --- | --- | --- | --- | --- |
 | Per-query-scale CLIP pyramid | **20/24 (83 %, 95 % CI 63–95) · 0 · 0/16** | **24/24 (100 %, CI 86–100)** · 10/16 | **23/24 · 0.995** | 22/24 · 2/16 · 9 |
 | LangSplat SAM ViT-H, our lift | 20/24 · 0 · 0/16 | 22/24 · 11/16 | 21/24 · 0.911 | 22/24 · 3/16 · 13 |
@@ -317,8 +317,9 @@ What it shows:
   bin 0.014, softbox light 0.108, paper plate 0.149). Dev's hardest absents (basketball on the beach ball, toaster on the
   microwave) set them at 0.16, while every test absent scored ≤ 0.062 (traffic cone 0.03 for the pyramid). A threshold
   set on a larger, more varied dev set would sit lower.
-- **Ranking against the old default:** the pyramid with the verifier beats today's default (22/24 hits, 2/16 absents firing,
-  9 hits at 0 absent firing) on both accuracy and false positives.
+- **Against floor 0.55 with peak acceptance** (structure negatives; 22/24 hits, 2/16 absents firing, 9 hits at 0 absent firing):
+  the pyramid with the verifier is better on both accuracy and false positives. The old default with LERF's 4 negatives was
+  not run on test.
 
 Caveats: 24 present queries (one query = 4 points; 100 % has a 95 % interval of 86–100). 18 of them are mid_gate, a clean
 mocap room. Object classes overlap with the dev sets of other scenes ("floor lamp", "microwave", "log stump" are dev in

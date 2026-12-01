@@ -309,7 +309,7 @@ radius.
 - **With the OWLv2 verifier at the frozen dev threshold:** 20/24 (pyramid, LangSplat) and 19/24 (Occam), with 0 wrong goals
   and 0/16 absents accepted.
 - **Threshold-free:** 23/24 pyramid hits before the first absent object fires (hit_auc 0.995).
-- **Today's default** (floor 0.55, peak acceptance): 22/24, 2/16 absents firing.
+- **Floor 0.55 with peak acceptance** (structure negatives): 22/24, 2/16 absents firing. The old default with LERF's 4 negatives was not run on test.
 
 The test set is still small and mid_gate-heavy. Next:
 - enlarge the pool (src_open, more queries per scene) for a second, larger frozen test;
