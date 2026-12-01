@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import radiance_semantics.query as Q  # noqa: E402
-from neg_sweep import NEGSETS, TABLES, dev_queries  # noqa: E402
+from neg_sweep import NEGSETS, TABLES, split_queries  # noqa: E402
 from radiance_semantics.annotations import instance_boxes, instances  # noqa: E402
 from radiance_semantics.evaluate import accept_curve, load_scene, score_instances  # noqa: E402
 from radiance_semantics.paths import find_scene_run  # noqa: E402
@@ -44,12 +44,16 @@ def main(argv=None):
     ap.add_argument("--negset", default="struct+")
     ap.add_argument("--floors", nargs="+", type=float, default=[0.55, 0.50])
     ap.add_argument("--topk", type=int, default=5)
+    ap.add_argument("--split", choices=["dev", "test"], default="dev",
+                    help="dev (default) or test: the pool's test split, to be run ONCE with the frozen config")
+    ap.add_argument("--config", help="frozen config JSON: report its operating thresholds (operating_threshold)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    out = {"negatives": NEGSETS[a.negset], "topk": a.topk, "rows": {}, "records": {}}
+    out = {"negatives": NEGSETS[a.negset], "topk": a.topk, "split": a.split, "rows": {}, "records": {}}
+    cfg = json.loads(Path(a.config).read_text()) if a.config else None
     for scene in a.scenes:
         run = find_scene_run(Path(a.project_root), scene)
-        qs = dev_queries(run)
+        qs = split_queries(run, a.split)
         sc = load_scene(run.scene_dir)
         ver = OwlVerifier(run.scene_dir)
         for tname in a.tables:
@@ -82,7 +86,7 @@ def main(argv=None):
                     out["records"].setdefault(f"{tname}|{floor}", []).append(rec)
                 print(f"{scene:<10} {tname:<9} floor {floor}: {len(qs)} queries ({time.time() - t0:.0f} s)", flush=True)
                 Path(a.out).write_text(json.dumps(out) + "\n")
-    print("\nPOOLED DEV (all scenes) — hits (all accepted) · absent firing · hits at 0 absent firing · hit_auc")
+    print(f"\nPOOLED {a.split.upper()} (all scenes) — hits (all accepted) · absent firing · hits at 0 absent firing · hit_auc")
     for key, recs in out["records"].items():
         for strat, hk, score in (("A", "A", "peak"), ("B", "A", "owl_top"), ("C", "C", "owl_best")):
             R = [dict(r, hit=r.get(f"hit_{hk}"), hit_box=r.get(f"hitbox_{hk}")) for r in recs]
@@ -90,6 +94,24 @@ def main(argv=None):
             out["rows"][f"{key}|{strat}"] = {"old": o, "box": b}
             print(f"  {key:<16} {strat}  old: {o['hits']:>2}/{o['n_pos']} · {o['fire']}/{o['n_neg']} · @0abs {o['hits_at_0_absent']:>2} · "
                   f"{o['hit_auc']}    box: {b['hits']:>2} · @0abs {b['hits_at_0_absent']:>2} · {b['hit_auc']}")
+    if cfg:
+        print("\nFROZEN OPERATING POINTS — acceptance score peak x OWLv2 >= threshold (from dev)")
+        for key, recs in out["records"].items():
+            tname, floor = key.split("|")
+            thr = cfg["operating_threshold"].get(tname)
+            if thr is None or float(floor) != cfg["query"]["floor"]:
+                continue
+            sc = lambda r: r["peak"] * r["owl_top"] if r["n_candidates"] else -1      # noqa: E731
+            pos = [r for r in recs if not r["negative"]]
+            neg = [r for r in recs if r["negative"]]
+            row = {"threshold": thr, "n_pos": len(pos), "n_neg": len(neg),
+                   "fire": sum(sc(r) >= thr for r in neg)}
+            for rule, hk in (("box", "hitbox_A"), ("old", "hit_A")):
+                row[f"hits_{rule}"] = sum(bool(r.get(hk)) and sc(r) >= thr for r in pos)
+                row[f"wrong_{rule}"] = sum((not r.get(hk)) and r["n_candidates"] > 0 and sc(r) >= thr for r in pos)
+            out["rows"][f"{key}|frozen"] = row
+            print(f"  {tname:<9} t={thr}: box hits {row['hits_box']}/{row['n_pos']}, wrong goals {row['wrong_box']}, "
+                  f"absent firing {row['fire']}/{row['n_neg']}   (old rule: hits {row['hits_old']}, wrong {row['wrong_old']})")
     Path(a.out).write_text(json.dumps(out) + "\n")
     print("ALL_DONE")
     return 0

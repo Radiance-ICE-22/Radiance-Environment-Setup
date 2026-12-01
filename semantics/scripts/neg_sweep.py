@@ -30,17 +30,22 @@ NEGSETS = {
 TABLES = {"pyramid": "lift", "langsplat": "lift_ls", "occam": "lift_occamfull"}
 
 
-def dev_queries(run):
+def split_queries(run, split="dev"):
+    """dev = the old Phase 5 sets (subset "old") + the pool's dev split; test = the pool's test split only."""
     qs = load(path_for(run))["queries"]
     keep = []
     for q in qs:
         if not (q.get("negative") or q.get("position") is not None):
             continue
-        if q.get("set") == "phase5":
+        if q.get("set") == "phase5" and split == "dev":
             keep.append(dict(q, split="dev", subset="old"))
-        elif q.get("set") == "pool" and q.get("split") == "dev":
+        elif q.get("set") == "pool" and q.get("split") == split:
             keep.append(dict(q, subset="pool"))
     return keep
+
+
+def dev_queries(run):
+    return split_queries(run, "dev")
 
 
 def main(argv=None):
