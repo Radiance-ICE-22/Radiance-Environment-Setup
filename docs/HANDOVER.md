@@ -285,6 +285,25 @@ the gate is inverted (raw must render at least as well), and `lift.json` records
 were placed with refined-pose depth renders; the poses differ by ~2 cm, which is negligible against the 0.75 m hit
 radius.
 
+**1 Dec, ground truth, box rule and OWLv2 (SEMANTIC_EXPERIMENTS.md §4c–4f; all dev, test still unrun):**
+- **Box rule adopted** (Suhan): `hit_box` sits next to the old `hit` everywhere (query, evaluate, accept_curve). 40 extents
+  are annotated. Galley's `SplatEditor.tsx` `isHit` still uses the old rule only. To change that, rebuild `ui/frontend/dist`.
+- **Ground truth:** backroom "white bucket" moved 1.84 m to the real bucket. The jug is accepted for "water bottle". The
+  second model airplane was added to the backroom pool. My 30 Nov suspicions of several bins / gates were wrong (one each).
+- **Structure negatives** ("ceiling", "wall", "floor" [+ "ceiling light", "window"]) stop the backroom ceiling-fan false
+  positive for every method.
+- **Dev now:** all three methods reach **38/43 (88 %)** at floor 0.55 under the box rule, and 40/43 (93 %) at floor 0.50.
+  At floor 0.50 the **rank mean of peak relevancy and the OWLv2 verifier score** keeps 35–36 hits with no absent
+  object firing, against 25–33 by peak alone.
+- **Next:**
+  1. Freeze one configuration on dev: floor 0.50, struct+ negatives, peak × OWLv2 or a fixed linear fit of the two.
+  2. Run the test split once (`evaluate --split test`, `owl_eval.py` with a test switch) and report it next to dev.
+  3. Then the larger pool (src_open, more queries); the test split is still only 24 + 16.
+  4. Wire the verifier into Galley's worker: CPU only, but it needs the OWLv2 text tower, i.e. `transformers` in
+     Galley's own venv or a small text-embedding service.
+- **Envs and artefacts:** conda env `owlv2` (`~/Radiance/third_party/setup_owlv2_env.sh`; caches in
+  `~/Radiance/third_party/{hf_cache,pip_cache}`); `<scene>/semantics/owlv2/{frames,depth,texts.npz}` (~0.5–0.8 GB per scene).
+
 ## 9. Rules that bit us (all of them are in CLAUDE.md)
 
 - **Pushing.** Ask Suhan before every push. Commit with `git -c user.name="Platinum-Saber" -c user.email="sansikasuhan5@gmail.com"`,

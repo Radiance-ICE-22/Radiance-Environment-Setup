@@ -211,6 +211,83 @@ For the pyramid it is also the largest single gain measured (hits at 0 absent fi
 (`query.Settings.negatives`), but changing Galley's query behaviour is Suhan's decision, and the dev-chosen phrases must hold
 on test first.
 
+### 4e. Ground-truth fixes and the box hit rule — DEV (1 Dec 2026, intellisense08, commit `d89bce4`)
+
+**Box rule** (Suhan, 1 Dec): an instance can carry an annotated extent. `hit_box` = the old rule OR the top centroid within
+0.75 m of that box (inside = 0). It is a superset of the old rule, and the old rule is still reported as `hit`. 40 extents
+over the three scenes (every object ≥ ~0.5 m except backroom's 9 wall cabinets, one backroom office chair and the purple
+foam mat): `annot_tools.py boxsheet --visible` (unoccluded views ≥ 40° apart) → 2D boxes read off full-resolution grids →
+`annot_tools.py box` (splat-depth pixels in a depth band, 2–98th percentile) → wireframe check in 3 other views. Thin
+floor-standing objects are extended to the floor; the backroom tripod is manual. Records:
+`docs/phase5_queries/amendments_2026-12-01_boxes.json`, specs in `pool_picks/`.
+
+**Ground-truth fixes** (`amendments_2026-12-01.json`, applied by `scripts/gt_amend.py` to the docs copy and the scene's
+`queries.json`):
+- backroom "white bucket": **moved 1.84 m**. The October point (SfM) sat on a table leg and paper bag; the real bucket is
+  placed from 5 views (0.09 m spread), including frame 121, the original reference. This was the "wrong object, 1.8 m"
+  miss of every method.
+- "water bottle" (mid_gate pool, flightroom phase5): the 5-gallon jug is accepted as a second instance.
+- Checked and left as they were: one blue bin in backroom and one PVC gate in flightroom (not several, as suspected on
+  30 Nov); the glass-door cabinets already had 9 instances.
+
+All dev queries (43 present / 15 absent), floor 0.55, structure negatives (§4d):
+
+| Method | Hits, old rule | **Hits, box rule** | Absent firing | Hits at 0 absent firing (box) | hit_auc (box) |
+| --- | --- | --- | --- | --- | --- |
+| Per-query-scale CLIP pyramid | 38 | **38** | 4 | 29 | 0.853 |
+| LangSplat SAM ViT-H, our lift (struct+) | 35 | **38** | 4 | 33 | 0.870 |
+| Occam's LGS (struct+) | 36 | **38** | 4 | 25 | 0.858 |
+
+The three methods tie at **38/43 = 88 %**. The box rule changes nothing for the pyramid. It gives LangSplat/Occam the
+airplane, floor lamp and water jug near-misses.
+
+Left for the pyramid: camera tripod (backroom), keyboard, floor lamp (no candidate above the floor), hose reel, drone gate
+(wrong object). Absents firing: traffic cone ×2 (orange board / orange things), toaster (microwave), recycling bin
+(flightroom: a real blue bin stands behind the netting, so this is arguably correct).
+
+### 4f. OWLv2 verifier — DEV (1 Dec 2026, intellisense08)
+
+`radiance_semantics/verify.py` + `semantics/baselines/owl_features.py` (conda env `owlv2`: torch 2.3.1 cu121,
+transformers 4.44.2, google/owlv2-base-patch16-ensemble).
+- **Offline (GPU, per scene, ~0.5 s/frame, fp32):** OWLv2's query-independent per-box outputs (box, unit class embedding,
+  logit shift / scale) for the 1,500 most object-like boxes of every photo (~0.5–0.8 GB per scene), plus low-res splat
+  depth for occlusion (`scripts/owl_depths.py`).
+- **Query time (CPU, numpy):** each 3D candidate is projected into ≤ 4 unoccluded photos ≥ 20° apart. OWLv2 boxes matching
+  the projected box are scored as sigmoid((<ê_img, ê_txt> + shift)·scale), with the text "a photo of a {query}". The
+  candidate's score is the mean of its best two views.
+- **Check:** the manual score equals the model's own logits to 8e-6 in fp32; fp16 autocast moved them by up to 3, so the
+  features are fp32.
+
+Evaluation `scripts/owl_eval.py`, all dev queries, structure negatives, box rule. "@0abs" = hits with no absent object
+firing.
+
+| Method | Floor | Hits (all accepted) | Absent firing | @0abs by peak | by OWLv2 | by peak × OWLv2 | **by rank mean** | hit_auc peak → rank mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Pyramid | 0.55 | 38 | 4 | 29 | 29 | 29 | 30 | 0.853 → 0.863 |
+| Pyramid | 0.50 | **40** | 12 | 29 | 31 | 33 | **35** | 0.873 → **0.913** |
+| LangSplat levels | 0.55 | 38 | 4 | 33 | 32 | 32 | 35 | 0.870 → 0.876 |
+| LangSplat levels | 0.50 | **40** | 10 | 33 | 29 | 33 | **36** | 0.891 → 0.905 |
+| Occam's LGS | 0.55 | 38 | 4 | 25 | 32 | 32 | 34 | 0.858 → 0.870 |
+| Occam's LGS | 0.50 | 38 | 9 | 25 | 28 | 33 | **36** | 0.857 → 0.876 |
+
+Rank mean = the average of the two scores' ranks over the queries. It is data-dependent, so it needs a fixed calibration
+(fitted on dev, frozen before test) before it can be deployed. Peak × OWLv2 is a fixed formula.
+
+What it shows:
+- **OWLv2 separates correct goals from absent objects better than peak relevancy for the pyramid** (AUROC 0.963 vs 0.923
+  at floor 0.50). The two signals are complementary, so combining them is better than either alone everywhere.
+- **Lower floor plus verifier is the useful pairing:** floor 0.50 recovers 2 hits (40/43 = 93 % for the pyramid and
+  LangSplat). The combined score then keeps 35–36 hits with no absent object firing, against 29–33 at floor 0.55 by peak.
+- **Re-ranking the top 5 by OWLv2** gains at most 1 hit (pyramid at 0.55: hose reel) and loses some at 0.50. Not useful
+  as it stands.
+- **OWLv2 is fooled by the look-alikes chosen on purpose:** "basketball" scores 0.29 on the beach ball, "toaster" 0.27 on
+  the microwave.
+- **It also scores some real objects low:** camera tripod (0.05, thin), purple foam mat, drone / quadcopter on the rack,
+  "PVC pipe frame".
+
+All of this is dev, with settings chosen after seeing dev. **Confirm on the test split once**, after freezing the floor,
+the negatives and the combination.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |
