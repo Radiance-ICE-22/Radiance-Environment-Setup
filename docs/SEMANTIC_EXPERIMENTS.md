@@ -167,6 +167,47 @@ Where the misses landed (checked by reprojection, `annot_tools check`):
 - **Look-alike:** Occam's "camera tripod" goes to the stepladder.
 - Absent firing comes from the hard negatives: traffic cone (orange board), toaster (microwave), guitar, refrigerator.
 
+### 4d. Scene-structure canonical negatives — DEV only (1 Dec 2026, intellisense08, `semantics/scripts/neg_sweep.py`)
+
+LERF's canonical negatives ("object", "things", "stuff", "texture") are extended with **struct** = + "ceiling", "wall",
+"floor", or **struct+** = struct + "ceiling light", "window". Relevancy is the minimum over the pairwise softmaxes, so extra
+negatives can only lower it. Everything else stays at default (floor 0.55). The data are all dev queries: the old Phase 5 sets
+(29 / 6) + the pool's dev split (14 / 9) = **43 present / 15 absent** over backroom, flightroom and mid_gate. These phrases were
+chosen *after* seeing the dev ceiling misses (§4c), so they must be confirmed on test. Raw output:
+`Research notes/experiment results/2026-12-01_struct_negatives/neg_sweep.json`.
+
+| Method | Negatives | Hits /43 | Absent firing /15 | **Hits with 0 absent firing** | hit_auc |
+| --- | --- | --- | --- | --- | --- |
+| Per-query-scale CLIP pyramid | LERF | 33 | 6 | 15 | 0.715 |
+| | struct | **35** | **4** | **27** | **0.784** |
+| | struct+ | **35** | **4** | **27** | **0.784** |
+| LangSplat SAM ViT-H, our lift | LERF | 33 | 8 | 25 | 0.736 |
+| | struct | 33 | 5 | 27 | 0.751 |
+| | struct+ | 33 | 4 | 28 | 0.753 |
+| Occam's LGS | LERF | 34 | 5 | 23 | 0.752 |
+| | struct | 34 | 5 | 23 | 0.766 |
+| | struct+ | 34 | 4 | 23 | 0.767 |
+
+On the old 29 / 6 alone: Occam goes 25 hits · 1 absent → **25 · 0** with struct+ (hits at 0 absent firing 19 → 25), and
+LangSplat goes 24 · 1 → 24 · 0 (20 → 24).
+
+What changed per query:
+- **The backroom "ceiling fan" (absent) stops firing for every method.** Pyramid 0.686 → 0.530 with struct; LangSplat and Occam
+  need struct+ (0.642 → 0.536, 0.647 → 0.540). It was matching the real ceiling and its lights.
+- **Pyramid gains 2 hits:** backroom "swivel chair" (0.785 → 0.432 m: the top cluster leaves the floor) and pool "airplane"
+  (1.73 → 0.46 m). It also stops firing on backroom "guitar".
+- **LangSplat/Occam also stop firing on** "guitar" (flightroom, mid_gate) and "refrigerator" (flightroom). Their *hits* do not change:
+  the ceiling misses (drone, quadcopter, tripod) turn into "no candidate" or another wrong object, not into hits. Their
+  "airplane"/"model airplane" now go to the bench-top second airplane (z ≈ −1.1 m), which is missing from my annotation, so
+  they become hits once that instance is added.
+- **Absents still firing with struct:** pyramid: flightroom "recycling bin" (0.561; a blue bin stands behind the netting),
+  mid_gate "traffic cone", flightroom "toaster". Occam struct+ adds mid_gate "traffic cone" at 0.550, exactly on the floor.
+
+**Reading:** a free, query-time change that removes the false positive that cost the most (ceiling fan) for every method.
+For the pyramid it is also the largest single gain measured (hits at 0 absent firing 15 → 27 of 43). It is a candidate default
+(`query.Settings.negatives`), but changing Galley's query behaviour is Suhan's decision, and the dev-chosen phrases must hold
+on test first.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |
