@@ -12,10 +12,22 @@
         1.935,
         -0.465
       ],
-      "note": "white foam fixed-wing airframe on the floor by the red tool chest; spread 0.36 m (1.5 m wing); picks frame_00247, frame_00295, frame_00073",
-      "updated": "2026-11-30T20:00:00",
+      "note": "white foam fixed-wing airframe on the floor by the red tool chest; spread 0.36 m (1.5 m wing); picks frame_00247, frame_00295, frame_00073; AMENDED 2026-12-01: second instance added, a white RC airplane lying on the bench by the orange RC helicopter (splat depth 24 + 75, spread 0.24 m; checked in 74, 149, 209, 210). It was missed when the pool was annotated and found while scoring the dev split (the per-query-scale pyramid's top candidate). Dev split only.",
+      "updated": "2026-12-01T17:00:00",
       "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
-      "split": "dev"
+      "split": "dev",
+      "instances": [
+        [
+          0.921,
+          1.935,
+          -0.465
+        ],
+        [
+          2.526,
+          -0.545,
+          -1.074
+        ]
+      ]
     },
     {
       "text": "airplane",
@@ -27,10 +39,22 @@
         1.935,
         -0.465
       ],
-      "note": "synonym of model airplane; picks frame_00247, frame_00295, frame_00073",
-      "updated": "2026-11-30T20:00:00",
+      "note": "synonym of model airplane; picks frame_00247, frame_00295, frame_00073; AMENDED 2026-12-01: second instance added, a white RC airplane lying on the bench by the orange RC helicopter (splat depth 24 + 75, spread 0.24 m; checked in 74, 149, 209, 210). It was missed when the pool was annotated and found while scoring the dev split (the per-query-scale pyramid's top candidate). Dev split only.",
+      "updated": "2026-12-01T17:00:00",
       "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views)",
-      "split": "dev"
+      "split": "dev",
+      "instances": [
+        [
+          0.921,
+          1.935,
+          -0.465
+        ],
+        [
+          2.526,
+          -0.545,
+          -1.074
+        ]
+      ]
     },
     {
       "text": "beach ball",
@@ -148,6 +172,9 @@
     "status": "frozen 2026-11-30",
     "method": "splat-depth picks (scripts/annot_tools.py batch), each checked in 4 views it was not picked in (annot_tools check); picks in pool_picks/backroom.json",
     "left_out": "cluttered SfM scene: most classes have many instances (benches, boxes, drones, floor mats, markers, clamp lamps, laptop); refrigerator is not a safe absent (glass-door units)",
-    "split": "by object group, seed 20261130, ~0.33 dev, present and absent groups separately (scripts/pool_freeze.py)"
+    "split": "by object group, seed 20261130, ~0.33 dev, present and absent groups separately (scripts/pool_freeze.py)",
+    "amended": [
+      "2026-12-01: 'model airplane' / 'airplane' (dev): second instance on the bench added; see the query notes"
+    ]
   }
 }
