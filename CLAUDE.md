@@ -27,7 +27,7 @@ Read only the sections you need; they are long.
 
 ## Where we left off (30 Nov 2026) — start with `docs/HANDOVER.md`
 
-**1 Dec (branch `semantic/pool`, unpushed):** box hit rule + 40 extents + dated ground-truth fixes; structure negatives; OWLv2 verifier (env `owlv2`). Dev: 38/43 for all three methods at floor 0.55 (box rule), 40/43 at 0.50, where peak + OWLv2 keeps 35–36 hits with no absent object firing. Test split not run yet. Next: freeze a config and run test once (HANDOVER.md §10).
+**1 Dec (branch `semantic/pool`, unpushed):** box hit rule + 40 extents + dated ground-truth fixes; structure negatives; OWLv2 verifier (env `owlv2`). Dev: 38/43 for all three methods at floor 0.55 (box rule), 40/43 at 0.50, where peak + OWLv2 keeps 35–36 hits with no absent object firing. **Test split (run once, frozen config):** pyramid 24/24 at floor 0.50; with the OWLv2 verifier 20/24 at 0 wrong goals and 0/16 absents accepted (23/24 threshold-free). Small, mid_gate-heavy test set. Next: larger pool, recalibrate, Suhan's call on defaults (HANDOVER.md §10).
 
 **30 Nov evening (branch `semantic/pool`, unpushed):** acceptance curve added (best method keeps 19–20/29 hits at 0 absent firing); enlarged pool frozen for mid_gate/flightroom/backroom (38 present + 25 absent, test 24+16), tools in `semantics/scripts/annot_tools.py`; dev-set GT problems and next steps in HANDOVER.md §10.
 

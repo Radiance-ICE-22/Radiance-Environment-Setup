@@ -288,6 +288,43 @@ What it shows:
 All of this is dev, with settings chosen after seeing dev. **Confirm on the test split once**, after freezing the floor,
 the negatives and the combination.
 
+### 4g. TEST split, run once (1 Dec 2026, intellisense08, config frozen in commit `2dbadd3`)
+
+The configuration was frozen on dev and committed before any method saw the test queries:
+`docs/phase5_queries/frozen_test_config_2026-12-01.json`.
+- **Query:** floor 0.50, struct+ negatives.
+- **Acceptance score:** peak × OWLv2 of the top candidate.
+- **Operating thresholds** (just above the highest dev absent object): pyramid 0.1593, LangSplat 0.17, Occam 0.1759.
+- **Test set:** the pool's test split, 24 present / 16 absent (mid_gate 18 + 5, flightroom 5 + 6, backroom 1 + 5).
+- **Run:** `owl_eval.py --split test --config …`. Raw output:
+  `Research notes/experiment results/2026-12-01_test_split/owl_eval_test.json`.
+
+The box rule and the old rule give identical numbers on test.
+
+| Method | **Frozen operating point**: hits · wrong goals · absent firing | All candidates accepted (floor 0.50): hits · absent firing | Threshold-free, peak × OWLv2: hits at 0 absent firing · hit_auc | Today's default for comparison (floor 0.55, accept by peak): hits · absent · @0abs |
+| --- | --- | --- | --- | --- |
+| Per-query-scale CLIP pyramid | **20/24 (83 %, 95 % CI 63–95) · 0 · 0/16** | **24/24 (100 %, CI 86–100)** · 10/16 | **23/24 · 0.995** | 22/24 · 2/16 · 9 |
+| LangSplat SAM ViT-H, our lift | 20/24 · 0 · 0/16 | 22/24 · 11/16 | 21/24 · 0.911 | 22/24 · 3/16 · 13 |
+| Occam's LGS | 19/24 · 0 · 0/16 | 23/24 · 4/16 | 21/24 · 0.951 | 21/24 · 3/16 · 10 |
+
+What it shows:
+- **Goal choice:** at floor 0.50 the pyramid picks the right object for **every** present test query (24/24). LangSplat
+  gets 22 and Occam 23. Dev was 40/43 for the pyramid and LangSplat.
+- **False positives:** the verifier holds up on unseen queries. **No absent object is accepted and no wrong goal is
+  accepted** at the frozen thresholds, for all three methods. Accepting by peak alone, the pyramid keeps only 9 hits
+  before the first absent object fires. With peak × OWLv2 it keeps 23 of 24.
+- **The frozen thresholds were conservative:** they rejected 4 correct pyramid goals (box of Cheerios 0.084, black storage
+  bin 0.014, softbox light 0.108, paper plate 0.149). Dev's hardest absents (basketball on the beach ball, toaster on the
+  microwave) set them at 0.16, while every test absent scored ≤ 0.062 (traffic cone 0.03 for the pyramid). A threshold
+  set on a larger, more varied dev set would sit lower.
+- **Ranking against the old default:** the pyramid with the verifier beats today's default (22/24 hits, 2/16 absents firing,
+  9 hits at 0 absent firing) on both accuracy and false positives.
+
+Caveats: 24 present queries (one query = 4 points; 100 % has a 95 % interval of 86–100). 18 of them are mid_gate, a clean
+mocap room. Object classes overlap with the dev sets of other scenes ("floor lamp", "microwave", "log stump" are dev in
+one scene and test in another). The box rule never mattered on test. This is the result to report, with these caveats,
+until the larger pool (src_open, more queries) exists.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

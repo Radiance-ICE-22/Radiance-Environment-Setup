@@ -304,6 +304,19 @@ radius.
 - **Envs and artefacts:** conda env `owlv2` (`~/Radiance/third_party/setup_owlv2_env.sh`; caches in
   `~/Radiance/third_party/{hf_cache,pip_cache}`); `<scene>/semantics/owlv2/{frames,depth,texts.npz}` (~0.5–0.8 GB per scene).
 
+**1 Dec, TEST split run once** (config frozen in `2dbadd3`, SEMANTIC_EXPERIMENTS.md §4g; 24 present / 16 absent):
+- **Pyramid, floor 0.50:** 24/24 correct goals with every candidate accepted.
+- **With the OWLv2 verifier at the frozen dev threshold:** 20/24 (pyramid, LangSplat) and 19/24 (Occam), with 0 wrong goals
+  and 0/16 absents accepted.
+- **Threshold-free:** 23/24 pyramid hits before the first absent object fires (hit_auc 0.995).
+- **Today's default** (floor 0.55, peak acceptance): 22/24, 2/16 absents firing.
+
+The test set is still small and mid_gate-heavy. Next:
+- enlarge the pool (src_open, more queries per scene) for a second, larger frozen test;
+- recalibrate the acceptance threshold on the bigger dev set;
+- decide (Suhan) whether floor 0.50 + structure negatives + the verifier become the default query, and the default lift;
+- put the verifier and the box rule into Galley.
+
 ## 9. Rules that bit us (all of them are in CLAUDE.md)
 
 - **Pushing.** Ask Suhan before every push. Commit with `git -c user.name="Platinum-Saber" -c user.email="sansikasuhan5@gmail.com"`,
