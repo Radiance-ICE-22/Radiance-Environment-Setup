@@ -231,3 +231,22 @@ def test_scale_select_uses_the_group_where_the_query_peaks():
     res = Q.run_query(tab, Q.Scene(cam_c2w=np.tile(np.eye(4), (5, 1, 1))), "x", enc, Q.Settings(min_gaussians=10))
     assert res["scale_group"] == 0 and res["scale_peaks"][0] > max(res["scale_peaks"][1:])
     assert res["candidates"] and np.linalg.norm(np.asarray(res["candidates"][0]["centroid_splat"]) - [1, 1, 0.5]) < 0.2
+
+
+def test_fused_relevancy_is_the_row_mean_and_drives_run_query():
+    """Two tables of one splat: each sees a different object; the fused query sees both, ranked by their mean."""
+    tab = synthetic_table()
+    other = Tab(tab.clip.copy(), tab.weight, tab.geom)
+    other.clip[:300] = other.clip[400]                     # the second table does not see the big object
+    enc = FakeEncoder()
+    s = Q.Settings()
+    r1, _, _ = Q.table_relevancy(tab, "x", enc, s)
+    r2, _, _ = Q.table_relevancy(other, "x", enc, s)
+    rel, info = Q.fused_relevancy([tab, other], "x", [enc, enc], s)
+    assert np.allclose(rel, (r1 + r2) / 2) and len(info) == 2
+    assert np.allclose(Q.fused_relevancy([tab, other], "x", [enc, enc], s, mode="max")[0], np.maximum(r1, r2))
+    scene = Q.Scene(cam_c2w=cams())
+    res = Q.run_query(tab, scene, "x", enc, Q.Settings(threshold=0.3), rel=rel)
+    assert res["candidates"] and res["peak"] == round(float(np.sort(rel[rel > 0])[-100:].mean()), 4)
+    with pytest.raises(ValueError):
+        Q.fused_relevancy([tab, Tab(tab.clip[:10], tab.weight[:10], tab.geom[:10])], "x", [enc, enc], s)

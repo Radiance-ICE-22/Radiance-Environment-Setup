@@ -44,7 +44,8 @@ def main(argv=None):
     ap.add_argument("--negset", default="struct+")
     ap.add_argument("--floors", nargs="+", type=float, default=[0.55, 0.50])
     ap.add_argument("--topk", type=int, default=5)
-    ap.add_argument("--split", choices=["dev", "test"], default="dev",
+    ap.add_argument("--fuse", choices=["mean", "max"], default="mean", help="how fused tables (a+b) combine relevancy")
+    ap.add_argument("--split", choices=["dev", "test", "devtest"], default="dev",
                     help="dev (default) or test: the pool's test split, to be run ONCE with the frozen config")
     ap.add_argument("--config", help="frozen config JSON: report its operating thresholds (operating_threshold)")
     ap.add_argument("--out", required=True)
@@ -56,22 +57,31 @@ def main(argv=None):
         qs = split_queries(run, a.split)
         sc = load_scene(run.scene_dir)
         ver = OwlVerifier(run.scene_dir)
+        loaded = {}
         for tname in a.tables:
-            tdir = run.semantics_dir / run.run / TABLES[tname]
-            if not (tdir / "index.json").exists():
+            parts = tname.split("+")                    # "pyramid+langsplat" = per-row mean of the two relevancies
+            if not all((run.semantics_dir / run.run / TABLES[p] / "index.json").exists() for p in parts):
                 continue
-            t = read_table(tdir)
-            enc = Q.TextEncoder.for_table(t)
+            for p in parts:
+                if p not in loaded:
+                    tp = read_table(run.semantics_dir / run.run / TABLES[p])
+                    loaded[p] = (tp, Q.TextEncoder.for_table(tp))
+            t, enc = loaded[parts[0]]
             for floor in a.floors:
                 s = replace(Q.Settings(), negatives=list(NEGSETS[a.negset]), threshold=floor, top=a.topk)
                 t0 = time.time()
                 for q in qs:
-                    res = Q.run_query(t, sc, q["text"], enc, s)
+                    rel = None
+                    if len(parts) > 1:
+                        rel, _ = Q.fused_relevancy([loaded[p][0] for p in parts], q["text"],
+                                                   [loaded[p][1] for p in parts], s, mode=a.fuse)
+                    res = Q.run_query(t, sc, q["text"], enc, s, rel=rel)
                     cands = res["candidates"][:a.topk]
                     owl = [ver.score(c, q["text"]) for c in cands]
                     rec = {"scene": scene, "text": q["text"], "subset": q["subset"], "negative": bool(q.get("negative")),
                            "n_candidates": len(cands), "peak": res["peak"],
-                           "owl": [o["score"] for o in owl], "owl_views": [len(o["views"]) for o in owl]}
+                           "owl": [o["score"] for o in owl], "owl_views": [len(o["views"]) for o in owl],
+                           "cands": [{k: c[k] for k in ("centroid", "box", "score", "n")} for c in cands]}
                     rec["owl_top"] = rec["owl"][0] if cands else None
                     best = max(range(len(cands)), key=lambda i: owl[i]["score"]) if cands else None
                     rec["owl_best"] = rec["owl"][best] if cands else None
@@ -81,6 +91,9 @@ def main(argv=None):
                         base = score_instances(res, ins, bx)
                         rr = {"candidates": ([cands[best]] + [c for i, c in enumerate(cands) if i != best]) if cands else []}
                         rer = score_instances(rr, ins, bx)
+                        per = [score_instances({"candidates": [c]}, ins, bx) for c in cands]
+                        rec["cand_hit"] = [p["hit"] for p in per]
+                        rec["cand_hitbox"] = [p["hit_box"] for p in per]
                         rec.update(hit_A=base["hit"], hitbox_A=base["hit_box"], hit_C=rer["hit"], hitbox_C=rer["hit_box"],
                                    err_A=base["error"], err_C=rer["error"])
                     out["records"].setdefault(f"{tname}|{floor}", []).append(rec)

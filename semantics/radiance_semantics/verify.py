@@ -11,6 +11,12 @@ is the mean of its best two views (one view: that view). Uses:
   from radiance_semantics.verify import OwlVerifier
   v = OwlVerifier(scene_dir)                          # loads transforms.json, owlv2/frames, owlv2/texts.npz
   v.score(candidate, "red cup")  → {"score": 0.41, "views": [...]}
+
+Contrast (5 Dec 2026): with a contrast vocabulary (owlv2/vocab.npz, or vocab= an .npz from owl_features.py
+--texts-file baselines/vocab_coco80.txt), each view also reports how far the query's logit on its best box lies above
+the best vocabulary label's logit on that same box, ignoring labels whose OWLv2 text embedding is within syn_cos of the
+query (synonyms, hypernyms). A look-alike ("toaster" on a microwave) scores well in absolute terms but loses to
+"microwave"; the candidate's contrast is the mean over the views its score uses.
 """
 
 import json
@@ -40,7 +46,8 @@ def iou_many(b, B):
 
 
 class OwlVerifier:
-    def __init__(self, scene_dir, owl_dir=None, max_views=4, min_px=20, min_sep_deg=20.0, z_range=(0.5, 9.0)):
+    def __init__(self, scene_dir, owl_dir=None, max_views=4, min_px=20, min_sep_deg=20.0, z_range=(0.5, 9.0),
+                 vocab=None, syn_cos=0.8):
         self.scene_dir = Path(scene_dir)
         self.owl = Path(owl_dir) if owl_dir else self.scene_dir / "semantics" / "owlv2"
         tf = json.loads((self.scene_dir / "transforms.json").read_text())
@@ -61,6 +68,12 @@ class OwlVerifier:
         if tp.exists():
             z = np.load(tp, allow_pickle=False)
             self._texts = {str(t): e for t, e in zip(z["texts"], z["emb"])}
+        self.syn_cos = syn_cos
+        self.vocab, self.vocab_emb = [], None
+        vp = Path(vocab) if vocab else self.owl / "vocab.npz"
+        if vp.exists():
+            z = np.load(vp, allow_pickle=False)
+            self.vocab, self.vocab_emb = [str(t) for t in z["texts"]], z["emb"].astype(np.float32)
 
     # ---------------------------------------------------------------- data
     @lru_cache(maxsize=256)
@@ -128,16 +141,34 @@ class OwlVerifier:
         return out
 
     # ---------------------------------------------------------------- scoring
-    def view_score(self, stem, box2d, q):
+    def view_score(self, stem, box2d, q, contrast=False):
         """Best OWLv2 score among the boxes that match the projected box: IoU ≥ 0.2, or mostly inside it and at least
-        10 % of its area (the projected AABB is looser than the object)."""
+        10 % of its area (the projected AABB is looser than the object). With contrast, returns (score, contrast):
+        the query's logit on that box minus the best non-synonym vocabulary logit there (None without a vocabulary)."""
         f = self.frame(stem)
         iou, inside, rel = iou_many(box2d, f["boxes"])
-        m = (iou >= 0.2) | ((inside >= 0.8) & (rel >= 0.10))
-        if not m.any():
-            return 0.0
+        m = np.flatnonzero((iou >= 0.2) | ((inside >= 0.8) & (rel >= 0.10)))
+        if not len(m):
+            return (0.0, None) if contrast else 0.0
         logit = (f["emb"][m].astype(np.float32) @ q + f["shift"][m]) * f["scale"][m]
-        return float(1.0 / (1.0 + np.exp(-logit.max())))
+        k = int(np.argmax(logit))
+        sc = float(1.0 / (1.0 + np.exp(-logit[k])))
+        if not contrast:
+            return sc
+        V = self._contrast_vocab(q)
+        if V is None:
+            return sc, None
+        j = m[k]
+        lv = (V @ f["emb"][j].astype(np.float32) + f["shift"][j]) * f["scale"][j]
+        return sc, float(logit[k] - lv.max())
+
+    def _contrast_vocab(self, q):
+        if self.vocab_emb is None:
+            return None
+        qn = q / max(np.linalg.norm(q), 1e-12)
+        Vn = self.vocab_emb / np.linalg.norm(self.vocab_emb, axis=1, keepdims=True)
+        keep = Vn @ qn < self.syn_cos
+        return self.vocab_emb[keep] if keep.any() else None
 
     def explain(self, cand, text_or_emb):
         """Per view: the projected box, the best matching OWLv2 box and its score (for figures)."""
@@ -159,7 +190,11 @@ class OwlVerifier:
         q = self.text(text_or_emb) if isinstance(text_or_emb, str) else np.asarray(text_or_emb, np.float32)
         box = cand["box"]
         views = self.views_for(cand["centroid"], box["lo"], box["hi"])
-        per = [(s, self.view_score(s, b, q)) for s, b in views]
-        vals = sorted((v for _, v in per), reverse=True)
-        sc = float(np.mean(vals[:2])) if vals else 0.0
-        return {"score": round(sc, 4), "views": [{"frame": s, "score": round(v, 4)} for s, v in per]}
+        per = [(s,) + self.view_score(s, b, q, contrast=True) for s, b in views]
+        top = sorted(per, key=lambda t: t[1], reverse=True)[:2]
+        sc = float(np.mean([t[1] for t in top])) if top else 0.0
+        cs = [t[2] for t in top if t[2] is not None]
+        out = {"score": round(sc, 4), "views": [{"frame": s, "score": round(v, 4)} for s, v, _ in per]}
+        if self.vocab_emb is not None:
+            out["contrast"] = round(float(np.mean(cs)), 4) if cs else None
+        return out

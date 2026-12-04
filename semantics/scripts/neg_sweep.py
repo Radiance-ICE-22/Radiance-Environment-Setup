@@ -31,16 +31,17 @@ TABLES = {"pyramid": "lift", "langsplat": "lift_ls", "occam": "lift_occamfull"}
 
 
 def split_queries(run, split="dev"):
-    """dev = the old Phase 5 sets (subset "old") + the pool's dev split; test = the pool's test split only."""
+    """dev = the old Phase 5 sets (subset "old") + the pool's dev split; test = the pool's test split only;
+    devtest = both (5 Dec 2026: the 1 Dec test split, run once, was folded into dev for recalibration; Suhan)."""
     qs = load(path_for(run))["queries"]
     keep = []
     for q in qs:
         if not (q.get("negative") or q.get("position") is not None):
             continue
-        if q.get("set") == "phase5" and split == "dev":
+        if q.get("set") == "phase5" and split in ("dev", "devtest"):
             keep.append(dict(q, split="dev", subset="old"))
-        elif q.get("set") == "pool" and q.get("split") == split:
-            keep.append(dict(q, subset="pool"))
+        elif q.get("set") == "pool" and (q.get("split") == split or split == "devtest"):
+            keep.append(dict(q, subset="pool" if q.get("split") == "dev" else "pool_test"))
     return keep
 
 

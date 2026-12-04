@@ -326,6 +326,88 @@ mocap room. Object classes overlap with the dev sets of other scenes ("floor lam
 one scene and test in another). The box rule never mattered on test. This is the result to report, with these caveats,
 until the larger pool (src_open, more queries) exists.
 
+### 4h. Recalibration on the folded dev set, and the remaining misses (5 Dec 2026, intellisense08, branch `semantic/pool`)
+
+**Set.** On 5 Dec Suhan chose to fold the 1 Dec test split (run once, §4g) into dev. Everything below is fitted and
+measured on the same **67 present / 31 absent** queries (old Phase 5 sets + pool dev + pool test, three scenes), so it is
+in-sample. **There is no held-out test now.** The transfer estimate is **leave-one-scene-out (LOSO)**: fit the threshold
+on two scenes, apply it to the third, and pool the three results. The next frozen test needs new queries (src_open or
+`pool2`).
+
+**What was tried** (`scripts/owl_eval.py --split devtest`, `scripts/owl_contrast.py`, `scripts/recalibrate.py`;
+floor 0.50 and 0.45, struct+ negatives, box rule):
+- **Fused relevancy** (`query.fused_relevancy`): the per-Gaussian mean of two or three methods' relevancies on the same
+  splat. The pyramid's goal misses (floor lamp, drone gate, hose reel) and LangSplat's (drone, quadcopter, tripod) do not
+  overlap.
+- **Goal choice among the top 5:**
+  - `top1`: the relevancy top candidate.
+  - `owl`: highest OWLv2 score.
+  - **`prod`**: (cluster score / top cluster score)^0.5 × OWLv2.
+  - `guard`.
+  - `prodc` (prod × contrast).
+- **Vocabulary contrast** in the verifier (`verify.py`):
+  - On the candidate's best OWLv2 box, it measures the query's logit minus the best logit among COCO's 80 class names
+    (`baselines/vocab_coco80.txt`, a fixed published list).
+  - Labels whose OWLv2 text embedding has cosine ≥ 0.8 with the query (synonyms) are ignored.
+  - "toaster" on the microwave and "basketball" on the beach ball now score −2.0 and −1.5, so the look-alikes lose to
+    the real name.
+- **Acceptance score:**
+  - `po`: peak × OWLv2 (the 1 Dec rule).
+  - **`poc`**: peak × OWLv2 × sigmoid(contrast).
+- **Threshold rules:**
+  - `max0`: just above the highest absent object.
+  - `cost`: maximise hits − wrong − 2·absent.
+
+Folded dev, floor 0.50. Columns:
+- "goals": correct top goals with every candidate accepted;
+- "@0abs": threshold-free hits before the first absent object fires;
+- "max0": hits / wrong goals / absents firing at the max0 threshold;
+- "LOSO": the same, with each scene's threshold fitted on the other two.
+
+| Method · goal choice · acceptance | Goals /67 | @0abs | max0 threshold → h / w / f | LOSO h / w / f | hit_auc |
+| --- | --- | --- | --- | --- | --- |
+| Pyramid · top1 · peak × OWLv2 (**the 1 Dec frozen config**) | 64 | 53 | 0.159 → 53 / 0 / 0 | 54 / 0 / 1 | 0.939 |
+| Pyramid · prod · peak × OWLv2 | 65 | 54 | 0.159 → 54 / 0 / 0 | 54 / 0 / 1 | 0.948 |
+| Pyramid · top1 · with contrast | 64 | 59 | 0.072 → 59 / 1 / 0 | 59 / 1 / 1 | 0.949 |
+| **Pyramid · prod · with contrast (proposed)** | **65 (97 %)** | **60** | **0.072 → 60 / 1 / 0 (90 %)** | **60 / 1 / 1** | **0.963** |
+| LangSplat levels · prod · with contrast | 61 | 56 | 0.081 → 56 / 0 / 0 | 57 / 0 / 2 | 0.899 |
+| Occam's LGS · prod · with contrast | 61 | 57 | 0.071 → 57 / 0 / 0 | 58 / 0 / 2 | 0.905 |
+| Pyramid + LangSplat fused · prod · with contrast | 65 | 60 | 0.078 → 60 / 0 / 0 | 60 / 0 / 2 | 0.965 |
+| Pyramid + LangSplat fused, floor 0.45 · prod · peak × OWLv2 | **66 (98.5 %)** | 57 | 0.167 → 57 / 0 / 0 | 57 / 0 / 1 | 0.961 |
+
+Full grid (every method, fusion, floor, rule, score): `Research notes/experiment results/2026-12-05_recalibration/recal_c.json`.
+
+What it shows:
+- **Goal choice is now ≥ 97 %.** The `prod` re-rank fixes the pyramid's hose reel (the right object was 2nd with a
+  much higher OWLv2 score) and costs nothing. Fusion at floor 0.45 picks the right object for 66 of 67, but it needs
+  LangSplat's 3.5 h tables and does no better once acceptance is applied.
+- **Acceptance was the bottleneck, and the contrast fixes most of it.** Two look-alikes (toaster on the microwave,
+  basketball on the beach ball) had pinned the 1 Dec threshold at 0.16. With the contrast they fall below 0.02, and the
+  threshold drops to 0.072: **+7 correct goals accepted at 0 absents** (53 → 60, 79 % → 90 %). LOSO keeps 60, with one
+  absent firing (backroom held out: its fitted threshold is 0.027).
+- **`owl` re-ranking alone and `prodc` do not help.** Of the folded test split's four 1 Dec rejections, paper plate is
+  now accepted. Cheerios (0.060), softbox (0.044) and black storage bin (0.009) are still rejected.
+- **Fusion with Occam, and the three-way fusion, are worse** than the pyramid alone at floor 0.50.
+
+**Remaining misses of the proposed configuration (7 of 67):**
+- **Wrong goal (2):**
+  - flightroom "floor lamp": picks the tall light stand by the netting, a real look-alike (OWLv2 0.14 on it, and the
+    contrast agrees). Rejected by the threshold.
+  - flightroom "drone gate": a wrong PVC structure; **accepted** (0.103), the one wrong goal.
+- **Right goal, rejected by the threshold (5):**
+  - backroom camera tripod (OWLv2 0.04, thin);
+  - flightroom upholstered chair (the contrast prefers COCO's "chair" or "couch");
+  - mid_gate box of Cheerios, black storage bin, softbox light.
+- **The threshold is set by** the backroom "ceiling fan" absent at 0.0718 (a ceiling light fixture), the next is
+  backroom "microwave" on a small bench display at ~0.03.
+
+Caveats:
+- All of this is fitted on the same 67 / 31 queries. The re-rank exponent (0.5), the contrast vocabulary (COCO-80, not
+  tuned) and the synonym cosine (0.8, not tuned) were set once and not swept.
+- One wrong goal is accepted. If a wrong goal must cost as much as an absent firing, the operating threshold has to rise
+  above the drone gate (0.103), and that costs about 4 hits.
+- Proposed config: `docs/phase5_queries/recalibrated_config_2026-12-05.json`. It is **not the default**; Suhan decides.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

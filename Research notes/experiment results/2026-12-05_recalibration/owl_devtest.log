@@ -1,0 +1,39 @@
+backroom   pyramid   floor 0.5: 27 queries (83 s)
+backroom   pyramid   floor 0.45: 27 queries (81 s)
+backroom   langsplat floor 0.5: 27 queries (93 s)
+backroom   langsplat floor 0.45: 27 queries (95 s)
+backroom   occam     floor 0.5: 27 queries (98 s)
+backroom   occam     floor 0.45: 27 queries (97 s)
+flightroom pyramid   floor 0.5: 36 queries (98 s)
+flightroom pyramid   floor 0.45: 36 queries (99 s)
+flightroom langsplat floor 0.5: 36 queries (98 s)
+flightroom langsplat floor 0.45: 36 queries (95 s)
+flightroom occam     floor 0.5: 36 queries (96 s)
+flightroom occam     floor 0.45: 36 queries (98 s)
+mid_gate   pyramid   floor 0.5: 35 queries (68 s)
+mid_gate   pyramid   floor 0.45: 35 queries (66 s)
+mid_gate   langsplat floor 0.5: 35 queries (67 s)
+mid_gate   langsplat floor 0.45: 35 queries (65 s)
+mid_gate   occam     floor 0.5: 35 queries (67 s)
+mid_gate   occam     floor 0.45: 35 queries (67 s)
+
+POOLED DEVTEST (all scenes) — hits (all accepted) · absent firing · hits at 0 absent firing · hit_auc
+  pyramid|0.5      A  old: 64/67 · 22/31 · @0abs 36 · 0.889    box: 64 · @0abs 36 · 0.889
+  pyramid|0.5      B  old: 64/67 · 22/31 · @0abs 51 · 0.937    box: 64 · @0abs 51 · 0.937
+  pyramid|0.5      C  old: 61/67 · 22/31 · @0abs 50 · 0.889    box: 62 · @0abs 50 · 0.902
+  pyramid|0.45     A  old: 64/67 · 29/31 · @0abs 36 · 0.889    box: 64 · @0abs 36 · 0.889
+  pyramid|0.45     B  old: 64/67 · 29/31 · @0abs 50 · 0.932    box: 64 · @0abs 50 · 0.932
+  pyramid|0.45     C  old: 62/67 · 29/31 · @0abs 49 · 0.904    box: 62 · @0abs 49 · 0.904
+  langsplat|0.5    A  old: 58/67 · 21/31 · @0abs 42 · 0.831    box: 62 · @0abs 45 · 0.887
+  langsplat|0.5    B  old: 58/67 · 21/31 · @0abs 47 · 0.852    box: 62 · @0abs 48 · 0.905
+  langsplat|0.5    C  old: 58/67 · 21/31 · @0abs 50 · 0.856    box: 60 · @0abs 51 · 0.882
+  langsplat|0.45   A  old: 60/67 · 26/31 · @0abs 43 · 0.857    box: 61 · @0abs 44 · 0.871
+  langsplat|0.45   B  old: 60/67 · 26/31 · @0abs 47 · 0.883    box: 61 · @0abs 48 · 0.897
+  langsplat|0.45   C  old: 59/67 · 26/31 · @0abs 50 · 0.867    box: 61 · @0abs 52 · 0.896
+  occam|0.5        A  old: 59/67 · 13/31 · @0abs 31 · 0.831    box: 61 · @0abs 32 · 0.861
+  occam|0.5        B  old: 59/67 · 13/31 · @0abs 47 · 0.87    box: 61 · @0abs 47 · 0.898
+  occam|0.5        C  old: 57/67 · 13/31 · @0abs 46 · 0.839    box: 59 · @0abs 47 · 0.867
+  occam|0.45       A  old: 60/67 · 27/31 · @0abs 31 · 0.828    box: 62 · @0abs 32 · 0.858
+  occam|0.45       B  old: 60/67 · 27/31 · @0abs 48 · 0.882    box: 62 · @0abs 48 · 0.909
+  occam|0.45       C  old: 61/67 · 27/31 · @0abs 50 · 0.891    box: 62 · @0abs 50 · 0.903
+ALL_DONE

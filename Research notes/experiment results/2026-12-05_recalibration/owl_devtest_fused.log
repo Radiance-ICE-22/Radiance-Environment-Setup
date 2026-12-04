@@ -1,0 +1,39 @@
+backroom   pyramid+langsplat floor 0.5: 27 queries (197 s)
+backroom   pyramid+langsplat floor 0.45: 27 queries (188 s)
+backroom   pyramid+occam floor 0.5: 27 queries (195 s)
+backroom   pyramid+occam floor 0.45: 27 queries (193 s)
+backroom   pyramid+langsplat+occam floor 0.5: 27 queries (284 s)
+backroom   pyramid+langsplat+occam floor 0.45: 27 queries (286 s)
+flightroom pyramid+langsplat floor 0.5: 36 queries (151 s)
+flightroom pyramid+langsplat floor 0.45: 36 queries (145 s)
+flightroom pyramid+occam floor 0.5: 36 queries (147 s)
+flightroom pyramid+occam floor 0.45: 36 queries (146 s)
+flightroom pyramid+langsplat+occam floor 0.5: 36 queries (218 s)
+flightroom pyramid+langsplat+occam floor 0.45: 36 queries (218 s)
+mid_gate   pyramid+langsplat floor 0.5: 35 queries (105 s)
+mid_gate   pyramid+langsplat floor 0.45: 35 queries (102 s)
+mid_gate   pyramid+occam floor 0.5: 35 queries (103 s)
+mid_gate   pyramid+occam floor 0.45: 35 queries (102 s)
+mid_gate   pyramid+langsplat+occam floor 0.5: 35 queries (153 s)
+mid_gate   pyramid+langsplat+occam floor 0.45: 35 queries (154 s)
+
+POOLED DEVTEST (all scenes) — hits (all accepted) · absent firing · hits at 0 absent firing · hit_auc
+  pyramid+langsplat|0.5 A  old: 62/67 · 16/31 · @0abs 45 · 0.89    box: 64 · @0abs 46 · 0.919
+  pyramid+langsplat|0.5 B  old: 62/67 · 16/31 · @0abs 49 · 0.911    box: 64 · @0abs 50 · 0.94
+  pyramid+langsplat|0.5 C  old: 62/67 · 16/31 · @0abs 49 · 0.903    box: 64 · @0abs 50 · 0.931
+  pyramid+langsplat|0.45 A  old: 63/67 · 22/31 · @0abs 45 · 0.908    box: 64 · @0abs 46 · 0.922
+  pyramid+langsplat|0.45 B  old: 63/67 · 22/31 · @0abs 49 · 0.909    box: 64 · @0abs 50 · 0.924
+  pyramid+langsplat|0.45 C  old: 64/67 · 22/31 · @0abs 51 · 0.927    box: 64 · @0abs 51 · 0.927
+  pyramid+occam|0.5 A  old: 61/67 · 14/31 · @0abs 48 · 0.879    box: 62 · @0abs 49 · 0.894
+  pyramid+occam|0.5 B  old: 61/67 · 14/31 · @0abs 49 · 0.888    box: 62 · @0abs 50 · 0.903
+  pyramid+occam|0.5 C  old: 58/67 · 14/31 · @0abs 47 · 0.844    box: 60 · @0abs 48 · 0.873
+  pyramid+occam|0.45 A  old: 62/67 · 22/31 · @0abs 48 · 0.885    box: 63 · @0abs 49 · 0.9
+  pyramid+occam|0.45 B  old: 62/67 · 22/31 · @0abs 48 · 0.901    box: 63 · @0abs 49 · 0.916
+  pyramid+occam|0.45 C  old: 64/67 · 22/31 · @0abs 49 · 0.928    box: 65 · @0abs 49 · 0.94
+  pyramid+langsplat+occam|0.5 A  old: 59/67 · 13/31 · @0abs 46 · 0.858    box: 61 · @0abs 47 · 0.886
+  pyramid+langsplat+occam|0.5 B  old: 59/67 · 13/31 · @0abs 47 · 0.868    box: 61 · @0abs 48 · 0.896
+  pyramid+langsplat+occam|0.5 C  old: 58/67 · 13/31 · @0abs 50 · 0.852    box: 61 · @0abs 52 · 0.896
+  pyramid+langsplat+occam|0.45 A  old: 61/67 · 22/31 · @0abs 46 · 0.872    box: 62 · @0abs 47 · 0.887
+  pyramid+langsplat+occam|0.45 B  old: 61/67 · 22/31 · @0abs 48 · 0.888    box: 62 · @0abs 49 · 0.903
+  pyramid+langsplat+occam|0.45 C  old: 62/67 · 22/31 · @0abs 50 · 0.904    box: 63 · @0abs 50 · 0.914
+ALL_DONE

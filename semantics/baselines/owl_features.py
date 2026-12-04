@@ -78,6 +78,7 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true", help="verify the manual score against the model's logits")
     ap.add_argument("--texts-from", nargs="*", default=[], help="query JSON files whose texts to encode")
     ap.add_argument("--texts", nargs="*", default=[])
+    ap.add_argument("--texts-file", help="one text per line (e.g. baselines/vocab_coco80.txt, the verifier's contrast vocabulary)")
     ap.add_argument("--text-out")
     ap.add_argument("--prompt", default=PROMPT)
     a = ap.parse_args(argv)
@@ -87,6 +88,8 @@ def main(argv=None):
 
     if a.text_out:
         texts = list(a.texts)
+        if a.texts_file:
+            texts += [ln.strip() for ln in Path(a.texts_file).read_text().splitlines() if ln.strip()]
         for p in a.texts_from:
             texts += [q["text"] for q in json.loads(Path(p).read_text())["queries"]]
         texts = sorted(set(texts))

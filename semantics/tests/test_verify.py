@@ -47,3 +47,20 @@ def test_unmatched_or_occluded_views_score_zero_or_are_skipped(tmp_path):
     assert v.score(cand, q)["score"] == 0.0
     v2 = scene(tmp_path / "occ", [[290, 210, 350, 270]], [[1, 0, 0, 0]], depth=1.0) if (tmp_path / "occ").mkdir() is None else None
     assert v2.score(cand, q)["views"] == []                                        # splat surface 1 m away hides it
+
+
+def test_contrast_against_a_vocabulary_ignores_synonyms(tmp_path):
+    """The box looks like e1 ("microwave"); the query e0 ("toaster") is partly similar. Against a vocabulary holding
+    e1 the contrast is negative; a vocabulary label that is a near-synonym of the query is ignored."""
+    q = np.array([1, 0, 0, 0], np.float32)
+    cand = {"centroid": [0.0, 0.0, 4.0], "box": {"lo": [-0.2, -0.2, 3.8], "hi": [0.2, 0.2, 4.2]}}
+    e = np.array([0.6, 0.8, 0, 0], np.float32)                      # box embedding: closer to e1 than to e0
+    v = scene(tmp_path, [[290, 210, 350, 270]], [e], shift=0.0, scale=10.0)
+    assert "contrast" not in v.score(cand, q)                       # no vocabulary: plain score
+    vocab = tmp_path / "vocab.npz"
+    np.savez(vocab, texts=np.array(["microwave", "toaster oven"]),
+             emb=np.array([[0, 1, 0, 0], [0.95, 0.31, 0, 0]], np.float32))     # second is a synonym of the query
+    v = OwlVerifier(tmp_path, max_views=2, vocab=vocab, syn_cos=0.8)
+    r = v.score(cand, q)
+    assert abs(r["contrast"] - (6.0 - 8.0)) < 0.05                  # 10·0.6 − 10·0.8 (fp16 box embedding)
+    assert r["score"] == v.score(cand, q)["score"]

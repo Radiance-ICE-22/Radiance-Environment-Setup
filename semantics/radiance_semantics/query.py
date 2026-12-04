@@ -295,14 +295,11 @@ def gap(point, scene, s):
     return float(np.atleast_1d(dk)[-1] - s.body_radius)
 
 
-def run_query(table, scene, text, encoder, s=None, return_relevancy=False):
-    """Full query. Returns a JSON-ready dict; positions in the course frame unless noted.
-    With return_relevancy, returns (dict, rel) where rel is the per-row relevancy array."""
+def table_relevancy(table, text, encoder, s=None):
+    """Per-row relevancy of one table for one query (scale group chosen per query, DINO diffusion if set).
+    Returns (rel, scale_group, scale_peaks)."""
     s = s or Settings()
-    t0 = time.time()
     E = encoder.encode([text] + list(s.negatives))
-    t_enc = time.time() - t0
-    geom = np.asarray(table.geom, dtype=np.float32)
     rel = relevancy(table.clip, table.weight, E[0], E[1:])
     scale_group, scale_peaks = None, None
     cs = getattr(table, "clip_scales", None)
@@ -322,7 +319,35 @@ def run_query(table, scene, text, encoder, s=None, return_relevancy=False):
     if s.dino_diffuse:
         idx, w = dino_graph(table, s.diffuse_k)
         rel = diffuse(rel, idx, w, s.diffuse_alpha, s.diffuse_iters)
-    t_rel = time.time() - t0 - t_enc
+    return rel, scale_group, scale_peaks
+
+
+def fused_relevancy(tables, text, encoders, s=None, mode="mean"):
+    """Relevancy of several tables of the SAME splat (rows in .splat order, checked by row count), fused per row:
+    "mean" or "max". Each table keeps its own scale-group choice. Returns (rel, info)."""
+    rels, info = [], []
+    for t, e in zip(tables, encoders):
+        r, g, pk = table_relevancy(t, text, e, s)
+        rels.append(r)
+        info.append({"scale_group": g, "scale_peaks": pk})
+    if len({len(r) for r in rels}) != 1:
+        raise ValueError("fused tables differ in row count: not the same splat")
+    R = np.stack(rels)
+    return (R.max(0) if mode == "max" else R.mean(0)).astype(np.float32), info
+
+
+def run_query(table, scene, text, encoder, s=None, return_relevancy=False, rel=None):
+    """Full query. Returns a JSON-ready dict; positions in the course frame unless noted.
+    With return_relevancy, returns (dict, rel) where rel is the per-row relevancy array.
+    rel: a precomputed per-row relevancy (e.g. fused_relevancy over several tables); table then gives geometry only."""
+    s = s or Settings()
+    t0 = time.time()
+    geom = np.asarray(table.geom, dtype=np.float32)
+    scale_group, scale_peaks = None, None
+    if rel is None:
+        rel, scale_group, scale_peaks = table_relevancy(table, text, encoder, s)
+    t_enc = 0.0
+    t_rel = time.time() - t0
     opac = geom[:, 3]
     valid = (opac >= s.min_opacity) & (rel > 0)
     rv = rel[valid]

@@ -321,6 +321,34 @@ The test set is still small and mid_gate-heavy. Next:
 
 **Experiment report (4 Dec):** how every method was run, individual and comparative results, with rendered relevancy examples from real training photos: https://claude.ai/artifact/SdtFrZVuHpZ3bonEEPfg7N (private until shared). Figures: `semantics/scripts/report_figures.py` with `docs/report/experiments_2026-12-04/figures_spec.json` (mid_gate needs RADIANCE_POSES=raw).
 
+**5 Dec, recalibration on the folded dev set (SEMANTIC_EXPERIMENTS.md §4h).** The 1 Dec test split was folded into dev
+(Suhan), giving 67 present / 31 absent. There is no held-out test now; leave-one-scene-out (LOSO) gives the transfer
+estimate. src_open is on hold.
+- **New in code:**
+  - `query.fused_relevancy` (per-row mean of several tables);
+  - `run_query(..., rel=)`;
+  - the verifier's vocabulary contrast (`OwlVerifier(vocab=…)`; COCO-80 list in `baselines/vocab_coco80.txt`, encoded
+    with `owl_features.py --texts-file`);
+  - `owl_eval.py --split devtest` and fused tables (`pyramid+langsplat`);
+  - `scripts/owl_contrast.py` and `scripts/recalibrate.py`.
+- **Proposed config** (`docs/phase5_queries/recalibrated_config_2026-12-05.json`):
+  - pyramid, floor 0.50, struct+ negatives;
+  - goal = argmax over the top 5 of (cluster score ratio)^0.5 × OWLv2;
+  - accept when peak × OWLv2 × sigmoid(contrast) ≥ 0.072.
+- **Results:**
+  - 65/67 right goals (97 %);
+  - 60/67 accepted at the threshold, with 1 wrong goal and 0/31 absents;
+  - LOSO 60 / 1 wrong / 1 absent;
+  - the 1 Dec frozen config scores 53 / 0 / 0 on the same set.
+- **Left:**
+  - floor lamp → light stand and drone gate → wrong PVC structure (both flightroom);
+  - five right goals rejected (tripod, upholstered chair, Cheerios, black bin, softbox).
+- **Next:**
+  - Suhan's call on the defaults;
+  - a new frozen test (pool2 or src_open) to confirm, since everything here is in-sample;
+  - Galley integration, which now also needs `vocab.npz` per scene.
+
+
 ## 9. Rules that bit us (all of them are in CLAUDE.md)
 
 - **Pushing.** Ask Suhan before every push. Commit with `git -c user.name="Platinum-Saber" -c user.email="sansikasuhan5@gmail.com"`,

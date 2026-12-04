@@ -1,0 +1,4608 @@
+{
+ "pyramid|0.5|top1|po": {
+  "hits_all": 64,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.939,
+  "max0": {
+   "threshold": 0.1593,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 54,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1593,
+     "hits": 12,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1466,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1593,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0873,
+   "hits": 61,
+   "wrong": 1,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 61,
+   "wrong": 1,
+   "fire": 5,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0445,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0242,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 3,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0873,
+     "hits": 25,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "hose reel (backroom)",
+   "floor lamp (flightroom)",
+   "drone gate (flightroom)"
+  ]
+ },
+ "pyramid|0.5|prod|po": {
+  "hits_all": 65,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 54,
+  "hit_auc": 0.948,
+  "max0": {
+   "threshold": 0.1593,
+   "hits": 54,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 54,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1593,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1559,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1593,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0873,
+   "hits": 62,
+   "wrong": 1,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 62,
+   "wrong": 1,
+   "fire": 6,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0445,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0242,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 3,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0873,
+     "hits": 25,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone gate (flightroom)"
+  ]
+ },
+ "pyramid|0.5|top1|poc": {
+  "hits_all": 64,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 59,
+  "hit_auc": 0.949,
+  "max0": {
+   "threshold": 0.0718,
+   "hits": 59,
+   "wrong": 1,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 59,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0269,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0718,
+     "hits": 21,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0718,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0269,
+   "hits": 62,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 60,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0269,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0269,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0718,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "hose reel (backroom)",
+   "floor lamp (flightroom)",
+   "drone gate (flightroom)"
+  ]
+ },
+ "pyramid|0.5|prod|poc": {
+  "hits_all": 65,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 60,
+  "hit_auc": 0.963,
+  "max0": {
+   "threshold": 0.0718,
+   "hits": 60,
+   "wrong": 1,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 60,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0269,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0718,
+     "hits": 21,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0718,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0269,
+   "hits": 63,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 61,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0269,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0269,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0718,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone gate (flightroom)"
+  ]
+ },
+ "pyramid|0.45|top1|po": {
+  "hits_all": 64,
+  "fire_all": 29,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 55,
+  "hit_auc": 0.938,
+  "max0": {
+   "threshold": 0.1671,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1671,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1671,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1593,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1671,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1671,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1671,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1593,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "hose reel (backroom)",
+   "floor lamp (flightroom)",
+   "drone gate (flightroom)"
+  ]
+ },
+ "pyramid|0.45|prod|po": {
+  "hits_all": 65,
+  "fire_all": 29,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 56,
+  "hit_auc": 0.953,
+  "max0": {
+   "threshold": 0.1671,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1671,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1671,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1593,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1671,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1671,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1671,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1593,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone gate (flightroom)"
+  ]
+ },
+ "pyramid|0.45|top1|poc": {
+  "hits_all": 64,
+  "fire_all": 29,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 56,
+  "hit_auc": 0.95,
+  "max0": {
+   "threshold": 0.1169,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 57,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0374,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1169,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1169,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0374,
+   "hits": 64,
+   "wrong": 2,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 62,
+   "wrong": 2,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0374,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0374,
+     "hits": 22,
+     "wrong": 2,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0728,
+     "hits": 25,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "hose reel (backroom)",
+   "floor lamp (flightroom)",
+   "drone gate (flightroom)"
+  ]
+ },
+ "pyramid|0.45|prod|poc": {
+  "hits_all": 65,
+  "fire_all": 29,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 57,
+  "hit_auc": 0.964,
+  "max0": {
+   "threshold": 0.1169,
+   "hits": 57,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 58,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0462,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1169,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1169,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0462,
+   "hits": 64,
+   "wrong": 2,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 62,
+   "wrong": 2,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0462,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0728,
+     "hits": 21,
+     "wrong": 2,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0728,
+     "hits": 25,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone gate (flightroom)"
+  ]
+ },
+ "langsplat|0.5|top1|po": {
+  "hits_all": 62,
+  "fire_all": 21,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.908,
+  "max0": {
+   "threshold": 0.17,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 53,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.17,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.17,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1634,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.074,
+   "hits": 58,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 58,
+   "wrong": 0,
+   "fire": 5,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0287,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 3,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.074,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.074,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "langsplat|0.5|prod|po": {
+  "hits_all": 61,
+  "fire_all": 21,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 54,
+  "hit_auc": 0.895,
+  "max0": {
+   "threshold": 0.17,
+   "hits": 54,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 54,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.17,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.17,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1634,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.17,
+   "hits": 54,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.17,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.17,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0877,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "langsplat|0.5|top1|poc": {
+  "hits_all": 62,
+  "fire_all": 21,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 56,
+  "hit_auc": 0.913,
+  "max0": {
+   "threshold": 0.0547,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 57,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.032,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0547,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0547,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.032,
+   "hits": 58,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 58,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.032,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.032,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0231,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "langsplat|0.5|prod|poc": {
+  "hits_all": 61,
+  "fire_all": 21,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 56,
+  "hit_auc": 0.899,
+  "max0": {
+   "threshold": 0.0808,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 57,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.032,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0808,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0808,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0808,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 57,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.032,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0808,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0808,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "langsplat|0.45|top1|po": {
+  "hits_all": 61,
+  "fire_all": 26,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.901,
+  "max0": {
+   "threshold": 0.17,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 53,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.17,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.17,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1634,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0778,
+   "hits": 61,
+   "wrong": 1,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 61,
+   "wrong": 2,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0778,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0778,
+     "hits": 21,
+     "wrong": 1,
+     "fire": 1,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.074,
+     "hits": 24,
+     "wrong": 1,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "langsplat|0.45|prod|po": {
+  "hits_all": 63,
+  "fire_all": 26,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 55,
+  "hit_auc": 0.925,
+  "max0": {
+   "threshold": 0.17,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.17,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.17,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1634,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.17,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 7,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0536,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 6,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.17,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1634,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "langsplat|0.45|top1|poc": {
+  "hits_all": 61,
+  "fire_all": 26,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.906,
+  "max0": {
+   "threshold": 0.1299,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0348,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1299,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1299,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0607,
+   "hits": 60,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 60,
+   "wrong": 2,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0348,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0607,
+     "hits": 21,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0547,
+     "hits": 23,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "langsplat|0.45|prod|poc": {
+  "hits_all": 63,
+  "fire_all": 26,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 55,
+  "hit_auc": 0.933,
+  "max0": {
+   "threshold": 0.1299,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 57,
+   "wrong": 0,
+   "fire": 4,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0348,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 4,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1299,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1299,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0735,
+   "hits": 60,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 60,
+   "wrong": 1,
+   "fire": 4,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0348,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 4,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0735,
+     "hits": 20,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0735,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "occam|0.5|top1|po": {
+  "hits_all": 61,
+  "fire_all": 13,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 52,
+  "hit_auc": 0.9,
+  "max0": {
+   "threshold": 0.1759,
+   "hits": 52,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 52,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1759,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1759,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1589,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0809,
+   "hits": 59,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 59,
+   "wrong": 1,
+   "fire": 4,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0273,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0809,
+     "hits": 20,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0746,
+     "hits": 23,
+     "wrong": 1,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "drone gate (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "occam|0.5|prod|po": {
+  "hits_all": 61,
+  "fire_all": 13,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.897,
+  "max0": {
+   "threshold": 0.1759,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 53,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1759,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1759,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1589,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0809,
+   "hits": 59,
+   "wrong": 0,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 56,
+   "wrong": 1,
+   "fire": 4,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0273,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 3,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1759,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0746,
+     "hits": 23,
+     "wrong": 1,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "drone gate (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "occam|0.5|top1|poc": {
+  "hits_all": 61,
+  "fire_all": 13,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 57,
+  "hit_auc": 0.907,
+  "max0": {
+   "threshold": 0.0559,
+   "hits": 57,
+   "wrong": 1,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 58,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0332,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0559,
+     "hits": 20,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0559,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0332,
+   "hits": 60,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 58,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0332,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0332,
+     "hits": 20,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0559,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "drone gate (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "occam|0.5|prod|poc": {
+  "hits_all": 61,
+  "fire_all": 13,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 57,
+  "hit_auc": 0.905,
+  "max0": {
+   "threshold": 0.0706,
+   "hits": 57,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 58,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0332,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0706,
+     "hits": 20,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0706,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0706,
+   "hits": 57,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 58,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0332,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0706,
+     "hits": 20,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0706,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "drone gate (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "occam|0.45|top1|po": {
+  "hits_all": 62,
+  "fire_all": 27,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 54,
+  "hit_auc": 0.913,
+  "max0": {
+   "threshold": 0.1759,
+   "hits": 54,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 54,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1759,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1759,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1589,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0809,
+   "hits": 61,
+   "wrong": 0,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 57,
+   "wrong": 1,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0809,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1759,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0746,
+     "hits": 23,
+     "wrong": 1,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "occam|0.45|prod|po": {
+  "hits_all": 63,
+  "fire_all": 27,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 55,
+  "hit_auc": 0.92,
+  "max0": {
+   "threshold": 0.1759,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1759,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1759,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1589,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1759,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1759,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1759,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1589,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "occam|0.45|top1|poc": {
+  "hits_all": 62,
+  "fire_all": 27,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.916,
+  "max0": {
+   "threshold": 0.1338,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0522,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1338,
+     "hits": 20,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1338,
+     "hits": 21,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0631,
+   "hits": 59,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 59,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0631,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0631,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0559,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "occam|0.45|prod|poc": {
+  "hits_all": 63,
+  "fire_all": 27,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 51,
+  "hit_auc": 0.923,
+  "max0": {
+   "threshold": 0.1535,
+   "hits": 51,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 51,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1535,
+     "hits": 12,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1535,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1338,
+     "hits": 21,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0741,
+   "hits": 60,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 60,
+   "wrong": 0,
+   "fire": 5,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0522,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 4,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0741,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0741,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+langsplat|0.5|top1|po": {
+  "hits_all": 64,
+  "fire_all": 16,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.941,
+  "max0": {
+   "threshold": 0.1671,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 53,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1671,
+     "hits": 12,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1671,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1599,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0765,
+   "hits": 61,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 61,
+   "wrong": 1,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0765,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0602,
+     "hits": 21,
+     "wrong": 1,
+     "fire": 1,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0765,
+     "hits": 26,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)"
+  ]
+ },
+ "pyramid+langsplat|0.5|prod|po": {
+  "hits_all": 65,
+  "fire_all": 16,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.946,
+  "max0": {
+   "threshold": 0.1671,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 53,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1671,
+     "hits": 12,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1671,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1599,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0765,
+   "hits": 64,
+   "wrong": 0,
+   "fire": 4,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 64,
+   "wrong": 1,
+   "fire": 4,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0765,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0602,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 1,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0765,
+     "hits": 27,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "quadcopter (flightroom)"
+  ]
+ },
+ "pyramid+langsplat|0.5|top1|poc": {
+  "hits_all": 64,
+  "fire_all": 16,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 60,
+  "hit_auc": 0.949,
+  "max0": {
+   "threshold": 0.052,
+   "hits": 60,
+   "wrong": 1,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 60,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0315,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.052,
+     "hits": 21,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.052,
+     "hits": 25,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.052,
+   "hits": 60,
+   "wrong": 1,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 59,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0315,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.052,
+     "hits": 21,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0648,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)"
+  ]
+ },
+ "pyramid+langsplat|0.5|prod|poc": {
+  "hits_all": 65,
+  "fire_all": 16,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 60,
+  "hit_auc": 0.965,
+  "max0": {
+   "threshold": 0.0777,
+   "hits": 60,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 60,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0315,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0777,
+     "hits": 21,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0777,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.052,
+   "hits": 63,
+   "wrong": 1,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 61,
+   "wrong": 1,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0315,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.052,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0777,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "quadcopter (flightroom)"
+  ]
+ },
+ "pyramid+langsplat|0.45|top1|po": {
+  "hits_all": 64,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 56,
+  "hit_auc": 0.932,
+  "max0": {
+   "threshold": 0.1671,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1671,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1671,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1599,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1671,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 57,
+   "wrong": 0,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1671,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1671,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1032,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 3,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "quadcopter (flightroom)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+langsplat|0.45|prod|po": {
+  "hits_all": 66,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 57,
+  "hit_auc": 0.961,
+  "max0": {
+   "threshold": 0.1671,
+   "hits": 57,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 57,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1671,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1671,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1599,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1671,
+   "hits": 57,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 59,
+   "wrong": 0,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1671,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1671,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1032,
+     "hits": 26,
+     "wrong": 0,
+     "fire": 3,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)"
+  ]
+ },
+ "pyramid+langsplat|0.45|top1|poc": {
+  "hits_all": 64,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.939,
+  "max0": {
+   "threshold": 0.1357,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 54,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1357,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1357,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1222,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0697,
+   "hits": 61,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 61,
+   "wrong": 1,
+   "fire": 5,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0315,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 4,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0687,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0697,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "quadcopter (flightroom)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+langsplat|0.45|prod|poc": {
+  "hits_all": 66,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 54,
+  "hit_auc": 0.972,
+  "max0": {
+   "threshold": 0.1357,
+   "hits": 54,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1357,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1357,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1222,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0697,
+   "hits": 64,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 64,
+   "wrong": 1,
+   "fire": 6,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0315,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 5,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0689,
+     "hits": 23,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0697,
+     "hits": 25,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)"
+  ]
+ },
+ "pyramid+occam|0.5|top1|po": {
+  "hits_all": 62,
+  "fire_all": 14,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.906,
+  "max0": {
+   "threshold": 0.1611,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 53,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1611,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1611,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1565,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1611,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 54,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1611,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1611,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0999,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "floor lamp (flightroom)",
+   "drone gate (flightroom)",
+   "quadcopter (flightroom)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+occam|0.5|prod|po": {
+  "hits_all": 63,
+  "fire_all": 14,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 54,
+  "hit_auc": 0.92,
+  "max0": {
+   "threshold": 0.1611,
+   "hits": 54,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1611,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1611,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1565,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1611,
+   "hits": 54,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1611,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1611,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0999,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "floor lamp (flightroom)",
+   "quadcopter (flightroom)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+occam|0.5|top1|poc": {
+  "hits_all": 62,
+  "fire_all": 14,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 50,
+  "hit_auc": 0.911,
+  "max0": {
+   "threshold": 0.1382,
+   "hits": 50,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 51,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1382,
+     "hits": 12,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1382,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0664,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0664,
+   "hits": 57,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 57,
+   "wrong": 1,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0321,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0284,
+     "hits": 20,
+     "wrong": 1,
+     "fire": 1,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0664,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "floor lamp (flightroom)",
+   "drone gate (flightroom)",
+   "quadcopter (flightroom)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+occam|0.5|prod|poc": {
+  "hits_all": 63,
+  "fire_all": 14,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 52,
+  "hit_auc": 0.927,
+  "max0": {
+   "threshold": 0.1382,
+   "hits": 52,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 54,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1382,
+     "hits": 12,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1382,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.069,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.069,
+   "hits": 59,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 59,
+   "wrong": 0,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0321,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.069,
+     "hits": 21,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.069,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "floor lamp (flightroom)",
+   "quadcopter (flightroom)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+occam|0.45|top1|po": {
+  "hits_all": 63,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.921,
+  "max0": {
+   "threshold": 0.1702,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 53,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1702,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1702,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1565,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1577,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1577,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1702,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1036,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "quadcopter (flightroom)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+occam|0.45|prod|po": {
+  "hits_all": 66,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 54,
+  "hit_auc": 0.96,
+  "max0": {
+   "threshold": 0.1702,
+   "hits": 54,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 54,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1702,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1702,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1565,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1577,
+   "hits": 57,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 57,
+   "wrong": 0,
+   "fire": 6,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0405,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 4,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1702,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1565,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)"
+  ]
+ },
+ "pyramid+occam|0.45|top1|poc": {
+  "hits_all": 63,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.926,
+  "max0": {
+   "threshold": 0.1382,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 54,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1382,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1382,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1218,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0706,
+   "hits": 60,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 60,
+   "wrong": 1,
+   "fire": 4,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0321,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 3,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.069,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0706,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "quadcopter (flightroom)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+occam|0.45|prod|poc": {
+  "hits_all": 66,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 55,
+  "hit_auc": 0.971,
+  "max0": {
+   "threshold": 0.1382,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1382,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1382,
+     "hits": 20,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1218,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0706,
+   "hits": 63,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 63,
+   "wrong": 1,
+   "fire": 5,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0321,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 4,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.069,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0706,
+     "hits": 25,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)"
+  ]
+ },
+ "pyramid+langsplat+occam|0.5|top1|po": {
+  "hits_all": 61,
+  "fire_all": 13,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.899,
+  "max0": {
+   "threshold": 0.1681,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 53,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1681,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1681,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1579,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0881,
+   "hits": 58,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 59,
+   "wrong": 0,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0797,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0881,
+     "hits": 20,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0881,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+langsplat+occam|0.5|prod|po": {
+  "hits_all": 61,
+  "fire_all": 13,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.895,
+  "max0": {
+   "threshold": 0.1681,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 53,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1681,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1681,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1579,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0881,
+   "hits": 59,
+   "wrong": 0,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0797,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1681,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0881,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+langsplat+occam|0.5|top1|poc": {
+  "hits_all": 61,
+  "fire_all": 13,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 55,
+  "hit_auc": 0.903,
+  "max0": {
+   "threshold": 0.074,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0317,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.074,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.074,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0675,
+   "hits": 57,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0317,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.074,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0675,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+langsplat+occam|0.5|prod|poc": {
+  "hits_all": 61,
+  "fire_all": 13,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 56,
+  "hit_auc": 0.901,
+  "max0": {
+   "threshold": 0.0772,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0317,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 3,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0772,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0772,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0772,
+   "hits": 56,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 56,
+   "wrong": 0,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0317,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 3,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0772,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0772,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "keyboard (flightroom)",
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "box of Cheerios (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+langsplat+occam|0.45|top1|po": {
+  "hits_all": 62,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 55,
+  "hit_auc": 0.908,
+  "max0": {
+   "threshold": 0.1681,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1681,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1681,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1579,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1681,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1681,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1681,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1579,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+langsplat+occam|0.45|prod|po": {
+  "hits_all": 64,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 57,
+  "hit_auc": 0.938,
+  "max0": {
+   "threshold": 0.1681,
+   "hits": 57,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 57,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1681,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1681,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1579,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.1681,
+   "hits": 57,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 57,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1681,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1681,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1579,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "quadcopter (flightroom)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+langsplat+occam|0.45|top1|poc": {
+  "hits_all": 62,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 53,
+  "hit_auc": 0.912,
+  "max0": {
+   "threshold": 0.1378,
+   "hits": 53,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 53,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1378,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1378,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1238,
+     "hits": 21,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0727,
+   "hits": 59,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 59,
+   "wrong": 1,
+   "fire": 3,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0317,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 2,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0499,
+     "hits": 21,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0727,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "drone (flightroom)",
+   "quadcopter (flightroom)",
+   "camera tripod (mid_gate)",
+   "paper plate (mid_gate)"
+  ]
+ },
+ "pyramid+langsplat+occam|0.45|prod|poc": {
+  "hits_all": 64,
+  "fire_all": 22,
+  "n_pos": 67,
+  "n_neg": 31,
+  "hits_at_0_absent": 55,
+  "hit_auc": 0.945,
+  "max0": {
+   "threshold": 0.1378,
+   "hits": 55,
+   "wrong": 0,
+   "fire": 0,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_max0": {
+   "hits": 55,
+   "wrong": 0,
+   "fire": 1,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.1378,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.1378,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.1238,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "cost": {
+   "threshold": 0.0727,
+   "hits": 62,
+   "wrong": 0,
+   "fire": 2,
+   "n_pos": 67,
+   "n_neg": 31
+  },
+  "loso_cost": {
+   "hits": 62,
+   "wrong": 1,
+   "fire": 5,
+   "n_pos": 67,
+   "n_neg": 31,
+   "per_scene": {
+    "backroom": {
+     "threshold": 0.0317,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 4,
+     "n_pos": 16,
+     "n_neg": 11
+    },
+    "flightroom": {
+     "threshold": 0.0691,
+     "hits": 22,
+     "wrong": 1,
+     "fire": 0,
+     "n_pos": 24,
+     "n_neg": 12
+    },
+    "mid_gate": {
+     "threshold": 0.0727,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 1,
+     "n_pos": 27,
+     "n_neg": 8
+    }
+   }
+  },
+  "misses": [
+   "floor lamp (flightroom)",
+   "quadcopter (flightroom)",
+   "paper plate (mid_gate)"
+  ]
+ }
+}

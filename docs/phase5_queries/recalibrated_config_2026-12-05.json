@@ -1,0 +1,16 @@
+{
+  "proposed": "2026-12-05, NOT the default: Suhan decides (HANDOVER §10). Supersedes frozen_test_config_2026-12-01.json for future runs.",
+  "fitted_on": "folded dev = old Phase 5 sets + pool dev + pool test (the 1 Dec test split, run once, folded in on Suhan's call 5 Dec): 67 present / 31 absent over backroom, flightroom, mid_gate. No held-out test exists now; the leave-one-scene-out (LOSO) figures are the transfer estimate.",
+  "method": "lift (per-query-scale CLIP pyramid); pyramid+langsplat fusion is equal at this operating point but needs LangSplat tables",
+  "query": {"floor": 0.50, "rel_alpha": 0.5, "top": 5,
+            "negatives": ["object", "things", "stuff", "texture", "ceiling", "wall", "floor", "ceiling light", "window"]},
+  "verifier": {"model": "google/owlv2-base-patch16-ensemble", "prompt": "a photo of a {}", "views": "<= 4 unoccluded, >= 20 deg apart",
+               "candidate_score": "mean of the best two views",
+               "contrast_vocabulary": "semantics/baselines/vocab_coco80.txt (COCO's 80 class names; owlv2/vocab.npz)", "syn_cos": 0.8},
+  "goal_choice": "prod: argmax over the top 5 of (cluster score / top cluster score)^0.5 x OWLv2 score",
+  "acceptance_score": "peak relevancy x OWLv2 x sigmoid(contrast) of the chosen candidate",
+  "operating_threshold": {"pyramid": 0.072, "rule": "just above the highest-scoring absent object on the folded dev set (0.0718)"},
+  "folded_dev_at_threshold": {"pyramid": "60/67 correct goals accepted, 1 wrong goal, 0/31 absents"},
+  "loso": {"pyramid": "60/67, 1 wrong, 1/31 absents (thresholds 0.027 / 0.072 / 0.072 when backroom / flightroom / mid_gate is held out)"},
+  "all_accepted": {"pyramid": "65/67 correct goals (97 %)"}
+}
