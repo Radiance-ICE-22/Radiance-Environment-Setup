@@ -319,6 +319,8 @@ The test set is still small and mid_gate-heavy. Next:
 
 **Summary report (1 Dec):** before/after comparison tables for this round: https://claude.ai/artifact/FDpFZTQz98CMofDyCFmXQ4 (private until shared).
 
+**Experiment report (4 Dec):** how every method was run, individual and comparative results, with rendered relevancy examples from real training photos: https://claude.ai/artifact/SdtFrZVuHpZ3bonEEPfg7N (private until shared). Figures: `semantics/scripts/report_figures.py` with `docs/report/experiments_2026-12-04/figures_spec.json` (mid_gate needs RADIANCE_POSES=raw).
+
 ## 9. Rules that bit us (all of them are in CLAUDE.md)
 
 - **Pushing.** Ask Suhan before every push. Commit with `git -c user.name="Platinum-Saber" -c user.email="sansikasuhan5@gmail.com"`,

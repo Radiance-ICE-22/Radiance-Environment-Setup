@@ -1,0 +1,594 @@
+[
+ {
+  "name": "oct_armchair",
+  "scene": "flightroom",
+  "query": "armchair",
+  "frame": "0212",
+  "tables": [
+   [
+    "Averaged CLIP pyramid",
+    "lift_pyr"
+   ],
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift_ms"
+   ],
+   [
+    "SAM ViT-B area levels",
+    "lift_sam2"
+   ],
+   [
+    "CLIP ViT-L/14 pyramid",
+    "lift_clipl"
+   ],
+   [
+    "LUDVIG pipeline",
+    "lift_ludvigfull"
+   ],
+   [
+    "FMGS (paper weights)",
+    "fmgs"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "lerf",
+  "floor": 0.55,
+  "cols": 4,
+  "width": 480
+ },
+ {
+  "name": "oct_keyboard",
+  "scene": "flightroom",
+  "query": "keyboard",
+  "frame": "auto",
+  "tables": [
+   [
+    "Averaged CLIP pyramid",
+    "lift_pyr"
+   ],
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift_ms"
+   ],
+   [
+    "SAM ViT-B area levels",
+    "lift_sam2"
+   ],
+   [
+    "CLIP ViT-L/14 pyramid",
+    "lift_clipl"
+   ],
+   [
+    "LUDVIG pipeline",
+    "lift_ludvigfull"
+   ],
+   [
+    "FMGS (paper weights)",
+    "fmgs"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "lerf",
+  "floor": 0.55,
+  "cols": 4,
+  "width": 480
+ },
+ {
+  "name": "oct_officechair",
+  "scene": "backroom",
+  "query": "office chair",
+  "frame": "auto",
+  "tables": [
+   [
+    "Averaged CLIP pyramid",
+    "lift_pyr"
+   ],
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift_ms"
+   ],
+   [
+    "SAM ViT-B area levels",
+    "lift_sam2"
+   ],
+   [
+    "CLIP ViT-L/14 pyramid",
+    "lift_clipl"
+   ],
+   [
+    "LUDVIG pipeline",
+    "lift_ludvigfull"
+   ],
+   [
+    "FMGS (paper weights)",
+    "fmgs"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "lerf",
+  "floor": 0.55,
+  "cols": 4,
+  "width": 480
+ },
+ {
+  "name": "oct_ceilingfan",
+  "scene": "backroom",
+  "query": "ceiling fan",
+  "frame": "auto",
+  "frame_from": "lift_ms",
+  "tables": [
+   [
+    "Averaged CLIP pyramid",
+    "lift_pyr"
+   ],
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift_ms"
+   ],
+   [
+    "SAM ViT-B area levels",
+    "lift_sam2"
+   ],
+   [
+    "CLIP ViT-L/14 pyramid",
+    "lift_clipl"
+   ],
+   [
+    "LUDVIG pipeline",
+    "lift_ludvigfull"
+   ],
+   [
+    "FMGS (paper weights)",
+    "fmgs"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "lerf",
+  "floor": 0.55,
+  "cols": 4,
+  "width": 480
+ },
+ {
+  "name": "neg_ceilingfan",
+  "scene": "backroom",
+  "query": "ceiling fan",
+  "frame": "auto",
+  "frame_from": "lift",
+  "tables": [
+   [
+    "Pyramid \u00b7 LERF negatives",
+    "lift",
+    "lerf"
+   ],
+   [
+    "Pyramid \u00b7 + structure",
+    "lift",
+    "struct+"
+   ],
+   [
+    "LangSplat \u00b7 LERF negatives",
+    "lift_ls",
+    "lerf"
+   ],
+   [
+    "LangSplat \u00b7 + structure",
+    "lift_ls",
+    "struct+"
+   ]
+  ],
+  "floor": 0.55,
+  "cols": 2,
+  "width": 520
+ },
+ {
+  "name": "gt_whitebucket",
+  "scene": "backroom",
+  "query": "white bucket",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.55,
+  "cols": 3,
+  "width": 520
+ },
+ {
+  "name": "test_mg_toy_penguin",
+  "scene": "mid_gate",
+  "query": "toy penguin",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_mg_box_of_Cheerios",
+  "scene": "mid_gate",
+  "query": "box of Cheerios",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_mg_softbox_light",
+  "scene": "mid_gate",
+  "query": "softbox light",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_mg_garden_cart",
+  "scene": "mid_gate",
+  "query": "garden cart",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_mg_whiteboard",
+  "scene": "mid_gate",
+  "query": "whiteboard",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_mg_stuffed_animal",
+  "scene": "mid_gate",
+  "query": "stuffed animal",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_mg_table_with_a_white_tablecloth",
+  "scene": "mid_gate",
+  "query": "table with a white tablecloth",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_mg_paper_plate",
+  "scene": "mid_gate",
+  "query": "paper plate",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_mg_microwave",
+  "scene": "mid_gate",
+  "query": "microwave",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_mg_absent_toaster",
+  "scene": "mid_gate",
+  "query": "toaster",
+  "frame": "auto",
+  "frame_from": "lift",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_mg_absent_potted_plant",
+  "scene": "mid_gate",
+  "query": "potted plant",
+  "frame": "auto",
+  "frame_from": "lift",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_fr_log_stump",
+  "scene": "flightroom",
+  "query": "log stump",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "test_fr_microwave",
+  "scene": "flightroom",
+  "query": "microwave",
+  "frame": "auto",
+  "tables": [
+   [
+    "Per-query-scale CLIP pyramid",
+    "lift"
+   ],
+   [
+    "LangSplat SAM ViT-H levels",
+    "lift_ls"
+   ],
+   [
+    "Occam's LGS",
+    "lift_occamfull"
+   ]
+  ],
+  "negatives": "struct+",
+  "floor": 0.5,
+  "cols": 3,
+  "width": 480
+ },
+ {
+  "name": "owl_microwave",
+  "kind": "owl",
+  "scene": "mid_gate",
+  "query": "microwave",
+  "table": "lift",
+  "negatives": "struct+",
+  "floor": 0.5
+ },
+ {
+  "name": "owl_cheerios",
+  "kind": "owl",
+  "scene": "mid_gate",
+  "query": "box of Cheerios",
+  "table": "lift",
+  "negatives": "struct+",
+  "floor": 0.5
+ },
+ {
+  "name": "owl_toaster",
+  "kind": "owl",
+  "scene": "mid_gate",
+  "query": "toaster",
+  "table": "lift",
+  "negatives": "struct+",
+  "floor": 0.5
+ },
+ {
+  "name": "owl_basketball",
+  "kind": "owl",
+  "scene": "backroom",
+  "query": "basketball",
+  "table": "lift",
+  "negatives": "struct+",
+  "floor": 0.5
+ },
+ {
+  "name": "owl_drone",
+  "kind": "owl",
+  "scene": "flightroom",
+  "query": "drone",
+  "table": "lift",
+  "negatives": "struct+",
+  "floor": 0.5
+ }
+]

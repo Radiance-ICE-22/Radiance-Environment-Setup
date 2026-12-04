@@ -1,0 +1,2173 @@
+{
+ "oct_armchair": {
+  "file": "oct_armchair.jpg",
+  "frame": "0212",
+  "query": "armchair",
+  "scene": "flightroom",
+  "absent": false,
+  "negatives": "lerf",
+  "floor": 0.55,
+  "panels": [
+   {
+    "method": "Averaged CLIP pyramid",
+    "table": "lift_pyr",
+    "peak": 0.5291,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift_ms",
+    "peak": 0.5815,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      3.476,
+      0.482,
+      -0.324
+     ],
+     "box": {
+      "lo": [
+       3.026,
+       0.248,
+       -0.56
+      ],
+      "hi": [
+       3.57,
+       0.729,
+       -0.17
+      ]
+     }
+    }
+   },
+   {
+    "method": "SAM ViT-B area levels",
+    "table": "lift_sam2",
+    "peak": 0.6101,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      3.506,
+      0.504,
+      -0.371
+     ],
+     "box": {
+      "lo": [
+       3.271,
+       0.229,
+       -0.514
+      ],
+      "hi": [
+       3.565,
+       0.762,
+       -0.164
+      ]
+     }
+    }
+   },
+   {
+    "method": "CLIP ViT-L/14 pyramid",
+    "table": "lift_clipl",
+    "peak": 0.521,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "LUDVIG pipeline",
+    "table": "lift_ludvigfull",
+    "peak": 0.5302,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "FMGS (paper weights)",
+    "table": "fmgs",
+    "peak": 0.5717,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.7003,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      3.276,
+      0.478,
+      -0.448
+     ],
+     "box": {
+      "lo": [
+       2.926,
+       0.177,
+       -0.743
+      ],
+      "hi": [
+       3.547,
+       0.776,
+       -0.19
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.7077,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      3.284,
+      0.483,
+      -0.423
+     ],
+     "box": {
+      "lo": [
+       2.919,
+       0.176,
+       -0.717
+      ],
+      "hi": [
+       3.552,
+       0.794,
+       -0.193
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "oct_keyboard": {
+  "file": "oct_keyboard.jpg",
+  "frame": "0018",
+  "query": "keyboard",
+  "scene": "flightroom",
+  "absent": false,
+  "negatives": "lerf",
+  "floor": 0.55,
+  "panels": [
+   {
+    "method": "Averaged CLIP pyramid",
+    "table": "lift_pyr",
+    "peak": 0.4914,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift_ms",
+    "peak": 0.5224,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "SAM ViT-B area levels",
+    "table": "lift_sam2",
+    "peak": 0.5024,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "CLIP ViT-L/14 pyramid",
+    "table": "lift_clipl",
+    "peak": 0.4921,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "LUDVIG pipeline",
+    "table": "lift_ludvigfull",
+    "peak": 0.4723,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "FMGS (paper weights)",
+    "table": "fmgs",
+    "peak": 0.5328,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.5496,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.5564,
+    "verdict": "no goal",
+    "top": null
+   }
+  ]
+ },
+ "test_fr_log_stump": {
+  "file": "test_fr_log_stump.jpg",
+  "frame": "0054",
+  "query": "log stump",
+  "scene": "flightroom",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.5201,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      7.608,
+      -0.53,
+      -0.568
+     ],
+     "box": {
+      "lo": [
+       7.516,
+       -0.575,
+       -0.737
+      ],
+      "hi": [
+       7.664,
+       -0.448,
+       -0.413
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.5579,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      7.611,
+      -0.544,
+      -0.686
+     ],
+     "box": {
+      "lo": [
+       7.509,
+       -0.591,
+       -0.923
+      ],
+      "hi": [
+       7.675,
+       -0.485,
+       -0.466
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.5597,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      7.632,
+      -0.532,
+      -0.713
+     ],
+     "box": {
+      "lo": [
+       7.542,
+       -0.586,
+       -0.93
+      ],
+      "hi": [
+       7.693,
+       -0.482,
+       -0.473
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "test_fr_microwave": {
+  "file": "test_fr_microwave.jpg",
+  "frame": "0108",
+  "query": "microwave",
+  "scene": "flightroom",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.612,
+    "verdict": "HIT 0.06 m",
+    "top": {
+     "centroid": [
+      0.037,
+      -1.821,
+      -0.789
+     ],
+     "box": {
+      "lo": [
+       -0.153,
+       -2.056,
+       -0.934
+      ],
+      "hi": [
+       0.193,
+       -1.591,
+       -0.683
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.6689,
+    "verdict": "HIT 0.07 m",
+    "top": {
+     "centroid": [
+      -0.037,
+      -1.904,
+      -0.832
+     ],
+     "box": {
+      "lo": [
+       -0.206,
+       -2.066,
+       -0.931
+      ],
+      "hi": [
+       0.185,
+       -1.726,
+       -0.712
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.6028,
+    "verdict": "HIT 0.08 m",
+    "top": {
+     "centroid": [
+      -0.038,
+      -1.904,
+      -0.857
+     ],
+     "box": {
+      "lo": [
+       -0.207,
+       -2.066,
+       -0.932
+      ],
+      "hi": [
+       0.169,
+       -1.727,
+       -0.709
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "owl_drone": {
+  "file": "owl_drone.jpg",
+  "query": "drone",
+  "scene": "flightroom",
+  "peak": 0.6417,
+  "owl": 0.2101,
+  "product": 0.1348,
+  "views": [
+   {
+    "frame": "0293",
+    "projected": [
+     419.30758278325277,
+     288.0122628722961,
+     823.654914357189,
+     435.73416451385117
+    ],
+    "owl_box": [
+     591.066162109375,
+     348.063720703125,
+     773.29833984375,
+     422.13818359375
+    ],
+    "score": 0.0615
+   },
+   {
+    "frame": "0268",
+    "projected": [
+     564.7276436848232,
+     227.57012300260166,
+     830.9025024760922,
+     326.5063189217271
+    ],
+    "owl_box": [
+     622.927001953125,
+     256.7490234375,
+     825.49658203125,
+     308.19732666015625
+    ],
+    "score": 0.2572
+   },
+   {
+    "frame": "0261",
+    "projected": [
+     1058.0418751262973,
+     8.763232006529904,
+     1280.0,
+     126.37439791292499
+    ],
+    "owl_box": [
+     1127.218017578125,
+     43.36502456665039,
+     1276.817138671875,
+     113.26589965820312
+    ],
+    "score": 0.163
+   }
+  ]
+ },
+ "oct_officechair": {
+  "file": "oct_officechair.jpg",
+  "frame": "frame_00259",
+  "query": "office chair",
+  "scene": "backroom",
+  "absent": false,
+  "negatives": "lerf",
+  "floor": 0.55,
+  "panels": [
+   {
+    "method": "Averaged CLIP pyramid",
+    "table": "lift_pyr",
+    "peak": 0.5621,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      -0.61,
+      -2.144,
+      -0.704
+     ],
+     "box": {
+      "lo": [
+       -0.642,
+       -2.214,
+       -0.929
+      ],
+      "hi": [
+       -0.514,
+       -1.977,
+       -0.449
+      ]
+     }
+    }
+   },
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift_ms",
+    "peak": 0.6545,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      -0.474,
+      -1.967,
+      -0.31
+     ],
+     "box": {
+      "lo": [
+       -0.674,
+       -2.213,
+       -0.895
+      ],
+      "hi": [
+       -0.178,
+       -1.608,
+       0.109
+      ]
+     }
+    }
+   },
+   {
+    "method": "SAM ViT-B area levels",
+    "table": "lift_sam2",
+    "peak": 0.5597,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      -0.61,
+      -2.142,
+      -0.731
+     ],
+     "box": {
+      "lo": [
+       -0.641,
+       -2.211,
+       -0.942
+      ],
+      "hi": [
+       -0.533,
+       -1.969,
+       -0.439
+      ]
+     }
+    }
+   },
+   {
+    "method": "CLIP ViT-L/14 pyramid",
+    "table": "lift_clipl",
+    "peak": 0.497,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "LUDVIG pipeline",
+    "table": "lift_ludvigfull",
+    "peak": 0.5345,
+    "verdict": "no goal",
+    "top": null
+   },
+   {
+    "method": "FMGS (paper weights)",
+    "table": "fmgs",
+    "peak": 0.6089,
+    "verdict": "HIT 0.03 m",
+    "top": {
+     "centroid": [
+      -0.245,
+      -1.804,
+      0.025
+     ],
+     "box": {
+      "lo": [
+       -0.648,
+       -2.393,
+       -0.043
+      ],
+      "hi": [
+       0.056,
+       -1.504,
+       0.119
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.6672,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      -0.55,
+      -2.094,
+      -0.533
+     ],
+     "box": {
+      "lo": [
+       -0.687,
+       -2.22,
+       -0.929
+      ],
+      "hi": [
+       -0.372,
+       -1.943,
+       -0.116
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.677,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      -0.538,
+      -2.034,
+      -0.547
+     ],
+     "box": {
+      "lo": [
+       -0.673,
+       -2.208,
+       -0.927
+      ],
+      "hi": [
+       -0.309,
+       -1.764,
+       -0.128
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "oct_ceilingfan": {
+  "file": "oct_ceilingfan.jpg",
+  "frame": "frame_00164",
+  "query": "ceiling fan",
+  "scene": "backroom",
+  "absent": true,
+  "negatives": "lerf",
+  "floor": 0.55,
+  "panels": [
+   {
+    "method": "Averaged CLIP pyramid",
+    "table": "lift_pyr",
+    "peak": 0.6573,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      0.456,
+      -6.947,
+      -3.257
+     ],
+     "box": {
+      "lo": [
+       -0.242,
+       -8.741,
+       -3.547
+      ],
+      "hi": [
+       0.989,
+       -5.005,
+       -2.864
+      ]
+     }
+    }
+   },
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift_ms",
+    "peak": 0.6856,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      0.408,
+      -6.466,
+      -3.266
+     ],
+     "box": {
+      "lo": [
+       -0.401,
+       -8.693,
+       -3.558
+      ],
+      "hi": [
+       1.042,
+       -2.978,
+       -2.892
+      ]
+     }
+    }
+   },
+   {
+    "method": "SAM ViT-B area levels",
+    "table": "lift_sam2",
+    "peak": 0.6572,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      0.457,
+      -6.947,
+      -3.257
+     ],
+     "box": {
+      "lo": [
+       -0.244,
+       -8.744,
+       -3.548
+      ],
+      "hi": [
+       0.994,
+       -4.996,
+       -2.864
+      ]
+     }
+    }
+   },
+   {
+    "method": "CLIP ViT-L/14 pyramid",
+    "table": "lift_clipl",
+    "peak": 0.628,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      0.277,
+      -1.058,
+      -3.299
+     ],
+     "box": {
+      "lo": [
+       -0.234,
+       -1.897,
+       -3.528
+      ],
+      "hi": [
+       0.752,
+       -0.723,
+       -3.011
+      ]
+     }
+    }
+   },
+   {
+    "method": "LUDVIG pipeline",
+    "table": "lift_ludvigfull",
+    "peak": 0.6395,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      1.312,
+      0.995,
+      -3.374
+     ],
+     "box": {
+      "lo": [
+       0.872,
+       0.375,
+       -3.518
+      ],
+      "hi": [
+       1.857,
+       1.567,
+       -3.233
+      ]
+     }
+    }
+   },
+   {
+    "method": "FMGS (paper weights)",
+    "table": "fmgs",
+    "peak": 0.6862,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      0.27,
+      -3.031,
+      -3.286
+     ],
+     "box": {
+      "lo": [
+       -1.141,
+       -7.812,
+       -3.669
+      ],
+      "hi": [
+       1.785,
+       1.808,
+       -2.644
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.6419,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      1.212,
+      2.374,
+      -3.826
+     ],
+     "box": {
+      "lo": [
+       0.863,
+       1.979,
+       -4.146
+      ],
+      "hi": [
+       1.471,
+       2.771,
+       -3.542
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.6471,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      0.963,
+      1.557,
+      -3.33
+     ],
+     "box": {
+      "lo": [
+       0.385,
+       1.385,
+       -3.459
+      ],
+      "hi": [
+       2.105,
+       1.786,
+       -3.27
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "neg_ceilingfan": {
+  "file": "neg_ceilingfan.jpg",
+  "frame": "frame_00164",
+  "query": "ceiling fan",
+  "scene": "backroom",
+  "absent": true,
+  "negatives": "lerf",
+  "floor": 0.55,
+  "panels": [
+   {
+    "method": "Pyramid \u00b7 LERF negatives",
+    "table": "lift",
+    "peak": 0.6856,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      0.408,
+      -6.466,
+      -3.266
+     ],
+     "box": {
+      "lo": [
+       -0.401,
+       -8.693,
+       -3.558
+      ],
+      "hi": [
+       1.042,
+       -2.978,
+       -2.892
+      ]
+     }
+    }
+   },
+   {
+    "method": "Pyramid \u00b7 + structure",
+    "table": "lift",
+    "peak": 0.5302,
+    "verdict": "correctly silent",
+    "top": null
+   },
+   {
+    "method": "LangSplat \u00b7 LERF negatives",
+    "table": "lift_ls",
+    "peak": 0.6419,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      1.212,
+      2.374,
+      -3.826
+     ],
+     "box": {
+      "lo": [
+       0.863,
+       1.979,
+       -4.146
+      ],
+      "hi": [
+       1.471,
+       2.771,
+       -3.542
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat \u00b7 + structure",
+    "table": "lift_ls",
+    "peak": 0.5363,
+    "verdict": "correctly silent",
+    "top": null
+   }
+  ]
+ },
+ "gt_whitebucket": {
+  "file": "gt_whitebucket.jpg",
+  "frame": "frame_00103",
+  "query": "white bucket",
+  "scene": "backroom",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.55,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.5923,
+    "verdict": "HIT 0.06 m",
+    "top": {
+     "centroid": [
+      -0.147,
+      -1.414,
+      -0.32
+     ],
+     "box": {
+      "lo": [
+       -0.242,
+       -1.539,
+       -0.386
+      ],
+      "hi": [
+       -0.018,
+       -1.346,
+       -0.206
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.6198,
+    "verdict": "HIT 0.07 m",
+    "top": {
+     "centroid": [
+      -0.114,
+      -1.434,
+      -0.318
+     ],
+     "box": {
+      "lo": [
+       -0.245,
+       -1.559,
+       -0.389
+      ],
+      "hi": [
+       0.006,
+       -1.353,
+       -0.23
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.6314,
+    "verdict": "HIT 0.10 m",
+    "top": {
+     "centroid": [
+      -0.144,
+      -1.448,
+      -0.291
+     ],
+     "box": {
+      "lo": [
+       -0.258,
+       -1.556,
+       -0.38
+      ],
+      "hi": [
+       0.006,
+       -1.353,
+       -0.205
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "owl_basketball": {
+  "file": "owl_basketball.jpg",
+  "query": "basketball",
+  "scene": "mid_gate",
+  "peak": 0.5044,
+  "owl": 0.2905,
+  "product": 0.1465,
+  "views": [
+   {
+    "frame": "0028",
+    "projected": [
+     544.2126529796559,
+     376.1933034890266,
+     585.1478981933701,
+     448.47809895997995
+    ],
+    "owl_box": [
+     542.313232421875,
+     368.13848876953125,
+     606.8714599609375,
+     428.9144287109375
+    ],
+    "score": 0.3083
+   },
+   {
+    "frame": "0074",
+    "projected": [
+     794.2447806884305,
+     302.49013957046714,
+     830.715630629859,
+     351.4846932601156
+    ],
+    "owl_box": [
+     802.8238525390625,
+     291.42919921875,
+     831.537841796875,
+     335.2381591796875
+    ],
+    "score": 0.215
+   },
+   {
+    "frame": "0024",
+    "projected": [
+     276.5524537594466,
+     314.21392875280117,
+     337.2958147464936,
+     396.53258379584975
+    ],
+    "owl_box": [
+     280.3345642089844,
+     306.34710693359375,
+     358.3484191894531,
+     376.1168212890625
+    ],
+    "score": 0.1861
+   },
+   {
+    "frame": "0033",
+    "projected": [
+     1074.3746877481838,
+     337.08968546425797,
+     1146.263407514201,
+     434.71432631063306
+    ],
+    "owl_box": [
+     1064.2789306640625,
+     329.0776062011719,
+     1162.4842529296875,
+     415.1557922363281
+    ],
+    "score": 0.2728
+   }
+  ]
+ },
+ "test_mg_toy_penguin": {
+  "file": "test_mg_toy_penguin.jpg",
+  "frame": "0024",
+  "query": "toy penguin",
+  "scene": "mid_gate",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.6522,
+    "verdict": "HIT 0.04 m",
+    "top": {
+     "centroid": [
+      -1.617,
+      -2.48,
+      -0.802
+     ],
+     "box": {
+      "lo": [
+       -1.676,
+       -2.523,
+       -0.859
+      ],
+      "hi": [
+       -1.579,
+       -2.436,
+       -0.723
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.5871,
+    "verdict": "HIT 0.04 m",
+    "top": {
+     "centroid": [
+      -1.615,
+      -2.481,
+      -0.794
+     ],
+     "box": {
+      "lo": [
+       -1.673,
+       -2.513,
+       -0.855
+      ],
+      "hi": [
+       -1.585,
+       -2.445,
+       -0.737
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.5847,
+    "verdict": "HIT 0.08 m",
+    "top": {
+     "centroid": [
+      -1.631,
+      -2.47,
+      -0.71
+     ],
+     "box": {
+      "lo": [
+       -1.711,
+       -2.516,
+       -0.774
+      ],
+      "hi": [
+       -1.518,
+       -2.41,
+       -0.634
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "test_mg_box_of_Cheerios": {
+  "file": "test_mg_box_of_Cheerios.jpg",
+  "frame": "0117",
+  "query": "box of Cheerios",
+  "scene": "mid_gate",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.5391,
+    "verdict": "HIT 0.03 m",
+    "top": {
+     "centroid": [
+      0.685,
+      -2.617,
+      -0.881
+     ],
+     "box": {
+      "lo": [
+       0.62,
+       -2.636,
+       -0.959
+      ],
+      "hi": [
+       0.761,
+       -2.591,
+       -0.795
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.4847,
+    "verdict": "MISS 2.84 m",
+    "top": {
+     "centroid": [
+      0.0,
+      -0.0,
+      -0.0
+     ],
+     "box": {
+      "lo": [
+       0.335,
+       -1.715,
+       -3.554
+      ],
+      "hi": [
+       0.462,
+       -1.424,
+       -3.492
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.5055,
+    "verdict": "HIT 0.07 m",
+    "top": {
+     "centroid": [
+      0.661,
+      -2.593,
+      -0.793
+     ],
+     "box": {
+      "lo": [
+       0.604,
+       -2.631,
+       -0.874
+      ],
+      "hi": [
+       0.75,
+       -2.45,
+       -0.616
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "test_mg_softbox_light": {
+  "file": "test_mg_softbox_light.jpg",
+  "frame": "0170",
+  "query": "softbox light",
+  "scene": "mid_gate",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.5503,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      8.742,
+      2.108,
+      -2.057
+     ],
+     "box": {
+      "lo": [
+       8.539,
+       1.916,
+       -2.259
+      ],
+      "hi": [
+       9.055,
+       2.233,
+       -1.775
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.6139,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      8.845,
+      2.031,
+      -1.818
+     ],
+     "box": {
+      "lo": [
+       8.567,
+       1.639,
+       -2.165
+      ],
+      "hi": [
+       9.105,
+       2.236,
+       -1.547
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.6266,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      8.818,
+      2.112,
+      -1.683
+     ],
+     "box": {
+      "lo": [
+       8.591,
+       1.682,
+       -1.935
+      ],
+      "hi": [
+       9.038,
+       2.247,
+       -1.463
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "test_mg_garden_cart": {
+  "file": "test_mg_garden_cart.jpg",
+  "frame": "0225",
+  "query": "garden cart",
+  "scene": "mid_gate",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.6726,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      7.912,
+      -0.472,
+      -0.444
+     ],
+     "box": {
+      "lo": [
+       7.384,
+       -0.898,
+       -0.708
+      ],
+      "hi": [
+       8.639,
+       -0.021,
+       -0.088
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.74,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      7.789,
+      -0.444,
+      -0.466
+     ],
+     "box": {
+      "lo": [
+       7.273,
+       -0.862,
+       -0.895
+      ],
+      "hi": [
+       8.343,
+       -0.019,
+       -0.135
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.745,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      7.848,
+      -0.419,
+      -0.399
+     ],
+     "box": {
+      "lo": [
+       7.293,
+       -0.842,
+       -0.625
+      ],
+      "hi": [
+       8.463,
+       -0.006,
+       -0.055
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "test_mg_whiteboard": {
+  "file": "test_mg_whiteboard.jpg",
+  "frame": "0118",
+  "query": "whiteboard",
+  "scene": "mid_gate",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.7296,
+    "verdict": "HIT 0.03 m",
+    "top": {
+     "centroid": [
+      -1.443,
+      -3.083,
+      -1.41
+     ],
+     "box": {
+      "lo": [
+       -2.355,
+       -3.69,
+       -2.895
+      ],
+      "hi": [
+       -0.024,
+       -2.481,
+       -0.47
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.6687,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      -1.908,
+      -2.846,
+      -0.968
+     ],
+     "box": {
+      "lo": [
+       -2.286,
+       -3.062,
+       -1.501
+      ],
+      "hi": [
+       -0.523,
+       -2.715,
+       -0.404
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.6883,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      -1.978,
+      -2.833,
+      -0.867
+     ],
+     "box": {
+      "lo": [
+       -2.288,
+       -3.057,
+       -1.358
+      ],
+      "hi": [
+       -0.524,
+       -2.726,
+       -0.337
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "test_mg_stuffed_animal": {
+  "file": "test_mg_stuffed_animal.jpg",
+  "frame": "0207",
+  "query": "stuffed animal",
+  "scene": "mid_gate",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.6901,
+    "verdict": "HIT 0.24 m",
+    "top": {
+     "centroid": [
+      4.543,
+      1.675,
+      -0.581
+     ],
+     "box": {
+      "lo": [
+       4.338,
+       1.571,
+       -0.671
+      ],
+      "hi": [
+       4.695,
+       1.779,
+       -0.506
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.6692,
+    "verdict": "HIT 0.23 m",
+    "top": {
+     "centroid": [
+      4.55,
+      1.672,
+      -0.598
+     ],
+     "box": {
+      "lo": [
+       4.451,
+       1.57,
+       -0.672
+      ],
+      "hi": [
+       4.617,
+       1.757,
+       -0.526
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.6326,
+    "verdict": "HIT 0.24 m",
+    "top": {
+     "centroid": [
+      4.576,
+      1.683,
+      -0.562
+     ],
+     "box": {
+      "lo": [
+       4.442,
+       1.57,
+       -0.61
+      ],
+      "hi": [
+       4.655,
+       1.757,
+       -0.483
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "test_mg_table_with_a_white_tablecloth": {
+  "file": "test_mg_table_with_a_white_tablecloth.jpg",
+  "frame": "0196",
+  "query": "table with a white tablecloth",
+  "scene": "mid_gate",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.6782,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      1.341,
+      -2.385,
+      -0.318
+     ],
+     "box": {
+      "lo": [
+       0.614,
+       -2.559,
+       -0.687
+      ],
+      "hi": [
+       1.759,
+       -2.288,
+       0.072
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.6724,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      1.346,
+      -2.381,
+      -0.41
+     ],
+     "box": {
+      "lo": [
+       0.604,
+       -2.548,
+       -0.686
+      ],
+      "hi": [
+       1.796,
+       -2.291,
+       -0.057
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.6812,
+    "verdict": "HIT",
+    "top": {
+     "centroid": [
+      1.369,
+      -2.404,
+      -0.189
+     ],
+     "box": {
+      "lo": [
+       0.538,
+       -2.549,
+       -0.567
+      ],
+      "hi": [
+       1.814,
+       -2.301,
+       0.038
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "test_mg_paper_plate": {
+  "file": "test_mg_paper_plate.jpg",
+  "frame": "0147",
+  "query": "paper plate",
+  "scene": "mid_gate",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.5664,
+    "verdict": "HIT 0.09 m",
+    "top": {
+     "centroid": [
+      3.947,
+      0.634,
+      -0.768
+     ],
+     "box": {
+      "lo": [
+       3.834,
+       0.545,
+       -0.784
+      ],
+      "hi": [
+       4.02,
+       0.725,
+       -0.752
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.539,
+    "verdict": "MISS 4.02 m",
+    "top": {
+     "centroid": [
+      1.348,
+      -2.36,
+      -0.262
+     ],
+     "box": {
+      "lo": [
+       0.84,
+       -2.477,
+       -0.548
+      ],
+      "hi": [
+       1.648,
+       -2.287,
+       -0.086
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.5572,
+    "verdict": "MISS 1.20 m",
+    "top": {
+     "centroid": [
+      4.595,
+      0.878,
+      -1.737
+     ],
+     "box": {
+      "lo": [
+       4.536,
+       0.841,
+       -1.786
+      ],
+      "hi": [
+       4.647,
+       0.916,
+       -1.692
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "test_mg_microwave": {
+  "file": "test_mg_microwave.jpg",
+  "frame": "0096",
+  "query": "microwave",
+  "scene": "mid_gate",
+  "absent": false,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.6268,
+    "verdict": "HIT 0.05 m",
+    "top": {
+     "centroid": [
+      1.444,
+      -2.547,
+      -0.85
+     ],
+     "box": {
+      "lo": [
+       1.233,
+       -2.796,
+       -0.935
+      ],
+      "hi": [
+       1.648,
+       -2.312,
+       -0.669
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.568,
+    "verdict": "HIT 0.02 m",
+    "top": {
+     "centroid": [
+      1.446,
+      -2.578,
+      -0.821
+     ],
+     "box": {
+      "lo": [
+       1.254,
+       -2.786,
+       -0.907
+      ],
+      "hi": [
+       1.64,
+       -2.462,
+       -0.703
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.5455,
+    "verdict": "HIT 0.17 m",
+    "top": {
+     "centroid": [
+      1.498,
+      -2.483,
+      -0.715
+     ],
+     "box": {
+      "lo": [
+       1.274,
+       -2.786,
+       -0.833
+      ],
+      "hi": [
+       1.647,
+       -2.317,
+       -0.651
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "test_mg_absent_toaster": {
+  "file": "test_mg_absent_toaster.jpg",
+  "frame": "0252",
+  "query": "toaster",
+  "scene": "mid_gate",
+  "absent": true,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.5465,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      4.533,
+      -2.451,
+      -0.104
+     ],
+     "box": {
+      "lo": [
+       4.469,
+       -2.534,
+       -0.199
+      ],
+      "hi": [
+       4.629,
+       -2.368,
+       -0.022
+      ]
+     }
+    }
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.5237,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      8.385,
+      -2.36,
+      -0.492
+     ],
+     "box": {
+      "lo": [
+       8.228,
+       -2.666,
+       -0.75
+      ],
+      "hi": [
+       8.525,
+       -2.24,
+       -0.287
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.5477,
+    "verdict": "correctly silent",
+    "top": null
+   }
+  ]
+ },
+ "test_mg_absent_potted_plant": {
+  "file": "test_mg_absent_potted_plant.jpg",
+  "frame": "0271",
+  "query": "potted plant",
+  "scene": "mid_gate",
+  "absent": true,
+  "negatives": "struct+",
+  "floor": 0.5,
+  "panels": [
+   {
+    "method": "Per-query-scale CLIP pyramid",
+    "table": "lift",
+    "peak": 0.4593,
+    "verdict": "correctly silent",
+    "top": null
+   },
+   {
+    "method": "LangSplat SAM ViT-H levels",
+    "table": "lift_ls",
+    "peak": 0.4792,
+    "verdict": "absent object FIRES",
+    "top": {
+     "centroid": [
+      0.0,
+      -0.0,
+      -0.0
+     ],
+     "box": {
+      "lo": [
+       0.335,
+       -1.715,
+       -3.554
+      ],
+      "hi": [
+       0.462,
+       -1.424,
+       -3.492
+      ]
+     }
+    }
+   },
+   {
+    "method": "Occam's LGS",
+    "table": "lift_occamfull",
+    "peak": 0.5013,
+    "verdict": "correctly silent",
+    "top": null
+   }
+  ]
+ },
+ "owl_microwave": {
+  "file": "owl_microwave.jpg",
+  "query": "microwave",
+  "scene": "mid_gate",
+  "peak": 0.6268,
+  "owl": 0.7443,
+  "product": 0.4665,
+  "views": [
+   {
+    "frame": "0096",
+    "projected": [
+     562.981435440596,
+     352.2561615876451,
+     667.3382387679926,
+     433.64262828859637
+    ],
+    "owl_box": [
+     567.5399780273438,
+     349.1963195800781,
+     670.7548217773438,
+     417.0855407714844
+    ],
+    "score": 0.6726
+   },
+   {
+    "frame": "0240",
+    "projected": [
+     554.6751750522191,
+     309.67056142068486,
+     666.8727633472045,
+     365.1028302028719
+    ],
+    "owl_box": [
+     597.23974609375,
+     305.9862060546875,
+     669.2869873046875,
+     357.2744140625
+    ],
+    "score": 0.1088
+   },
+   {
+    "frame": "0117",
+    "projected": [
+     677.014606251817,
+     348.75582548376485,
+     784.2382746847745,
+     409.2915343535155
+    ],
+    "owl_box": [
+     692.3782958984375,
+     347.3959045410156,
+     744.408935546875,
+     403.0716857910156
+    ],
+    "score": 0.0345
+   },
+   {
+    "frame": "0247",
+    "projected": [
+     398.0631770141391,
+     271.212743956152,
+     585.476096933258,
+     361.88617711212635
+    ],
+    "owl_box": [
+     431.47821044921875,
+     276.21185302734375,
+     589.6775512695312,
+     357.4031982421875
+    ],
+    "score": 0.8161
+   }
+  ]
+ },
+ "owl_cheerios": {
+  "file": "owl_cheerios.jpg",
+  "query": "box of Cheerios",
+  "scene": "mid_gate",
+  "peak": 0.5391,
+  "owl": 0.1559,
+  "product": 0.084,
+  "views": [
+   {
+    "frame": "0071",
+    "projected": [
+     597.8593666185985,
+     346.5374812851577,
+     626.9295057110957,
+     378.8915120154565
+    ],
+    "owl_box": [
+     593.7100830078125,
+     337.7567443847656,
+     632.176025390625,
+     395.4504089355469
+    ],
+    "score": 0.1318
+   },
+   {
+    "frame": "0067",
+    "projected": [
+     860.3108138917303,
+     283.70857963830605,
+     890.1928940996282,
+     316.95954039785505
+    ],
+    "owl_box": [
+     853.618896484375,
+     276.0724792480469,
+     896.109375,
+     335.7402038574219
+    ],
+    "score": 0.1056
+   },
+   {
+    "frame": "0247",
+    "projected": [
+     300.63269399155973,
+     276.47227354304994,
+     343.32096973643075,
+     323.1728702707852
+    ],
+    "owl_box": [
+     300.07196044921875,
+     273.4475402832031,
+     356.01446533203125,
+     355.1798400878906
+    ],
+    "score": 0.18
+   },
+   {
+    "frame": "0125",
+    "projected": [
+     373.66372014289635,
+     269.5028870134854,
+     394.0705836385348,
+     299.448825372469
+    ],
+    "owl_box": [
+     377.20849609375,
+     264.26611328125,
+     401.70635986328125,
+     311.82830810546875
+    ],
+    "score": 0.0083
+   }
+  ]
+ },
+ "owl_toaster": {
+  "file": "owl_toaster.jpg",
+  "query": "toaster",
+  "scene": "mid_gate",
+  "peak": 0.5465,
+  "owl": 0.0048,
+  "product": 0.0026,
+  "views": [
+   {
+    "frame": "0252",
+    "projected": [
+     686.3459405059474,
+     382.3524198714733,
+     736.9166405942584,
+     427.25402349629496
+    ],
+    "owl_box": [
+     697.1544799804688,
+     350.09014892578125,
+     727.5230102539062,
+     429.4649658203125
+    ],
+    "score": 0.0047
+   },
+   {
+    "frame": "0154",
+    "projected": [
+     577.9023469853064,
+     392.90381926144755,
+     613.7360064061628,
+     432.5420051461447
+    ],
+    "owl_box": [
+     577.8551635742188,
+     402.0026550292969,
+     597.8148803710938,
+     420.9178771972656
+    ],
+    "score": 0.0005
+   },
+   {
+    "frame": "0178",
+    "projected": [
+     608.4365939803467,
+     276.3988357014607,
+     655.46677914153,
+     320.83108921279234
+    ],
+    "owl_box": [
+     584.6239013671875,
+     247.7633819580078,
+     647.517578125,
+     331.1579284667969
+    ],
+    "score": 0.0034
+   },
+   {
+    "frame": "0117",
+    "projected": [
+     808.1158005212628,
+     419.1118091190889,
+     831.0577010247198,
+     443.3280905768102
+    ],
+    "owl_box": [
+     803.5797119140625,
+     395.8908386230469,
+     841.1400146484375,
+     439.8282775878906
+    ],
+    "score": 0.0049
+   }
+  ]
+ }
+}

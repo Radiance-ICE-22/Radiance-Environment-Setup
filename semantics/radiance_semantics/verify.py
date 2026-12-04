@@ -139,6 +139,22 @@ class OwlVerifier:
         logit = (f["emb"][m].astype(np.float32) @ q + f["shift"][m]) * f["scale"][m]
         return float(1.0 / (1.0 + np.exp(-logit.max())))
 
+    def explain(self, cand, text_or_emb):
+        """Per view: the projected box, the best matching OWLv2 box and its score (for figures)."""
+        q = self.text(text_or_emb) if isinstance(text_or_emb, str) else np.asarray(text_or_emb, np.float32)
+        out = []
+        for stem, b in self.views_for(cand["centroid"], cand["box"]["lo"], cand["box"]["hi"]):
+            f = self.frame(stem)
+            iou, inside, rel = iou_many(b, f["boxes"])
+            m = np.flatnonzero((iou >= 0.2) | ((inside >= 0.8) & (rel >= 0.10)))
+            best, sc = None, 0.0
+            if len(m):
+                logit = (f["emb"][m].astype(np.float32) @ q + f["shift"][m]) * f["scale"][m]
+                k = int(np.argmax(logit))
+                best, sc = f["boxes"][m[k]].tolist(), float(1.0 / (1.0 + np.exp(-logit[k])))
+            out.append({"frame": stem, "projected": b.tolist(), "owl_box": best, "score": round(sc, 4)})
+        return out
+
     def score(self, cand, text_or_emb):
         q = self.text(text_or_emb) if isinstance(text_or_emb, str) else np.asarray(text_or_emb, np.float32)
         box = cand["box"]
