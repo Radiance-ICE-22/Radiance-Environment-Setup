@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   active, Annotation, annPositions, Annotations, api, ApiError, Candidate, courseApi, Geometry, QueryReply, SEM_BACKEND_STEPS, SemBackend,
-  semApi, SemanticRun, SemStatus, SemStep, SemTable,
+  semApi, SemanticRun, SemStatus, SemStep, SemTable, VerifyInfo,
 } from "../api";
 import { usePoll, useShowJob } from "../components";
 import { Problem, ToProblems, ToProperties, useCommands, useDoc } from "../shell/core";
@@ -354,14 +354,17 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
         <Splitter dir="v" onDrag={(dx) => setSide(Math.max(300, Math.min((wrap.current?.clientWidth ?? 1400) - 360, sideW - dx)))} onReset={() => setSide(430)} />
         <div className="cw-side" style={{ width: sideW, maxWidth: compare ? "30%" : "46%", overflow: "auto" }}>
           <Tile title="Candidates" icon="search" className="flush" meta={reply ? `“${reply.result.text}” · ${reply.result.n_selected.toLocaleString()} selected · τ ${reply.result.tau.toFixed(3)}` : undefined}>
+            {reply && <GoalCheck v={reply.result.verify} />}
             {reply ? (cands.length ? (
               <table className="grid cands">
-                <thead><tr><th>#</th><th className="num">score</th><th className="num">n</th><th>size (m)</th><th className="num">gap</th><th /></tr></thead>
+                <thead><tr><th>#</th><th className="num">score</th><th className="num" title="OWLv2 score of the candidate in the photos">OWLv2</th><th className="num">n</th><th>size (m)</th><th className="num">gap</th><th /></tr></thead>
                 <tbody>{cands.map((c, i) => (
                   <tr key={i} className={`click ${selC === i ? "sel" : ""}`} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}
                     onClick={() => { setSelC(i); setPicked(null); }}>
                     <td>{c.rank}{i === 0 && reply.result.ambiguous && <span className="warn" title="ambiguous: close runner-up"> ?</span>}</td>
-                    <td className="num">{c.score.toFixed(1)}</td><td className="num">{c.n.toLocaleString()}</td>
+                    <td className="num">{c.score.toFixed(1)}</td>
+                    <td className="num" title={c.relevancy_rank ? `relevancy rank #${c.relevancy_rank}` : undefined}>{c.owl === undefined ? "—" : c.owl.toFixed(2)}</td>
+                    <td className="num">{c.n.toLocaleString()}</td>
                     <td className="mono small">{size(c)}{c.large && <span className="warn"> large</span>}</td>
                     <td className={`num ${c.gap_ok === false ? "bad" : ""}`}>{c.gap === null ? "—" : c.gap.toFixed(2)}</td>
                     <td><button className="lnk" onClick={(e) => { e.stopPropagation(); setSelC(i); openSend(); }}>send…</button></td>
@@ -442,6 +445,7 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
             <div className="props-title"><Icon name="goal" size={16} />Candidate #{cand.rank} · “{reply.result.text}”</div>
             <PropSection title="Candidate">
               <Prop k="Score" mono>{cand.score.toFixed(2)} (Σ (relevancy − threshold) · opacity)</Prop>
+              {cand.owl !== undefined && <Prop k="OWLv2" mono>{cand.owl.toFixed(3)} · contrast {cand.contrast === null || cand.contrast === undefined ? "—" : cand.contrast.toFixed(2)} · {cand.owl_views ?? 0} views{cand.relevancy_rank ? ` · relevancy #${cand.relevancy_rank}` : ""}</Prop>}
               <Prop k="Gaussians" mono>{cand.n.toLocaleString()}</Prop>
               <Prop k="Centroid" mono>{fmt(cand.centroid, 3)}</Prop>
               <Prop k="Box" mono>{fmt(cand.box.lo)} … {fmt(cand.box.hi)}</Prop>
@@ -461,6 +465,7 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
               <Prop k="Selected" mono>{reply.result.n_selected.toLocaleString()} Gaussians · voxel {reply.result.voxel} m</Prop>
               <Prop k="Percentiles" mono>{Object.entries(reply.result.rel_pct).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(" · ")}</Prop>
               <Prop k="Negatives" mono>{reply.result.negatives.join(", ")}</Prop>
+              {reply.result.verify && <Prop k="Goal check" mono tone={!reply.result.verify.available ? "warn" : reply.result.verify.accepted ? "ok" : "bad"}>{goalCheckText(reply.result.verify)}</Prop>}
               <Prop k="Time" mono>{Object.entries(reply.result.ms).map(([k, v]) => `${k} ${v}`).join(" · ")} ms</Prop>
             </PropSection>}
             {table(backend) && <PropSection title={`Table (${backend})`}>
@@ -639,4 +644,20 @@ function BuildDialog({ scene, defaults, initialBackend, onClose, onSubmitted }: 
       {err && <p className="err">{err}</p>}
     </Dialog>
   );
+}
+
+/** One line for the OWLv2 goal check (radiance_semantics.verify.verify_result). */
+export function goalCheckText(v: VerifyInfo): string {
+  if (!v.available) return `unverified: ${v.reason ?? "no OWLv2 features"}`;
+  if (v.accept_score === null || v.accept_score === undefined) return `no goal: ${v.reason ?? "no candidate"}`;
+  return `${v.accepted ? "accepted" : "rejected"}: ${v.accept_score.toFixed(3)} vs ${v.threshold}` +
+    ((v.chosen_relevancy_rank ?? 1) > 1 ? ` (re-ranked from relevancy #${v.chosen_relevancy_rank})` : "");
+}
+
+function GoalCheck({ v }: { v?: VerifyInfo }) {
+  if (!v) return null;
+  const tone = !v.available ? "warn" : v.accepted ? "ok" : "bad";
+  const title = !v.available ? "Goal not verified" : v.accepted ? "Goal found" : "Not found: the top candidate failed the OWLv2 check";
+  return <p className={`small ${tone}`} style={{ padding: "3px 8px", margin: 0 }} title="peak relevancy × OWLv2 × σ(contrast) against the acceptance threshold">
+    <b>{title}</b> · {goalCheckText(v)}</p>;
 }

@@ -106,7 +106,7 @@ Training forms pre-fill from the machine file's `[defaults]` (`cache_images`, `t
 | POST | `/api/jobs/figs` | queue a `figs_pipeline.py` run: flags, training options, `from_step`/`only`/`stop_after`/`redo` |
 | POST | `/api/jobs/semantics` | queue a `semantic_pipeline.py` run: scene, backend, teachers, `feat_width` (default from the profile's `semantic_feat_width`), step range, `redo` |
 | GET | `/api/scenes/{scene}/semantics` | semantic steps for the active run, feature tables (stale when built for another checkpoint), annotation counts |
-| POST | `/api/scenes/{scene}/semantics/query` | `{text, backend, threshold?, rel_alpha?, standoff?, margin?, negatives?, top?}` → ranked candidates (course frame), approach point and gap, `relevancy_id`; CPU worker, never the GPU |
+| POST | `/api/scenes/{scene}/semantics/query` | `{text, backend, threshold?, rel_alpha?, standoff?, margin?, negatives?, top?, verify?, accept_threshold?}` → ranked candidates (course frame), approach point and gap, `relevancy_id`, and the OWLv2 goal check (`result.verify`, `result.accepted`; candidates carry `owl`, `contrast`, `relevancy_rank`); CPU worker, never the GPU |
 | GET | `/api/scenes/{scene}/semantics/relevancy/{id}` | one byte per `.splat` record, round(relevancy·255) (gzip; last 8 queries kept) |
 | GET | `/api/scenes/{scene}/semantics/{backend}/pca` | three bytes per `.splat` record (feature colours); `X-Table-Stale` header |
 | POST | `/api/scenes/{scene}/semantics/labels` | `{index, labels[]}` → which labels a picked Gaussian matches best |

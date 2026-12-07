@@ -228,17 +228,24 @@ export interface SemEval {
 export interface Candidate {
   rank: number; score: number; n: number; large: boolean; centroid: V3; box: { lo: V3; hi: V3 };
   approach: V3; cameras: number; gap: number | null; gap_ok: boolean | null; centroid_splat: V3;
+  owl?: number; contrast?: number | null; owl_views?: number; relevancy_rank?: number;   // OWLv2 goal check
+}
+/** OWLv2 goal check (radiance_semantics.verify): re-rank, then accept the top goal or not. */
+export interface VerifyInfo {
+  available: boolean; accepted?: boolean; accept_score?: number | null; threshold?: number;
+  chosen_relevancy_rank?: number | null; reason?: string; ms?: number;
 }
 export interface QueryResult {
   text: string; negatives: string[]; threshold: number; tau: number; peak: number; rel_alpha: number;
   rel_pct: Record<string, number>; n_selected: number; rel_max: number; rel_p99: number; voxel: number;
   candidates: Candidate[]; margin: number | null; ambiguous: boolean; frame: string; ms: Record<string, number>;
+  verify?: VerifyInfo; accepted?: boolean;
 }
 export interface TableInfo { key: string | null; n: number; backend: string | null; teacher_tag: string | null; order_sha: string | null; run: string | null }
 export interface QueryReply { result: QueryResult; table: TableInfo; stale: boolean; worker_ms: number | null; relevancy_id: string | null }
 export interface QueryReq {
   text: string; backend?: SemBackend; negatives?: string[]; threshold?: number; rel_alpha?: number; standoff?: number;
-  margin?: number; top?: number; relevancy?: boolean;
+  margin?: number; top?: number; relevancy?: boolean; verify?: boolean; accept_threshold?: number;
 }
 export interface LabelsReply { scores: [string, number][]; seen: boolean; position_splat: V3; table: TableInfo; stale: boolean }
 export interface Annotation {

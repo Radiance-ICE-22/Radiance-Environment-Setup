@@ -64,3 +64,37 @@ def test_contrast_against_a_vocabulary_ignores_synonyms(tmp_path):
     r = v.score(cand, q)
     assert abs(r["contrast"] - (6.0 - 8.0)) < 0.05                  # 10·0.6 − 10·0.8 (fp16 box embedding)
     assert r["score"] == v.score(cand, q)["score"]
+
+
+def test_verify_result_reranks_and_accepts():
+    """The default query path: the candidate with the best (score ratio)^0.5 × OWLv2 becomes rank 1, and the goal is
+    accepted only if peak × OWLv2 × σ(contrast) clears the threshold."""
+    from radiance_semantics.query import Settings
+    from radiance_semantics.verify import QueryVerifier, verify_result
+
+    class FakeVer:
+        vocab = ["a"]
+
+        def __init__(self, table):
+            self.t = table
+
+        def score(self, c, q):
+            owl, con = self.t[c["id"]]
+            return {"score": owl, "contrast": con, "views": [1, 2]}
+
+    def res(peak):
+        return {"peak": peak, "candidates": [{"id": 0, "rank": 1, "score": 10.0}, {"id": 1, "rank": 2, "score": 4.0}]}
+
+    s = Settings()
+    r = verify_result(res(0.6), FakeVer({0: (0.01, -2.0), 1: (0.4, 1.5)}), None, s)
+    assert [c["id"] for c in r["candidates"]] == [1, 0] and r["candidates"][0]["relevancy_rank"] == 2
+    acc = 0.6 * 0.4 / (1 + np.exp(-1.5))
+    assert r["verify"]["chosen_relevancy_rank"] == 2 and abs(r["verify"]["accept_score"] - acc) < 1e-4 and r["accepted"]
+    r = verify_result(res(0.6), FakeVer({0: (0.30, -2.0), 1: (0.05, 0.0)}), None, s)   # look-alike: loses to the vocabulary
+    assert r["candidates"][0]["id"] == 0 and not r["accepted"]
+    r = verify_result({"peak": 0.5, "candidates": []}, FakeVer({}), None, s)
+    assert r["accepted"] is False and r["verify"]["accept_score"] is None
+    off = QueryVerifier().apply(res(0.6), "/nonexistent", "x", Settings(verify=False))
+    assert off["verify"]["available"] is False and off["accepted"] is True
+    none = QueryVerifier().apply(res(0.6), "/nonexistent", "x", s)                   # no OWLv2 features: unverified
+    assert none["verify"]["available"] is False and "owlv2" in none["verify"]["reason"]

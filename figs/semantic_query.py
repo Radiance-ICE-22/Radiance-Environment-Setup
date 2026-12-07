@@ -56,8 +56,17 @@ def show(res):
     for d in c:
         gap = "—" if d["gap"] is None else f"{d['gap']:+.2f} m {'ok' if d['gap_ok'] else 'TOO CLOSE'}"
         size = np.subtract(d["box"]["hi"], d["box"]["lo"])
+        owl = f"  OWLv2 {d['owl']:.3f} contrast {d['contrast']}" if "owl" in d else ""
         info(f"#{d['rank']} score {d['score']:.3f}  n={d['n']:<6} centroid {d['centroid']}  "
-             f"box {size.round(2).tolist()} m{' LARGE' if d.get('large') else ''}  approach {d['approach']}  gap {gap}")
+             f"box {size.round(2).tolist()} m{' LARGE' if d.get('large') else ''}  approach {d['approach']}  gap {gap}{owl}")
+    v = res.get("verify")
+    if v and v.get("available"):
+        (ok if v["accepted"] else warn)(
+            f"goal {'ACCEPTED' if v['accepted'] else 'REJECTED (not reported)'}: peak × OWLv2 × σ(contrast) = "
+            f"{v['accept_score']} vs {v['threshold']}" + (f"; re-ranked from relevancy #{v['chosen_relevancy_rank']}"
+                                                          if (v.get("chosen_relevancy_rank") or 1) > 1 else ""))
+    elif v:
+        warn(f"unverified: {v.get('reason')}")
 
 
 def main(argv=None):
@@ -66,11 +75,14 @@ def main(argv=None):
     ap.add_argument("--scene", required=True)
     ap.add_argument("--project-root")
     ap.add_argument("--backend", default="lift")
-    ap.add_argument("--threshold", type=float, help="relevancy floor (default 0.55)")
+    ap.add_argument("--threshold", type=float, help="relevancy floor (default 0.50)")
     ap.add_argument("--rel-alpha", type=float, help="τ = floor + alpha·(peak − floor); 0 = fixed floor (default 0.5)")
     ap.add_argument("--standoff", type=float, help="approach distance from the object (m, default 1.0)")
     ap.add_argument("--margin", type=float, help="waypoint box inset from the camera box (m, default 0.5)")
-    ap.add_argument("--negatives", help="comma-separated (default: object,things,stuff,texture)")
+    ap.add_argument("--negatives", help="comma-separated (default: object,things,stuff,texture,ceiling,wall,floor,"
+                                        "ceiling light,window)")
+    ap.add_argument("--no-verify", action="store_true", help="skip the OWLv2 goal check (re-rank + acceptance)")
+    ap.add_argument("--accept-threshold", type=float, help="OWLv2 acceptance threshold (default 0.072)")
     ap.add_argument("--top", type=int)
     ap.add_argument("--eval", action="store_true", help="score the annotated queries in queries.json")
     ap.add_argument("--need", type=int, default=4, help="--eval passes with at least this many hits")
@@ -104,14 +116,22 @@ def main(argv=None):
             setattr(s, k, getattr(a, k))
     if a.negatives:
         s.negatives = [x.strip() for x in a.negatives.split(",") if x.strip()]
+    s.verify = not a.no_verify
+    if a.accept_threshold is not None:
+        s.accept_threshold = a.accept_threshold
     scene = load_scene(root, a.scene)
     enc = TextEncoder(a.device)
+    from radiance_semantics.verify import QueryVerifier
+    qv = QueryVerifier()
+
+    def query(text):
+        return qv.apply(run_query(table, scene, text, enc, s), run.scene_dir, text, s)
     section(f"Semantic query — {a.scene} {run.run} ({a.backend}, {table.n:,} rows, teacher {table.index.get('teacher_tag')})")
     t0 = time.time()
 
     out = {"scene": a.scene, "run": run.run, "backend": a.backend, "settings": s.__dict__, "results": []}
     for text in a.text:
-        res = run_query(table, scene, text, enc, s)
+        res = query(text)
         show(res)
         out["results"].append(res)
 
@@ -126,8 +146,10 @@ def main(argv=None):
                  "(course frame, from Galley's Goal marker)")
         hits = []
         for q in done:
-            res = run_query(table, scene, q["text"], enc, s)
+            res = query(q["text"])
             sc = score_against(res, q["position"])
+            if not res.get("accepted", True):          # a rejected goal is no goal
+                sc["hit"] = False
             show(res)
             (ok if sc["hit"] else fail)(f"{q['text']}: {'HIT' if sc['hit'] else 'MISS'} — top centroid "
                                         f"{sc['error']} m from the annotation" + (f", right object at rank {sc['rank_of_hit']}"

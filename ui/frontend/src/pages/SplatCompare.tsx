@@ -74,6 +74,7 @@ export default function SplatCompare({ scene, data, geo, backend, q, mode, link,
         bodyRadius={bodyR} pins={[]} showPins={false} pinSel={null} picked={picked} onPick={setPicked} minOpacity={0.05} cursor="pick"
         keyNav={false} navSpeed={1} showCamPath={false} focus={null} link={link} linkId="compare" />
       <div className="vtag" style={{ top: 8 }}><b>{backend}</b>{busy ? " · querying…" : reply ? ` · “${reply.result.text}” · ${reply.worker_ms ?? "?"} ms · τ ${reply.result.tau.toFixed(3)}` : q?.text ? "" : " · run a query"}
+        {reply?.result.verify?.available && <span className={reply.result.verify.accepted ? "ok" : "bad"}> · goal {reply.result.verify.accepted ? "accepted" : "rejected"}</span>}
         {err && <span className="bad"> · {err}</span>}</div>
       {cands.length > 0 && (
         <div className="cmp-cands">

@@ -198,3 +198,131 @@ class OwlVerifier:
         if self.vocab_emb is not None:
             out["contrast"] = round(float(np.mean(cs)), 4) if cs else None
         return out
+
+
+# ──────────────────────────────────────────────────────────────── the default query path (7 Dec 2026)
+MODEL = "google/owlv2-base-patch16-ensemble"
+PROMPT = "a photo of a {}"
+VOCAB_FILE = Path(__file__).resolve().parents[1] / "baselines" / "vocab_coco80.txt"
+
+
+def default_hf_cache():
+    import os
+    return os.environ.get("RADIANCE_HF_CACHE", str(Path.home() / "Radiance" / "third_party" / "hf_cache" / "hub"))
+
+
+class OwlTextEncoder:
+    """OWLv2's text tower on the CPU (transformers is already in kitchen; weights from the local HF cache, offline).
+    Unit text embeddings for "a photo of a {text}", memoised. ~10 s to load, then ~0.1–0.5 s per new phrase.
+    Equal to the owlv2 env's owl_features.py --text-out output to 2e-7."""
+
+    def __init__(self, cache_dir=None, device="cpu", prompt=PROMPT):
+        self.cache_dir, self.device, self.prompt = cache_dir or default_hf_cache(), device, prompt
+        self._m = None
+        self._memo = {}
+
+    def _load(self):
+        if self._m is None:
+            import os
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
+            from transformers import Owlv2ForObjectDetection, Owlv2Processor
+            proc = Owlv2Processor.from_pretrained(MODEL, cache_dir=self.cache_dir)
+            model = Owlv2ForObjectDetection.from_pretrained(MODEL, cache_dir=self.cache_dir).to(self.device).eval()
+            self._m = (proc, model)
+        return self._m
+
+    def seed(self, texts, emb):
+        for t, e in zip(texts, emb):
+            self._memo.setdefault(str(t), np.asarray(e, np.float32))
+
+    def encode(self, texts):
+        new = [t for t in dict.fromkeys(texts) if t not in self._memo]
+        if new:
+            import torch
+            proc, model = self._load()
+            tok = proc(text=[self.prompt.format(t) for t in new], return_tensors="pt", padding=True)
+            with torch.no_grad():
+                q = model.owlv2.get_text_features(input_ids=tok["input_ids"].to(self.device),
+                                                  attention_mask=tok["attention_mask"].to(self.device))
+            q = (q / (q.norm(dim=-1, keepdim=True) + 1e-6)).float().cpu().numpy()
+            self.seed(new, q)
+        return np.stack([self._memo[t] for t in texts])
+
+
+def sigmoid(x):
+    return float(1.0 / (1.0 + np.exp(-x)))
+
+
+def verify_result(res, verifier, q_emb, s):
+    """Apply the default verification to a query.run_query result, in place, and return it.
+
+    Goal choice: among the candidates, the argmax of (cluster score / top cluster score) ** s.rerank_beta × OWLv2 score
+    becomes rank 1 (the others keep their relevancy order; each keeps "relevancy_rank"). Acceptance: the chosen
+    candidate is reported as the goal only if peak × OWLv2 × sigmoid(contrast) ≥ s.accept_threshold
+    (docs/phase5_queries/recalibrated_config_2026-12-05.json, SEMANTIC_EXPERIMENTS.md §4h)."""
+    import time
+    t0 = time.time()
+    cands = res["candidates"]
+    if not cands:
+        res["verify"] = {"available": True, "accepted": False, "accept_score": None, "threshold": s.accept_threshold,
+                         "chosen_relevancy_rank": None, "reason": "no candidate above the relevancy threshold"}
+        res["accepted"] = False
+        return res
+    for c in cands:
+        v = verifier.score(c, q_emb)
+        c["owl"], c["contrast"] = v["score"], v.get("contrast")
+        c["owl_views"] = len(v["views"])
+    s0 = max(cands[0]["score"], 1e-12)
+    j = int(np.argmax([(c["score"] / s0) ** s.rerank_beta * c["owl"] for c in cands]))
+    for i, c in enumerate(cands):
+        c["relevancy_rank"] = i + 1
+    order = [cands[j]] + [c for i, c in enumerate(cands) if i != j]
+    for r, c in enumerate(order):
+        c["rank"] = r + 1
+    res["candidates"] = order
+    top = order[0]
+    acc = res["peak"] * top["owl"] * sigmoid(top["contrast"] or 0.0)
+    res["verify"] = {"available": True, "model": MODEL, "vocabulary": len(verifier.vocab),
+                     "chosen_relevancy_rank": j + 1, "accept_score": round(acc, 4), "threshold": s.accept_threshold,
+                     "accepted": bool(acc >= s.accept_threshold), "ms": round((time.time() - t0) * 1000)}
+    res["accepted"] = res["verify"]["accepted"]
+    return res
+
+
+class QueryVerifier:
+    """One OWLv2 text encoder and one OwlVerifier per scene directory, for the query worker and the CLI.
+    A scene without OWLv2 frame features (semantics/owlv2/frames) is answered unverified, with the reason."""
+
+    def __init__(self, text_encoder=None, vocab_file=VOCAB_FILE):
+        self.text = text_encoder or OwlTextEncoder()
+        self.vocab_file = Path(vocab_file)
+        self._v = {}
+
+    def verifier(self, scene_dir):
+        scene_dir = Path(scene_dir)
+        if scene_dir not in self._v:
+            try:
+                v = OwlVerifier(scene_dir)
+            except FileNotFoundError:
+                v = None
+            if v is not None:
+                if v._texts:
+                    self.text.seed(list(v._texts), list(v._texts.values()))
+                if v.vocab_emb is None and self.vocab_file.exists():
+                    vocab = [ln.strip() for ln in self.vocab_file.read_text().splitlines() if ln.strip()]
+                    v.vocab, v.vocab_emb = vocab, self.text.encode(vocab)
+            self._v[scene_dir] = v
+        return self._v[scene_dir]
+
+    def apply(self, res, scene_dir, text, s):
+        if not getattr(s, "verify", True):
+            res["verify"] = {"available": False, "reason": "verification off"}
+            res["accepted"] = bool(res["candidates"])
+            return res
+        v = self.verifier(scene_dir)
+        if v is None:
+            res["verify"] = {"available": False, "reason": f"no OWLv2 frame features in {Path(scene_dir) / 'semantics' / 'owlv2'}"
+                                                             " (semantics/baselines/owl_features.py --scene, owlv2 env, GPU)"}
+            res["accepted"] = bool(res["candidates"])
+            return res
+        return verify_result(res, v, self.text.encode([text])[0], s)

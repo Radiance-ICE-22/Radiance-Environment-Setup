@@ -18,6 +18,10 @@
    looked at it; clipped into the waypoint box (camera box inset by `margin`); its gap = distance
    to the k-th nearest sparse point minus the drone's body radius (course_tools' clearance).
 
+Defaults since 7 Dec 2026 (Suhan; SEMANTIC_EXPERIMENTS.md §4h): floor 0.50, LERF's negatives + scene structure
+("ceiling", "wall", "floor", "ceiling light", "window"). The callers (CLI, Galley worker) then pass the result
+through verify.QueryVerifier: OWLv2 re-ranks the candidates and accepts or rejects the goal (Settings.verify).
+
 Everything here is in the SPLAT frame (transforms.json, z up). Galley's course frame is
 (x, −y, −z); `to_course` converts. Inputs are plain arrays so the CLI and the Phase 2 worker share it.
 """
@@ -27,7 +31,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-NEGATIVES = ["object", "things", "stuff", "texture"]      # LERF's canonical phrases
+LERF_NEGATIVES = ["object", "things", "stuff", "texture"]      # LERF's canonical phrases
+# default since 7 Dec 2026 (Suhan): LERF's four + scene structure, so bare ceilings, walls and lights stop firing
+# (SEMANTIC_EXPERIMENTS.md §4d, "struct+")
+NEGATIVES = LERF_NEGATIVES + ["ceiling", "wall", "floor", "ceiling light", "window"]
 TEMPERATURE = 10.0
 
 
@@ -105,7 +112,7 @@ def voxel_labels(points, voxel=0.1, max_cells=20_000_000):
 
 @dataclass
 class Settings:
-    threshold: float = 0.55       # floor: below this a Gaussian never counts
+    threshold: float = 0.50       # floor: below this a Gaussian never counts (0.55 until 7 Dec 2026)
     rel_alpha: float = 0.5        # τ = threshold + rel_alpha · (peak − threshold); 0 = fixed threshold
     peak_k: int = 100             # peak = mean of the top-k relevancies
     large_diag: float = 4.0       # m: candidates with a larger box diagonal are flagged "large" (walls, ceilings)
@@ -131,6 +138,12 @@ class Settings:
     # variant A (tables with clip_scales): use the crop-scale group whose relevancy peaks highest for this
     # query (LERF picks the scale per query the same way); False = the scale-averaged 'clip' rows
     scale_select: bool = True
+    # OWLv2 verification (verify.QueryVerifier, default since 7 Dec 2026; recalibrated_config_2026-12-05.json):
+    # re-rank the candidates by (cluster score ratio) ** rerank_beta × OWLv2 and accept the goal only if
+    # peak × OWLv2 × sigmoid(contrast) ≥ accept_threshold. run_query itself never verifies.
+    verify: bool = True
+    accept_threshold: float = 0.072
+    rerank_beta: float = 0.5
 
 
 def pose_inliers(P, k=4.0):

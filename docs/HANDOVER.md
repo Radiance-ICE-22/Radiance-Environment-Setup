@@ -321,7 +321,21 @@ The test set is still small and mid_gate-heavy. Next:
 
 **Experiment report (4 Dec):** how every method was run, individual and comparative results, with rendered relevancy examples from real training photos: https://claude.ai/artifact/SdtFrZVuHpZ3bonEEPfg7N (private until shared). Figures: `semantics/scripts/report_figures.py` with `docs/report/experiments_2026-12-04/figures_spec.json` (mid_gate needs RADIANCE_POSES=raw).
 
-**5 Dec, recalibration on the folded dev set (SEMANTIC_EXPERIMENTS.md §4h).** The 1 Dec test split was folded into dev
+**7 Dec, the recalibrated system is the default (Suhan), and `semantic/pool` is merged into main.**
+- **Defaults:** `query.Settings` uses floor 0.50 and struct+ negatives (LERF's 4 are kept as `query.LERF_NEGATIVES`).
+- **The OWLv2 goal check** is `verify.QueryVerifier` (`verify_result`, `OwlTextEncoder`). The encoder is OWLv2's text
+  tower, on CPU, from kitchen's transformers 4.45.2 with the local HF cache; it matches the owlv2 env to 2e-7, so no new
+  dependencies. The COCO-80 vocabulary is encoded at load. The check runs in `figs/semantic_query.py` (`--no-verify`,
+  `--accept-threshold`; in `--eval` a rejected goal counts as a miss) and in `figs/semantic_worker.py`.
+- **Galley:** `QueryReq.verify` / `accept_threshold`; the editor shows Goal found / Not found, an OWLv2 column and the
+  candidate's contrast; Compare tags accepted / rejected. `dist` is rebuilt.
+- **Check:** the default path over the folded dev set gives 65/67 right goals, 60 accepted, 1 wrong, 5 right goals
+  rejected and 0/31 absents, identical to §4h.
+- **Not done:**
+  - Galley not tried in the browser yet;
+  - `SplatEditor.tsx` `isHit` still uses the old rule;
+  - no semantic_pipeline step for OWLv2 features: run `owl_features.py --scene` (owlv2 env, GPU) for a new scene;
+  - `evaluate.py` still scores relevancy only (no verification). (SEMANTIC_EXPERIMENTS.md §4h).** The 1 Dec test split was folded into dev
 (Suhan), giving 67 present / 31 absent. There is no held-out test now; leave-one-scene-out (LOSO) gives the transfer
 estimate. src_open is on hold.
 - **New in code:**

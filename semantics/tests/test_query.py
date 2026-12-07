@@ -38,12 +38,13 @@ def test_voxel_labels_split_two_blobs():
 
 
 class FakeEncoder:
-    """Text → fixed unit vectors: the query vector is e0, negatives e1..e4."""
+    """Text → fixed unit vectors: the query vector is e0, negatives e1..e7 (any further negatives repeat e7,
+    which nothing in the synthetic tables matches)."""
 
     def encode(self, texts):
         out = np.zeros((len(texts), 8), np.float32)
         for i in range(len(texts)):
-            out[i, i] = 1.0
+            out[i, min(i, 7)] = 1.0
         return out
 
 
@@ -130,9 +131,10 @@ def test_relative_threshold_drops_a_moderately_relevant_wall():
     geom = np.hstack([pts, np.full((len(pts), 1), 0.9), np.full((len(pts), 1), 0.02)]).astype(np.float32)
     tab = Tab(clip, np.ones(len(pts), np.float32), geom)
     sc = Q.Scene(cam_c2w=cams())
-    fixed = Q.run_query(tab, sc, "x", FakeEncoder(), Q.Settings(rel_alpha=0.0))
+    old = dict(threshold=0.55, negatives=list(Q.LERF_NEGATIVES))    # the pre-7 Dec defaults this case was built on
+    fixed = Q.run_query(tab, sc, "x", FakeEncoder(), Q.Settings(rel_alpha=0.0, **old))
     assert fixed["candidates"][0]["large"] and fixed["candidates"][0]["n"] > 1000      # the wall wins
-    rel = Q.run_query(tab, sc, "x", FakeEncoder(), Q.Settings(rel_alpha=0.5))
+    rel = Q.run_query(tab, sc, "x", FakeEncoder(), Q.Settings(rel_alpha=0.5, **old))
     assert abs(rel["peak"] - 0.8) < 0.01 and abs(rel["tau"] - 0.675) < 0.01
     assert len(rel["candidates"]) == 1 and not rel["candidates"][0]["large"]
     assert np.allclose(rel["candidates"][0]["centroid"], [0.0, 0.0, -1.0], atol=0.05)

@@ -27,6 +27,12 @@ Read only the sections you need; they are long.
 
 ## Where we left off (30 Nov 2026) — start with `docs/HANDOVER.md`
 
+**7 Dec (main):** the recalibrated system is **the default query** (Suhan). It uses floor 0.50 and struct+ negatives,
+then the OWLv2 goal check (`verify.QueryVerifier`: re-rank the top 5, accept if peak × OWLv2 × σ(contrast) ≥ 0.072). It
+runs in the CLI (`--no-verify` to skip) and in Galley's worker, and the editor shows Goal found / Not found.
+`semantic/pool` is merged into main. Default path on folded dev: 65/67 right goals, 60 accepted, 1 wrong, 0/31 absents.
+A new scene needs OWLv2 frame features (`owl_features.py --scene`, `owlv2` env, GPU).
+
 **5 Dec (branch `semantic/pool`):** test split folded into dev (Suhan; 67/31, no held-out test now). The OWLv2
 verifier gets a COCO-80 vocabulary contrast, plus a re-rank of the top 5. Pyramid at floor 0.50: 65/67 right goals, and
 **60/67 accepted at 0 absents** (1 wrong goal), against 53 for the 1 Dec config. LOSO: 60 / 1 / 1. Proposed, not the
@@ -163,7 +169,9 @@ Suhan views Galley from the laptop with a tunnel (Windows reserves 8800, and VS 
 - **Multi-scale lift (default since 8 Oct)**: `--backend lift` uses `--clip-mode scales` — CLIP teachers in three
   crop-scale groups, tables carry `clip_scales`, the query picks the group whose relevancy peaks highest. FMGS keeps
   the scale-averaged pyramid. Variants B/B2 (SAM, `sem/variant-b-sam`) and C/C2 (ViT-L/14, `sem/variant-c-clipl`) are unmerged; B2 21/29 and C2 19/29 vs A 22/29 at the default floor, but a floor sweep shows A's lead is a floor effect (max over scale groups raises all peaks); at equal false positives B2 flat is best (SEMANTICS.md §16, `docs/report/semantic_embedding_report.pdf`).
-- **Query**: LERF relevancy with canonical negatives; relative threshold τ = 0.55 + 0.5·(peak − 0.55);
+- **Query** (defaults since 7 Dec): LERF relevancy against LERF's negatives + "ceiling, wall, floor, ceiling light,
+  window"; relative threshold τ = 0.50 + 0.5·(peak − 0.50); then the OWLv2 goal check (re-rank + acceptance 0.072,
+  `radiance_semantics/verify.py`; text tower from kitchen's transformers, weights in `~/Radiance/third_party/hf_cache`);
   voxel connected components (0.1 m); approach point at a configurable standoff (default 1.0 m); clearance =
   k-th nearest sparse point minus body radius 0.19 m, min gap 0.15 m.
 - **The five backroom queries are a development set** (they shaped the threshold). Phase 5 needs a separate

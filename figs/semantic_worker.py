@@ -11,8 +11,9 @@ Protocol (stdin → stdout, UTF-8, one JSON object per line; every reply echoes 
     → {"id": 1, "op": "ping"}
     ← {"id": 1, "ok": true, "pid": 1234, "loaded": [...]}
     → {"id": 2, "op": "query", "scene": "backroom", "backend": "lift", "text": "red tool chest",
-       "settings": {"threshold": 0.55, "rel_alpha": 0.5, "standoff": 1.0, ...}, "relevancy": true}
-    ← {"id": 2, "ok": true, "result": {...run_query output...}, "table": {"key": ..., "n": ...},
+       "settings": {"threshold": 0.50, "rel_alpha": 0.5, "standoff": 1.0, "verify": true, ...}, "relevancy": true}
+    ← {"id": 2, "ok": true, "result": {...run_query output + "verify" / "accepted" (OWLv2 goal check)...},
+       "table": {"key": ..., "n": ...},
        "stale": false, "relevancy_b64": "<n bytes, round(rel·255), .splat order>"}
     → {"id": 3, "op": "labels", "scene": "backroom", "backend": "lift", "index": 1234,
        "labels": ["chair", "table", ...]}
@@ -39,7 +40,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 FIELDS = ("threshold", "rel_alpha", "peak_k", "min_opacity", "voxel", "min_gaussians", "top", "standoff",
-          "margin", "body_radius", "min_gap", "clearance_k", "ambiguous_margin", "negatives")
+          "margin", "body_radius", "min_gap", "clearance_k", "ambiguous_margin", "negatives", "verify", "accept_threshold")
 
 
 class BadRequest(ValueError):
@@ -57,9 +58,10 @@ class NoScene(ValueError):
 class Worker:
     """Request handler; holds the text encoder and one cached table per (scene, backend)."""
 
-    def __init__(self, project_root, encoder=None):
+    def __init__(self, project_root, encoder=None, verifier=None):
         self.root = Path(project_root)
         self._encoder = encoder
+        self._verifier = verifier
         self._tables = {}             # (scene, backend) → (index mtime, Table, run key at load)
         self._scenes = {}             # scene → (transforms mtime, Scene)
 
@@ -69,6 +71,14 @@ class Worker:
             from radiance_semantics.query import TextEncoder
             self._encoder = TextEncoder("cpu")
         return self._encoder
+
+    @property
+    def verifier(self):
+        """OWLv2 goal check (radiance_semantics.verify.QueryVerifier); its text tower loads on first use (~10 s)."""
+        if self._verifier is None:
+            from radiance_semantics.verify import QueryVerifier
+            self._verifier = QueryVerifier()
+        return self._verifier
 
     def _run(self, scene):
         from radiance_semantics.paths import SemanticsError, find_scene_run
@@ -136,6 +146,7 @@ class Worker:
             if v is not None:
                 setattr(s, k, list(v) if k == "negatives" else type(getattr(s, k))(v))
         res, rel = run_query(t, self.scene(req["scene"]), text, self.encoder, s, return_relevancy=True)
+        self.verifier.apply(res, run.scene_dir, text, s)
         info, stale = self._table_info(t, run)
         out = {"result": res, "table": info, "stale": stale}
         if req.get("relevancy"):
