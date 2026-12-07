@@ -46,6 +46,16 @@ The scroll story:
    | re-rank | "hose reel" (the box jumps from relevancy #1 to #2) |
    | accept | "toaster" (candidates exist; all rejected) |
 
+   **Splat view on top of the point cloud.** A toggle switches between *Points* and *Splat*. The splat is the real
+   `data/backroom.splat` (all 532,361 Gaussians, the file Galley's viewer and the simulator load, byte-identical).
+   It is in the ORIGINAL splat frame (z up). Rotate it into the point cloud's three.js frame,
+   (x, y, z) → (x, z, −y), with `splat.rotation.x = -Math.PI / 2`. The candidate boxes and camera positions from
+   `backroom_points.json` then line up with no other change. In splat mode the query switch recolours the
+   Gaussians from `data/backroom_relevancy.bin`: one uint8 column per Gaussian, in `.splat` record order. Use the
+   same mix as the points, colour = mix(rgb, heat(rel), smoothstep(0.5, 0.75, rel)), which matches Galley's
+   `recolor.ts`. Keep the alpha, scales and rotations as they are. If the viewer can't recolour cheaply, rewrite the
+   rgba bytes of a copy of the buffer and reload it. That's 532k × 4 bytes, so it's fast.
+
 5. **How it was tested** (`content.json → testing`), with its charts: the protocol and hit rule, the step-by-step
    ladder, other methods under the same gate, the trajectory, and the limitations.
 6. **Papers.** Cards from `data/papers.json` with the title, authors, venue, a link, and what the paper is used for
@@ -71,6 +81,9 @@ Fiber one** (Suhan's instruction) and keep the R3F set.
 | `data/charts.json` | `acceptance_curve.{old_1dec,proposed}.points[{t,hits,wrong,fire}]` (n_pos 67, n_neg 31); `scores.{old_1dec,proposed}[]` (per query: s, absent, hit, peak, owl, contrast, relevancy_rank); `contrast_strip[]`; `methods[6]`; `ladder[4]`; `progress[4]` | the charts named in `chart` / `chart2` (`file#key`) |
 | `data/examples.json` | `rerank_hosereel` (4 candidates: cluster score, OWLv2, contrast, product), `contrast[4]` (toaster, microwave, basketball, beach ball: the query's logit against the top 6 COCO logits on the same box, synonyms flagged) | the bar charts of the contrast and re-rank blocks |
 | `data/backroom_points.bin` + `.json` | 90,000 points of the backroom splat. The binary is little-endian: float32 xyz [N,3] (three.js frame, y up, metres), then uint8 rgb [N,3], then uint8 relevancy [Q,N] (/255) in the order of `queries`. Per query, the JSON has `candidates` (box_min, box_max, centroid, approach, owl, contrast, rank, relevancy_rank), `verify` and `accepted`. It also has `bounds` and `camera_positions` | the 3D interlude: `THREE.Points` with a small custom shader; colour = mix(rgb, heat(rel), smoothstep(0.5, 0.75, rel)) |
+| `data/backroom.splat` | 17,035,552 bytes: 532,361 Gaussians × 32 B in antimatter15's `.splat` format. Each record is float32 xyz[3], float32 scale[3] (linear), uint8 rgba[4], uint8 rot[4] = round(q·128+128) with q = (w, x, y, z). The frame is the original splat frame, z up. Records are sorted most-visible first. Record i = semantic table row i | the splat view (e.g. `@mkkellogg/gaussian-splats-3d` or Spark; both read `.splat`) |
+| `data/backroom_relevancy.bin` | 3,194,166 bytes: uint8 [6, 532361] = round(rel × 255). Row q is query q of `backroom_points.json` (same six queries, same settings); column i is `.splat` record i | colouring the splat by relevancy |
+| `data/backroom_splat.json` | counts, the byte layout, the frame and the rotation to the point cloud's frame (matrix and three.js line), the sha256, and the cross-check against the point cloud (max relevancy diff 0, max position diff 0 m) | sanity checks |
 | `data/papers.json` | 17 papers with verified arXiv links, venue, and a `role` and `blocks` for each | the papers section |
 | `img/*.jpg` | real photos with relevancy rendered through the splat (`heat_*`), OWLv2 verification views (`owl_*`; yellow = projected candidate box, magenta = the matched OWLv2 box), `rerank_hosereel`, `pyramid_crops`, `inputs_*` | the block panels; captions are in `content.json` |
 
@@ -93,7 +106,9 @@ page's own heat ramp to it.
   - The methods chart is a compact table with inline bars.
 - **Maths:** KaTeX. Keep the `explain` line under each equation; it is the plain-language part.
 - **Performance:** load `backroom_points.bin` lazily (1.9 MB) when the query lane approaches. Use one draw call and
-  `sizeAttenuation`. Cap the device pixel ratio at 2.
+  `sizeAttenuation`. Cap the device pixel ratio at 2. Load the splat (17 MB, under Cloudflare Pages' 25 MiB per-file
+  limit) and `backroom_relevancy.bin` (3.2 MB) only when the reader turns the splat view on. Show a progress bar
+  while they load. The point cloud stays the default view and the fallback on mobile and low-end GPUs.
 - **Accessibility:** honour `prefers-reduced-motion` (cross-fade instead of camera moves), keyboard navigation between
   steps, alt text from the captions, and sufficient contrast in both themes.
 - **Mobile:** stack the panel under the diagram; the 3D interlude becomes a tap-to-load card.
@@ -110,6 +125,7 @@ source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance-Environment-Setup
 python3 docs/portfolio/semantic_architecture/build_data.py         # charts.json (numpy only)
 python3 docs/portfolio/semantic_architecture/build_content.py      # content.json
 CUDA_VISIBLE_DEVICES= python docs/portfolio/semantic_architecture/build_pointcloud.py   # points (CPU)
+CUDA_VISIBLE_DEVICES= python docs/portfolio/semantic_architecture/build_splat.py        # .splat copy + full relevancy (CPU; after points)
 (cd semantics && python scripts/report_figures.py ../docs/portfolio/semantic_architecture/figspec/spec.json \
    --out ../docs/portfolio/semantic_architecture/figspec/out)      # heat_* / owl_* (GPU; mid_gate needs RADIANCE_POSES=raw)
 CUDA_VISIBLE_DEVICES= python docs/portfolio/semantic_architecture/build_figures.py      # copies them + the extra figures

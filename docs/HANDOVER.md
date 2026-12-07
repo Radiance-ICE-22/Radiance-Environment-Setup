@@ -1,172 +1,145 @@
-# Handover — 30 Nov 2026
+# Handover — 7 Dec 2026
 
 For the next session (Claude Code on intellisense08, or a human). Read this, then `CLAUDE.md` (rules), then only the
-sections of the docs you need. The previous handover (12 Oct) is in git history (`git show d298648:docs/HANDOVER.md`).
-Name experiments by **method**, not by the old letters A/B/C (key in `docs/SEMANTIC_EXPERIMENTS.md`).
+doc sections you need. The previous handover (30 Nov, with the 1–7 Dec progress log) is `git show 843e27a:docs/HANDOVER.md`.
+Name experiments by **method**, never by the old letters A/B/C (key in `docs/SEMANTIC_EXPERIMENTS.md`).
 
-## 0. The next task
+## 0. State in one paragraph
 
-1. **Optimise the top-performing semantic methods to above 90 % accuracy** (top-1 hit rate on present objects).
-2. **Enlarge the test pool**, so that "above 90 %" means something. Today it is 29 present + 6 absent objects over two
-   scenes, so one query is 3.4 points and nothing measured so far is statistically significant.
-
-Do (2) before tuning anything on (1), and keep the protocol in §3. Otherwise we would tune on the very queries we
-report.
+The **recalibrated semantic query is the default on `main`** (Suhan, 7 Dec). It runs the per-query-scale CLIP pyramid
+lift, LERF relevancy with struct+ negatives, a relative floor of 0.50, voxel clusters, then the **OWLv2 goal check**.
+The check re-ranks the top 5 clusters by (score ratio)^0.5 × OWLv2 and accepts when
+peak × OWLv2 × σ(COCO-80 contrast) ≥ 0.072. On the folded dev set (67 present / 31 absent queries over backroom,
+flightroom and mid_gate), it finds 65/67 right goals and accepts 60, with 1 wrong goal accepted and 0/31 absent
+objects accepted. Leave-one-scene-out gives 60 / 1 wrong / 1 absent. All of this is **in-sample**: the 1 Dec test
+split was folded into dev, and there is no held-out test now. A portfolio scrollytelling page about this
+architecture is being built on Suhan's laptop from the bundle in `docs/portfolio/semantic_architecture/`.
 
 ## 1. Where things stand
 
 | Area | State |
 | --- | --- |
-| Semantics P0–P5 | Done. Full results, named by method: **`docs/SEMANTIC_EXPERIMENTS.md`** (one set of tables); history and every measurement: `docs/SEMANTICS.md` §13–19 |
-| FMGS | Dropped 13 Oct (too heavy for the RTX 2080). Code and tables are still there; never beat the lift |
-| Default lift on `main` | **Per-query-scale CLIP pyramid** (`--clip-mode scales`): 22/29, 2 absent firing |
-| Best measured | **Occam's LGS pipeline on LangSplat SAM ViT-H features: 25/29 (86 %), 1 absent firing**; **LangSplat SAM ViT-H levels with our lift, skip uncovered: 24/29 (83 %), 1 absent** |
-| Phase 6 (instruction → course → SV-Net) | Not started; its experiment waits on the SV-Net student flying (it doesn't; next cohort `p4_beta`, `docs/GALLEY_UI.md` §6) |
-| Unpushed on `main` | `437d7f7` (SEMANTIC_EXPERIMENTS.md), `1ab17bc` (game-assets note) and this handover — **ask Suhan before pushing** |
+| Default query (`main`, `8aa71b6`) | Floor 0.50, struct+ negatives (`query.NEGATIVES`; LERF's 4 kept as `query.LERF_NEGATIVES`), OWLv2 goal check `verify.QueryVerifier`. It runs in the CLI (`figs/semantic_query.py`, `--no-verify`, `--accept-threshold`) and in Galley's worker. Config record: `docs/phase5_queries/recalibrated_config_2026-12-05.json`; results: SEMANTIC_EXPERIMENTS.md §4h |
+| Default lift | Still the **per-query-scale CLIP pyramid** (`--clip-mode scales`). LangSplat SAM ViT-H levels (`semantic/new`) are unmerged; that is Suhan's call |
+| Galley | The editor shows Goal found / Not found, an OWLv2 column and the contrast; Compare tags accepted / rejected; `dist` is rebuilt. **Not yet tried in a browser** (Galley wasn't running on 7 Dec) |
+| Tests | Semantics: 101 pass (CPU, kitchen). Galley backend: 116 pass, 1 skipped |
+| Portfolio bundle | Committed and pushed (`843e27a`): BRIEF.md, content, charts, figures, point cloud and papers. **Uncommitted on the host:** the splat view (`build_splat.py`, `data/backroom.splat` 17 MB, `data/backroom_relevancy.bin` 3.2 MB, `data/backroom_splat.json`) and the BRIEF.md section on it. Suhan copies the data with scp; the 17 MB `.splat` stays out of git |
+| Phase 6 (instruction → course → SV-Net) | Not started. It waits on the SV-Net student flying (it doesn't; the next cohort is `p4_beta`, `docs/GALLEY_UI.md` §6) |
+| Pushed | `main` = `origin/main` at `843e27a`; `semantic/pool` at `8aa71b6` (merged into main) |
 
-**Branches, all pushed and none merged into `main`:**
+**Branches** (pushed, not merged unless noted):
 
 | Branch | What it holds |
 | --- | --- |
-| `semantic/new` | Our region-teacher mode `--clip-mode langsplat` with `--uncovered skip\|fill`. It also carries the Occam/LangSplat baseline code (`semantics/baselines/{langsplat_features,occam_lift,install_occamlgs}.py`). **Work from here** |
-| `semantic/LGS` | Occam's LGS baselines |
-| `semantic/LUDVIG` | LUDVIG baselines |
-| `sem/variant-b-sam` | SAM ViT-B area levels |
-| `sem/variant-c-clipl` | ViT-L/14 with calibrated floor |
+| `semantic/pool` | Merged into `main` (box rule, extents, OWLv2 verifier, recalibration). Can be deleted once Suhan agrees |
+| `semantic/new` | LangSplat region teachers `--clip-mode langsplat --uncovered skip\|fill`, Occam/LangSplat baseline code |
+| `semantic/LGS`, `semantic/LUDVIG` | Occam's LGS and LUDVIG baselines |
+| `sem/variant-b-sam`, `sem/variant-c-clipl` | SAM ViT-B area levels; ViT-L/14 (worktrees `~/Radiance/rese-b`, `rese-c`) |
 
-Whether to merge `semantic/new` into `main`, and make `langsplat` + skip the default, is Suhan's decision (§6).
+## 2. What is left on the default system (the misses)
 
-## 2. The top methods today: where the misses are
+On the folded dev set, 7 of 67 present queries don't end in an accepted right goal:
 
-Both scored on the frozen Phase 5 sets, at floor 0.55 (the hit rule is in §3).
-
-| Query (scene) | Occam's LGS on LangSplat | LangSplat levels, our lift | Failure | Detail |
-| --- | --- | --- | --- | --- |
-| white bucket (backroom) | miss | miss | wrong object | top candidate 1.8 m away; peak 0.63 / 0.62 |
-| keyboard (flightroom) | miss | miss | no candidate | peak 0.556 just clears τ 0.553, but no cluster reaches the 15-Gaussian minimum (`Settings.min_gaussians`) |
-| floor lamp (flightroom) | miss | miss | **bad position** | centroid 0.87 / 0.83 m from the annotation (rule: 0.75 m) |
-| drone gate (flightroom) | miss | miss | **bad position** | 0.97 / 1.06 m |
-| water jug (flightroom) | hit | miss | **bad position** | 0.757 m (just over 0.75) |
-| absent "ceiling fan" (backroom) | fires | fires | false positive | probably a real look-alike in the room |
-
-**What this means:**
-- The top methods already recognise almost everything.
-- **Three of the five misses are localisation near-misses** on thin or tall objects (floor lamp, drone gate, water jug). Our annotation is one point, while those objects are 1–1.5 m across.
-- One miss is a cluster-size threshold (keyboard).
-- Only one is a genuine recognition error (white bucket).
-
-So the cheapest gains are in **ground truth and clustering, not new features**. Fixing the three near-misses alone would
-put Occam's pipeline at 27/29 (93 %) and ours at 26–27/29. But that would be tuning on the test set (see §3), so these
-fixes must be developed on a dev split and confirmed on fresh queries.
-
-## 3. Evaluation protocol for the next round (keep it)
-
-- **Freeze before tuning.** Annotate the enlarged pool, then commit it to `docs/phase5_queries/` *before* running any
-  method on it (as with `f38225b`).
-- **Split the pool.** Make about a third of it a dev split, and do all tuning on that (thresholds, clustering, prompts,
-  centroid rules). Report the test split once, at the end. The 29 current queries have now been seen many times, so
-  treat them as **dev**, not test.
-- **Report post-hoc sweeps as post-hoc** (the floor sweeps in SEMANTIC_EXPERIMENTS.md §4 are).
-- **Floor calibration without test queries.** Use a neutral vocabulary, as `semantics/scripts/calibrate_floor.py` did
-  for ViT-L/14.
-- **Hit rule:** the top candidate's box (+0.3 m) holds an annotated instance, or its centroid is within 0.75 m. If you
-  change the rule (e.g. boxes, §4.1), keep reporting the old rule alongside.
-- **Size target:** at least ~100 present + 20 absent objects in the test split. At 90 % that gives a 95 % interval of
-  about ±6 points; 29 queries give ±11.
-
-## 4. Ways to optimise the top methods (ranked by expected gain per effort)
-
-**1. Ground truth and the hit rule** (no GPU)
-- Annotate **extents** (a box per instance) instead of one point, for objects larger than ~0.5 m, and score
-  "centroid inside the box, or within 0.75 m of it".
-- Re-check the floor lamp, drone gate and water jug annotations by reprojection. Their annotation points sit on the
-  shade, one bar of the frame, and the jug's near face.
-- Verify the absent set: "ceiling fan" (backroom) and "recycling bin" (flightroom) fire for every method.
-- Code: `semantics/radiance_semantics/annotations.py` (`instances`, `locate`, `locate_depth`), `evaluate.py`
-  (`score_instances`). Galley's editor mirrors the rule in `ui/frontend/src/pages/SplatEditor.tsx` (`isHit`).
-
-**2. Clustering and centroids** (`query.py`, CPU)
-- Make `min_gaussians` (15) adaptive to object size or voxel count. The keyboard has selected Gaussians but no cluster
-  of 15.
-- Compute the centroid on the high-relevancy core (e.g. top 50 % by score), or as a medoid. The current
-  score-weighted mean is pulled along thin objects.
-- Try DBSCAN or HDBSCAN instead of 0.1 m voxel connected components for thin structures (gates, lamps).
-- Fuse candidates across LangSplat's three levels.
-
-**3. Recognition** (CPU at query time, unless noted)
-- Prompt ensembles ("a photo of a {}", "a {} in a lab").
-- Scene-specific or extended canonical negatives.
-- A **CLIP ViT-L/14 crop re-ranker on the top-5 candidates**: render or crop the candidate from the best training view,
-  re-score it with a larger CLIP. Small GPU cost.
-- Per-level selection rules (Occam gains +2 from level choice; ours gains 0).
-
-**4. Fusion**
-- Combine the LangSplat-level table with the per-query-scale pyramid table at query time (max or mean relevancy, or
-  rank fusion). They miss different queries (the pyramid hits hose reel and moving box with a higher peak).
-
-**5. Better 2D masks** (GPU-heavy)
-- SAM 2 or HQ-SAM masks for LangSplat features, or a finer level split.
-- LangSplat extraction already costs ~5 GPU-h per scene on the 2080, so budget for it.
-
-**6. Speed, not accuracy**
-- Occam's centre-pixel lift as our fast option: 30 s instead of 20 min, ±1 query (`semantics/baselines/occam_lift.py`).
-
-Measure each change on the dev split, keep a per-query diff, and record every result in `docs/SEMANTIC_EXPERIMENTS.md`,
-named by method.
-
-## 5. Enlarging the test pool
-
-**a. More queries on the existing scenes** (backroom, flightroom). Aim for ~30 present + 5 absent per scene. Add:
-- small objects;
-- more multi-instance classes, now with the splat-depth tool: the ladders, tripods, foam pillars and stools left out
-  before;
-- more synonyms;
-- relational phrases, kept separate.
-
-How to annotate:
-- Use `python -m radiance_semantics.annotations --scene <s> locate --depth <frame> <u> <v> …` (GPU, splat depth), with
-  2+ views per instance.
-- Reproject every point into another photo to check it. The scratch helpers `grid.py` and `reproj.py` were in the old
-  scratchpad and are gone; they're about 40 lines each: a labelled pixel grid, and a projection with `frame_camera`.
-- Splat depth is reliable on mocap scenes (flightroom), and on SfM scenes only where the splat is clean.
-- See-through objects (ladders, tripods) need a pick on a solid part, checked from two views.
-
-**b. Two new scenes already on the host, with trained models but no semantics:**
-
-| Scene | Content | Frames |
+| Query (scene) | What happens | Likely fix |
 | --- | --- | --- |
-| `mid_gate` | The MSL flight room (same room as flightroom, another day and layout): office chairs, beach ball, stools, whiteboards, foam pillars, PVC gates, ladders, armchair, round table, floor lamp, red cup, water jug, garden cart, log stumps, tool chest, black bins | 300 |
-| `src_open` | An open-plan robotics lab, a different building: TVs, monitors, blue lounge chairs, an orange robot, cardboard boxes, standing desks, whiteboard, backpacks, glass offices | 267 |
+| floor lamp (flightroom) | Goal goes to a light stand; rejected | Thin/tall object: localisation. Try the LangSplat lift or fusing with it, or a vertical-extent prior |
+| drone gate (flightroom) | Goal goes to the wrong PVC structure, **accepted** (0.103). The only wrong goal | Several near-identical PVC gates; multi-instance answers instead of one goal |
+| tripod (backroom), upholstered chair, Cheerios, black storage bin, softbox | Right goal, **rejected** by the goal check | OWLv2 scores the views low (small, occluded or see-through). Better view selection or more views |
 
-- Both are upstream samples, with poses from `post_filter_poses.pt`; Galley reports them loadable.
-- **Check first** that their frames are metric (they should be: FiGS flies them) and that `semantic_pipeline.py
-  --scene <s> --backend lift` loads them (`cameras` step).
-- mid_gate shares objects with flightroom, so report it separately as well as pooled.
-- Cost per scene:
-  - CLIP pyramid teachers: ~30–50 min.
-  - LangSplat features: ~5 GPU-h.
-  - Lift: ~20 min.
-  - Disk: ~7–10 GB of LangSplat cache, plus 2 GB per table.
+- The acceptance threshold 0.072 sits just above the backroom **"ceiling fan"** absent, at 0.0718. One query sets it,
+  so it is fragile; a larger set would move it.
+- Fused relevancy (pyramid + LangSplat, mean or max) and the `prodc` rule did **not** help (§4h).
 
-**c. Our own scene.** Re-shoot the intellisense lab with the ArUco marker (DICT_4X4 id 0, 0.18 m) visible in 30+
-frames spread through the clip. Use linear (not fisheye) lens mode and HDR off. The 29 Jul footage had no marker
-(verified on the 4K original).
+## 3. What's left to do (ranked)
 
-**Disk: 226 GB free (86 % used).** About 137 GB of old variant teachers and tables could go (SAM ViT-B teachers 37 GB;
-the `fmgs*` variant tables and `*_train` dirs), but **ask Suhan first**. Keep the LangSplat caches (`teachers/4f4bdb1a08`:
-9.7 / 7.2 GB) and the SAM ViT-B mask cache (`sam_masks_vitb_p32`).
+1. **A new held-out test.** Everything measured since 5 Dec is in-sample. Annotate a frozen set *before* looking at
+   results: more queries on the existing scenes ("pool2"), or `src_open`. **Suhan put src_open on hold (5 Dec)**, so
+   ask before starting it. Keep the protocol in HANDOVER 30 Nov §3 (`git show 843e27a:docs/HANDOVER.md`), plus the
+   box hit rule.
+2. **Galley in the browser.** Start Galley (`./run_ui.sh restart` when no job runs), open the splat editor on backroom
+   and check Goal found / Not found for "red tool chest" (accepted 0.234), "toaster" (rejected 0.035) and "hose reel"
+   (re-ranked from relevancy #2).
+3. **Small code gaps:**
+   - `ui/frontend/src/pages/SplatEditor.tsx` `isHit` still uses the old centroid rule. Move it to the box rule
+     (`hit_box`), then rebuild `dist` with Node 22.
+   - No `semantic_pipeline.py` step builds the OWLv2 frame features. A new scene needs
+     `owl_features.py --scene <s>` in the `owlv2` env (GPU). Without them the check reports "unavailable" and the
+     query falls back to relevancy only. Add a pipeline step that shells out to the owlv2 env.
+   - `radiance_semantics.evaluate` scores relevancy only. The verified numbers come from `scripts/owl_eval.py` +
+     `scripts/recalibrate.py`. Fold the verifier into `evaluate` so there is one scorer.
+4. **The misses in §2,** in order of gain: the five rejected right goals (view selection), then the floor lamp, then
+   the drone gate.
+5. **Portfolio page** (Suhan's laptop session): it builds from BRIEF.md. If the host-side data changes, re-run the
+   generators in BRIEF.md §5 and copy the outputs again.
+   - Decide whether the splat-view files get committed. They are uncommitted now; the 17 MB `.splat` should stay out.
+   - Commit `build_splat.py` and the BRIEF.md change.
+6. **SV-Net / Phase 6:** cohort `p4_beta` (GALLEY_UI.md §6). The Phase 6 semantic-course experiment waits on it.
 
-## 6. Decisions waiting for Suhan (don't decide alone)
+## 4. Decisions waiting for Suhan (don't decide alone)
 
-1. Merge `semantic/new` and make `langsplat` + skip the default lift (one line in `default_clip_mode`), or keep the
-   per-query-scale pyramid, or wait for the optimisation round.
-2. Adopting box annotations and the new hit rule (keep reporting the old one too).
-3. Disk cleanup of the old variant artefacts (§5).
-4. Merging or closing the other branches; then remove the worktrees `~/Radiance/rese-b` and `~/Radiance/rese-c`.
-5. Phase 6: a rule-based vs LLM instruction parser; whether sparse-point clearance is enough for the collision metric.
-6. The intellisense re-shoot as our own scene.
+1. The default lift: keep the per-query-scale pyramid, or merge `semantic/new` and use LangSplat levels + skip.
+2. The next test pool: src_open (on hold) or pool2 on the existing scenes. Its size and annotation budget.
+3. Whether to commit the portfolio splat-view files (`backroom_relevancy.bin` 3.2 MB, json, script). The `.splat` is
+   delivered by scp.
+4. Branch cleanup: delete `semantic/pool` (merged), and merge or close the variant branches and their worktrees.
+5. Disk cleanup of the old variant teachers and tables (~137 GB; **199 GB free, 87 % used, on 7 Dec**).
+6. Phase 6: a rule-based vs LLM instruction parser; whether sparse-point clearance is enough for the collision metric.
+7. Re-shooting the intellisense lab with the ArUco marker as our own scene.
 
-## 7. Where things are on the host
+## 5. Key numbers (folded dev, 67 present / 31 absent)
+
+| Configuration | Right goals | Accepted right | Wrong accepted | Absents accepted |
+| --- | --- | --- | --- | --- |
+| **Default since 7 Dec** (floor 0.50, struct+, re-rank, contrast, 0.072) | 65 | **60** | 1 | 0 |
+| 1 Dec frozen config (floor 0.50, struct+, OWLv2 without contrast) | — | 53 | 0 | 0 |
+| Same, LOSO thresholds | — | 60 | 1 | 1 absent |
+
+1 Dec held-out test (24 present / 16 absent, before the fold): pyramid 24/24 right goals; with the verifier, 20/24 at
+0 wrong and 0/16 absents. Older method comparisons on the 29-query Phase 5 set: SEMANTIC_EXPERIMENTS.md.
+
+## 6. Where the 5–7 Dec work is
+
+- **Code:**
+  - `semantics/radiance_semantics/query.py`: `NEGATIVES`, `LERF_NEGATIVES`, `table_relevancy`, `fused_relevancy`,
+    `run_query(rel=)`;
+  - `verify.py`: `OwlVerifier(vocab=)`, `OwlTextEncoder`, `verify_result`, `QueryVerifier`;
+  - `figs/semantic_query.py`, `figs/semantic_worker.py`;
+  - `ui/backend/galley/semantics.py`;
+  - `ui/frontend/src/pages/SplatEditor.tsx`, `SplatCompare.tsx`, `ribbonSpec.ts`.
+- **Scripts:** `semantics/scripts/{owl_eval,recalibrate,owl_contrast,neg_sweep,report_figures}.py`,
+  `semantics/baselines/{owl_features.py,vocab_coco80.txt}`.
+- **OWLv2 artefacts:** the `<scene>/semantics/owlv2/{frames,depth,texts.npz,vocab.npz}` per scene. The env is `owlv2`
+  (`~/Radiance/third_party/setup_owlv2_env.sh`). The HF cache is `~/Radiance/third_party/hf_cache`; kitchen reads the
+  text tower from it with `HF_HUB_OFFLINE=1`.
+- **Results:** `Research notes/experiment results/2026-12-05_recalibration/` (owl_devtest_c / fused_c, recal_*.json,
+  logs) and `2026-12-01_test_split/`.
+- **Reports** (private artefacts until shared):
+  - 1 Dec summary: https://claude.ai/artifact/FDpFZTQz98CMofDyCFmXQ4
+  - 4 Dec experiment report: https://claude.ai/artifact/SdtFrZVuHpZ3bonEEPfg7N
+  - Plan: https://claude.ai/code/artifact/d12ee1d2-3737-424f-bca9-6827f3e195aa
+- **Portfolio bundle:** `docs/portfolio/semantic_architecture/` (BRIEF.md is the spec; generators `build_*.py`;
+  scratch runner `~/Radiance/third_party/run_portfolio_figs.sh`).
+
+## 7. Commands
+
+```bash
+source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance-Environment-Setup
+nvidia-smi; curl -s localhost:8800/api/health                          # before any GPU work (one GPU job at a time)
+(cd semantics && CUDA_VISIBLE_DEVICES= python -m pytest -q tests)      # 101 semantics tests (CPU)
+(cd ui/backend && .venv/bin/python -m pytest -q)                       # Galley tests
+python figs/semantic_query.py --scene backroom "red tool chest"        # default query with the OWLv2 goal check
+python figs/semantic_query.py --scene backroom --no-verify "toaster"   # relevancy only
+# verified evaluation + threshold fit over the folded dev set (CPU)
+CUDA_VISIBLE_DEVICES= python semantics/scripts/owl_eval.py --split devtest --out /tmp/owl.json.gz
+CUDA_VISIBLE_DEVICES= python semantics/scripts/owl_contrast.py /tmp/owl.json.gz --vocab <vocab_coco80.npz> --out /tmp/owl_c.json.gz
+python semantics/scripts/recalibrate.py /tmp/owl_c.json.gz --rules prod --scores poc
+# OWLv2 frame features for a new scene (GPU, owlv2 env, in tmux with a log)
+conda activate owlv2 && python semantics/baselines/owl_features.py --scene <scene>
+```
+
+Check each script's `--help` before use; the flags above are the ones the 5 Dec runs used.
+
+## 8. Where things are on the host
 
 **Tables** in `SousVide/gsplats/workspace/<scene>/semantics/<run>/`
 (backroom `2026-09-26_190524`, flightroom `2026-09-29_163855`):
@@ -211,159 +184,7 @@ Evaluations are in `<run>/eval/` (Phase 5 set) and `<run>/eval/<set>/` (other se
 - Frozen query sets in `docs/phase5_queries/`.
 - Node 22 for frontend builds: `export PATH=~/Radiance/tools/node/bin:$PATH`.
 
-## 8. Commands
-
-```bash
-source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance-Environment-Setup
-nvidia-smi; curl -s localhost:8800/api/health                          # before any GPU work (one GPU job at a time)
-git checkout semantic/new                                             # region-teacher code + baselines live here
-(cd semantics && CUDA_VISIBLE_DEVICES= python -m pytest -q tests)      # semantics tests (CPU)
-(cd ui/backend && .venv/bin/python -m pytest -q)                       # Galley tests
-# evaluate the top methods (CPU, from semantics/)
-python -m radiance_semantics.evaluate --scene flightroom --variants L-C@occamfull L-C@ls L-C@lsfill
-# post-hoc floor sweep (CPU)
-CUDA_VISIBLE_DEVICES= python semantics/scripts/floor_sweep.py --out /tmp/fs.json --tables Occam=lift_occamfull LS=lift_ls
-# a new scene's tables (GPU, in tmux with a log): pyramid teachers + lift, then LangSplat region teachers
-python figs/semantic_pipeline.py --scene mid_gate --backend lift
-python figs/semantic_pipeline.py --scene mid_gate --backend lift --clip-mode langsplat --table-suffix _ls --uncovered skip
-```
-
-## 10. Progress, 30 Nov evening (branch `semantic/pool`, off `semantic/new` + main; nothing pushed)
-
-**Metric for false positives.** `evaluate.accept_curve` and `semantics/scripts/accept_curve.py`: hits vs absent firing
-as a stricter acceptance threshold sweeps over each query's fixed top candidate. Reports hits at 0 and at ≤ 10 % absent
-firing and hit_auc, and records carry `split` / `kind` / `group`. On the old 29 + 6 the best method keeps only 19–20
-hits at 0 absent firing (SEMANTIC_EXPERIMENTS.md §4b). Report this curve, not one floor.
-
-**Enlarged pool, frozen 30 Nov, before any method was run on it** (`docs/phase5_queries/<scene>_pool.json`, set `pool`,
-picks in `pool_picks/`, installed into each scene's `queries.json` by `scripts/pool_freeze.py`; backups
-`queries.before_pool_2026-11-30.json`):
-
-| Scene | Present | Absent (hard negatives: look-alikes, other scenes' objects) | dev / test (present + absent) |
-| --- | --- | --- | --- |
-| mid_gate | 27 (incl. 6 synonyms; multi-instance: log stump, black bin, whiteboard) | 8 | 9+3 / 18+5 |
-| flightroom | 8 (microwave, paper plate, drone, black bag, log stump + synonyms) | 9 | 3+3 / 5+6 |
-| backroom | 3 (model airplane, beach ball + synonym) | 8 | 2+3 / 1+5 |
-| **total** | **38** | **25** | 14+9 / **24+16** |
-
-The split is by object group (synonyms share a split), seed 20261130, a third dev. The old 29 + 6 are dev too. **The
-test split is still far below the ~100 + 20 target**: next are src_open (the hardest: almost every class also stands
-behind the lab glass) and more on the existing scenes, as a second frozen file per scene (`<scene>_pool2.json`).
-
-**How the pool was annotated** (`semantics/scripts/annot_tools.py`, replaces the lost grid/reproj helpers):
-`sheet` (contact sheets, also used to verify absence, every 3rd frame), `tile` (four photos with full-resolution pixel
-grids), `batch` (splat-depth placement of many objects in one model load, ~25 s; held-out frames are skipped) and
-`check` (crops around each placed point in 4 views it was **not** picked in). Every present object was picked in 1–4
-views and checked in 4 others. Picks more than ~9 m away, and picks on thin or see-through parts, are unreliable and
-were dropped.
-
-**Left out on purpose:** stepladders, PVC gates and tripods (picks through rungs hit the wall; instance counts not
-verified), stools (count incomplete), foam pillars, doors. Office chairs, monitors and drones also stand behind
-the netting/windows in flightroom and mid_gate, so those classes are never absents there, and the present ones carry a
-note.
-
-**Ground-truth problems found in the dev set (old phase5 queries), to verify and amend with dated notes:**
-- backroom "white bucket": several white buckets are visible (frames 19, 79, 193/217) but one is annotated, and its
-  miss was "wrong object, 1.8 m away". It may be a hit on an unannotated bucket.
-- backroom "recycling bin": there seem to be two blue bins (139/265 tall with a bag, 199/223 by a chair).
-- backroom "glass door cabinet": glass-door wall cabinets line several walls, but one is annotated.
-- flightroom "drone gate": 3+ PVC gates (0240, 0256, 0272), but one is annotated; its miss was "bad position".
-- flightroom "computer monitor": a second monitor stands on the workbench behind the netting (out of the flight area).
-
-**mid_gate tables (started 30 Nov 17:3x in tmux `midgate`, log `~/Radiance/third_party/logs/mid_gate_tables.log`,
-script `~/Radiance/third_party/run_mid_gate.sh`; a teammate's CIFAR job shares the GPU, ~2.7 GB):** per-query-scale
-pyramid teachers (~40 min, 7.7 s/frame) + lift + export, then LangSplat SAM ViT-H region teachers (~5 h) + our lift
-(`lift_ls`, skip), then the Occam's LGS lift on the same features (`lift_occamfull`). No evaluation in the script:
-score the dev split first.
-**Status 30 Nov 18:50:** step 1 done (`lift` table, 265,631 rows, teachers 39 min, lift 7 min). The LangSplat step ran out of memory (SAM ViT-H peaks ~5.1 GB, and the teammate's job holds 2.7 GB of the 8 GB). Steps 2–5 now wait in tmux `midgate_ls` (`run_mid_gate_ls.sh`, log `logs/mid_gate_ls.log`) until that process (pid 149909) has exited and ≥ 6 GB is free. It checks every 5 min, gives up after 36 h, and never touches other processes. **Paused 30 Nov ~19:00 at your request** (the teammate's job needs ~8 h more): the waiting session was stopped before anything ran, so no LangSplat output exists yet. To resume: `tmux new -d -s midgate_ls 'bash ~/Radiance/third_party/run_mid_gate_ls.sh > ~/Radiance/third_party/logs/mid_gate_ls.log 2>&1'` (it still waits for pid 149909 to exit and ≥ 6 GB free). **Resumed 1 Dec 12:14** with the GPU free: LangSplat features at ~42 s/frame (peak 6.2 GB), so 300 frames take ~3.5 h; then our lift, the Occam export and lift, and the table export. Expected done around 16:00–16:30.
-
-**mid_gate uses RAW poses.** Its cameras gate failed: on this 2024 upstream checkpoint the SO3xR3-refined poses render
-worse than transforms.json's (60 views: 22.64 vs 23.36 dB; 30 views: 22.77 vs 23.40 dB; corrections 1.6 cm / 0.4°
-mean). New `semantic_pipeline.py --poses refined|raw` (default refined, so backroom/flightroom are unchanged) sets
-`RADIANCE_POSES` for every step (`lift.views_from_pipeline`, `export_scene.py`, `annotations.locate_depth`). In raw mode
-the gate is inverted (raw must render at least as well), and `lift.json` records `poses`. The pool's mid_gate picks
-were placed with refined-pose depth renders; the poses differ by ~2 cm, which is negligible against the 0.75 m hit
-radius.
-
-**1 Dec, ground truth, box rule and OWLv2 (SEMANTIC_EXPERIMENTS.md §4c–4f; all dev, test still unrun):**
-- **Box rule adopted** (Suhan): `hit_box` sits next to the old `hit` everywhere (query, evaluate, accept_curve). 40 extents
-  are annotated. Galley's `SplatEditor.tsx` `isHit` still uses the old rule only. To change that, rebuild `ui/frontend/dist`.
-- **Ground truth:** backroom "white bucket" moved 1.84 m to the real bucket. The jug is accepted for "water bottle". The
-  second model airplane was added to the backroom pool. My 30 Nov suspicions of several bins / gates were wrong (one each).
-- **Structure negatives** ("ceiling", "wall", "floor" [+ "ceiling light", "window"]) stop the backroom ceiling-fan false
-  positive for every method.
-- **Dev now:** all three methods reach **38/43 (88 %)** at floor 0.55 under the box rule, and 40/43 (93 %) at floor 0.50.
-  At floor 0.50 the **rank mean of peak relevancy and the OWLv2 verifier score** keeps 35–36 hits with no absent
-  object firing, against 25–33 by peak alone.
-- **Next:**
-  1. Freeze one configuration on dev: floor 0.50, struct+ negatives, peak × OWLv2 or a fixed linear fit of the two.
-  2. Run the test split once (`evaluate --split test`, `owl_eval.py` with a test switch) and report it next to dev.
-  3. Then the larger pool (src_open, more queries); the test split is still only 24 + 16.
-  4. Wire the verifier into Galley's worker: CPU only, but it needs the OWLv2 text tower, i.e. `transformers` in
-     Galley's own venv or a small text-embedding service.
-- **Envs and artefacts:** conda env `owlv2` (`~/Radiance/third_party/setup_owlv2_env.sh`; caches in
-  `~/Radiance/third_party/{hf_cache,pip_cache}`); `<scene>/semantics/owlv2/{frames,depth,texts.npz}` (~0.5–0.8 GB per scene).
-
-**1 Dec, TEST split run once** (config frozen in `2dbadd3`, SEMANTIC_EXPERIMENTS.md §4g; 24 present / 16 absent):
-- **Pyramid, floor 0.50:** 24/24 correct goals with every candidate accepted.
-- **With the OWLv2 verifier at the frozen dev threshold:** 20/24 (pyramid, LangSplat) and 19/24 (Occam), with 0 wrong goals
-  and 0/16 absents accepted.
-- **Threshold-free:** 23/24 pyramid hits before the first absent object fires (hit_auc 0.995).
-- **Floor 0.55 with peak acceptance** (structure negatives): 22/24, 2/16 absents firing. The old default with LERF's 4 negatives was not run on test.
-
-The test set is still small and mid_gate-heavy. Next:
-- enlarge the pool (src_open, more queries per scene) for a second, larger frozen test;
-- recalibrate the acceptance threshold on the bigger dev set;
-- decide (Suhan) whether floor 0.50 + structure negatives + the verifier become the default query, and the default lift;
-- put the verifier and the box rule into Galley.
-
-**Summary report (1 Dec):** before/after comparison tables for this round: https://claude.ai/artifact/FDpFZTQz98CMofDyCFmXQ4 (private until shared).
-
-**Experiment report (4 Dec):** how every method was run, individual and comparative results, with rendered relevancy examples from real training photos: https://claude.ai/artifact/SdtFrZVuHpZ3bonEEPfg7N (private until shared). Figures: `semantics/scripts/report_figures.py` with `docs/report/experiments_2026-12-04/figures_spec.json` (mid_gate needs RADIANCE_POSES=raw).
-
-**7 Dec, the recalibrated system is the default (Suhan), and `semantic/pool` is merged into main.**
-- **Defaults:** `query.Settings` uses floor 0.50 and struct+ negatives (LERF's 4 are kept as `query.LERF_NEGATIVES`).
-- **The OWLv2 goal check** is `verify.QueryVerifier` (`verify_result`, `OwlTextEncoder`). The encoder is OWLv2's text
-  tower, on CPU, from kitchen's transformers 4.45.2 with the local HF cache; it matches the owlv2 env to 2e-7, so no new
-  dependencies. The COCO-80 vocabulary is encoded at load. The check runs in `figs/semantic_query.py` (`--no-verify`,
-  `--accept-threshold`; in `--eval` a rejected goal counts as a miss) and in `figs/semantic_worker.py`.
-- **Galley:** `QueryReq.verify` / `accept_threshold`; the editor shows Goal found / Not found, an OWLv2 column and the
-  candidate's contrast; Compare tags accepted / rejected. `dist` is rebuilt.
-- **Check:** the default path over the folded dev set gives 65/67 right goals, 60 accepted, 1 wrong, 5 right goals
-  rejected and 0/31 absents, identical to §4h.
-- **Not done:**
-  - Galley not tried in the browser yet;
-  - `SplatEditor.tsx` `isHit` still uses the old rule;
-  - no semantic_pipeline step for OWLv2 features: run `owl_features.py --scene` (owlv2 env, GPU) for a new scene;
-  - `evaluate.py` still scores relevancy only (no verification). (SEMANTIC_EXPERIMENTS.md §4h).** The 1 Dec test split was folded into dev
-(Suhan), giving 67 present / 31 absent. There is no held-out test now; leave-one-scene-out (LOSO) gives the transfer
-estimate. src_open is on hold.
-- **New in code:**
-  - `query.fused_relevancy` (per-row mean of several tables);
-  - `run_query(..., rel=)`;
-  - the verifier's vocabulary contrast (`OwlVerifier(vocab=…)`; COCO-80 list in `baselines/vocab_coco80.txt`, encoded
-    with `owl_features.py --texts-file`);
-  - `owl_eval.py --split devtest` and fused tables (`pyramid+langsplat`);
-  - `scripts/owl_contrast.py` and `scripts/recalibrate.py`.
-- **Proposed config** (`docs/phase5_queries/recalibrated_config_2026-12-05.json`):
-  - pyramid, floor 0.50, struct+ negatives;
-  - goal = argmax over the top 5 of (cluster score ratio)^0.5 × OWLv2;
-  - accept when peak × OWLv2 × sigmoid(contrast) ≥ 0.072.
-- **Results:**
-  - 65/67 right goals (97 %);
-  - 60/67 accepted at the threshold, with 1 wrong goal and 0/31 absents;
-  - LOSO 60 / 1 wrong / 1 absent;
-  - the 1 Dec frozen config scores 53 / 0 / 0 on the same set.
-- **Left:**
-  - floor lamp → light stand and drone gate → wrong PVC structure (both flightroom);
-  - five right goals rejected (tripod, upholstered chair, Cheerios, black bin, softbox).
-- **Next:**
-  - Suhan's call on the defaults;
-  - a new frozen test (pool2 or src_open) to confirm, since everything here is in-sample;
-  - Galley integration, which now also needs `vocab.npz` per scene.
-
-
-## 9. Rules that bit us (all of them are in CLAUDE.md)
+## 10. Rules that bit us (all of them are in CLAUDE.md)
 
 - **Pushing.** Ask Suhan before every push. Commit with `git -c user.name="Platinum-Saber" -c user.email="sansikasuhan5@gmail.com"`,
   because the shared account has no git identity.

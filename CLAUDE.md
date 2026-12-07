@@ -25,7 +25,11 @@ host itself** — run the tests, the probes and the gates yourself, read the log
 
 Read only the sections you need; they are long.
 
-## Where we left off (30 Nov 2026) — start with `docs/HANDOVER.md`
+## Where we left off (7 Dec 2026) — start with `docs/HANDOVER.md`
+
+**Handover 7 Dec:** `docs/HANDOVER.md` has the current state, the ranked to-do list (§3: a new held-out test, Galley in
+the browser, `isHit` box rule, OWLv2 pipeline step, verifier in `evaluate`, the misses) and Suhan's open decisions (§4).
+Portfolio splat-view files are uncommitted on the host (`docs/portfolio/semantic_architecture/`).
 
 **7 Dec (main):** the recalibrated system is **the default query** (Suhan). It uses floor 0.50 and struct+ negatives,
 then the OWLv2 goal check (`verify.QueryVerifier`: re-rank the top 5, accept if peak × OWLv2 × σ(contrast) ≥ 0.072). It
