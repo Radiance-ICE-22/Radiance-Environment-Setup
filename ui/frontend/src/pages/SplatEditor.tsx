@@ -9,7 +9,7 @@
 // The Semantics ribbon tab (Build, Query, View, Goal, Annotate) drives it.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  active, Annotation, annPositions, Annotations, api, ApiError, Candidate, courseApi, Geometry, QueryReply, SEM_BACKEND_STEPS, SemBackend,
+  active, annBoxes, Annotation, annPositions, Annotations, api, ApiError, Candidate, courseApi, Geometry, QueryReply, SEM_BACKEND_STEPS, SemBackend,
   semApi, SemanticRun, SemStatus, SemStep, SemTable, VerifyInfo,
 } from "../api";
 import { usePoll, useShowJob } from "../components";
@@ -20,6 +20,7 @@ import { Dialog, Pill, Prop, PropSection, Splitter, Tile } from "../shell/Panes"
 import { useDrone } from "../course/Drone";
 import { appendApproach, CourseFile, courseToGoal, fromFile, problems, SemanticGoal, toFile, Vec3 } from "../course/model";
 import { buildColors, ColorMode, countLit, heatCss } from "../splat/recolor";
+import { isHit } from "../splat/hit";
 import { mb, useSplat } from "../splat/load";
 import type { Pick } from "../splat/pick";
 import SplatScene, { makeLink } from "../splat/SplatScene";
@@ -31,15 +32,8 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 const fmt = (v: number[] | null | undefined, d = 2) => (v ? v.map((x) => x.toFixed(d)).join(", ") : "—");
 const size = (c: Candidate) => [0, 1, 2].map((a) => (c.box.hi[a] - c.box.lo[a]).toFixed(2)).join(" × ");
 const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e));
-/** Same rule as radiance_semantics.query.score_against (the gates): top box + 0.3 m holds it, or centroid within 0.75 m. */
-export function isHit(c: Candidate | undefined, p: Vec3): { hit: boolean; err: number | null } {
-  if (!c) return { hit: false, err: null };
-  const err = Math.hypot(c.centroid[0] - p[0], c.centroid[1] - p[1], c.centroid[2] - p[2]);
-  const inside = [0, 1, 2].every((a) => p[a] >= c.box.lo[a] - 0.3 && p[a] <= c.box.hi[a] + 0.3);
-  return { hit: inside || err <= 0.75, err };
-}
 type BState = "none" | "running" | "ready" | "stale";
-interface EvalRow { text: string; set: string; negative: boolean; hit: boolean; err: number | null; ms: number; rank: number | null; n: number }
+interface EvalRow { text: string; set: string; negative: boolean; hit: boolean; err: number | null; ms: number; rank: number | null; n: number; rejected: boolean }
 
 export default function SplatEditor({ scene, q }: { scene: string; q?: string }) {
   const d = useAppData();
@@ -183,14 +177,15 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
     const pos = p.point.map((v) => Math.round(v * 1000) / 1000) as Vec3;
     const prev = pins.find((x) => x.text === label);
     const replaced = prev && ((prev.instances?.length ?? 0) > 1 || prev.negative);
+    const hadBox = !!prev?.boxes?.some((b) => b);
     setPins((a) => {
       const i = a.findIndex((x) => x.text === label);
-      if (i >= 0) {        // a placement is one position: it replaces a multi-instance list or a negative
-        const c = [...a]; const { instances: _i, negative: _n, ...rest } = c[i]; c[i] = { ...rest, position: pos }; setPinSel(i); return c;
+      if (i >= 0) {        // a placement is one position: it replaces a multi-instance list, a negative and the extents
+        const c = [...a]; const { instances: _i, negative: _n, boxes: _b, ...rest } = c[i]; c[i] = { ...rest, position: pos }; setPinSel(i); return c;
       }
       setPinSel(a.length); return [...a, { text: label, position: pos, set: "extra" }];
     });
-    setAnnMsg({ ok: true, text: `“${label}” placed at ${fmt(pos)} (unsaved)${replaced ? " — this replaces its instance list / negative flag" : ""}.` });
+    setAnnMsg({ ok: true, text: `“${label}” placed at ${fmt(pos)} (unsaved)${replaced ? " — this replaces its instance list / negative flag" : ""}${hadBox ? " — its annotated extent is dropped (the box rule falls back to the point)" : ""}.` });
   };
   const saveAnn = async () => {
     if (!ann) return;
@@ -199,7 +194,8 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
   };
   const [evalRows, setEvalRows] = useState<EvalRow[] | null>(null);
   const [evalBusy, setEvalBusy] = useState(false);
-  /** Query every placed annotation and every negative; scored like radiance_semantics.evaluate (any instance counts). */
+  /** Query every placed annotation and every negative; scored like radiance_semantics.evaluate (any instance counts,
+   *  box rule). With the OWLv2 goal check a rejected goal is no goal: a miss for a present object, clean for an absent one. */
   const evaluate = async () => {
     const todo = pins.filter((a) => a.negative || annPositions(a).length);
     setEvalBusy(true); setEvalRows([]);
@@ -210,13 +206,14 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
       try {
         const r = await semApi.query(scene, { text: a.text, backend, standoff: qs.standoff, top: qs.top, relevancy: false });
         const c = r.result.candidates;
-        const ps = annPositions(a) as Vec3[];
-        const tops = ps.map((p) => isHit(c[0], p));
+        const accepted = r.result.accepted ?? c.length > 0;
+        const ps = annPositions(a) as Vec3[], bs = annBoxes(a);
+        const tops = ps.map((p, i) => isHit(c[0], p, bs[i]));
         const errs = tops.map((h) => h.err).filter((e): e is number => e !== null);
-        const rank = c.findIndex((x) => ps.some((p) => isHit(x, p).hit));
-        rows.push({ ...base, hit: a.negative ? c.length === 0 : tops.some((h) => h.hit), err: errs.length ? Math.min(...errs) : null,
-          ms: performance.now() - t0, rank: rank >= 0 ? rank + 1 : null, n: c.length });
-      } catch { rows.push({ ...base, hit: false, err: null, ms: performance.now() - t0, rank: null, n: 0 }); }
+        const rank = c.findIndex((x) => ps.some((p, i) => isHit(x, p, bs[i]).hit));
+        rows.push({ ...base, hit: a.negative ? !accepted : accepted && tops.some((h) => h.hit), err: errs.length ? Math.min(...errs) : null,
+          ms: performance.now() - t0, rank: rank >= 0 ? rank + 1 : null, n: c.length, rejected: c.length > 0 && !accepted });
+      } catch { rows.push({ ...base, hit: false, err: null, ms: performance.now() - t0, rank: null, n: 0, rejected: false }); }
       setEvalRows([...rows]);
     }
     setEvalBusy(false);
@@ -390,8 +387,8 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
                       : a.position ? <>{fmt(a.position as number[])}{(a.instances?.length ?? 0) > 1 && <span className="muted"> +{a.instances!.length - 1} more</span>}</>
                       : <span className="muted">not placed</span>}</td>
                     {evalRows && <td className={ev ? (ev.hit ? "ok" : "bad") : "muted"}>{ev
-                      ? ev.negative ? `${ev.hit ? "absent ✓" : `false positive (${ev.n})`} · ${Math.round(ev.ms)} ms`
-                        : `${ev.hit ? "hit" : "miss"}${ev.err !== null ? ` ${ev.err.toFixed(2)} m` : ""} · ${Math.round(ev.ms)} ms`
+                      ? ev.negative ? `${ev.hit ? (ev.rejected ? "absent ✓ (rejected)" : "absent ✓") : `false positive (${ev.n})`} · ${Math.round(ev.ms)} ms`
+                        : `${ev.hit ? "hit" : ev.rejected ? "rejected" : "miss"}${ev.err !== null ? ` ${ev.err.toFixed(2)} m` : ""} · ${Math.round(ev.ms)} ms`
                       : a.position || a.negative ? "…" : ""}</td>}
                     <td style={{ whiteSpace: "nowrap" }}><button className="lnk" onClick={(e) => { e.stopPropagation(); setText(a.text); runQuery(a.text); }} disabled={!!noTable}>query</button>{" "}
                       <button className="lnk" onClick={(e) => { e.stopPropagation(); setAnnLabel(a.text); setAnnMode(true); }}>place</button>{" "}
@@ -405,7 +402,7 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
                 return <span key={set} style={{ marginRight: 12 }}><b>{set}: {pos.filter((r) => r.hit).length} of {pos.length} hit</b>
                   {neg.length > 0 && ` · ${neg.filter((r) => r.hit).length} of ${neg.length} negatives clean`}</span>;
               })}
-              <br /><span className="muted">a hit: the top box + 0.3 m holds an annotated instance, or its centroid is within 0.75 m (the gates' rule) · slowest {Math.round(Math.max(...evalRows.map((r) => r.ms)))} ms</span></p>}
+              <br /><span className="muted">a hit: the goal check accepts the top goal, and its box + 0.3 m holds an annotated instance or its centroid is within 0.75 m of the instance or of its annotated extent (the gates' box rule) · slowest {Math.round(Math.max(...evalRows.map((r) => r.ms)))} ms</span></p>}
           </Tile>
         </div>
       </div>
@@ -614,7 +611,8 @@ function BuildDialog({ scene, defaults, initialBackend, onClose, onSubmitted }: 
     <Dialog title={`Build semantic features · ${scene}`} onClose={onClose} footer={<button className="push primary" disabled={busy} onClick={submit}>{busy ? "Queueing…" : "Queue"}</button>}>
       <p className="small">Runs <span className="mono">figs/semantic_pipeline.py</span> as a GPU job. Shared steps: cameras (refined poses) → teachers (CLIP pyramid and
         DINOv2 per frame; the slow part, ~30 min on backroom, done once for both backends). Then <b>lift</b>: average the teacher maps onto each Gaussian
-        (~3 min, training-free), or <b>fmgs</b>: train a hash-grid feature field against the frozen Gaussians (~20–40 min) and bake it. Finished steps are skipped.</p>
+        (~3 min, training-free), or <b>fmgs</b>: train a hash-grid feature field against the frozen Gaussians (~20–40 min) and bake it. Last, <b>owl</b>: OWLv2 box
+        features per photo and splat depth for the goal check (~3–5 min, the <span className="mono">owlv2</span> env; without them queries are unverified). Finished steps are skipped.</p>
       <div className="fields">
         <label className="f">Backend<select value={backend} onChange={(e) => setBackend(e.target.value as SemBackend)}>
           <option value="lift">lift (training-free)</option><option value="fmgs">fmgs (hash-grid field, Phase 4)</option></select></label>

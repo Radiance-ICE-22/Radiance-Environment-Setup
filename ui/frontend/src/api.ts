@@ -189,14 +189,14 @@ export function splatUrl(scene: string, file: string) {
 }
 
 // ── semantic features (docs/SEMANTICS.md) ──────────────────────────────────
-export const SEM_STEPS = ["preflight", "cameras", "teachers", "lift", "export", "fmgs", "bake", "fmgs_c", "bake_c"] as const;
+export const SEM_STEPS = ["preflight", "cameras", "teachers", "lift", "export", "fmgs", "bake", "fmgs_c", "bake_c", "owl"] as const;
 export type SemStep = (typeof SEM_STEPS)[number];
 export type SemBackend = "lift" | "fmgs";
 /** Tables on disk also include Phase 5's F-C table (FMGS on CLIP alone), which is evaluated but not queried from the editor. */
 export type SemTableBackend = SemBackend | "fmgs_c";
-/** semantic_pipeline.py's steps per backend (the first three are shared). */
+/** semantic_pipeline.py's steps per backend (the first three and the last, owl = the goal check's OWLv2 features, are shared). */
 export const SEM_BACKEND_STEPS: Record<SemBackend, SemStep[]> = {
-  lift: ["preflight", "cameras", "teachers", "lift", "export"], fmgs: ["preflight", "cameras", "teachers", "fmgs", "bake"],
+  lift: ["preflight", "cameras", "teachers", "lift", "export", "owl"], fmgs: ["preflight", "cameras", "teachers", "fmgs", "bake", "owl"],
 };
 export interface SemanticRun {
   scene: string; backend?: SemBackend; teachers?: ("clip" | "dino")[]; feat_width?: number; dino_width?: number; batch?: number;
@@ -252,10 +252,14 @@ export interface Annotation {
   text: string; position: V3 | null; set?: string;
   instances?: V3[];        // several objects of the class (Phase 5): a hit on any instance counts
   negative?: boolean;      // the object is NOT in the scene (Phase 5): any candidate is a false positive
+  boxes?: (AnnBox | null)[]; // annotated extents (course frame), parallel to annPositions; the box hit rule (1 Dec 2026)
   [k: string]: unknown;
 }
+export interface AnnBox { lo: V3; hi: V3 }
 /** Every annotated position of a query (one unless it lists instances). */
 export const annPositions = (a: Annotation): V3[] => (a.instances?.length ? a.instances : a.position ? [a.position] : []);
+/** The annotated extent of each position (null where none), as radiance_semantics.annotations.instance_boxes. */
+export const annBoxes = (a: Annotation): (AnnBox | null)[] => annPositions(a).map((_, i) => a.boxes?.[i] ?? null);
 export interface Annotations { version?: number; frame?: string; queries: Annotation[]; updated?: string; [k: string]: unknown }
 export interface WorkerStatus { running: boolean; pid: number | null; started: number | null; last_used: number | null; idle_s: number; restarts: number; script: string; log: string }
 

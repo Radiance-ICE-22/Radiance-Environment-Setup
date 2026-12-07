@@ -16,7 +16,7 @@ built, how to run it, and the numbers measured.
 | 3 | Splat editor UI | **DONE.** Gate PASSED on intellisense08, 5 Oct: automated half 19:01 (query → course → flight, tracking max 8 mm) and browser half 19:21 (whiteboard sent from the editor, 3-keyframe course flown, tracking max 73 mm); 532 k Gaussians recoloured in 20 ms + 71 ms frame (§10). |
 | 4 | FMGS backend | **DONE.** Gate PASSED on intellisense08, 6 Oct 13:31 (run 3, 7344e7a, §11): 4,200 steps in 31.4 min, default config (2^20, faithful, 480×270, tcnn split 2), no fallback; peak 5.5 GB PyTorch / 7.95 GB device; Gaussians and checkpoint unchanged; the dev queries hit 4 of 5 on FMGS vs 5 of 5 on the lift. Runs 1–2 failed on tcnn launch limits and then memory, and a NaN came out with the OOM fix (§3e). Standalone trainer (§3e), editor Compare. |
 | 5 | Evaluation and comparison | **DONE** (§13–15). Four backends × backroom + flightroom on frozen (and amended, §14) sets; teacher variants A/B/C compared (§15): **multi-scale CLIP (A) merged and now the default lift** (lift 22/29 vs 20/29). Improved B2 (21/29) and C2 (19/29) do not beat A (§16). |
-| 5b | Default query (7 Dec 2026, Suhan) | **The recalibrated system is the default** (SEMANTIC_EXPERIMENTS.md §4h, `docs/phase5_queries/recalibrated_config_2026-12-05.json`): per-query-scale CLIP pyramid lift, floor 0.50, struct+ negatives, then the **OWLv2 goal check** (`verify.QueryVerifier`, CPU, in the CLI and Galley's worker): re-rank the top 5 by (cluster score ratio)^0.5 × OWLv2, accept the goal only if peak × OWLv2 × σ(vocabulary contrast) ≥ 0.072. On the folded dev set (67 present / 31 absent): 65/67 right goals, 60/67 accepted, 1 wrong goal, 0/31 absents. A scene needs OWLv2 frame features (`semantics/baselines/owl_features.py --scene`, `owlv2` env, GPU, ~0.5 s/frame) or its goals come back unverified. |
+| 5b | Default query (7 Dec 2026, Suhan) | **The recalibrated system is the default** (SEMANTIC_EXPERIMENTS.md §4h, `docs/phase5_queries/recalibrated_config_2026-12-05.json`): per-query-scale CLIP pyramid lift, floor 0.50, struct+ negatives, then the **OWLv2 goal check** (`verify.QueryVerifier`, CPU, in the CLI and Galley's worker): re-rank the top 5 by (cluster score ratio)^0.5 × OWLv2, accept the goal only if peak × OWLv2 × σ(vocabulary contrast) ≥ 0.072. On the folded dev set (67 present / 31 absent): 65/67 right goals, 60/67 accepted, 1 wrong goal, 0/31 absents. A scene needs OWLv2 frame features (the pipeline's `owl` step, `owlv2` env, GPU, ~0.5 s/frame) or its goals come back unverified. `radiance_semantics.evaluate` scores the verified system (`--set folded`; §20). |
 | 6 | Language → waypoints → SV-Net | Not started |
 
 ## 2. Phase 0: what was added
@@ -902,3 +902,25 @@ query unchanged. Default lift mode unchanged (A). Tests: semantics 89, Galley 11
 - Decision for Suhan: make `langsplat` + skip the default lift (one line in `default_clip_mode`). Next: Occam's
   centre-pixel estimator as a fast lift option (30 s vs 20 min); ablate B2's differences.
 - Report: `Research notes/experiment results/2026-10-16_langsplat_teacher/report/langsplat_teacher_report.pdf`.
+
+## 20. Small code gaps closed (7 Dec 2026, intellisense08, after 358f92b)
+
+HANDOVER.md §3 item 3. No change to the query or its numbers; three places now agree with the default system.
+
+| Gap | Change |
+| --- | --- |
+| Galley's "Query all" used the old centroid hit rule | `ui/frontend/src/splat/hit.ts` `isHit` is the box rule of `query.score_against` (old rule OR the top centroid within 0.75 m of the annotated extent `boxes[i]`; err = `error_box`), and a goal the OWLv2 check rejects counts as no goal (a miss when present, clean when absent; the row says "rejected"). Re-placing a pin drops its stale extent. `api.ts`: `Annotation.boxes`, `annBoxes`. Node tests `tests/hit.test.ts` mirror `test_evaluate.py`'s box-rule cases. `dist` rebuilt (Node 22). |
+| No pipeline step built the OWLv2 features | `semantic_pipeline.py` step **`owl`**, the last step of every backend: runs `semantics/baselines/owl_features.py` in the `owlv2` env (`<PROJECT_ROOT>/miniconda3/envs/owlv2/bin/python` or `$RADIANCE_OWLV2_PYTHON`; offline, weights from `~/Radiance/third_party/hf_cache`), resumable per frame, then renders the splat depth per training view (what `scripts/owl_depths.py` did), redone only when the checkpoint key or `--poses` changes (`owlv2/depth/key.txt`). Without the env it fails with the setup hint. `owl_features.py` gained `--workspace` and no longer overwrites `meta.json` on a run with nothing new. The env's setup script is now in the repo: `semantics/baselines/setup_owlv2_env.sh`. Galley knows the step (build dialog, `--only owl`). |
+| `evaluate` scored relevancy only | `radiance_semantics.evaluate` runs `verify.QueryVerifier` after each query (default; `--no-verify` for relevancy alone): the hit is scored on the re-ranked goal, records carry `accepted` / `accept_score` / `verified` / `relevancy_rank`, and `metrics.verified` gives right goals, accepted right, accepted wrong, rejected right, absents accepted (box rule) and the acceptance curve over the accept score. `--set folded` = phase5 + both pool splits (the folded dev set). `owl_eval.py` + `recalibrate.py` stay for threshold fitting. |
+
+Checks on intellisense08 (7 Dec):
+
+- `semantic_pipeline.py --scene backroom --only owl`: 300 frames already there (skipped), 270 depth maps re-rendered in
+  8 s, **identical** to the 5 Dec ones (max |difference| 0); 24 s in all.
+- `python -m radiance_semantics.evaluate --scene <s> --set folded --variants L-C` over backroom / flightroom / mid_gate
+  (CPU) gives 16/16 + 22/24 + 27/27 = **65/67 right goals, 60 accepted, 1 wrong accepted, 0/31 absents accepted**, the
+  same as the 5 Dec recalibration (§4h of SEMANTIC_EXPERIMENTS.md), with the same seven misses (tripod 0.024, upholstered chair
+  0.061, Cheerios 0.060, black storage bin 0.009, softbox 0.044 rejected; floor lamp wrong and rejected; drone gate wrong
+  and accepted at 0.103). Outputs: `semantics/<run>/eval/folded/L-C.json` per scene.
+- Tests: semantics 108 (was 101), Galley backend 117 + 1 skipped, frontend node tests 22.
+

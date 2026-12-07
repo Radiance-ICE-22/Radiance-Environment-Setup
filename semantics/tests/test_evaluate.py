@@ -120,7 +120,7 @@ def test_run_variants_on_another_set_leaves_phase5_files_alone(tmp_path, monkeyp
     monkeypatch.setattr(query, "TextEncoder", lambda: SimpleNamespace(_key=(None, None)))
     monkeypatch.setattr(E, "load_scene", lambda d: None)
     seen = []
-    monkeypatch.setattr(E, "evaluate", lambda t, sc, q, enc, s, log: seen.extend(x["text"] for x in q) or recs())
+    monkeypatch.setattr(E, "evaluate", lambda t, sc, q, enc, s, log, **kw: seen.extend(x["text"] for x in q) or recs())
     monkeypatch.setattr(E, "build_cost", lambda t, m: {})
     E.run_variants(tmp_path, "backroom", ["L-C"], "phase1_gate", log=lambda _: None)
     assert seen == ["chair"]
@@ -180,3 +180,58 @@ def test_accept_curve_can_count_box_hits():
     R = [{"negative": False, "peak": 0.7, "hit": False, "hit_box": True, "n_candidates": 1},
          {"negative": True, "peak": 0.6, "n_candidates": 1}]
     assert E.accept_curve(R)[0][-1]["hits"] == 0 and E.accept_curve(R, hit_key="hit_box")[0][-1]["hits"] == 1
+
+
+def test_select_queries_folded_is_phase5_plus_both_pool_splits():
+    qs = [{"text": "a", "set": "phase5", "position": [0, 0, 0]}, {"text": "b", "set": "pool", "split": "dev", "position": [0, 0, 0]},
+          {"text": "c", "set": "pool", "split": "test", "negative": True}, {"text": "d", "set": "pool", "split": "dev", "position": None},
+          {"text": "e", "set": "phase1_gate", "position": [0, 0, 0]}]
+    assert [q["text"] for q in E.select_queries(qs, "folded")] == ["a", "b", "c"]          # d is not placed
+    assert [q["text"] for q in E.select_queries(qs, "pool", "test")] == ["c"]
+    assert [q["text"] for q in E.select_queries(qs)] == ["a"]
+
+
+def test_evaluate_with_the_goal_check_scores_the_reranked_goal_and_counts_rejections(monkeypatch):
+    """The verifier re-ranks (relevancy #2 becomes the goal) and accepts or rejects; the record and the metrics follow it."""
+    def fake_query(table, scene, text, enc, s):
+        c = lambda x, r, sc: dict(cand([x, 0, 0], rank=r), approach=[0, 0, 0], gap=1.0, gap_ok=True, n=10, score=sc)  # noqa: E731
+        cs = [] if text == "nothing" else [c(5, 1, 1.0), c(0, 2, 0.9)]
+        return {"candidates": cs, "peak": 0.6, "tau": 0.55, "ambiguous": False, "margin": None}
+
+    class FakeVerifier:
+        def apply(self, res, scene_dir, text, s):
+            assert scene_dir == "SCENE" and s.verify
+            if res["candidates"] and text != "toaster":
+                res["candidates"] = res["candidates"][::-1]
+                for r, c in enumerate(res["candidates"]):
+                    c["rank"], c["owl"] = r + 1, 0.5
+            acc = text not in ("tripod", "toaster")
+            res["verify"] = {"available": True, "accepted": acc, "accept_score": 0.2 if acc else 0.01,
+                             "chosen_relevancy_rank": 2 if text != "toaster" else 1}
+            res["accepted"] = acc
+            return res
+    monkeypatch.setattr(E, "run_query", fake_query)
+    qs = [{"text": "chest", "position": [0, 0, 0]},                   # re-ranked to the right object, accepted
+          {"text": "tripod", "position": [0, 0, 0]},                  # right goal, rejected
+          {"text": "toaster", "negative": True},                      # absent, rejected (clean)
+          {"text": "fan", "negative": True},                          # absent, accepted (fires)
+          {"text": "lamp", "position": [5, 0, 0]}]                    # re-ranked away from the right object, accepted: wrong
+    recs = E.evaluate(None, None, qs, None, E.Settings(), log=lambda _: None, verifier=FakeVerifier(), scene_dir="SCENE")
+    r = {x["text"]: x for x in recs}
+    assert r["chest"]["hit_box"] and r["chest"]["accepted"] and r["chest"]["relevancy_rank"] == 2
+    assert r["chest"]["top"]["owl"] == 0.5
+    assert r["tripod"]["hit_box"] and not r["tripod"]["accepted"]
+    assert not r["lamp"]["hit_box"] and r["lamp"]["accepted"]
+    v = E.aggregate(recs)["verified"]
+    assert (v["right_goals"], v["accepted_right"], v["accepted_wrong"], v["rejected_right"], v["absent_accepted"]) == (2, 1, 1, 1, 1)
+    assert v["n_pos"] == 3 and v["n_neg"] == 2 and v["reranked"] == 4
+    assert v["hits_at_0_absent"] == 0                                 # the absent "fan" (0.2) ties the only accepted hit
+
+
+def test_evaluate_without_a_verifier_accepts_every_candidate(monkeypatch):
+    monkeypatch.setattr(E, "run_query", lambda t, sc, text, enc, s: {"candidates": [dict(cand([0, 0, 0]), approach=[0, 0, 0], gap=1.0,
+                        gap_ok=True, n=3, score=1.0)], "peak": 0.6, "tau": 0.55, "ambiguous": False, "margin": None})
+    recs = E.evaluate(None, None, [{"text": "x", "position": [0, 0, 0]}, {"text": "y", "negative": True}], None, E.Settings(),
+                      log=lambda _: None)
+    assert all(r["accepted"] and not r["verified"] for r in recs)
+    assert E.aggregate(recs)["verified"] is None

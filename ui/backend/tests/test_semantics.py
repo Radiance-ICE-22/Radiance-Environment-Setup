@@ -139,6 +139,13 @@ def test_fmgs_c_argv(settings):
         sem.SemanticRun(scene="backroom", backend="fmgs_c", from_step="fmgs")         # F-CD's step, not F-C's
 
 
+def test_owl_step_on_every_backend(settings):
+    """owl (OWLv2 features for the goal check, 7 Dec 2026) is the last step of every backend and can run alone."""
+    for backend in ("lift", "fmgs", "fmgs_c"):
+        argv = sem.build_argv(settings, sem.SemanticRun(scene="backroom", backend=backend, only="owl", redo=["owl"]))
+        assert argv[argv.index("--only") + 1] == "owl" and sem.BACKEND_STEPS[backend][-1] == "owl"
+
+
 @pytest.mark.parametrize("bad", [{"scene": "../x"}, {"scene": "b", "teachers": ["dino"]},
                                  {"scene": "b", "only": "lift", "from_step": "teachers"},
                                  {"scene": "b", "from_step": "export", "stop_after": "teachers"},
@@ -211,7 +218,7 @@ def test_job_through_queue_and_archive_waits(client, sem_project):
     log = " ".join(x["line"] for x in client.get(f"/api/jobs/{j['id']}/log").json())
     assert '"--feat-width", "480"' in log and '"--backend", "lift"' in log
     st = client.get("/api/scenes/backroom/semantics").json()
-    assert [x["done"] for x in st["steps"]] == [False, True, True, True, True, False, False, False, False] and st["config"]["feat_width"] == "480"
+    assert [x["done"] for x in st["steps"]] == [False, True, True, True, True, False, False, False, False, False] and st["config"]["feat_width"] == "480"
     assert st["busy"] is False and st["script"] is True
     assert client.post("/api/jobs/semantics", json={"scene": "backroom1"}).status_code == 400   # no model
     assert client.post("/api/jobs/semantics", json={"scene": "../etc"}).status_code == 422

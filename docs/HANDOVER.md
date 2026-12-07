@@ -59,14 +59,9 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
 2. **Galley in the browser.** Start Galley (`./run_ui.sh restart` when no job runs), open the splat editor on backroom
    and check Goal found / Not found for "red tool chest" (accepted 0.234), "toaster" (rejected 0.035) and "hose reel"
    (re-ranked from relevancy #2).
-3. **Small code gaps:**
-   - `ui/frontend/src/pages/SplatEditor.tsx` `isHit` still uses the old centroid rule. Move it to the box rule
-     (`hit_box`), then rebuild `dist` with Node 22.
-   - No `semantic_pipeline.py` step builds the OWLv2 frame features. A new scene needs
-     `owl_features.py --scene <s>` in the `owlv2` env (GPU). Without them the check reports "unavailable" and the
-     query falls back to relevancy only. Add a pipeline step that shells out to the owlv2 env.
-   - `radiance_semantics.evaluate` scores relevancy only. The verified numbers come from `scripts/owl_eval.py` +
-     `scripts/recalibrate.py`. Fold the verifier into `evaluate` so there is one scorer.
+3. ~~**Small code gaps**~~ **done 7 Dec** (SEMANTICS.md §20): Galley's `isHit` is the box rule (and a rejected goal is
+   no goal); the pipeline has an `owl` step (OWLv2 frame features in the `owlv2` env + splat depth); `evaluate` runs the
+   OWLv2 goal check and reproduces 65 / 60 / 1 / 0 on `--set folded`.
 4. **The misses in §2,** in order of gain: the five rejected right goals (view selection), then the floor lamp, then
    the drone gate.
 5. **Portfolio page** (Suhan's laptop session): it builds from BRIEF.md. If the host-side data changes, re-run the
@@ -133,8 +128,10 @@ python figs/semantic_query.py --scene backroom --no-verify "toaster"   # relevan
 CUDA_VISIBLE_DEVICES= python semantics/scripts/owl_eval.py --split devtest --out /tmp/owl.json.gz
 CUDA_VISIBLE_DEVICES= python semantics/scripts/owl_contrast.py /tmp/owl.json.gz --vocab <vocab_coco80.npz> --out /tmp/owl_c.json.gz
 python semantics/scripts/recalibrate.py /tmp/owl_c.json.gz --rules prod --scores poc
-# OWLv2 frame features for a new scene (GPU, owlv2 env, in tmux with a log)
-conda activate owlv2 && python semantics/baselines/owl_features.py --scene <scene>
+# the default system's numbers (OWLv2 goal check, box rule) per scene: metrics.verified in eval/folded/L-C.json (CPU)
+(cd semantics && CUDA_VISIBLE_DEVICES= python -m radiance_semantics.evaluate --scene backroom --set folded --variants L-C)
+# OWLv2 frame features + splat depth for a new scene (GPU, owlv2 env via the pipeline; in tmux with a log)
+python figs/semantic_pipeline.py --scene <scene> --only owl
 ```
 
 Check each script's `--help` before use; the flags above are the ones the 5 Dec runs used.

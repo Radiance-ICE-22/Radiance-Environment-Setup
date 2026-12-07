@@ -65,14 +65,16 @@ def text_side(torch, proc, model, texts, device, prompt=PROMPT):
     return q.float().cpu().numpy()
 
 
-def frames_of(scene):
-    tf = json.loads((WS / scene / "transforms.json").read_text())
-    return [(Path(f["file_path"]).stem, WS / scene / f["file_path"]) for f in sorted(tf["frames"], key=lambda f: f["file_path"])]
+def frames_of(scene, ws=WS):
+    ws = Path(ws)
+    tf = json.loads((ws / scene / "transforms.json").read_text())
+    return [(Path(f["file_path"]).stem, ws / scene / f["file_path"]) for f in sorted(tf["frames"], key=lambda f: f["file_path"])]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scene")
+    ap.add_argument("--workspace", default=str(WS), help=f"gsplats workspace holding <scene>/ (default {WS})")
     ap.add_argument("--keep", type=int, default=1500, help="boxes kept per frame, by objectness")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--check", action="store_true", help="verify the manual score against the model's logits")
@@ -100,9 +102,9 @@ def main(argv=None):
         if not a.scene:
             return 0
 
-    out = WS / a.scene / "semantics" / "owlv2" / "frames"
+    out = Path(a.workspace) / a.scene / "semantics" / "owlv2" / "frames"
     out.mkdir(parents=True, exist_ok=True)
-    frames = frames_of(a.scene)[: a.limit or None]
+    frames = frames_of(a.scene, a.workspace)[: a.limit or None]
     t0 = time.time()
     done = 0
     for stem, path in frames:
@@ -133,7 +135,11 @@ def main(argv=None):
             print(f"  {done}/{len(frames)} frames, {(time.time() - t0) / done:.2f} s/frame", flush=True)
     meta = {"model": MODEL, "keep": a.keep, "frames": len(frames), "seconds": round(time.time() - t0, 1),
             "prompt": a.prompt, "score": "sigmoid((<e_img, e_txt> + shift) * scale)"}
-    (out.parent / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    mp = out.parent / "meta.json"
+    if done or not mp.exists():        # a resumed run with nothing new keeps the extraction's own record
+        if done < len(frames) and mp.exists():
+            meta["seconds"] = round(json.loads(mp.read_text()).get("seconds", 0) + meta["seconds"], 1)
+        mp.write_text(json.dumps(meta, indent=2) + "\n")
     print(f"{a.scene}: {done} new frames in {meta['seconds']} s → {out}")
     return 0
 

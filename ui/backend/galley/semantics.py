@@ -25,11 +25,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from .pipeline import check_scene, trained_models
 from .settings import Settings
 
-STEPS = ["preflight", "cameras", "teachers", "lift", "export", "fmgs", "bake", "fmgs_c", "bake_c"]
-SemStep = Literal["preflight", "cameras", "teachers", "lift", "export", "fmgs", "bake", "fmgs_c", "bake_c"]
-BACKEND_STEPS = {"lift": ["preflight", "cameras", "teachers", "lift", "export"],
-                 "fmgs": ["preflight", "cameras", "teachers", "fmgs", "bake"],
-                 "fmgs_c": ["preflight", "cameras", "teachers", "fmgs_c", "bake_c"]}   # Phase 5 F-C: FMGS on CLIP alone
+STEPS = ["preflight", "cameras", "teachers", "lift", "export", "fmgs", "bake", "fmgs_c", "bake_c", "owl"]
+SemStep = Literal["preflight", "cameras", "teachers", "lift", "export", "fmgs", "bake", "fmgs_c", "bake_c", "owl"]
+BACKEND_STEPS = {"lift": ["preflight", "cameras", "teachers", "lift", "export", "owl"],
+                 "fmgs": ["preflight", "cameras", "teachers", "fmgs", "bake", "owl"],
+                 "fmgs_c": ["preflight", "cameras", "teachers", "fmgs_c", "bake_c", "owl"]}   # Phase 5 F-C: FMGS on CLIP alone
+# owl (7 Dec 2026): OWLv2 frame features + splat depth for the query's goal check, in the owlv2 env
 BACKENDS = ("lift", "fmgs", "fmgs_c")
 RUN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.\-]{0,63}$")
 

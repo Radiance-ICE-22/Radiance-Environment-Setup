@@ -23,6 +23,11 @@ Steps (docs/SEMANTICS_PLAN.md, Phases 1 and 4; the first three are shared by bot
     fmgs       train the hash-grid feature field against the frozen Gaussians (radiance_semantics.fmgs;
                checkpoints + TensorBoard in semantics/<run>/fmgs_train/, resumable)
     bake       evaluate the field at every Gaussian in .splat order → semantics/<run>/fmgs/
+  every backend, last:
+    owl        OWLv2 box features per training photo (the `owlv2` conda env, GPU) + splat depth per view, for the
+               query's goal check (radiance_semantics.verify) → gsplats/workspace/<scene>/semantics/owlv2/{frames,depth}/
+               Resumable per frame; the depth maps are redone when the checkpoint changes. Without them a query is
+               answered unverified.
 
 State lives in <PROJECT_ROOT>/.semantic_pipeline_state/<scene>/<run>/ (settings, markers,
 results). Each marker's fingerprint includes the previous step's marker and the checkpoint key
@@ -480,6 +485,65 @@ def step_bake(c):
     info(f"record: {rec}")
 
 
+def owl_python(project_root):
+    """The owlv2 env's interpreter: $RADIANCE_OWLV2_PYTHON, else <PROJECT_ROOT>/miniconda3/envs/owlv2/bin/python."""
+    p = os.environ.get("RADIANCE_OWLV2_PYTHON")
+    return Path(p) if p else Path(project_root) / "miniconda3" / "envs" / "owlv2" / "bin" / "python"
+
+
+def owl_command(py, repo, workspace, scene, limit=None):
+    """argv + env for owl_features.py in the owlv2 env (offline, weights from the shared HF cache)."""
+    from radiance_semantics.verify import default_hf_cache
+    argv = [str(py), str(Path(repo) / "semantics" / "baselines" / "owl_features.py"),
+            "--scene", scene, "--workspace", str(workspace)]
+    if limit:
+        argv += ["--limit", str(limit)]
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME", "CONDA_PREFIX")}
+    env.update(HF_HUB_CACHE=default_hf_cache(), HF_HUB_OFFLINE="1", PYTHONNOUSERSITE="1", PYTHONUNBUFFERED="1")
+    return argv, env
+
+
+def step_owl(c):
+    import subprocess
+    import numpy as np
+    repo = Path(__file__).resolve().parents[1]
+    owl = c.run.semantics_dir / "owlv2"
+    py = owl_python(c.project_root)
+    if not py.exists():
+        raise StepFailed(f"no owlv2 env at {py}: create it with semantics/baselines/setup_owlv2_env.sh (its own conda env, "
+                         f"never kitchen), or point RADIANCE_OWLV2_PYTHON at its python. The query works without these "
+                         f"features, but unverified (no goal check).")
+    t0 = time.time()
+    argv, env = owl_command(py, repo, c.run.workspace_root, c.a.scene, c.a.limit)
+    info(f"OWLv2 frame features ({py.parent.parent.name} env): {' '.join(argv[1:])}")
+    r = subprocess.run(argv, env=env)
+    if r.returncode != 0:
+        raise StepFailed(f"owl_features.py failed (exit {r.returncode}); see its output above")
+    n_frames = len(list((owl / "frames").glob("*.npz")))
+    ok(f"OWLv2 features for {n_frames} frames in {owl / 'frames'} ({elapsed(t0)})")
+
+    # splat depth per training view, for the verifier's occlusion test (scripts/owl_depths.py)
+    depth, keyf = owl / "depth", owl / "depth" / "key.txt"
+    want = f"{c.a.key} poses={c.a.poses}"
+    if keyf.exists() and keyf.read_text().strip() == want and any(depth.glob("*.npy")):
+        info(f"depth maps for this checkpoint already in {depth} — kept")
+    else:
+        sys.path.insert(0, str(repo / "semantics" / "scripts"))
+        from annot_tools import render_depths
+        t1 = time.time()
+        stems = [Path(f["file_path"]).stem for f in json.loads((c.run.scene_dir / "transforms.json").read_text())["frames"]]
+        if c.a.limit:
+            stems = sorted(stems)[: c.a.limit]
+        depth.mkdir(parents=True, exist_ok=True)
+        D = render_depths(c.run, stems, width=320)
+        for stem, (dm, alpha, *_rest) in D.items():
+            np.save(depth / f"{stem}.npy", np.where(alpha >= 0.5, dm, 0).astype(np.float16))
+        _atomic(keyf, want + "\n")
+        ok(f"{len(D)} depth maps → {depth} ({elapsed(t1)})")
+    c.results["owl"] = {"frames": n_frames, "depth_maps": len(list(depth.glob("*.npy"))), "dir": str(owl),
+                        "seconds": round(time.time() - t0, 1)}
+
+
 STEPS = [
     ("preflight", step_preflight, [], "environment, GPU, weights, active run, time and disk estimate"),
     ("cameras", step_cameras, [], "refined vs raw pose render check"),
@@ -494,10 +558,11 @@ STEPS = [
     ("fmgs_c", step_fmgs, ["fmgs_steps", "fmgs_width", "fmgs_variant", "fmgs_impl", "fmgs_table", "render_backend", "limit"],
      "train FMGS on CLIP alone — DINO loss and pixel alignment off (Phase 5 variant F-C; LONG, GPU)"),
     ("bake_c", step_bake, [], "evaluate the F-C field at every Gaussian → the fmgs_c table"),
+    ("owl", step_owl, ["limit"], "OWLv2 frame features + splat depth for the query's goal check (owlv2 env, GPU)"),
 ]
-BACKEND_STEPS = {"lift": ["preflight", "cameras", "teachers", "lift", "export"],
-                 "fmgs": ["preflight", "cameras", "teachers", "fmgs", "bake"],
-                 "fmgs_c": ["preflight", "cameras", "teachers", "fmgs_c", "bake_c"]}
+BACKEND_STEPS = {"lift": ["preflight", "cameras", "teachers", "lift", "export", "owl"],
+                 "fmgs": ["preflight", "cameras", "teachers", "fmgs", "bake", "owl"],
+                 "fmgs_c": ["preflight", "cameras", "teachers", "fmgs_c", "bake_c", "owl"]}
 
 
 def steps_for(backend):

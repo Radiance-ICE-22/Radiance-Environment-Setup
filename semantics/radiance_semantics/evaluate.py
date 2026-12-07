@@ -15,8 +15,16 @@ Negatives (objects not in the scene): the relative threshold always keeps the be
 a fixed false-positive rate says little; we report it at the fixed relevancy floor (any candidate = false
 positive) AND a threshold-free separation: the AUROC of the query's peak relevancy, positives vs negatives.
 
+The OWLv2 goal check (verify.QueryVerifier, the default query since 7 Dec 2026) runs here too, so this is the one
+scorer: it re-ranks the candidates (the hit is scored on the re-ranked top) and accepts or rejects the goal. Each record
+carries accepted / accept_score / verified; the metrics add the default system's numbers under the box rule
+("verified": accepted right goals, accepted wrong goals, absent objects accepted) and the acceptance curve over the
+accept score. A scene without OWLv2 frame features (semantic_pipeline.py's owl step) is scored unverified: every
+candidate is accepted, as the query does. --no-verify scores relevancy alone (the pre-7 Dec numbers).
+
     python -m radiance_semantics.evaluate --scene backroom                    # all four variants, set phase5
     python -m radiance_semantics.evaluate --report out/ --scenes backroom GTN_lab_v1   # CSV + LaTeX table
+    python -m radiance_semantics.evaluate --scene flightroom --set folded --variants L-C  # the folded dev set (67/31)
 
 Writes semantics/<run>/eval/<variant>.json (records + metrics) per scene for the phase5 set, and
 semantics/<run>/eval/<set>/<variant>.json for any other --set (e.g. phase1_gate), so a run on another set never
@@ -54,6 +62,18 @@ def parse_variant(v):
 
 
 DEFAULT_SET = "phase5"
+FOLDED = "folded"           # phase5 + both splits of the enlarged pool (the 1 Dec test split was folded into dev on 5 Dec)
+
+
+def select_queries(queries, set_name=DEFAULT_SET, split=None):
+    """The annotated queries (placed, or absent) of a query set. "folded" = the folded dev set of 5 Dec 2026:
+    phase5 plus the pool (scripts/neg_sweep.split_queries "devtest"); --split picks one split of the pool."""
+    ok = [q for q in queries if q.get("negative") or q.get("position") is not None]
+    sets = ("phase5", "pool") if set_name == FOLDED else (set_name,)
+    out = [q for q in ok if q.get("set") in sets]
+    if split:                     # enlarged pool: run ONLY this split, so the other one is never looked at
+        out = [q for q in out if q.get("split") == split]
+    return out
 
 
 def eval_dir(run, set_name=DEFAULT_SET):
@@ -175,7 +195,30 @@ def aggregate(records):
     m["hit_rate_box"] = round(len(hb) / len(pos), 3) if pos else None
     _, cb = accept_curve(records, hit_key="hit_box")
     m.update({k + "_box": cb.get(k) for k in ("hits_at_0_absent", "hit_auc")})
+    m["verified"] = verified_metrics(records)
     return m
+
+
+def verified_metrics(records):
+    """The default system's numbers (OWLv2 goal check): a present query counts only if its goal is accepted AND right
+    (box rule; old rule alongside), an accepted wrong goal is as bad as an absent object accepted. None when no record
+    was verified (no OWLv2 features, or --no-verify)."""
+    if not any(r.get("verified") for r in records):
+        return None
+    pos = [r for r in records if not r["negative"]]
+    neg = [r for r in records if r["negative"]]
+    acc = [r for r in pos if r.get("accepted")]
+    v = {"n_pos": len(pos), "n_neg": len(neg), "n_verified": sum(bool(r.get("verified")) for r in records),
+         "right_goals": sum(bool(r.get("hit_box")) for r in pos),
+         "accepted_right": sum(bool(r.get("hit_box")) for r in acc),
+         "accepted_wrong": sum(not r.get("hit_box") for r in acc),
+         "rejected_right": sum(bool(r.get("hit_box")) and not r.get("accepted") for r in pos),
+         "absent_accepted": sum(bool(r.get("accepted")) for r in neg),
+         "accepted_right_old": sum(bool(r.get("hit")) for r in acc),
+         "reranked": sum((r.get("relevancy_rank") or 1) > 1 for r in records)}
+    _, c = accept_curve(records, score="accept_score", hit_key="hit_box")
+    v.update(hits_at_0_absent=c.get("hits_at_0_absent"), hit_auc=c.get("hit_auc"))
+    return v
 
 
 def build_cost(table, teachers_meta=None):
@@ -202,19 +245,27 @@ def load_scene(scene_dir):
     return Scene(cam_c2w=c2w, sparse_xyz=_read_ply_xyz(ply) if ply.exists() else None)
 
 
-def evaluate(table, scene, queries, encoder, settings=None, log=print):
-    """Run every query; return the records (one per query)."""
+def evaluate(table, scene, queries, encoder, settings=None, log=print, verifier=None, scene_dir=None):
+    """Run every query; return the records (one per query). With verifier (a verify.QueryVerifier) and scene_dir, the
+    OWLv2 goal check re-ranks the candidates and accepts or rejects the goal, as the default query does."""
     s = settings or Settings()
     recs = []
     for q in queries:
         t0 = time.time()
         res = run_query(table, scene, q["text"], encoder, s)
+        if verifier is not None:
+            res = verifier.apply(res, scene_dir, q["text"], s)
         ms = int((time.time() - t0) * 1000)
         top = res["candidates"][0] if res["candidates"] else None
+        v = res.get("verify") or {}
         rec = {"text": q["text"], "negative": bool(q.get("negative")), "n_candidates": len(res["candidates"]),
                "peak": res["peak"], "tau": res["tau"], "ambiguous": bool(res["ambiguous"]), "margin": res["margin"],
                "top": top and {k: top[k] for k in ("centroid", "box", "approach", "gap", "gap_ok", "n", "score")},
-               "gap_ok": top and top["gap_ok"], "ms": ms}
+               "gap_ok": top and top["gap_ok"], "ms": ms,
+               "verified": bool(v.get("available")), "accepted": bool(res.get("accepted", top is not None)),
+               "accept_score": v.get("accept_score"), "relevancy_rank": v.get("chosen_relevancy_rank")}
+        if top is not None and "owl" in top:
+            rec["top"].update(owl=top["owl"], contrast=top.get("contrast"))
         rec.update({k: q[k] for k in ("split", "kind", "group") if k in q})         # enlarged pool (pool_freeze.py)
         if not rec["negative"]:
             from .annotations import instance_boxes, instances
@@ -223,20 +274,23 @@ def evaluate(table, scene, queries, encoder, settings=None, log=print):
         recs.append(rec)
         tag = ("NEG " + ("fp" if rec["n_candidates"] else "ok")) if rec["negative"] else \
               ("HIT " if rec["hit"] else "MISS") + (f" {rec['error']:.2f} m" if rec.get("error") is not None else "")
-        log(f"    {q['text']:<28} {tag:<14} peak {res['peak']:.3f}  {ms} ms")
+        ver = ""
+        if rec["verified"]:
+            ver = f"  goal {'accepted' if rec['accepted'] else 'rejected'} {rec['accept_score']}"
+            if rec["relevancy_rank"] and rec["relevancy_rank"] > 1:
+                ver += f" (relevancy #{rec['relevancy_rank']})"
+        log(f"    {q['text']:<28} {tag:<14} peak {res['peak']:.3f}  {ms} ms{ver}")
     return recs
 
 
-def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print, split=None):
+def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print, split=None, verify=True, verifier=None):
     from .annotations import load, path_for
     from .paths import find_scene_run
     from .query import TextEncoder
     from .store import read_table
     run = find_scene_run(project_root, scene)
     data = load(path_for(run))
-    queries = [q for q in data["queries"] if q.get("set") == set_name and (q.get("negative") or q.get("position") is not None)]
-    if split:                     # enlarged pool: run ONLY this split, so the other one is never looked at
-        queries = [q for q in queries if q.get("split") == split]
+    queries = select_queries(data["queries"], set_name, split)
     if not queries:
         raise SystemExit(f"no annotated '{set_name}' queries in {path_for(run)}")
     sc = load_scene(run.scene_dir)
@@ -247,6 +301,12 @@ def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print,
     tdirs = sorted((run.semantics_dir / "teachers").glob("*/meta.json"), key=lambda p: p.stat().st_mtime)
     if tdirs:
         tmeta = json.loads(tdirs[-1].read_text())
+    if verify and verifier is None:
+        from .verify import QueryVerifier
+        verifier = QueryVerifier()
+    if verify and verifier.verifier(run.scene_dir) is None:
+        log(f"  no OWLv2 frame features in {run.semantics_dir / 'owlv2'}: scored UNVERIFIED (every candidate accepted); "
+            f"build them with semantic_pipeline.py --scene {scene} --only owl")
     summary = {}
     for v in variants:
         backend, over, suffix = parse_variant(v)
@@ -258,14 +318,15 @@ def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print,
         if table.index.get("key") != run.key:
             log(f"  {v}: the {backend} table is for another checkpoint — skipped (rebuild it)")
             continue
-        s = replace(Settings(), **over)
-        log(f"  {v} ({backend}{', DINO at query time' if over else ''}): {len(queries)} queries")
+        s = replace(Settings(), verify=bool(verify), **over)
+        log(f"  {v} ({backend}{', DINO at query time' if over else ''}{', OWLv2 goal check' if verify else ''}): "
+            f"{len(queries)} queries")
         c = table.index.get("clip") or {}
         key = (c.get("model"), c.get("pretrained"))
         if key != getattr(enc, "_key", (None, None)) and key != (None, None):
             enc = TextEncoder.for_table(table)                      # e.g. a ViT-L/14 teacher variant
             enc._key = key
-        recs = evaluate(table, sc, queries, enc, s, log)
+        recs = evaluate(table, sc, queries, enc, s, log, verifier=verifier if verify else None, scene_dir=run.scene_dir)
         m = aggregate(recs)
         m.update(build_cost(table, tmeta))
         doc = {"scene": scene, "run": run.run, "key": run.key, "variant": v, "backend": backend, "set": set_name,
@@ -275,6 +336,11 @@ def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print,
         summary[v] = m
         log(f"  {v}: hits {m['hits']}/{m['n_pos']}, median error {m['error_median_m']} m, "
             f"negatives fp {m['neg_fp_rate']}, AUROC {m['neg_auroc']} → {outdir / (v + '.json')}")
+        vm = m["verified"]
+        if vm:
+            log(f"  {v} with the goal check (box rule): {vm['right_goals']}/{vm['n_pos']} right goals, "
+                f"{vm['accepted_right']} accepted, {vm['accepted_wrong']} wrong accepted, "
+                f"{vm['absent_accepted']}/{vm['n_neg']} absents accepted")
     return summary
 
 
@@ -285,14 +351,14 @@ SWEEPS = {"threshold": [0.50, 0.525, 0.55, 0.575, 0.60],
 
 def sweep(project_root, scene, variant="L-C", set_name=DEFAULT_SET, sweeps=None, log=print):
     """Sensitivity of one variant to the query settings, one parameter at a time around the defaults.
-    Reported as sensitivity only: the defaults were fixed on the development set and stay fixed."""
+    Reported as sensitivity only: the defaults were fixed on the development set and stay fixed. Relevancy only
+    (no OWLv2 goal check)."""
     from .annotations import load, path_for
     from .paths import find_scene_run
     from .query import TextEncoder
     from .store import read_table
     run = find_scene_run(project_root, scene)
-    queries = [q for q in load(path_for(run))["queries"]
-               if q.get("set") == set_name and (q.get("negative") or q.get("position") is not None)]
+    queries = select_queries(load(path_for(run))["queries"], set_name)
     backend, over, suffix = parse_variant(variant)
     table = read_table(run.backend_dir(backend, suffix))
     sc, enc = load_scene(run.scene_dir), TextEncoder.for_table(table)
@@ -371,7 +437,10 @@ def main(argv=None):
     ap.add_argument("--split", choices=["dev", "test"],
                     help="enlarged pool only: evaluate just this split (writes eval/<set>_<split>/); report test once, at the end")
     ap.add_argument("--set", default=DEFAULT_SET,
-                    help="query set in queries.json (default phase5; other sets write and read eval/<set>/)")
+                    help="query set in queries.json (default phase5; other sets write and read eval/<set>/; "
+                         "'folded' = phase5 + the pool, the folded dev set)")
+    ap.add_argument("--no-verify", action="store_true",
+                    help="score relevancy alone, without the OWLv2 goal check (re-rank + acceptance)")
     ap.add_argument("--report", metavar="DIR", help="write variants.csv and variants.tex from the eval files")
     ap.add_argument("--sweep", metavar="VARIANT", choices=list(VARIANTS),
                     help="sensitivity of VARIANT to threshold / rel_alpha / voxel (with --scene)")
@@ -381,7 +450,7 @@ def main(argv=None):
     if a.scene and a.sweep:
         sweep(root, a.scene, a.sweep, a.set)
     elif a.scene:
-        run_variants(root, a.scene, a.variants, a.set, split=a.split)
+        run_variants(root, a.scene, a.variants, a.set, split=a.split, verify=not a.no_verify)
     if a.report:
         rows = report_rows(root, a.scenes or ([a.scene] if a.scene else []), a.variants, a.set)
         out = Path(a.report)
