@@ -1,0 +1,4032 @@
+{
+ "source": "Research notes/experiment results/2026-12-05_recalibration (intellisense08, branch semantic/pool, commit c7a0141)",
+ "set": "folded dev: 67 present / 31 absent queries, backroom + flightroom + mid_gate; in-sample (no held-out test)",
+ "acceptance_curve": {
+  "old_1dec": {
+   "n_pos": 67,
+   "n_neg": 31,
+   "points": [
+    {
+     "t": null,
+     "hits": 0,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.559,
+     "hits": 1,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.5541,
+     "hits": 2,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4665,
+     "hits": 3,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4628,
+     "hits": 4,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4536,
+     "hits": 5,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4515,
+     "hits": 6,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4295,
+     "hits": 7,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4284,
+     "hits": 8,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4157,
+     "hits": 9,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4117,
+     "hits": 10,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4054,
+     "hits": 11,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3981,
+     "hits": 12,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3941,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.385,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.38,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3793,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3749,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3735,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.37,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3684,
+     "hits": 20,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3661,
+     "hits": 21,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.363,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3578,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3413,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3361,
+     "hits": 25,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.336,
+     "hits": 26,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3352,
+     "hits": 27,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3161,
+     "hits": 28,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3159,
+     "hits": 29,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3111,
+     "hits": 30,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3057,
+     "hits": 31,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3023,
+     "hits": 32,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2983,
+     "hits": 33,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2962,
+     "hits": 34,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2918,
+     "hits": 35,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2887,
+     "hits": 36,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2879,
+     "hits": 37,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2811,
+     "hits": 38,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.279,
+     "hits": 39,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2743,
+     "hits": 40,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2685,
+     "hits": 41,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.25,
+     "hits": 42,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2289,
+     "hits": 43,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2141,
+     "hits": 44,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2139,
+     "hits": 45,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2078,
+     "hits": 46,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2022,
+     "hits": 47,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1976,
+     "hits": 48,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1966,
+     "hits": 49,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1885,
+     "hits": 50,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1854,
+     "hits": 51,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1776,
+     "hits": 52,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.166,
+     "hits": 53,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1592,
+     "hits": 53,
+     "wrong": 0,
+     "fire": 1
+    },
+    {
+     "t": 0.1528,
+     "hits": 54,
+     "wrong": 0,
+     "fire": 1
+    },
+    {
+     "t": 0.149,
+     "hits": 55,
+     "wrong": 0,
+     "fire": 1
+    },
+    {
+     "t": 0.1465,
+     "hits": 55,
+     "wrong": 0,
+     "fire": 2
+    },
+    {
+     "t": 0.1428,
+     "hits": 56,
+     "wrong": 0,
+     "fire": 2
+    },
+    {
+     "t": 0.1348,
+     "hits": 57,
+     "wrong": 0,
+     "fire": 2
+    },
+    {
+     "t": 0.1344,
+     "hits": 58,
+     "wrong": 0,
+     "fire": 2
+    },
+    {
+     "t": 0.1339,
+     "hits": 58,
+     "wrong": 1,
+     "fire": 2
+    },
+    {
+     "t": 0.1251,
+     "hits": 59,
+     "wrong": 1,
+     "fire": 2
+    },
+    {
+     "t": 0.1229,
+     "hits": 60,
+     "wrong": 1,
+     "fire": 2
+    },
+    {
+     "t": 0.108,
+     "hits": 61,
+     "wrong": 1,
+     "fire": 2
+    },
+    {
+     "t": 0.0872,
+     "hits": 61,
+     "wrong": 1,
+     "fire": 3
+    },
+    {
+     "t": 0.084,
+     "hits": 62,
+     "wrong": 1,
+     "fire": 3
+    },
+    {
+     "t": 0.0444,
+     "hits": 62,
+     "wrong": 1,
+     "fire": 4
+    },
+    {
+     "t": 0.0299,
+     "hits": 62,
+     "wrong": 1,
+     "fire": 5
+    },
+    {
+     "t": 0.0276,
+     "hits": 63,
+     "wrong": 1,
+     "fire": 5
+    },
+    {
+     "t": 0.0241,
+     "hits": 63,
+     "wrong": 1,
+     "fire": 6
+    },
+    {
+     "t": 0.0189,
+     "hits": 63,
+     "wrong": 1,
+     "fire": 7
+    },
+    {
+     "t": 0.0174,
+     "hits": 63,
+     "wrong": 1,
+     "fire": 8
+    },
+    {
+     "t": 0.017,
+     "hits": 63,
+     "wrong": 1,
+     "fire": 9
+    },
+    {
+     "t": 0.0158,
+     "hits": 63,
+     "wrong": 1,
+     "fire": 10
+    },
+    {
+     "t": 0.0154,
+     "hits": 63,
+     "wrong": 1,
+     "fire": 11
+    },
+    {
+     "t": 0.0149,
+     "hits": 63,
+     "wrong": 1,
+     "fire": 12
+    },
+    {
+     "t": 0.014,
+     "hits": 64,
+     "wrong": 1,
+     "fire": 12
+    },
+    {
+     "t": 0.0059,
+     "hits": 64,
+     "wrong": 2,
+     "fire": 12
+    },
+    {
+     "t": 0.0049,
+     "hits": 64,
+     "wrong": 2,
+     "fire": 13
+    },
+    {
+     "t": 0.0039,
+     "hits": 64,
+     "wrong": 3,
+     "fire": 13
+    },
+    {
+     "t": 0.0032,
+     "hits": 64,
+     "wrong": 3,
+     "fire": 14
+    },
+    {
+     "t": 0.0026,
+     "hits": 64,
+     "wrong": 3,
+     "fire": 15
+    },
+    {
+     "t": 0.0023,
+     "hits": 64,
+     "wrong": 3,
+     "fire": 17
+    },
+    {
+     "t": 0.0019,
+     "hits": 64,
+     "wrong": 3,
+     "fire": 18
+    },
+    {
+     "t": 0.0018,
+     "hits": 64,
+     "wrong": 3,
+     "fire": 19
+    },
+    {
+     "t": 0.0014,
+     "hits": 64,
+     "wrong": 3,
+     "fire": 20
+    },
+    {
+     "t": 0.001,
+     "hits": 64,
+     "wrong": 3,
+     "fire": 21
+    },
+    {
+     "t": 0.0007,
+     "hits": 64,
+     "wrong": 3,
+     "fire": 22
+    }
+   ]
+  },
+  "proposed": {
+   "n_pos": 67,
+   "n_neg": 31,
+   "points": [
+    {
+     "t": null,
+     "hits": 0,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.5263,
+     "hits": 1,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4915,
+     "hits": 2,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4146,
+     "hits": 3,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4133,
+     "hits": 4,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4084,
+     "hits": 5,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4037,
+     "hits": 6,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.4017,
+     "hits": 7,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.399,
+     "hits": 8,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3946,
+     "hits": 9,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.393,
+     "hits": 10,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3825,
+     "hits": 11,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3726,
+     "hits": 12,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3701,
+     "hits": 13,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3694,
+     "hits": 14,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3663,
+     "hits": 15,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3572,
+     "hits": 16,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.35,
+     "hits": 17,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3469,
+     "hits": 18,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3453,
+     "hits": 19,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3235,
+     "hits": 20,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3229,
+     "hits": 21,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3191,
+     "hits": 22,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3174,
+     "hits": 23,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.3044,
+     "hits": 24,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.296,
+     "hits": 25,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2933,
+     "hits": 26,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2923,
+     "hits": 27,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2811,
+     "hits": 28,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2724,
+     "hits": 29,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2701,
+     "hits": 30,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2693,
+     "hits": 31,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2686,
+     "hits": 32,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2672,
+     "hits": 33,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2635,
+     "hits": 34,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2552,
+     "hits": 35,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2507,
+     "hits": 36,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2403,
+     "hits": 37,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.23,
+     "hits": 38,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2142,
+     "hits": 39,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.2008,
+     "hits": 40,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1894,
+     "hits": 41,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1797,
+     "hits": 42,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1728,
+     "hits": 43,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.172,
+     "hits": 44,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.166,
+     "hits": 45,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.164,
+     "hits": 46,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1629,
+     "hits": 47,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1531,
+     "hits": 48,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1529,
+     "hits": 49,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.149,
+     "hits": 50,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.146,
+     "hits": 51,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1306,
+     "hits": 52,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1263,
+     "hits": 53,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1187,
+     "hits": 54,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1177,
+     "hits": 55,
+     "wrong": 0,
+     "fire": 0
+    },
+    {
+     "t": 0.1033,
+     "hits": 55,
+     "wrong": 1,
+     "fire": 0
+    },
+    {
+     "t": 0.0969,
+     "hits": 56,
+     "wrong": 1,
+     "fire": 0
+    },
+    {
+     "t": 0.0939,
+     "hits": 57,
+     "wrong": 1,
+     "fire": 0
+    },
+    {
+     "t": 0.0914,
+     "hits": 58,
+     "wrong": 1,
+     "fire": 0
+    },
+    {
+     "t": 0.0852,
+     "hits": 59,
+     "wrong": 1,
+     "fire": 0
+    },
+    {
+     "t": 0.079,
+     "hits": 60,
+     "wrong": 1,
+     "fire": 0
+    },
+    {
+     "t": 0.0717,
+     "hits": 60,
+     "wrong": 1,
+     "fire": 1
+    },
+    {
+     "t": 0.0605,
+     "hits": 61,
+     "wrong": 1,
+     "fire": 1
+    },
+    {
+     "t": 0.0595,
+     "hits": 62,
+     "wrong": 1,
+     "fire": 1
+    },
+    {
+     "t": 0.0437,
+     "hits": 63,
+     "wrong": 1,
+     "fire": 1
+    },
+    {
+     "t": 0.0268,
+     "hits": 63,
+     "wrong": 1,
+     "fire": 3
+    },
+    {
+     "t": 0.0235,
+     "hits": 64,
+     "wrong": 1,
+     "fire": 3
+    },
+    {
+     "t": 0.0203,
+     "hits": 64,
+     "wrong": 1,
+     "fire": 4
+    },
+    {
+     "t": 0.0189,
+     "hits": 64,
+     "wrong": 1,
+     "fire": 5
+    },
+    {
+     "t": 0.018,
+     "hits": 64,
+     "wrong": 1,
+     "fire": 6
+    },
+    {
+     "t": 0.0114,
+     "hits": 64,
+     "wrong": 1,
+     "fire": 7
+    },
+    {
+     "t": 0.0105,
+     "hits": 64,
+     "wrong": 1,
+     "fire": 8
+    },
+    {
+     "t": 0.0091,
+     "hits": 65,
+     "wrong": 1,
+     "fire": 8
+    },
+    {
+     "t": 0.0085,
+     "hits": 65,
+     "wrong": 1,
+     "fire": 9
+    },
+    {
+     "t": 0.0058,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 9
+    },
+    {
+     "t": 0.0045,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 10
+    },
+    {
+     "t": 0.0035,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 11
+    },
+    {
+     "t": 0.0029,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 12
+    },
+    {
+     "t": 0.0022,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 13
+    },
+    {
+     "t": 0.0021,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 14
+    },
+    {
+     "t": 0.0007,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 15
+    },
+    {
+     "t": 0.0006,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 16
+    },
+    {
+     "t": 0.0004,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 17
+    },
+    {
+     "t": 0.0002,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 19
+    },
+    {
+     "t": 0.0001,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 21
+    },
+    {
+     "t": 0.0,
+     "hits": 65,
+     "wrong": 2,
+     "fire": 22
+    }
+   ]
+  },
+  "note": "x = absent queries accepted (false positives), y = correct goals accepted, as the acceptance threshold falls"
+ },
+ "scores": {
+  "old_1dec": [
+   {
+    "text": "recycling bin",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.5541,
+    "peak": 0.7734,
+    "owl": 0.7164,
+    "contrast": 2.0608,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "blue trash can",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.559,
+    "peak": 0.7568,
+    "owl": 0.7386,
+    "contrast": 2.7803,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "office chair",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.3023,
+    "peak": 0.6422,
+    "owl": 0.4707,
+    "contrast": 3.4837,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "swivel chair",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.279,
+    "peak": 0.6127,
+    "owl": 0.4553,
+    "contrast": 3.421,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "grandfather clock",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.3661,
+    "peak": 0.7139,
+    "owl": 0.5128,
+    "contrast": 0.6467,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "clock",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.3735,
+    "peak": 0.6973,
+    "owl": 0.5356,
+    "contrast": 3.9277,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "children's road play mat",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.25,
+    "peak": 0.8059,
+    "owl": 0.3102,
+    "contrast": 0.6808,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "camera tripod",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.0276,
+    "peak": 0.5218,
+    "owl": 0.0529,
+    "contrast": 1.736,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "purple foam mat",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.1229,
+    "peak": 0.7102,
+    "owl": 0.173,
+    "contrast": 0.5884,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "white bucket",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.166,
+    "peak": 0.5923,
+    "owl": 0.2803,
+    "contrast": 0.8914,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "glass door cabinet",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.3159,
+    "peak": 0.6924,
+    "owl": 0.4562,
+    "contrast": 3.2794,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "hose reel",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.0059,
+    "peak": 0.585,
+    "owl": 0.01,
+    "contrast": -2.9697,
+    "relevancy_rank": 1,
+    "hit": false
+   },
+   {
+    "text": "moving box",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.3684,
+    "peak": 0.7323,
+    "owl": 0.5031,
+    "contrast": 2.7805,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "bicycle",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0154,
+    "peak": 0.5019,
+    "owl": 0.0306,
+    "contrast": -1.4625,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "sofa",
+    "scene": "backroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "ceiling fan",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0872,
+    "peak": 0.5302,
+    "owl": 0.1644,
+    "contrast": 1.5338,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "model airplane",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.3111,
+    "peak": 0.7532,
+    "owl": 0.413,
+    "contrast": 1.7126,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "airplane",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.1428,
+    "peak": 0.614,
+    "owl": 0.2326,
+    "contrast": 0.7477,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "beach ball",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.2962,
+    "peak": 0.61,
+    "owl": 0.4855,
+    "contrast": -0.0285,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "basketball",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0007,
+    "peak": 0.5097,
+    "owl": 0.0013,
+    "contrast": -0.8826,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "potted plant",
+    "scene": "backroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "traffic cone",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0149,
+    "peak": 0.5741,
+    "owl": 0.026,
+    "contrast": -1.7411,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "guitar",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0158,
+    "peak": 0.5303,
+    "owl": 0.0298,
+    "contrast": -1.2592,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "toy penguin",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0014,
+    "peak": 0.5155,
+    "owl": 0.0028,
+    "contrast": -3.4847,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "microwave",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0174,
+    "peak": 0.5924,
+    "owl": 0.0293,
+    "contrast": -1.0556,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "armchair",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.017,
+    "peak": 0.5112,
+    "owl": 0.0332,
+    "contrast": 0.0006,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "floor lamp",
+    "scene": "backroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "armchair",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2685,
+    "peak": 0.5815,
+    "owl": 0.4617,
+    "contrast": 1.3728,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "upholstered chair",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1344,
+    "peak": 0.5529,
+    "owl": 0.2431,
+    "contrast": -0.2006,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "whiteboard",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.4295,
+    "peak": 0.7356,
+    "owl": 0.5839,
+    "contrast": 3.2413,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "computer monitor",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.4117,
+    "peak": 0.6641,
+    "owl": 0.62,
+    "contrast": 0.4422,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "keyboard",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2887,
+    "peak": 0.5224,
+    "owl": 0.5527,
+    "contrast": 2.5899,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "floor lamp",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.0039,
+    "peak": 0.5505,
+    "owl": 0.007,
+    "contrast": -0.866,
+    "relevancy_rank": 1,
+    "hit": false
+   },
+   {
+    "text": "red cup",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.3941,
+    "peak": 0.7463,
+    "owl": 0.5281,
+    "contrast": 3.4947,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "water bottle",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.4054,
+    "peak": 0.6525,
+    "owl": 0.6213,
+    "contrast": 3.5943,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "water jug",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2289,
+    "peak": 0.6344,
+    "owl": 0.3608,
+    "contrast": 0.2844,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "round table",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2139,
+    "peak": 0.6401,
+    "owl": 0.3341,
+    "contrast": 1.1906,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "drone gate",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1339,
+    "peak": 0.66,
+    "owl": 0.2029,
+    "contrast": 1.2177,
+    "relevancy_rank": 1,
+    "hit": false
+   },
+   {
+    "text": "PVC pipe frame",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1776,
+    "peak": 0.8042,
+    "owl": 0.2208,
+    "contrast": 1.8263,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "poster",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.3057,
+    "peak": 0.6483,
+    "owl": 0.4716,
+    "contrast": 2.434,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "garden cart",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2022,
+    "peak": 0.6438,
+    "owl": 0.314,
+    "contrast": 2.7002,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "wheelbarrow",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.3361,
+    "peak": 0.6484,
+    "owl": 0.5184,
+    "contrast": 3.2393,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "cardboard box",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2811,
+    "peak": 0.6476,
+    "owl": 0.4341,
+    "contrast": 1.5029,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "red tool chest",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0189,
+    "peak": 0.5133,
+    "owl": 0.0369,
+    "contrast": 0.2198,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "recycling bin",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0444,
+    "peak": 0.5614,
+    "owl": 0.079,
+    "contrast": 0.4247,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "bicycle",
+    "scene": "flightroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "microwave",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.4628,
+    "peak": 0.612,
+    "owl": 0.7562,
+    "contrast": 1.8836,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "microwave oven",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.4536,
+    "peak": 0.5624,
+    "owl": 0.8065,
+    "contrast": 2.3639,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "paper plate",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1966,
+    "peak": 0.5546,
+    "owl": 0.3545,
+    "contrast": 1.9837,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "drone",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1348,
+    "peak": 0.6417,
+    "owl": 0.2101,
+    "contrast": 0.744,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "quadcopter",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1251,
+    "peak": 0.5837,
+    "owl": 0.2144,
+    "contrast": 0.7566,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "black bag",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1528,
+    "peak": 0.5533,
+    "owl": 0.2762,
+    "contrast": 0.4662,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "log stump",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1885,
+    "peak": 0.5201,
+    "owl": 0.3624,
+    "contrast": 1.8513,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "tree trunk",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2918,
+    "peak": 0.5641,
+    "owl": 0.5172,
+    "contrast": 2.4864,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "basketball",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0019,
+    "peak": 0.5108,
+    "owl": 0.0037,
+    "contrast": -0.5527,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "beach ball",
+    "scene": "flightroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "toaster",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.1592,
+    "peak": 0.5862,
+    "owl": 0.2716,
+    "contrast": -2.0034,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "potted plant",
+    "scene": "flightroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "traffic cone",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0299,
+    "peak": 0.6338,
+    "owl": 0.0472,
+    "contrast": 0.7397,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "guitar",
+    "scene": "flightroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "refrigerator",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0023,
+    "peak": 0.544,
+    "owl": 0.0043,
+    "contrast": -1.5283,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "cereal box",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0032,
+    "peak": 0.5245,
+    "owl": 0.0061,
+    "contrast": -2.9684,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "toy penguin",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0049,
+    "peak": 0.5008,
+    "owl": 0.0098,
+    "contrast": -1.9781,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "beach ball",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.363,
+    "peak": 0.6404,
+    "owl": 0.5668,
+    "contrast": -0.6284,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "inflatable ball",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3981,
+    "peak": 0.5825,
+    "owl": 0.6835,
+    "contrast": 2.5786,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "cereal box",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.1976,
+    "peak": 0.5796,
+    "owl": 0.3409,
+    "contrast": 1.9057,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "box of Cheerios",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.084,
+    "peak": 0.5391,
+    "owl": 0.1559,
+    "contrast": 0.8864,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "microwave",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.4665,
+    "peak": 0.6268,
+    "owl": 0.7443,
+    "contrast": 1.9489,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "table with a white tablecloth",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3578,
+    "peak": 0.6782,
+    "owl": 0.5275,
+    "contrast": 3.3238,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "toy penguin",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.4515,
+    "peak": 0.6522,
+    "owl": 0.6922,
+    "contrast": 2.0287,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "water jug",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.4284,
+    "peak": 0.652,
+    "owl": 0.657,
+    "contrast": 2.4073,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "log stump",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.2078,
+    "peak": 0.6091,
+    "owl": 0.3411,
+    "contrast": 1.8574,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "tree trunk",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3413,
+    "peak": 0.6409,
+    "owl": 0.5326,
+    "contrast": 2.6619,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "garden cart",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.2743,
+    "peak": 0.6726,
+    "owl": 0.4078,
+    "contrast": 2.5912,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "wheelbarrow",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.385,
+    "peak": 0.6989,
+    "owl": 0.5508,
+    "contrast": 3.1683,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "orange board",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.37,
+    "peak": 0.6441,
+    "owl": 0.5745,
+    "contrast": 2.8611,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "black storage bin",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.014,
+    "peak": 0.5445,
+    "owl": 0.0257,
+    "contrast": 0.6349,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "softbox light",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.108,
+    "peak": 0.5503,
+    "owl": 0.1963,
+    "contrast": -0.3881,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "camera tripod",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.1854,
+    "peak": 0.54,
+    "owl": 0.3434,
+    "contrast": 1.5549,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "round table",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.2879,
+    "peak": 0.6813,
+    "owl": 0.4226,
+    "contrast": 2.5593,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "red cup",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.38,
+    "peak": 0.7106,
+    "owl": 0.5348,
+    "contrast": 3.9177,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "water bottle",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.2141,
+    "peak": 0.626,
+    "owl": 0.342,
+    "contrast": 2.7146,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "paper plate",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.149,
+    "peak": 0.5664,
+    "owl": 0.2631,
+    "contrast": 1.3643,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "keyboard",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3793,
+    "peak": 0.6242,
+    "owl": 0.6076,
+    "contrast": 2.7861,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "floor lamp",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.2983,
+    "peak": 0.5807,
+    "owl": 0.5137,
+    "contrast": 3.8806,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "armchair",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3749,
+    "peak": 0.578,
+    "owl": 0.6486,
+    "contrast": 1.7077,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "stuffed animal",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3161,
+    "peak": 0.6901,
+    "owl": 0.458,
+    "contrast": 1.8305,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "teddy bear",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.336,
+    "peak": 0.6714,
+    "owl": 0.5004,
+    "contrast": 2.001,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "office chair",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3352,
+    "peak": 0.6365,
+    "owl": 0.5266,
+    "contrast": 3.2676,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "whiteboard",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.4157,
+    "peak": 0.7296,
+    "owl": 0.5698,
+    "contrast": 3.5143,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "basketball",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.1465,
+    "peak": 0.5044,
+    "owl": 0.2905,
+    "contrast": -1.4949,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "toaster",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.0026,
+    "peak": 0.5465,
+    "owl": 0.0048,
+    "contrast": -2.8312,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "coffee mug",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "potted plant",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "traffic cone",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.0241,
+    "peak": 0.622,
+    "owl": 0.0387,
+    "contrast": -0.1065,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "bicycle",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.001,
+    "peak": 0.5018,
+    "owl": 0.002,
+    "contrast": -3.3797,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "guitar",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.0023,
+    "peak": 0.5231,
+    "owl": 0.0044,
+    "contrast": -2.3948,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "refrigerator",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.0018,
+    "peak": 0.5111,
+    "owl": 0.0035,
+    "contrast": -2.7061,
+    "relevancy_rank": 1,
+    "hit": null
+   }
+  ],
+  "proposed": [
+   {
+    "text": "recycling bin",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.4915,
+    "peak": 0.7734,
+    "owl": 0.7164,
+    "contrast": 2.0608,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "blue trash can",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.5263,
+    "peak": 0.7568,
+    "owl": 0.7386,
+    "contrast": 2.7803,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "office chair",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.2933,
+    "peak": 0.6422,
+    "owl": 0.4707,
+    "contrast": 3.4837,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "swivel chair",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.2701,
+    "peak": 0.6127,
+    "owl": 0.4553,
+    "contrast": 3.421,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "grandfather clock",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.2403,
+    "peak": 0.7139,
+    "owl": 0.5128,
+    "contrast": 0.6467,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "clock",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.3663,
+    "peak": 0.6973,
+    "owl": 0.5356,
+    "contrast": 3.9277,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "children's road play mat",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.166,
+    "peak": 0.8059,
+    "owl": 0.3102,
+    "contrast": 0.6808,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "camera tripod",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.0235,
+    "peak": 0.5218,
+    "owl": 0.0529,
+    "contrast": 1.736,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "purple foam mat",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.079,
+    "peak": 0.7102,
+    "owl": 0.173,
+    "contrast": 0.5884,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "white bucket",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.1177,
+    "peak": 0.5923,
+    "owl": 0.2803,
+    "contrast": 0.8914,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "glass door cabinet",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.3044,
+    "peak": 0.6924,
+    "owl": 0.4562,
+    "contrast": 3.2794,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "hose reel",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.149,
+    "peak": 0.585,
+    "owl": 0.3164,
+    "contrast": 1.419,
+    "relevancy_rank": 2,
+    "hit": true
+   },
+   {
+    "text": "moving box",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.3469,
+    "peak": 0.7323,
+    "owl": 0.5031,
+    "contrast": 2.7805,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "bicycle",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0029,
+    "peak": 0.5019,
+    "owl": 0.0306,
+    "contrast": -1.4625,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "sofa",
+    "scene": "backroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "ceiling fan",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0717,
+    "peak": 0.5302,
+    "owl": 0.1644,
+    "contrast": 1.5338,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "model airplane",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.2635,
+    "peak": 0.7532,
+    "owl": 0.413,
+    "contrast": 1.7126,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "airplane",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.0969,
+    "peak": 0.614,
+    "owl": 0.2326,
+    "contrast": 0.7477,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "beach ball",
+    "scene": "backroom",
+    "absent": false,
+    "s": 0.146,
+    "peak": 0.61,
+    "owl": 0.4855,
+    "contrast": -0.0285,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "basketball",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0001,
+    "peak": 0.5097,
+    "owl": 0.0043,
+    "contrast": -3.1469,
+    "relevancy_rank": 2,
+    "hit": null
+   },
+   {
+    "text": "potted plant",
+    "scene": "backroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "traffic cone",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0022,
+    "peak": 0.5741,
+    "owl": 0.026,
+    "contrast": -1.7411,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "guitar",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0035,
+    "peak": 0.5303,
+    "owl": 0.0298,
+    "contrast": -1.2592,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "toy penguin",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0021,
+    "peak": 0.5155,
+    "owl": 0.0225,
+    "contrast": -1.4955,
+    "relevancy_rank": 2,
+    "hit": null
+   },
+   {
+    "text": "microwave",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0045,
+    "peak": 0.5924,
+    "owl": 0.0293,
+    "contrast": -1.0556,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "armchair",
+    "scene": "backroom",
+    "absent": true,
+    "s": 0.0085,
+    "peak": 0.5112,
+    "owl": 0.0332,
+    "contrast": 0.0006,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "floor lamp",
+    "scene": "backroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "armchair",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2142,
+    "peak": 0.5815,
+    "owl": 0.4617,
+    "contrast": 1.3728,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "upholstered chair",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.0605,
+    "peak": 0.5529,
+    "owl": 0.2431,
+    "contrast": -0.2006,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "whiteboard",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.4133,
+    "peak": 0.7356,
+    "owl": 0.5839,
+    "contrast": 3.2413,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "computer monitor",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2507,
+    "peak": 0.6641,
+    "owl": 0.62,
+    "contrast": 0.4422,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "keyboard",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2686,
+    "peak": 0.5224,
+    "owl": 0.5527,
+    "contrast": 2.5899,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "floor lamp",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.0058,
+    "peak": 0.5505,
+    "owl": 0.0258,
+    "contrast": -0.3635,
+    "relevancy_rank": 2,
+    "hit": false
+   },
+   {
+    "text": "red cup",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.3825,
+    "peak": 0.7463,
+    "owl": 0.5281,
+    "contrast": 3.4947,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "water bottle",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.3946,
+    "peak": 0.6525,
+    "owl": 0.6213,
+    "contrast": 3.5943,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "water jug",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1306,
+    "peak": 0.6344,
+    "owl": 0.3608,
+    "contrast": 0.2844,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "round table",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.164,
+    "peak": 0.6401,
+    "owl": 0.3341,
+    "contrast": 1.1906,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "drone gate",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1033,
+    "peak": 0.66,
+    "owl": 0.2029,
+    "contrast": 1.2177,
+    "relevancy_rank": 1,
+    "hit": false
+   },
+   {
+    "text": "PVC pipe frame",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1529,
+    "peak": 0.8042,
+    "owl": 0.2208,
+    "contrast": 1.8263,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "poster",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2811,
+    "peak": 0.6483,
+    "owl": 0.4716,
+    "contrast": 2.434,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "garden cart",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1894,
+    "peak": 0.6438,
+    "owl": 0.314,
+    "contrast": 2.7002,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "wheelbarrow",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.3235,
+    "peak": 0.6484,
+    "owl": 0.5184,
+    "contrast": 3.2393,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "cardboard box",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.23,
+    "peak": 0.6476,
+    "owl": 0.4341,
+    "contrast": 1.5029,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "red tool chest",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0105,
+    "peak": 0.5133,
+    "owl": 0.0369,
+    "contrast": 0.2198,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "recycling bin",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0268,
+    "peak": 0.5614,
+    "owl": 0.079,
+    "contrast": 0.4247,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "bicycle",
+    "scene": "flightroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "microwave",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.4017,
+    "peak": 0.612,
+    "owl": 0.7562,
+    "contrast": 1.8836,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "microwave oven",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.4146,
+    "peak": 0.5624,
+    "owl": 0.8065,
+    "contrast": 2.3639,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "paper plate",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1728,
+    "peak": 0.5546,
+    "owl": 0.3545,
+    "contrast": 1.9837,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "drone",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.0914,
+    "peak": 0.6417,
+    "owl": 0.2101,
+    "contrast": 0.744,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "quadcopter",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.0852,
+    "peak": 0.5837,
+    "owl": 0.2144,
+    "contrast": 0.7566,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "black bag",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.0939,
+    "peak": 0.5533,
+    "owl": 0.2762,
+    "contrast": 0.4662,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "log stump",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.1629,
+    "peak": 0.5201,
+    "owl": 0.3624,
+    "contrast": 1.8513,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "tree trunk",
+    "scene": "flightroom",
+    "absent": false,
+    "s": 0.2693,
+    "peak": 0.5641,
+    "owl": 0.5172,
+    "contrast": 2.4864,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "basketball",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0007,
+    "peak": 0.5108,
+    "owl": 0.0037,
+    "contrast": -0.5527,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "beach ball",
+    "scene": "flightroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "toaster",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0189,
+    "peak": 0.5862,
+    "owl": 0.2716,
+    "contrast": -2.0034,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "potted plant",
+    "scene": "flightroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "traffic cone",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0203,
+    "peak": 0.6338,
+    "owl": 0.0472,
+    "contrast": 0.7397,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "guitar",
+    "scene": "flightroom",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "refrigerator",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0004,
+    "peak": 0.544,
+    "owl": 0.0043,
+    "contrast": -1.5283,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "cereal box",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0002,
+    "peak": 0.5245,
+    "owl": 0.0061,
+    "contrast": -2.9684,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "toy penguin",
+    "scene": "flightroom",
+    "absent": true,
+    "s": 0.0006,
+    "peak": 0.5008,
+    "owl": 0.0098,
+    "contrast": -1.9781,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "beach ball",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.1263,
+    "peak": 0.6404,
+    "owl": 0.5668,
+    "contrast": -0.6284,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "inflatable ball",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3701,
+    "peak": 0.5825,
+    "owl": 0.6835,
+    "contrast": 2.5786,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "cereal box",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.172,
+    "peak": 0.5796,
+    "owl": 0.3409,
+    "contrast": 1.9057,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "box of Cheerios",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.0595,
+    "peak": 0.5391,
+    "owl": 0.1559,
+    "contrast": 0.8864,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "microwave",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.4084,
+    "peak": 0.6268,
+    "owl": 0.7443,
+    "contrast": 1.9489,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "table with a white tablecloth",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3453,
+    "peak": 0.6782,
+    "owl": 0.5275,
+    "contrast": 3.3238,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "toy penguin",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.399,
+    "peak": 0.6522,
+    "owl": 0.6922,
+    "contrast": 2.0287,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "water jug",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.393,
+    "peak": 0.652,
+    "owl": 0.657,
+    "contrast": 2.4073,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "log stump",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.1797,
+    "peak": 0.6091,
+    "owl": 0.3411,
+    "contrast": 1.8574,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "tree trunk",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3191,
+    "peak": 0.6409,
+    "owl": 0.5326,
+    "contrast": 2.6619,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "garden cart",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.2552,
+    "peak": 0.6726,
+    "owl": 0.4078,
+    "contrast": 2.5912,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "wheelbarrow",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3694,
+    "peak": 0.6989,
+    "owl": 0.5508,
+    "contrast": 3.1683,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "orange board",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.35,
+    "peak": 0.6441,
+    "owl": 0.5745,
+    "contrast": 2.8611,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "black storage bin",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.0091,
+    "peak": 0.5445,
+    "owl": 0.0257,
+    "contrast": 0.6349,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "softbox light",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.0437,
+    "peak": 0.5503,
+    "owl": 0.1963,
+    "contrast": -0.3881,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "camera tripod",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.1531,
+    "peak": 0.54,
+    "owl": 0.3434,
+    "contrast": 1.5549,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "round table",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.2672,
+    "peak": 0.6813,
+    "owl": 0.4226,
+    "contrast": 2.5593,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "red cup",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3726,
+    "peak": 0.7106,
+    "owl": 0.5348,
+    "contrast": 3.9177,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "water bottle",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.2008,
+    "peak": 0.626,
+    "owl": 0.342,
+    "contrast": 2.7146,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "paper plate",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.1187,
+    "peak": 0.5664,
+    "owl": 0.2631,
+    "contrast": 1.3643,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "keyboard",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3572,
+    "peak": 0.6242,
+    "owl": 0.6076,
+    "contrast": 2.7861,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "floor lamp",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.2923,
+    "peak": 0.5807,
+    "owl": 0.5137,
+    "contrast": 3.8806,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "armchair",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3174,
+    "peak": 0.578,
+    "owl": 0.6486,
+    "contrast": 1.7077,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "stuffed animal",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.2724,
+    "peak": 0.6901,
+    "owl": 0.458,
+    "contrast": 1.8305,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "teddy bear",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.296,
+    "peak": 0.6714,
+    "owl": 0.5004,
+    "contrast": 2.001,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "office chair",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.3229,
+    "peak": 0.6365,
+    "owl": 0.5266,
+    "contrast": 3.2676,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "whiteboard",
+    "scene": "mid_gate",
+    "absent": false,
+    "s": 0.4037,
+    "peak": 0.7296,
+    "owl": 0.5698,
+    "contrast": 3.5143,
+    "relevancy_rank": 1,
+    "hit": true
+   },
+   {
+    "text": "basketball",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.0268,
+    "peak": 0.5044,
+    "owl": 0.2905,
+    "contrast": -1.4949,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "toaster",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.018,
+    "peak": 0.5465,
+    "owl": 0.2851,
+    "contrast": -2.0368,
+    "relevancy_rank": 2,
+    "hit": null
+   },
+   {
+    "text": "coffee mug",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "potted plant",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": null,
+    "hit": null
+   },
+   {
+    "text": "traffic cone",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.0114,
+    "peak": 0.622,
+    "owl": 0.0387,
+    "contrast": -0.1065,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "bicycle",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.0,
+    "peak": 0.5018,
+    "owl": 0.002,
+    "contrast": -3.3797,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "guitar",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.0002,
+    "peak": 0.5231,
+    "owl": 0.0044,
+    "contrast": -2.3948,
+    "relevancy_rank": 1,
+    "hit": null
+   },
+   {
+    "text": "refrigerator",
+    "scene": "mid_gate",
+    "absent": true,
+    "s": 0.0001,
+    "peak": 0.5111,
+    "owl": 0.0035,
+    "contrast": -2.7061,
+    "relevancy_rank": 1,
+    "hit": null
+   }
+  ],
+  "note": "one dot per query: acceptance score of the chosen candidate; absent = false-positive risk; threshold 0.159 (old) / 0.072 (proposed)"
+ },
+ "contrast_strip": [
+  {
+   "text": "recycling bin",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.0608
+  },
+  {
+   "text": "blue trash can",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.7803
+  },
+  {
+   "text": "office chair",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.4837
+  },
+  {
+   "text": "swivel chair",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.421
+  },
+  {
+   "text": "grandfather clock",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.6467
+  },
+  {
+   "text": "clock",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.9277
+  },
+  {
+   "text": "children's road play mat",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.6808
+  },
+  {
+   "text": "camera tripod",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.736
+  },
+  {
+   "text": "purple foam mat",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.5884
+  },
+  {
+   "text": "white bucket",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.8914
+  },
+  {
+   "text": "glass door cabinet",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.2794
+  },
+  {
+   "text": "hose reel",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.419
+  },
+  {
+   "text": "moving box",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.7805
+  },
+  {
+   "text": "bicycle",
+   "scene": "backroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -1.4625
+  },
+  {
+   "text": "ceiling fan",
+   "scene": "backroom",
+   "absent": true,
+   "hit": null,
+   "contrast": 1.5338
+  },
+  {
+   "text": "model airplane",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.7126
+  },
+  {
+   "text": "airplane",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.7477
+  },
+  {
+   "text": "beach ball",
+   "scene": "backroom",
+   "absent": false,
+   "hit": true,
+   "contrast": -0.0285
+  },
+  {
+   "text": "basketball",
+   "scene": "backroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -3.1469
+  },
+  {
+   "text": "traffic cone",
+   "scene": "backroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -1.7411
+  },
+  {
+   "text": "guitar",
+   "scene": "backroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -1.2592
+  },
+  {
+   "text": "toy penguin",
+   "scene": "backroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -1.4955
+  },
+  {
+   "text": "microwave",
+   "scene": "backroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -1.0556
+  },
+  {
+   "text": "armchair",
+   "scene": "backroom",
+   "absent": true,
+   "hit": null,
+   "contrast": 0.0006
+  },
+  {
+   "text": "armchair",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.3728
+  },
+  {
+   "text": "upholstered chair",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": -0.2006
+  },
+  {
+   "text": "whiteboard",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.2413
+  },
+  {
+   "text": "computer monitor",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.4422
+  },
+  {
+   "text": "keyboard",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.5899
+  },
+  {
+   "text": "floor lamp",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": false,
+   "contrast": -0.3635
+  },
+  {
+   "text": "red cup",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.4947
+  },
+  {
+   "text": "water bottle",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.5943
+  },
+  {
+   "text": "water jug",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.2844
+  },
+  {
+   "text": "round table",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.1906
+  },
+  {
+   "text": "drone gate",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": false,
+   "contrast": 1.2177
+  },
+  {
+   "text": "PVC pipe frame",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.8263
+  },
+  {
+   "text": "poster",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.434
+  },
+  {
+   "text": "garden cart",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.7002
+  },
+  {
+   "text": "wheelbarrow",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.2393
+  },
+  {
+   "text": "cardboard box",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.5029
+  },
+  {
+   "text": "red tool chest",
+   "scene": "flightroom",
+   "absent": true,
+   "hit": null,
+   "contrast": 0.2198
+  },
+  {
+   "text": "recycling bin",
+   "scene": "flightroom",
+   "absent": true,
+   "hit": null,
+   "contrast": 0.4247
+  },
+  {
+   "text": "microwave",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.8836
+  },
+  {
+   "text": "microwave oven",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.3639
+  },
+  {
+   "text": "paper plate",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.9837
+  },
+  {
+   "text": "drone",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.744
+  },
+  {
+   "text": "quadcopter",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.7566
+  },
+  {
+   "text": "black bag",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.4662
+  },
+  {
+   "text": "log stump",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.8513
+  },
+  {
+   "text": "tree trunk",
+   "scene": "flightroom",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.4864
+  },
+  {
+   "text": "basketball",
+   "scene": "flightroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -0.5527
+  },
+  {
+   "text": "toaster",
+   "scene": "flightroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -2.0034
+  },
+  {
+   "text": "traffic cone",
+   "scene": "flightroom",
+   "absent": true,
+   "hit": null,
+   "contrast": 0.7397
+  },
+  {
+   "text": "refrigerator",
+   "scene": "flightroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -1.5283
+  },
+  {
+   "text": "cereal box",
+   "scene": "flightroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -2.9684
+  },
+  {
+   "text": "toy penguin",
+   "scene": "flightroom",
+   "absent": true,
+   "hit": null,
+   "contrast": -1.9781
+  },
+  {
+   "text": "beach ball",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": -0.6284
+  },
+  {
+   "text": "inflatable ball",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.5786
+  },
+  {
+   "text": "cereal box",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.9057
+  },
+  {
+   "text": "box of Cheerios",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.8864
+  },
+  {
+   "text": "microwave",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.9489
+  },
+  {
+   "text": "table with a white tablecloth",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.3238
+  },
+  {
+   "text": "toy penguin",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.0287
+  },
+  {
+   "text": "water jug",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.4073
+  },
+  {
+   "text": "log stump",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.8574
+  },
+  {
+   "text": "tree trunk",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.6619
+  },
+  {
+   "text": "garden cart",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.5912
+  },
+  {
+   "text": "wheelbarrow",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.1683
+  },
+  {
+   "text": "orange board",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.8611
+  },
+  {
+   "text": "black storage bin",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 0.6349
+  },
+  {
+   "text": "softbox light",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": -0.3881
+  },
+  {
+   "text": "camera tripod",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.5549
+  },
+  {
+   "text": "round table",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.5593
+  },
+  {
+   "text": "red cup",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.9177
+  },
+  {
+   "text": "water bottle",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.7146
+  },
+  {
+   "text": "paper plate",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.3643
+  },
+  {
+   "text": "keyboard",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.7861
+  },
+  {
+   "text": "floor lamp",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.8806
+  },
+  {
+   "text": "armchair",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.7077
+  },
+  {
+   "text": "stuffed animal",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 1.8305
+  },
+  {
+   "text": "teddy bear",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 2.001
+  },
+  {
+   "text": "office chair",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.2676
+  },
+  {
+   "text": "whiteboard",
+   "scene": "mid_gate",
+   "absent": false,
+   "hit": true,
+   "contrast": 3.5143
+  },
+  {
+   "text": "basketball",
+   "scene": "mid_gate",
+   "absent": true,
+   "hit": null,
+   "contrast": -1.4949
+  },
+  {
+   "text": "toaster",
+   "scene": "mid_gate",
+   "absent": true,
+   "hit": null,
+   "contrast": -2.0368
+  },
+  {
+   "text": "traffic cone",
+   "scene": "mid_gate",
+   "absent": true,
+   "hit": null,
+   "contrast": -0.1065
+  },
+  {
+   "text": "bicycle",
+   "scene": "mid_gate",
+   "absent": true,
+   "hit": null,
+   "contrast": -3.3797
+  },
+  {
+   "text": "guitar",
+   "scene": "mid_gate",
+   "absent": true,
+   "hit": null,
+   "contrast": -2.3948
+  },
+  {
+   "text": "refrigerator",
+   "scene": "mid_gate",
+   "absent": true,
+   "hit": null,
+   "contrast": -2.7061
+  }
+ ],
+ "methods": [
+  {
+   "method": "Per-query-scale CLIP pyramid",
+   "goals": 65,
+   "n_pos": 67,
+   "hits_at_0_absent": 60,
+   "hit_auc": 0.963,
+   "threshold": 0.0718,
+   "at_threshold": {
+    "hits": 60,
+    "wrong": 1,
+    "fire": 0
+   },
+   "loso": {
+    "hits": 60,
+    "wrong": 1,
+    "fire": 1
+   },
+   "loso_thresholds": {
+    "backroom": 0.0269,
+    "flightroom": 0.0718,
+    "mid_gate": 0.0718
+   }
+  },
+  {
+   "method": "LangSplat SAM ViT-H levels",
+   "goals": 61,
+   "n_pos": 67,
+   "hits_at_0_absent": 56,
+   "hit_auc": 0.899,
+   "threshold": 0.0808,
+   "at_threshold": {
+    "hits": 56,
+    "wrong": 0,
+    "fire": 0
+   },
+   "loso": {
+    "hits": 57,
+    "wrong": 0,
+    "fire": 2
+   },
+   "loso_thresholds": {
+    "backroom": 0.032,
+    "flightroom": 0.0808,
+    "mid_gate": 0.0808
+   }
+  },
+  {
+   "method": "Occam's LGS",
+   "goals": 61,
+   "n_pos": 67,
+   "hits_at_0_absent": 57,
+   "hit_auc": 0.905,
+   "threshold": 0.0706,
+   "at_threshold": {
+    "hits": 57,
+    "wrong": 0,
+    "fire": 0
+   },
+   "loso": {
+    "hits": 58,
+    "wrong": 0,
+    "fire": 2
+   },
+   "loso_thresholds": {
+    "backroom": 0.0332,
+    "flightroom": 0.0706,
+    "mid_gate": 0.0706
+   }
+  },
+  {
+   "method": "Pyramid + LangSplat fused",
+   "goals": 65,
+   "n_pos": 67,
+   "hits_at_0_absent": 60,
+   "hit_auc": 0.965,
+   "threshold": 0.0777,
+   "at_threshold": {
+    "hits": 60,
+    "wrong": 0,
+    "fire": 0
+   },
+   "loso": {
+    "hits": 60,
+    "wrong": 0,
+    "fire": 2
+   },
+   "loso_thresholds": {
+    "backroom": 0.0315,
+    "flightroom": 0.0777,
+    "mid_gate": 0.0777
+   }
+  },
+  {
+   "method": "Pyramid + Occam fused",
+   "goals": 63,
+   "n_pos": 67,
+   "hits_at_0_absent": 52,
+   "hit_auc": 0.927,
+   "threshold": 0.1382,
+   "at_threshold": {
+    "hits": 52,
+    "wrong": 0,
+    "fire": 0
+   },
+   "loso": {
+    "hits": 54,
+    "wrong": 0,
+    "fire": 1
+   },
+   "loso_thresholds": {
+    "backroom": 0.1382,
+    "flightroom": 0.1382,
+    "mid_gate": 0.069
+   }
+  },
+  {
+   "method": "All three fused",
+   "goals": 61,
+   "n_pos": 67,
+   "hits_at_0_absent": 56,
+   "hit_auc": 0.901,
+   "threshold": 0.0772,
+   "at_threshold": {
+    "hits": 56,
+    "wrong": 0,
+    "fire": 0
+   },
+   "loso": {
+    "hits": 56,
+    "wrong": 0,
+    "fire": 3
+   },
+   "loso_thresholds": {
+    "backroom": 0.0317,
+    "flightroom": 0.0772,
+    "mid_gate": 0.0772
+   }
+  }
+ ],
+ "ladder": [
+  {
+   "step": "1 Dec config: relevancy top-1, peak \u00d7 OWLv2",
+   "goals": 64,
+   "hits_at_0_absent": 53,
+   "hit_auc": 0.939,
+   "threshold": 0.1593,
+   "at_threshold": {
+    "hits": 53,
+    "wrong": 0,
+    "fire": 0
+   },
+   "loso": {
+    "hits": 54,
+    "wrong": 0,
+    "fire": 1
+   }
+  },
+  {
+   "step": "+ re-rank top 5 (prod)",
+   "goals": 65,
+   "hits_at_0_absent": 54,
+   "hit_auc": 0.948,
+   "threshold": 0.1593,
+   "at_threshold": {
+    "hits": 54,
+    "wrong": 0,
+    "fire": 0
+   },
+   "loso": {
+    "hits": 54,
+    "wrong": 0,
+    "fire": 1
+   }
+  },
+  {
+   "step": "+ vocabulary contrast, no re-rank",
+   "goals": 64,
+   "hits_at_0_absent": 59,
+   "hit_auc": 0.949,
+   "threshold": 0.0718,
+   "at_threshold": {
+    "hits": 59,
+    "wrong": 1,
+    "fire": 0
+   },
+   "loso": {
+    "hits": 59,
+    "wrong": 1,
+    "fire": 1
+   }
+  },
+  {
+   "step": "Proposed: re-rank + contrast",
+   "goals": 65,
+   "hits_at_0_absent": 60,
+   "hit_auc": 0.963,
+   "threshold": 0.0718,
+   "at_threshold": {
+    "hits": 60,
+    "wrong": 1,
+    "fire": 0
+   },
+   "loso": {
+    "hits": 60,
+    "wrong": 1,
+    "fire": 1
+   }
+  }
+ ],
+ "progress": [
+  {
+   "date": "2026-10-08",
+   "label": "October default (per-query-scale pyramid, LERF negatives, floor 0.55, accept by peak)",
+   "set": "29 present / 6 absent (old dev)",
+   "goal_rate": 0.7586206896551724,
+   "accepted_rate_at_0_absent": 0.4482758620689655
+  },
+  {
+   "date": "2026-12-01",
+   "label": "Structure negatives, box rule, floor 0.50, peak \u00d7 OWLv2",
+   "set": "43 present / 15 absent (dev)",
+   "goal_rate": 0.9302325581395349,
+   "accepted_rate_at_0_absent": 0.7674418604651163
+  },
+  {
+   "date": "2026-12-01",
+   "label": "Frozen config on the test split (run once)",
+   "set": "24 present / 16 absent (test)",
+   "goal_rate": 1.0,
+   "accepted_rate_at_0_absent": 0.8333333333333334
+  },
+  {
+   "date": "2026-12-05",
+   "label": "Re-rank + vocabulary contrast (now the default)",
+   "set": "67 present / 31 absent (folded dev)",
+   "goal_rate": 0.9701492537313433,
+   "accepted_rate_at_0_absent": 0.8955223880597015
+  }
+ ],
+ "progress_note": "different query sets per row; read as a trajectory, not a controlled comparison"
+}

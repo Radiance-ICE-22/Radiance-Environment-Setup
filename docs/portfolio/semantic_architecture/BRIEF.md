@@ -1,0 +1,116 @@
+# Brief: scrollytelling page "Finding things for a drone, by name"
+
+The page goes in the portfolio site at `D:\Projects\Portfolio\Portfolio`. This brief is written for the Claude session
+that builds it there. The skills are installed on the laptop, not on the lab host.
+
+Everything the page shows comes from this folder: figures from real photos, real chart data, and an exported point
+cloud. All of it was produced on intellisense08 from commit `8aa71b6` (main, 7 Dec 2026).
+
+- Use the bundle's content and numbers **as given**: they are measured.
+- Don't invent numbers.
+- Don't restyle the figures' contents.
+
+## 1. What to build
+
+A detailed, interactive **scrollytelling** page about the architecture of the new semantic query system. It covers
+how and what was tested, and explains the algorithms and calculations. It ends with links to the research papers.
+
+The scroll story:
+
+1. **Hero:** the title, the subtitle and the four headline numbers (`content.json → intro`).
+2. **Full architecture.** All 13 blocks (`content.json → blocks`, with `edges`) are laid out as one diagram in two
+   lanes:
+   - **Once per scene · GPU** (`lane: "offline"`, top row): capture → teachers → lift → table, plus OWLv2 photo
+     features.
+   - **Per phrase · CPU** (`lane: "query"`, bottom row): text → relevancy → cluster → verify → contrast → re-rank →
+     accept → goal.
+
+   The `x` / `y` fields give each block's column and row. Pin this section while the reader scrolls through it.
+3. **One step per block, in pipeline order.** As the reader scrolls:
+   - The camera **zooms into** the current block and **highlights** it, along with its incoming edges.
+   - Every other block dims.
+   - A panel slides in with the block's content: `kicker`, `summary`, `detail`, `algorithm` (pseudo-code), the
+     `equations` (KaTeX, each with its `explain` line), `numbers`, `images` (with captions) and the `chart` / `chart2`
+     (data paths below).
+
+   Pipeline order means offline blocks first, then the query lane.
+4. **The 3D splat interlude.** Show it during the query lane (from "relevancy" to "accept"). It is a live point cloud of
+   the real backroom splat, coloured by the **real relevancy** of a query. The reader switches queries, and the
+   candidate boxes appear; the accepted goal is solid and rejected candidates are dashed or red. Show the approach
+   point as a small marker. Suggested beats:
+
+   | Block | Beat |
+   | --- | --- |
+   | relevancy | "ceiling fan" with LERF's negatives (the ceiling glows), then with structure negatives (it goes quiet) |
+   | cluster | "red tool chest" (one confident cluster) |
+   | re-rank | "hose reel" (the box jumps from relevancy #1 to #2) |
+   | accept | "toaster" (candidates exist; all rejected) |
+
+5. **How it was tested** (`content.json → testing`), with its charts: the protocol and hit rule, the step-by-step
+   ladder, other methods under the same gate, the trajectory, and the limitations.
+6. **Papers.** Cards from `data/papers.json` with the title, authors, venue, a link, and what the paper is used for
+   here. A paper card can also be highlighted from the blocks that cite it (`papers` ids in each block).
+
+When the reader scrolls back up, every step reverses. Give each block a deep link (`#block-<id>`).
+
+## 2. Skills to use (on the laptop)
+
+- **React Three Fiber:** EnzeD/r3f-skills (https://github.com/EnzeD/r3f-skills).
+- **Three.js:** cloudai-x/threejs-skills (https://github.com/cloudai-x/threejs-skills).
+- **Taste:** https://www.tasteskill.dev/ (visual design quality).
+
+The two 3D sets overlap: `r3f-shaders` / `threejs-shaders`, `threejs-react-three-fiber` / `r3f-fundamentals`, and
+others. Loading both of a pair is fine. If that gets noisy, **delete the Three.js versions that duplicate a React Three
+Fiber one** (Suhan's instruction) and keep the R3F set.
+
+## 3. Assets in this folder
+
+| Path | What | How to use |
+| --- | --- | --- |
+| `data/content.json` | `intro`, `blocks[13]` (id, lane, x, y, title, kicker, io, summary, detail[], algorithm[], equations[{tex, explain}], numbers[], images[], chart, chart2, papers[]), `edges`, `testing[5]` | the page's text; equations are KaTeX strings |
+| `data/charts.json` | `acceptance_curve.{old_1dec,proposed}.points[{t,hits,wrong,fire}]` (n_pos 67, n_neg 31); `scores.{old_1dec,proposed}[]` (per query: s, absent, hit, peak, owl, contrast, relevancy_rank); `contrast_strip[]`; `methods[6]`; `ladder[4]`; `progress[4]` | the charts named in `chart` / `chart2` (`file#key`) |
+| `data/examples.json` | `rerank_hosereel` (4 candidates: cluster score, OWLv2, contrast, product), `contrast[4]` (toaster, microwave, basketball, beach ball: the query's logit against the top 6 COCO logits on the same box, synonyms flagged) | the bar charts of the contrast and re-rank blocks |
+| `data/backroom_points.bin` + `.json` | 90,000 points of the backroom splat. The binary is little-endian: float32 xyz [N,3] (three.js frame, y up, metres), then uint8 rgb [N,3], then uint8 relevancy [Q,N] (/255) in the order of `queries`. Per query, the JSON has `candidates` (box_min, box_max, centroid, approach, owl, contrast, rank, relevancy_rank), `verify` and `accepted`. It also has `bounds` and `camera_positions` | the 3D interlude: `THREE.Points` with a small custom shader; colour = mix(rgb, heat(rel), smoothstep(0.5, 0.75, rel)) |
+| `data/papers.json` | 17 papers with verified arXiv links, venue, and a `role` and `blocks` for each | the papers section |
+| `img/*.jpg` | real photos with relevancy rendered through the splat (`heat_*`), OWLv2 verification views (`owl_*`; yellow = projected candidate box, magenta = the matched OWLv2 box), `rerank_hosereel`, `pyramid_crops`, `inputs_*` | the block panels; captions are in `content.json` |
+
+Colour conventions in the figures: green = annotated ground truth, white = the method's top cluster, yellow =
+projected box, magenta = OWLv2 box. The relevancy heat map runs from dark purple to yellow (inferno-like); match the
+page's own heat ramp to it.
+
+## 4. Design and engineering notes
+
+- **Pinned diagram:** prefer the existing stack of the portfolio project. If it is React, use R3F + drei
+  (`ScrollControls` or a GSAP ScrollTrigger timeline driving the camera) for the diagram and the point cloud. The
+  diagram can be 3D (blocks as rounded slabs, edges as tubes with a flowing dash shader) or a 2D SVG in a 3D frame;
+  the zoom and highlight must stay smooth at 60 fps.
+- **Charts:** a light library that is already in the project, or D3 / visx. Requirements:
+  - The acceptance curve is a step line: x = absents accepted (0–31), y = correct goals accepted (0–67). Mark both
+    operating points: old 53 @ 0, proposed 60 @ 0.
+  - The scores chart is a 1-D dot strip on a log axis (scores range from 0.001 to 0.5), coloured by
+    correct / wrong / absent, with the two threshold lines 0.159 and 0.072.
+  - The ladder is grouped bars.
+  - The methods chart is a compact table with inline bars.
+- **Maths:** KaTeX. Keep the `explain` line under each equation; it is the plain-language part.
+- **Performance:** load `backroom_points.bin` lazily (1.9 MB) when the query lane approaches. Use one draw call and
+  `sizeAttenuation`. Cap the device pixel ratio at 2.
+- **Accessibility:** honour `prefers-reduced-motion` (cross-fade instead of camera moves), keyboard navigation between
+  steps, alt text from the captions, and sufficient contrast in both themes.
+- **Mobile:** stack the panel under the diagram; the 3D interlude becomes a tap-to-load card.
+- **Honesty notes to keep on the page:**
+  - The 98 queries are in-sample for this round.
+  - Leave-one-scene-out is the transfer estimate.
+  - One wrong goal is accepted.
+  - The trajectory chart mixes query sets.
+
+## 5. Regenerating the bundle (on intellisense08)
+
+```bash
+source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance-Environment-Setup
+python3 docs/portfolio/semantic_architecture/build_data.py         # charts.json (numpy only)
+python3 docs/portfolio/semantic_architecture/build_content.py      # content.json
+CUDA_VISIBLE_DEVICES= python docs/portfolio/semantic_architecture/build_pointcloud.py   # points (CPU)
+(cd semantics && python scripts/report_figures.py ../docs/portfolio/semantic_architecture/figspec/spec.json \
+   --out ../docs/portfolio/semantic_architecture/figspec/out)      # heat_* / owl_* (GPU; mid_gate needs RADIANCE_POSES=raw)
+CUDA_VISIBLE_DEVICES= python docs/portfolio/semantic_architecture/build_figures.py      # copies them + the extra figures
+```

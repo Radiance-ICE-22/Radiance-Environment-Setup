@@ -1,0 +1,221 @@
+{
+ "rerank_hosereel": {
+  "query": "hose reel",
+  "scene": "backroom",
+  "beta": 0.5,
+  "candidates": [
+   {
+    "relevancy_rank": 1,
+    "cluster_score": 17.4467,
+    "owl": 0.01,
+    "contrast": -2.9697,
+    "prod": 0.01
+   },
+   {
+    "relevancy_rank": 2,
+    "cluster_score": 2.7301,
+    "owl": 0.3164,
+    "contrast": 1.419,
+    "prod": 0.1252
+   },
+   {
+    "relevancy_rank": 3,
+    "cluster_score": 0.7944,
+    "owl": 0.0437,
+    "contrast": -0.9586,
+    "prod": 0.0093
+   },
+   {
+    "relevancy_rank": 4,
+    "cluster_score": 0.1656,
+    "owl": 0.0232,
+    "contrast": 0.2995,
+    "prod": 0.0023
+   }
+  ],
+  "verify": {
+   "available": true,
+   "model": "google/owlv2-base-patch16-ensemble",
+   "vocabulary": 80,
+   "chosen_relevancy_rank": 2,
+   "accept_score": 0.149,
+   "threshold": 0.072,
+   "accepted": true,
+   "ms": 118
+  }
+ },
+ "contrast": [
+  {
+   "scene": "flightroom",
+   "query": "toaster",
+   "frame": "0113",
+   "query_logit": -0.917,
+   "query_owl": 0.2856,
+   "top_vocab": [
+    {
+     "label": "microwave",
+     "logit": 0.945,
+     "synonym_ignored": false
+    },
+    {
+     "label": "toaster",
+     "logit": -0.917,
+     "synonym_ignored": true
+    },
+    {
+     "label": "oven",
+     "logit": -1.264,
+     "synonym_ignored": false
+    },
+    {
+     "label": "tv",
+     "logit": -1.914,
+     "synonym_ignored": false
+    },
+    {
+     "label": "laptop",
+     "logit": -2.942,
+     "synonym_ignored": false
+    },
+    {
+     "label": "refrigerator",
+     "logit": -4.007,
+     "synonym_ignored": false
+    }
+   ],
+   "candidate_contrast": -2.0034,
+   "accept_score": 0.0189,
+   "accepted": false,
+   "threshold": 0.072
+  },
+  {
+   "scene": "flightroom",
+   "query": "microwave",
+   "frame": "0350",
+   "query_logit": 1.179,
+   "query_owl": 0.7648,
+   "top_vocab": [
+    {
+     "label": "microwave",
+     "logit": 1.179,
+     "synonym_ignored": true
+    },
+    {
+     "label": "oven",
+     "logit": -0.608,
+     "synonym_ignored": false
+    },
+    {
+     "label": "toaster",
+     "logit": -0.815,
+     "synonym_ignored": false
+    },
+    {
+     "label": "tv",
+     "logit": -1.189,
+     "synonym_ignored": false
+    },
+    {
+     "label": "suitcase",
+     "logit": -3.038,
+     "synonym_ignored": false
+    },
+    {
+     "label": "refrigerator",
+     "logit": -3.117,
+     "synonym_ignored": false
+    }
+   ],
+   "candidate_contrast": 1.8836,
+   "accept_score": 0.4017,
+   "accepted": true,
+   "threshold": 0.072
+  },
+  {
+   "scene": "mid_gate",
+   "query": "basketball",
+   "frame": "0028",
+   "query_logit": -0.808,
+   "query_owl": 0.3083,
+   "top_vocab": [
+    {
+     "label": "sports ball",
+     "logit": 0.46,
+     "synonym_ignored": false
+    },
+    {
+     "label": "frisbee",
+     "logit": -2.179,
+     "synonym_ignored": false
+    },
+    {
+     "label": "vase",
+     "logit": -2.891,
+     "synonym_ignored": false
+    },
+    {
+     "label": "bowl",
+     "logit": -3.314,
+     "synonym_ignored": false
+    },
+    {
+     "label": "kite",
+     "logit": -3.59,
+     "synonym_ignored": false
+    },
+    {
+     "label": "orange",
+     "logit": -3.613,
+     "synonym_ignored": false
+    }
+   ],
+   "candidate_contrast": -1.4949,
+   "accept_score": 0.0268,
+   "accepted": false,
+   "threshold": 0.072
+  },
+  {
+   "scene": "mid_gate",
+   "query": "beach ball",
+   "frame": "0123",
+   "query_logit": 0.386,
+   "query_owl": 0.5954,
+   "top_vocab": [
+    {
+     "label": "sports ball",
+     "logit": 1.055,
+     "synonym_ignored": false
+    },
+    {
+     "label": "frisbee",
+     "logit": -1.391,
+     "synonym_ignored": false
+    },
+    {
+     "label": "bowl",
+     "logit": -3.106,
+     "synonym_ignored": false
+    },
+    {
+     "label": "kite",
+     "logit": -3.15,
+     "synonym_ignored": false
+    },
+    {
+     "label": "vase",
+     "logit": -3.172,
+     "synonym_ignored": false
+    },
+    {
+     "label": "apple",
+     "logit": -3.731,
+     "synonym_ignored": false
+    }
+   ],
+   "candidate_contrast": -0.6284,
+   "accept_score": 0.1263,
+   "accepted": true,
+   "threshold": 0.072
+  }
+ ]
+}

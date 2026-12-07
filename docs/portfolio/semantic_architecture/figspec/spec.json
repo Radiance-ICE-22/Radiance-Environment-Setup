@@ -1,0 +1,16 @@
+[
+ {"name": "heat_ceilingfan_lerf", "kind": "heat", "scene": "backroom", "query": "ceiling fan", "frame": "auto", "frame_from": "lift",
+  "tables": [["Per-query-scale CLIP pyramid, LERF negatives, floor 0.55", "lift"]], "negatives": "lerf", "floor": 0.55, "cols": 1, "width": 900},
+ {"name": "heat_ceilingfan_struct", "kind": "heat", "scene": "backroom", "query": "ceiling fan", "frame": "auto", "frame_from": "lift",
+  "tables": [["Per-query-scale CLIP pyramid, structure negatives, floor 0.50", "lift"]], "negatives": "struct+", "floor": 0.50, "cols": 1, "width": 900},
+ {"name": "heat_redtoolchest", "kind": "heat", "scene": "backroom", "query": "red tool chest", "frame": "auto",
+  "tables": [["Per-query-scale CLIP pyramid", "lift"]], "negatives": "struct+", "floor": 0.50, "cols": 1, "width": 900},
+ {"name": "heat_microwave", "kind": "heat", "scene": "flightroom", "query": "microwave", "frame": "auto",
+  "tables": [["Per-query-scale CLIP pyramid", "lift"]], "negatives": "struct+", "floor": 0.50, "cols": 1, "width": 900},
+ {"name": "heat_logstump", "kind": "heat", "scene": "mid_gate", "query": "log stump", "frame": "auto",
+  "tables": [["Per-query-scale CLIP pyramid", "lift"]], "negatives": "struct+", "floor": 0.50, "cols": 1, "width": 900},
+ {"name": "owl_microwave", "kind": "owl", "scene": "flightroom", "query": "microwave", "table": "lift", "negatives": "struct+", "floor": 0.50},
+ {"name": "owl_toaster", "kind": "owl", "scene": "flightroom", "query": "toaster", "table": "lift", "negatives": "struct+", "floor": 0.50},
+ {"name": "owl_basketball", "kind": "owl", "scene": "mid_gate", "query": "basketball", "table": "lift", "negatives": "struct+", "floor": 0.50},
+ {"name": "owl_redtoolchest", "kind": "owl", "scene": "backroom", "query": "red tool chest", "table": "lift", "negatives": "struct+", "floor": 0.50}
+]
