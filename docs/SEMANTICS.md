@@ -903,7 +903,7 @@ query unchanged. Default lift mode unchanged (A). Tests: semantics 89, Galley 11
   centre-pixel estimator as a fast lift option (30 s vs 20 min); ablate B2's differences.
 - Report: `Research notes/experiment results/2026-10-16_langsplat_teacher/report/langsplat_teacher_report.pdf`.
 
-## 20. Small code gaps closed (7 Dec 2026, intellisense08, after 358f92b)
+## 20. Small code gaps closed (7 Dec 2026, intellisense08, commit e494aa6)
 
 HANDOVER.md §3 item 3. No change to the query or its numbers; three places now agree with the default system.
 

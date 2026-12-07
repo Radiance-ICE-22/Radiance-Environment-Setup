@@ -25,34 +25,27 @@ host itself** — run the tests, the probes and the gates yourself, read the log
 
 Read only the sections you need; they are long.
 
-## Where we left off (7 Dec 2026) — start with `docs/HANDOVER.md`
+## Where we left off (8 Dec 2026) — start with `docs/HANDOVER.md`
 
-**Handover 7 Dec:** `docs/HANDOVER.md` has the current state, the ranked to-do list (§3: a new held-out test, Galley in
-the browser, `isHit` box rule, OWLv2 pipeline step, verifier in `evaluate`, the misses) and Suhan's open decisions (§4).
-Portfolio splat-view files are uncommitted on the host (`docs/portfolio/semantic_architecture/`).
+**Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
+misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
+and disk cleanup). Everything is pushed (`main` = `origin/main` at `645ac52`); only the portfolio splat-view data files
+are uncommitted on the host (`docs/portfolio/semantic_architecture/data/`).
 
-**7 Dec, later (main):** HANDOVER §3 item 3 done (SEMANTICS.md §20): Galley's "Query all" uses the box hit rule, the
-pipeline has an `owl` step (OWLv2 features + depth for a new scene), and `radiance_semantics.evaluate` runs the goal check
-(`--set folded` reproduces 65 / 60 / 1 / 0). Tests: semantics 108, Galley 117. Galley checked in the browser the same day (red tool chest / toaster / hose reel and Query all as expected).
+**Default query (since 7 Dec, Suhan):** per-query-scale CLIP pyramid lift, floor 0.50, struct+ negatives, then the OWLv2
+goal check (`verify.QueryVerifier`: re-rank the top 5, accept if peak × OWLv2 × σ(contrast) ≥ 0.072), in the CLI
+(`--no-verify` to skip) and Galley's worker. Folded dev (67 present / 31 absent, **all in-sample**): 65/67 right goals,
+60 accepted, 1 wrong, 0/31 absents (SEMANTIC_EXPERIMENTS.md §4h).
 
-**7 Dec (main):** the recalibrated system is **the default query** (Suhan). It uses floor 0.50 and struct+ negatives,
-then the OWLv2 goal check (`verify.QueryVerifier`: re-rank the top 5, accept if peak × OWLv2 × σ(contrast) ≥ 0.072). It
-runs in the CLI (`--no-verify` to skip) and in Galley's worker, and the editor shows Goal found / Not found.
-`semantic/pool` is merged into main. Default path on folded dev: 65/67 right goals, 60 accepted, 1 wrong, 0/31 absents.
-A new scene needs OWLv2 frame features (`semantic_pipeline.py --scene <s> --only owl`, `owlv2` env, GPU).
+**7 Dec, later:** `radiance_semantics.evaluate` runs the goal check and is the one scorer (`--set folded` reproduces
+65 / 60 / 1 / 0); `semantic_pipeline.py` ends with an `owl` step (OWLv2 features + depth for a new scene, `owlv2` env);
+Galley's "Query all" uses the box rule (SEMANTICS.md §20). Galley checked in the browser (goal check as expected) and
+gained a dark Aero theme (View ▸ Theme). Tests: semantics 108, Galley 117 + 1 skipped, frontend 22. Galley is running.
 
-**5 Dec (branch `semantic/pool`):** test split folded into dev (Suhan; 67/31, no held-out test now). The OWLv2
-verifier gets a COCO-80 vocabulary contrast, plus a re-rank of the top 5. Pyramid at floor 0.50: 65/67 right goals, and
-**60/67 accepted at 0 absents** (1 wrong goal), against 53 for the 1 Dec config. LOSO: 60 / 1 / 1. Proposed, not the
-default: `docs/phase5_queries/recalibrated_config_2026-12-05.json`, SEMANTIC_EXPERIMENTS.md §4h.
-
-**1 Dec (branch `semantic/pool`, unpushed):** box hit rule + 40 extents + dated ground-truth fixes; structure negatives; OWLv2 verifier (env `owlv2`). Dev: 38/43 for all three methods at floor 0.55 (box rule), 40/43 at 0.50, where peak + OWLv2 keeps 35–36 hits with no absent object firing. **Test split (run once, frozen config):** pyramid 24/24 at floor 0.50; with the OWLv2 verifier 20/24 at 0 wrong goals and 0/16 absents accepted (23/24 threshold-free). Small, mid_gate-heavy test set. Next: larger pool, recalibrate, Suhan's call on defaults (HANDOVER.md §10).
-
-**30 Nov evening (branch `semantic/pool`, unpushed):** acceptance curve added (best method keeps 19–20/29 hits at 0 absent firing); enlarged pool frozen for mid_gate/flightroom/backroom (38 present + 25 absent, test 24+16), tools in `semantics/scripts/annot_tools.py`; dev-set GT problems and next steps in HANDOVER.md §10.
-
-**Next task:** optimise the top semantic methods to **> 90 % top-1** and **enlarge the test pool** first (protocol, miss
-analysis, ranked ideas, new scenes `mid_gate` / `src_open`: HANDOVER.md §0–5). All results so far, named by method (never
-A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`.
+**Next task:** a new held-out test set annotated before any result is seen (pool2 on the existing scenes, or `src_open`,
+which Suhan put on hold: ask), then the seven misses (five right goals rejected by OWLv2, floor lamp, drone gate).
+All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
+and the dated handovers (`git log -- docs/HANDOVER.md`).
 
 | Semantics phase | State |
 | --- | --- |

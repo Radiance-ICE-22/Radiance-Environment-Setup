@@ -1,7 +1,8 @@
-# Handover — 7 Dec 2026
+# Handover — 8 Dec 2026 (state after the 7 Dec work)
 
 For the next session (Claude Code on intellisense08, or a human). Read this, then `CLAUDE.md` (rules), then only the
-doc sections you need. The previous handover (30 Nov, with the 1–7 Dec progress log) is `git show 843e27a:docs/HANDOVER.md`.
+doc sections you need. The previous handovers: 7 Dec morning `git show 358f92b:docs/HANDOVER.md`; 30 Nov (with the
+1–7 Dec progress log) `git show 843e27a:docs/HANDOVER.md`.
 Name experiments by **method**, never by the old letters A/B/C (key in `docs/SEMANTIC_EXPERIMENTS.md`).
 
 ## 0. State in one paragraph
@@ -15,17 +16,25 @@ objects accepted. Leave-one-scene-out gives 60 / 1 wrong / 1 absent. All of this
 split was folded into dev, and there is no held-out test now. A portfolio scrollytelling page about this
 architecture is being built on Suhan's laptop from the bundle in `docs/portfolio/semantic_architecture/`.
 
+Later on 7 Dec the three small code gaps were closed (SEMANTICS.md §20): `radiance_semantics.evaluate` now runs the goal
+check and reproduces 65 / 60 / 1 / 0 on `--set folded`, the pipeline has an `owl` step for a new scene's OWLv2 features,
+and Galley's "Query all" uses the box rule. Galley was checked in the browser (goal check as expected) and gained a
+**dark Aero theme** (View ▸ Theme, or the title-bar button). Everything is pushed (`main` = `origin/main` at `645ac52`).
+The next real work is a **new held-out test** (§3.1) and the **misses** (§2), both waiting on Suhan's choices in §4.
+
 ## 1. Where things stand
 
 | Area | State |
 | --- | --- |
 | Default query (`main`, `8aa71b6`) | Floor 0.50, struct+ negatives (`query.NEGATIVES`; LERF's 4 kept as `query.LERF_NEGATIVES`), OWLv2 goal check `verify.QueryVerifier`. It runs in the CLI (`figs/semantic_query.py`, `--no-verify`, `--accept-threshold`) and in Galley's worker. Config record: `docs/phase5_queries/recalibrated_config_2026-12-05.json`; results: SEMANTIC_EXPERIMENTS.md §4h |
 | Default lift | Still the **per-query-scale CLIP pyramid** (`--clip-mode scales`). LangSplat SAM ViT-H levels (`semantic/new`) are unmerged; that is Suhan's call |
-| Galley | The editor shows Goal found / Not found, an OWLv2 column and the contrast; Compare tags accepted / rejected; `dist` is rebuilt. **Checked in a browser 7 Dec** (GALLEY_UI.md §1 row Sem) |
-| Tests | Semantics: 101 pass (CPU, kitchen). Galley backend: 116 pass, 1 skipped |
-| Portfolio bundle | Committed and pushed (`843e27a`): BRIEF.md, content, charts, figures, point cloud and papers. **Uncommitted on the host:** the splat view (`build_splat.py`, `data/backroom.splat` 17 MB, `data/backroom_relevancy.bin` 3.2 MB, `data/backroom_splat.json`) and the BRIEF.md section on it. Suhan copies the data with scp; the 17 MB `.splat` stays out of git |
+| Galley | The editor shows Goal found / Not found, an OWLv2 column and the contrast; Compare tags accepted / rejected; "Query all" scores with the box rule and counts a rejected goal as no goal; the build dialog has the `owl` step. **Checked in a browser 7 Dec** (GALLEY_UI.md §1 row Sem). New: **dark theme** (View ▸ Theme Light / Dark, sun/moon button in the title bar; remembered per browser). Galley was left **running** on intellisense08 (tmux `galley`, no job) |
+| Evaluation | One scorer: `python -m radiance_semantics.evaluate --set folded` runs the OWLv2 goal check (`--no-verify` for relevancy alone) and writes `metrics.verified`; `scripts/owl_eval.py` + `recalibrate.py` stay for threshold fitting |
+| New scene | `semantic_pipeline.py --scene <s>` now ends with the `owl` step (OWLv2 frame features in the `owlv2` env, splat depth); env setup `semantics/baselines/setup_owlv2_env.sh` |
+| Tests | Semantics: 108 pass (CPU, kitchen). Galley backend: 117 pass, 1 skipped. Frontend node tests: 22 |
+| Portfolio bundle | Committed and pushed (`843e27a`, `358f92b`): BRIEF.md (with the splat-view section), `build_splat.py`, content, charts, figures, point cloud and papers. **Uncommitted on the host:** the splat-view data only (`data/backroom.splat` 17 MB, `data/backroom_relevancy.bin` 3.2 MB, `data/backroom_splat.json`). Suhan copies it with scp; the 17 MB `.splat` stays out of git |
 | Phase 6 (instruction → course → SV-Net) | Not started. It waits on the SV-Net student flying (it doesn't; the next cohort is `p4_beta`, `docs/GALLEY_UI.md` §6) |
-| Pushed | `main` = `origin/main` at `843e27a`; `semantic/pool` at `8aa71b6` (merged into main) |
+| Pushed | `main` = `origin/main` at `645ac52` (8 Dec); `semantic/pool` at `8aa71b6` (merged into main) |
 
 **Branches** (pushed, not merged unless noted):
 
@@ -56,19 +65,22 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
    results: more queries on the existing scenes ("pool2"), or `src_open`. **Suhan put src_open on hold (5 Dec)**, so
    ask before starting it. Keep the protocol in HANDOVER 30 Nov §3 (`git show 843e27a:docs/HANDOVER.md`), plus the
    box hit rule.
-2. ~~**Galley in the browser.**~~ **done 7 Dec:** red tool chest accepted 0.234, toaster rejected 0.035, hose reel
-   accepted 0.149 re-ranked from #2; "Query all" on backroom agrees with `evaluate` (GALLEY_UI.md §1 row Sem). Tunnel from
-   the laptop: `ssh -N -L 28800:127.0.0.1:8800 intellisense08` (a plain `ssh intellisense08` forwards nothing).
-3. ~~**Small code gaps**~~ **done 7 Dec** (SEMANTICS.md §20): Galley's `isHit` is the box rule (and a rejected goal is
-   no goal); the pipeline has an `owl` step (OWLv2 frame features in the `owlv2` env + splat depth); `evaluate` runs the
-   OWLv2 goal check and reproduces 65 / 60 / 1 / 0 on `--set folded`.
-4. **The misses in §2,** in order of gain: the five rejected right goals (view selection), then the floor lamp, then
+2. **The misses in §2,** in order of gain: the five rejected right goals (view selection), then the floor lamp, then
    the drone gate.
-5. **Portfolio page** (Suhan's laptop session): it builds from BRIEF.md. If the host-side data changes, re-run the
-   generators in BRIEF.md §5 and copy the outputs again.
-   - Decide whether the splat-view files get committed. They are uncommitted now; the 17 MB `.splat` should stay out.
-   - Commit `build_splat.py` and the BRIEF.md change.
-6. **SV-Net / Phase 6:** cohort `p4_beta` (GALLEY_UI.md §6). The Phase 6 semantic-course experiment waits on it.
+   `evaluate --set folded --variants L-C` per scene is the scorer to use for every change (65 / 60 / 1 / 0 today).
+3. **Portfolio page** (Suhan's laptop session): it builds from BRIEF.md. If the host-side data changes, re-run the
+   generators in BRIEF.md §5 and copy the outputs again. Only the splat-view data files are uncommitted (§4.3).
+4. **SV-Net / Phase 6:** cohort `p4_beta` (GALLEY_UI.md §6). The Phase 6 semantic-course experiment waits on it.
+
+**Done on 7 Dec** (details in SEMANTICS.md §20 and GALLEY_UI.md §1):
+- Galley in the browser: red tool chest accepted 0.234, toaster rejected 0.035, hose reel accepted 0.149 re-ranked from
+  #2; "Query all" on backroom agrees with `evaluate` (15/16 accepted, 0/11 absents on phase5 + pool).
+- Small code gaps: box rule in Galley's `isHit`; `owl` pipeline step; goal check in `evaluate`.
+- Galley dark theme (asked for by Suhan; View ▸ Theme).
+
+**Reaching Galley from the laptop:** `ssh -N -L 28800:127.0.0.1:8800 intellisense08`, leave it open, then
+http://localhost:28800. A plain `ssh intellisense08` forwards nothing. Claude can drive Suhan's Chrome (Claude in
+Chrome) only while that tunnel is up.
 
 ## 4. Decisions waiting for Suhan (don't decide alone)
 
@@ -77,7 +89,7 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
 3. Whether to commit the portfolio splat-view files (`backroom_relevancy.bin` 3.2 MB, json, script). The `.splat` is
    delivered by scp.
 4. Branch cleanup: delete `semantic/pool` (merged), and merge or close the variant branches and their worktrees.
-5. Disk cleanup of the old variant teachers and tables (~137 GB; **199 GB free, 87 % used, on 7 Dec**).
+5. Disk cleanup of the old variant teachers and tables (~137 GB; **199 GB free, 87 % used, on 8 Dec**).
 6. Phase 6: a rule-based vs LLM instruction parser; whether sparse-point clearance is enough for the collision metric.
 7. Re-shooting the intellisense lab with the ArUco marker as our own scene.
 
@@ -101,10 +113,15 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
   - `figs/semantic_query.py`, `figs/semantic_worker.py`;
   - `ui/backend/galley/semantics.py`;
   - `ui/frontend/src/pages/SplatEditor.tsx`, `SplatCompare.tsx`, `ribbonSpec.ts`.
+  - 7 Dec, later: `radiance_semantics/evaluate.py` (`select_queries`, `verified_metrics`, `--set folded`, `--no-verify`);
+    `figs/semantic_pipeline.py` step `owl` (`owl_python`, `owl_command`, `step_owl`); `ui/frontend/src/splat/hit.ts`;
+    tests `semantics/tests/test_pipeline_owl.py`, `ui/frontend/tests/hit.test.ts`.
+  - Dark theme: `ui/frontend/src/styles.css` (every colour a variable; `:root[data-theme="dark"]` overrides),
+    `main.tsx` (`Layout.theme`, `applyTheme`), `shell/Panes.tsx` (title-bar toggle), `ribbonSpec.ts` (View ▸ Theme).
 - **Scripts:** `semantics/scripts/{owl_eval,recalibrate,owl_contrast,neg_sweep,report_figures}.py`,
   `semantics/baselines/{owl_features.py,vocab_coco80.txt}`.
 - **OWLv2 artefacts:** the `<scene>/semantics/owlv2/{frames,depth,texts.npz,vocab.npz}` per scene. The env is `owlv2`
-  (`~/Radiance/third_party/setup_owlv2_env.sh`). The HF cache is `~/Radiance/third_party/hf_cache`; kitchen reads the
+  (`semantics/baselines/setup_owlv2_env.sh`, moved into the repo 7 Dec). The HF cache is `~/Radiance/third_party/hf_cache`; kitchen reads the
   text tower from it with `HF_HUB_OFFLINE=1`.
 - **Results:** `Research notes/experiment results/2026-12-05_recalibration/` (owl_devtest_c / fused_c, recal_*.json,
   logs) and `2026-12-01_test_split/`.
@@ -120,8 +137,9 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
 ```bash
 source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance-Environment-Setup
 nvidia-smi; curl -s localhost:8800/api/health                          # before any GPU work (one GPU job at a time)
-(cd semantics && CUDA_VISIBLE_DEVICES= python -m pytest -q tests)      # 101 semantics tests (CPU)
-(cd ui/backend && .venv/bin/python -m pytest -q)                       # Galley tests
+(cd semantics && CUDA_VISIBLE_DEVICES= python -m pytest -q tests)      # 108 semantics tests (CPU)
+(cd ui/backend && .venv/bin/python -m pytest -q)                       # Galley tests (117)
+(cd ui/frontend && PATH=~/Radiance/tools/node/bin:$PATH npm test)     # frontend node tests (22); npm run build after src/ changes
 python figs/semantic_query.py --scene backroom "red tool chest"        # default query with the OWLv2 goal check
 python figs/semantic_query.py --scene backroom --no-verify "toaster"   # relevancy only
 # verified evaluation + threshold fit over the folded dev set (CPU)
