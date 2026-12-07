@@ -21,7 +21,7 @@ architecture is being built on Suhan's laptop from the bundle in `docs/portfolio
 | --- | --- |
 | Default query (`main`, `8aa71b6`) | Floor 0.50, struct+ negatives (`query.NEGATIVES`; LERF's 4 kept as `query.LERF_NEGATIVES`), OWLv2 goal check `verify.QueryVerifier`. It runs in the CLI (`figs/semantic_query.py`, `--no-verify`, `--accept-threshold`) and in Galley's worker. Config record: `docs/phase5_queries/recalibrated_config_2026-12-05.json`; results: SEMANTIC_EXPERIMENTS.md §4h |
 | Default lift | Still the **per-query-scale CLIP pyramid** (`--clip-mode scales`). LangSplat SAM ViT-H levels (`semantic/new`) are unmerged; that is Suhan's call |
-| Galley | The editor shows Goal found / Not found, an OWLv2 column and the contrast; Compare tags accepted / rejected; `dist` is rebuilt. **Not yet tried in a browser** (Galley wasn't running on 7 Dec) |
+| Galley | The editor shows Goal found / Not found, an OWLv2 column and the contrast; Compare tags accepted / rejected; `dist` is rebuilt. **Checked in a browser 7 Dec** (GALLEY_UI.md §1 row Sem) |
 | Tests | Semantics: 101 pass (CPU, kitchen). Galley backend: 116 pass, 1 skipped |
 | Portfolio bundle | Committed and pushed (`843e27a`): BRIEF.md, content, charts, figures, point cloud and papers. **Uncommitted on the host:** the splat view (`build_splat.py`, `data/backroom.splat` 17 MB, `data/backroom_relevancy.bin` 3.2 MB, `data/backroom_splat.json`) and the BRIEF.md section on it. Suhan copies the data with scp; the 17 MB `.splat` stays out of git |
 | Phase 6 (instruction → course → SV-Net) | Not started. It waits on the SV-Net student flying (it doesn't; the next cohort is `p4_beta`, `docs/GALLEY_UI.md` §6) |
@@ -56,9 +56,9 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
    results: more queries on the existing scenes ("pool2"), or `src_open`. **Suhan put src_open on hold (5 Dec)**, so
    ask before starting it. Keep the protocol in HANDOVER 30 Nov §3 (`git show 843e27a:docs/HANDOVER.md`), plus the
    box hit rule.
-2. **Galley in the browser.** Start Galley (`./run_ui.sh restart` when no job runs), open the splat editor on backroom
-   and check Goal found / Not found for "red tool chest" (accepted 0.234), "toaster" (rejected 0.035) and "hose reel"
-   (re-ranked from relevancy #2).
+2. ~~**Galley in the browser.**~~ **done 7 Dec:** red tool chest accepted 0.234, toaster rejected 0.035, hose reel
+   accepted 0.149 re-ranked from #2; "Query all" on backroom agrees with `evaluate` (GALLEY_UI.md §1 row Sem). Tunnel from
+   the laptop: `ssh -N -L 28800:127.0.0.1:8800 intellisense08` (a plain `ssh intellisense08` forwards nothing).
 3. ~~**Small code gaps**~~ **done 7 Dec** (SEMANTICS.md §20): Galley's `isHit` is the box rule (and a rejected goal is
    no goal); the pipeline has an `owl` step (OWLv2 frame features in the `owlv2` env + splat depth); `evaluate` runs the
    OWLv2 goal check and reproduces 65 / 60 / 1 / 0 on `--set folded`.

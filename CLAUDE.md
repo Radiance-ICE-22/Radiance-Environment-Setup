@@ -33,7 +33,7 @@ Portfolio splat-view files are uncommitted on the host (`docs/portfolio/semantic
 
 **7 Dec, later (main):** HANDOVER §3 item 3 done (SEMANTICS.md §20): Galley's "Query all" uses the box hit rule, the
 pipeline has an `owl` step (OWLv2 features + depth for a new scene), and `radiance_semantics.evaluate` runs the goal check
-(`--set folded` reproduces 65 / 60 / 1 / 0). Tests: semantics 108, Galley 117.
+(`--set folded` reproduces 65 / 60 / 1 / 0). Tests: semantics 108, Galley 117. Galley checked in the browser the same day (red tool chest / toaster / hose reel and Query all as expected).
 
 **7 Dec (main):** the recalibrated system is **the default query** (Suhan). It uses floor 0.50 and struct+ negatives,
 then the OWLv2 goal check (`verify.QueryVerifier`: re-rank the top 5, accept if peak × OWLv2 × σ(contrast) ≥ 0.072). It
