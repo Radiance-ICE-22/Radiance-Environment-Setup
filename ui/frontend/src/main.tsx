@@ -88,8 +88,11 @@ function useHash() {
 function load<T>(k: string, d: T): T { try { const v = localStorage.getItem(k); return v ? { ...d, ...JSON.parse(v) } : d; } catch { return d; } }
 function save(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } }
 
-interface Layout { explorer: boolean; properties: boolean; output: boolean; status: boolean; minRibbon: boolean; density: "compact" | "comfortable" | "large"; outH: number; exW: number; prW: number }
-const LAYOUT0: Layout = { explorer: true, properties: true, output: true, status: true, minRibbon: false, density: "compact", outH: 210, exW: 250, prW: 300 };
+type Theme = "light" | "dark";
+interface Layout { explorer: boolean; properties: boolean; output: boolean; status: boolean; minRibbon: boolean; density: "compact" | "comfortable" | "large"; theme: Theme; outH: number; exW: number; prW: number }
+const LAYOUT0: Layout = { explorer: true, properties: true, output: true, status: true, minRibbon: false, density: "compact", theme: "light", outH: 210, exW: 250, prW: 300 };
+/** View ▸ Theme: <html data-theme="dark"> switches styles.css to the dark Aero variables. */
+function applyTheme(t: Theme) { document.documentElement.dataset.theme = t; }
 
 type DialogState = null | "help" | "keys" | "about" | "token" | { params: Job };
 
@@ -149,6 +152,7 @@ function Window() {
   // layout, UI state, panes
   const [layout, setLayoutRaw] = useState<Layout>(() => load("galley.layout", LAYOUT0));
   const setLayout = (p: Partial<Layout>) => setLayoutRaw((l) => { const n = { ...l, ...p }; save("galley.layout", n); return n; });
+  useEffect(() => applyTheme(layout.theme), [layout.theme]);
   const [ui, setUiRaw] = useState<UiState>(() => ({ ...load("galley.ui", { jobKind: "all", jobScene: "all", jobStatus: "all", hideFinished: false, follow: true, wrap: true }), focus: null }));
   const setUi = useCallback((p: Partial<UiState>) => setUiRaw((u) => { const n = { ...u, ...p }; const { focus: _f, ...keep } = n; save("galley.ui", keep); return n; }), []);
   const [propsEl, setPropsEl] = useState<HTMLElement | null>(null);
@@ -233,13 +237,15 @@ function Window() {
     "view.output": { checked: layout.output, set: (v) => setLayout({ output: v === "true" }) },
     "view.status": { checked: layout.status, set: (v) => setLayout({ status: v === "true" }) },
     "view.minribbon": { checked: layout.minRibbon, set: (v) => setLayout({ minRibbon: v === "true" }) },
-    "view.reset": { run: () => setLayout(LAYOUT0) },
+    "view.reset": { run: () => setLayout({ ...LAYOUT0, theme: layout.theme }) },   // panes and density; the theme stays
     "layout.edit": { run: () => setLayout({ explorer: true, properties: true, output: true }) },
     "layout.train": { run: () => setLayout({ explorer: false, properties: false, output: true }) },
     "layout.monitor": { run: () => { setLayout({ output: false }); go("#/jobs"); } },
     "density.compact": { checked: layout.density === "compact", run: () => setLayout({ density: "compact" }) },
     "density.comfortable": { checked: layout.density === "comfortable", run: () => setLayout({ density: "comfortable" }) },
     "density.large": { checked: layout.density === "large", run: () => setLayout({ density: "large" }) },
+    "theme.light": { checked: layout.theme === "light", run: () => setLayout({ theme: "light" }) },
+    "theme.dark": { checked: layout.theme === "dark", run: () => setLayout({ theme: "dark" }) },
     "view.fullscreen": { checked: fs, run: () => (fs ? exitFs() : enterFs()) },
     "win.float": { run: () => window.open(location.href, "_blank", "noopener") },
     "win.closeall": docs.length > 1 ? { run: () => setDocs((ds) => ds.filter((x) => x.key === cur.key)) } : { disabled: "Only one document is open." },
@@ -280,7 +286,7 @@ function Window() {
     <UiCtx.Provider value={uiCtx}>
       <PaneCtx.Provider value={panes}>
         <div className={`window density-${layout.density} ${fs ? "fullscreen" : ""}`}>
-          {!fs && <TitleBar title={`Galley — ${cur.title}`} />}
+          {!fs && <TitleBar title={`Galley — ${cur.title}`} theme={layout.theme} onTheme={() => setLayout({ theme: layout.theme === "dark" ? "light" : "dark" })} />}
           <Ribbon tab={tab} setTab={setTab} minimized={layout.minRibbon || fs} setMinimized={(b) => { if (!fs) setLayout({ minRibbon: b }); }}
             appMenu={<AppMenu open={setDialog} closeOthers={() => setDocs((ds) => ds.filter((x) => x.key === cur.key))} />} />
           {newBuild && <div className="msgbar top"><Icon name="info" size={16} /><span><b>Galley has been updated on the server.</b> Reload to use the new version; open documents come back, unsaved edits do not.</span>
@@ -431,6 +437,7 @@ function App() {
   return <AppDataProvider><Window /></AppDataProvider>;
 }
 
+applyTheme(load("galley.layout", LAYOUT0).theme === "dark" ? "dark" : "light");   // before the first paint: no light flash
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
 
 export type { ReactNode };

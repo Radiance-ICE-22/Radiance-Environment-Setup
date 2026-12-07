@@ -46,7 +46,7 @@ export function Dialog({ title, children, onClose, footer }: { title: string; ch
 }
 
 // ── title bar ───────────────────────────────────────────────────────────────
-export function TitleBar({ title }: { title: string }) {
+export function TitleBar({ title, theme, onTheme }: { title: string; theme?: "light" | "dark"; onTheme?: () => void }) {
   useRegistryVersion();
   const qat: [string, string, string, string][] = [["file.save", "save", "Save", "Ctrl+S"], ["edit.undo", "undo", "Undo", "Ctrl+Z"], ["run", "run", "Run", "F5"], ["job.cancel", "cancel", "Cancel", "Shift+F5"]];
   return (
@@ -59,9 +59,12 @@ export function TitleBar({ title }: { title: string }) {
           </Tip>); })}
       </div>
       <span className="spacer" /><span className="tb-title">{title}</span><span className="spacer" />
+      {onTheme && <Tip tip={{ title: theme === "dark" ? "Light theme" : "Dark theme", body: "Switch between the light and dark Aero themes (also View ▸ Theme). Remembered in this browser." }}>
+        <button className="cap-btn" onClick={onTheme} aria-label="Switch theme"><Icon name={theme === "dark" ? "sun" : "moon"} size={14} /></button>
+      </Tip>}
       <Tip tip={{ title: "Full screen", body: "Use the whole screen for Galley (Esc leaves full screen)." }}>
         <button className="cap-btn" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())}>
-          <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="2.5" width="9" height="7" fill="none" stroke="#1E395B" strokeWidth="1.5" /></svg></button>
+          <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="2.5" width="9" height="7" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></button>
       </Tip>
     </div>
   );
@@ -261,7 +264,7 @@ export function GpuChart({ height = 160 }: { height?: number }) {
   return (
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="none" className="gpuchart">
-        <rect x={L} y={4} width={W - L - 4} height={H - 4 - B} fill="#fff" stroke="#D5DEEA" />
+        <rect x={L} y={4} width={W - L - 4} height={H - 4 - B} style={{ fill: "var(--panel)", stroke: "var(--line)" }} />
         <path d={`${mem}L${X(t1)} ${Y(0)}L${X(t0)} ${Y(0)}Z`} fill="#2F6FDD" fillOpacity=".12" /><path d={mem} stroke="#2F6FDD" strokeWidth="1.6" fill="none" />
         <path d={util} stroke="#3FA34D" strokeWidth="1" fill="none" />
         <text x={L - 4} y={12} textAnchor="end" className="axis">{(total / 1024).toFixed(0)}G</text><text x={L - 4} y={H - B} textAnchor="end" className="axis">0</text>

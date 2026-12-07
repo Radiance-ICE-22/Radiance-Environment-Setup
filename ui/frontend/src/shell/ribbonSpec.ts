@@ -182,6 +182,8 @@ export const TABS: Tab[] = [
       L("layout.monitor", "Monitor", "gauge", "Opens the Monitor with the Output panel hidden: queue, log and GPU large.")] },
     { name: "Density", items: [[S("density.compact", "Compact", "density", "22 px rows, 12 px text."), S("density.comfortable", "Comfortable", "density", "26 px rows."),
       S("density.large", "Larger text", "search", "13 px text.")]] },
+    { name: "Theme", items: [[S("theme.light", "Light", "sun", "The Windows 7 Aero look (default)."),
+      S("theme.dark", "Dark", "moon", "Aero in dark colours (Office 2010 Black style): slate panels, blue chrome, amber highlights. Remembered in this browser.")]] },
     { name: "Window", items: [[S("win.float", "New window", "copy", "Open the active document in a new browser window."), S("win.closeall", "Close others", "close", "Close every document except the active one."),
       S("win.split", "Split right", "panes", "Show two documents side by side.")], [S("view.fullscreen", "Full screen", "fullscreen", "Give the whole screen to the active document: hides the title bar, Explorer, document tabs and status bar, collapses the ribbon (click a tab to use it for one command) and enters browser full screen. Properties and Output can be shown from the strip at the top. Esc or Ctrl+Shift+F leaves.", "", "Ctrl+Shift+F")]] },
   ] },
