@@ -61,10 +61,9 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
 
 ## 3. What's left to do (ranked)
 
-1. **A new held-out test.** **Made and frozen 8 Dec ("pool2", SEMANTICS.md §21), not scored yet.** Suhan chose pool2
+1. **A new held-out test.** **Made, frozen and scored once on 8 Dec ("pool2", SEMANTICS.md §21, SEMANTIC_EXPERIMENTS.md §4i): 44/55 accepted right, 2 wrong accepted, 2/20 absents accepted ("toilet").** Suhan chose pool2
    on the existing scenes, all of it test: 5 new objects (10 queries), 45 new phrasings of dev objects (report apart:
-   only the wording is new) and 20 new absents. Next: score it **once** with the 7 Dec default
-   (`evaluate --set pool2 --variants L-C` per scene). The scenes are nearly exhausted, so the truly held-out part is small;
+   only the wording is new) and 20 new absents. The scenes are nearly exhausted, so the truly held-out part is small;
    a size target of ~100 present needs a new scene (`src_open`, on hold) or a re-shoot.
 2. **The misses in §2,** in order of gain: the five rejected right goals (view selection), then the floor lamp, then
    the drone gate.

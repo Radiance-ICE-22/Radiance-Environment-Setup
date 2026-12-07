@@ -408,6 +408,31 @@ Caveats:
   above the drone gate (0.103), and that costs about 4 hits.
 - Proposed config: `docs/phase5_queries/recalibrated_config_2026-12-05.json`. It is **not the default**; Suhan decides.
 
+### 4i. Held-out test pool2, run once (8 Dec 2026, intellisense08, set frozen in commit `609c8ec`)
+
+The 7 Dec default, unchanged (per-query-scale CLIP pyramid, floor 0.50, struct+ negatives, OWLv2 goal check at 0.072),
+`evaluate --set pool2 --variants L-C` per scene, box rule. The set is described in SEMANTICS.md §21. Nothing has been tuned on it.
+
+| Tier | Present | Right goals | Accepted right | Accepted wrong | Right but rejected | Absents accepted |
+| --- | --- | --- | --- | --- | --- | --- |
+| New objects (truly held out) | 10 | 8 | **8** | 0 | 0 | — |
+| New phrasings of dev objects (only the wording is new) | 45 | 37 | **36** | 2 | 1 | — |
+| New absents | — | — | — | — | — | **2/20** |
+| **All** | 55 | 45 | **44 (80 %)** | 2 | 1 | 2/20 |
+| *Folded dev, for reference (§4h)* | *67* | *65* | *60 (90 %)* | *1* | *5* | *0/31* |
+
+- **New objects:** white sacks, white bags, yellow box, yellow cardboard box, toy helicopter, RC helicopter and computer
+  monitor / computer screen are accepted at the right goal. The **laptop** (flightroom) misses under both names: the goal
+  goes 3.5 m away and the check rejects it (0.004, 0.026), so there's no wrong flight.
+- **Wrong goals accepted (2):** mid_gate "photography light" (the softbox; goal 4.0 m off, 0.148) and mid_gate "tripod
+  stand" (6.5 m off, 0.091). Both are objects the dev set already finds only weakly (the softbox and tripod are among
+  the 7 dev misses).
+- **Absents accepted (2): "toilet"** in backroom (0.086) and in flightroom (0.089), just above 0.072. This is the fragile
+  threshold that §4h warned about, which was set by one dev absent (ceiling fan, 0.0718). 18 of the 20 are rejected.
+- **Other phrasing misses (rejected, so safe):** tripod stand and plastic pail (backroom), standing lamp, plate and black
+  tote bag (flightroom), black plastic tote (mid_gate). The right goal for "toy car rug" was rejected (0.035).
+- Outputs: `<scene>/semantics/<run>/eval/pool2/L-C.json`.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

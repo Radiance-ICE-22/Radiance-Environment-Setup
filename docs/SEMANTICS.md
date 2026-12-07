@@ -951,9 +951,11 @@ installed into each scene's `semantics/queries.json` with `scripts/pool_freeze.p
   size target needs a new scene (`src_open`, on hold) or a re-shoot.
 - **Absents** avoid objects of another scene: mid_gate's doorway sees backroom (red tool chest, white bucket) and the
   flightroom windows look into a lab, so cross-scene names (grandfather clock, shop vacuum, …) were not used.
-- **Scoring (not run yet):** once, with the default of 7 Dec (`recalibrated_config_2026-12-05.json`), per scene
-  `(cd semantics && CUDA_VISIBLE_DEVICES= python -m radiance_semantics.evaluate --scene <s> --set pool2 --variants L-C)`;
-  report right goals / accepted / wrong accepted per tier and absents accepted. No threshold or prompt changes after
-  seeing it.
+- **Scored once (8 Dec, commit 609c8ec, default of 7 Dec unchanged; SEMANTIC_EXPERIMENTS.md §4i):** per scene
+  `(cd semantics && CUDA_VISIBLE_DEVICES= python -m radiance_semantics.evaluate --scene <s> --set pool2 --variants L-C)`.
+  New objects 8/10 accepted right, 0 wrong (the laptop misses under both names and is rejected). New phrasings 36/45
+  accepted right, 2 wrong accepted (mid_gate "photography light" and "tripod stand"). Absents 2/20 accepted ("toilet"
+  in backroom 0.086 and flightroom 0.089). All: 44/55 (80 %) against 60/67 (90 %) on dev; 2 wrong against 1; 2/20 absents
+  against 0/31. The 0.072 acceptance threshold does not hold on held-out absents.
 - Code: `pool_freeze.py install --set` (any frozen set; `install_set`), test
   `test_install_replaces_only_its_own_set_and_needs_a_frozen_file`. Semantics tests: 109.
