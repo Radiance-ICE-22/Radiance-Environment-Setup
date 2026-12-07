@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from radiance_semantics import evaluate as E  # noqa: E402
@@ -160,6 +161,19 @@ def test_pool_splits_keep_synonyms_together_and_cover_both_kinds():
     sp = PF.assign_splits(qs, "scene")
     assert sp == PF.assign_splits(qs, "scene")                                  # deterministic
     assert sum(sp[g] == "dev" for g in "abcdefghi") == 3 and sum(sp[g] == "dev" for g in "xyz") == 1
+
+
+def test_install_replaces_only_its_own_set_and_needs_a_frozen_file():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import pool_freeze as PF
+    data = {"queries": [{"text": "a", "set": "phase5"}, {"text": "b", "set": "pool"}, {"text": "old", "set": "pool2"}]}
+    doc = {"pool2": {"status": "frozen 2026-12-08"}, "queries": [{"text": "c", "set": "pool2"}, {"text": "a", "set": "pool2"}]}
+    out = PF.install_set(data, doc, "pool2")
+    assert [(q["text"], q["set"]) for q in out["queries"]] == [("a", "phase5"), ("b", "pool"), ("c", "pool2"), ("a", "pool2")]
+    with pytest.raises(SystemExit):
+        PF.install_set(data, {"pool2": {"status": "draft"}, "queries": []}, "pool2")
+    with pytest.raises(SystemExit):
+        PF.install_set(data, {"pool2": {"status": "frozen"}, "queries": [{"text": "x", "set": "pool"}]}, "pool2")
 
 
 def test_box_rule_is_a_superset_of_the_old_rule():

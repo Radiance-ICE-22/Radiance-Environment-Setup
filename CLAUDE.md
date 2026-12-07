@@ -42,8 +42,11 @@ goal check (`verify.QueryVerifier`: re-rank the top 5, accept if peak × OWLv2 �
 Galley's "Query all" uses the box rule (SEMANTICS.md §20). Galley checked in the browser (goal check as expected) and
 gained a dark Aero theme (View ▸ Theme). Tests: semantics 108, Galley 117 + 1 skipped, frontend 22. Galley is running.
 
-**Next task:** a new held-out test set annotated before any result is seen (pool2 on the existing scenes, or `src_open`,
-which Suhan put on hold: ask), then the seven misses (five right goals rejected by OWLv2, floor lamp, drone gate).
+**8 Dec:** held-out test **pool2** made and frozen, all test (SEMANTICS.md §21): 5 new objects (10 queries), 45 new
+phrasings of dev objects (report apart), 20 new absents; installed (`pool_freeze.py install --set pool2`). Not scored yet.
+
+**Next task:** score pool2 once with the 7 Dec default (`evaluate --set pool2 --variants L-C` per scene, CPU), then the
+seven misses (five right goals rejected by OWLv2, floor lamp, drone gate).
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).
 

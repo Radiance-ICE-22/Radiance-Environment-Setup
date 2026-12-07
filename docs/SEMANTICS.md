@@ -924,3 +924,36 @@ Checks on intellisense08 (7 Dec):
   and accepted at 0.103). Outputs: `semantics/<run>/eval/folded/L-C.json` per scene.
 - Tests: semantics 108 (was 101), Galley backend 117 + 1 skipped, frontend node tests 22.
 
+
+## 21. Held-out test set "pool2" (8 Dec 2026, intellisense08; frozen before any method was run on it)
+
+Everything measured since 5 Dec is in-sample (the 1 Dec test split was folded into dev). Suhan chose (8 Dec) a new pool on
+the existing scenes ("pool2") rather than `src_open`, and to keep **all of it as test**: the folded dev set
+(phase5 + pool, 67 present / 31 absent) stays the dev set. Files: `docs/phase5_queries/<scene>_pool2.json` (set
+`pool2`, `split: test`, every query has a `tier`), picks / box specs / the builder in `docs/phase5_queries/pool2_picks/`;
+installed into each scene's `semantics/queries.json` with `scripts/pool_freeze.py install --set pool2` (backups
+`queries.before_pool2_2026-12-08.json`).
+
+| Tier | backroom | flightroom | mid_gate | All | What it tests |
+| --- | --- | --- | --- | --- | --- |
+| `new_object` (objects never queried; queries incl. synonyms) | 3 (6) | 1 (2) | 1 (2) | **5 objects, 10 queries** | Truly held out |
+| `new_phrasing` (new wording of a dev object; its annotation copied) | 13 | 16 | 16 | **45** | Wording only: the object and thresholds are in-sample, so **report this tier apart** |
+| `absent` (new names) | 6 | 7 | 7 | **20** | Absents; 3 hard (rocking chair, sofa ×2), the rest easy |
+
+- **New objects:** white sacks / white bags, yellow box / yellow cardboard box, toy helicopter / RC helicopter (backroom);
+  laptop / notebook computer (flightroom); computer monitor / computer screen (mid_gate). Splat-depth picks, each checked
+  in 4 views it was not picked in, boxes from 2D boxes in 2 views (`annot_tools box`), wireframes checked in 3 spread views.
+- **The scenes are nearly exhausted.** After surveying every 6th training photo of each scene, few distinct, confidently
+  nameable, single-instance objects were left: the rest are thin or see-through with unverified instance counts
+  (stepladders, tripods, PVC gates), many-instance (stools, foam pillars, floor mats, drones, boxes), unnamed (a round metal
+  tin, a ceiling box, a grey cabinet behind the netting) or of unclear extent (ceiling ducts). So the truly held-out part is
+  small (10 queries: a 95 % interval of about ±30 points), far from the ~100 present the 30 Nov protocol asks for; a real
+  size target needs a new scene (`src_open`, on hold) or a re-shoot.
+- **Absents** avoid objects of another scene: mid_gate's doorway sees backroom (red tool chest, white bucket) and the
+  flightroom windows look into a lab, so cross-scene names (grandfather clock, shop vacuum, …) were not used.
+- **Scoring (not run yet):** once, with the default of 7 Dec (`recalibrated_config_2026-12-05.json`), per scene
+  `(cd semantics && CUDA_VISIBLE_DEVICES= python -m radiance_semantics.evaluate --scene <s> --set pool2 --variants L-C)`;
+  report right goals / accepted / wrong accepted per tier and absents accepted. No threshold or prompt changes after
+  seeing it.
+- Code: `pool_freeze.py install --set` (any frozen set; `install_set`), test
+  `test_install_replaces_only_its_own_set_and_needs_a_frozen_file`. Semantics tests: 109.

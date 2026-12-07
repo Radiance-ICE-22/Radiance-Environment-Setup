@@ -5,10 +5,12 @@
            groups (a query and its synonyms share a group) are shuffled with a fixed seed and about a third become
            dev, separately for present and absent groups; then mark the file frozen. Refuses a file already frozen.
   install  copy the pool queries (set "pool") into gsplats/workspace/<scene>/semantics/queries.json, replacing earlier
-           pool entries and leaving every other set alone (a dated backup is written first)
+           pool entries and leaving every other set alone (a dated backup is written first). --set pool2 installs
+           docs/phase5_queries/<scene>_pool2.json (the held-out test of 8 Dec 2026) the same way
 
   python scripts/pool_freeze.py split   --scenes mid_gate flightroom backroom
   python scripts/pool_freeze.py install --scenes mid_gate flightroom backroom
+  python scripts/pool_freeze.py install --set pool2 --scenes mid_gate flightroom backroom
 """
 import argparse
 import json
@@ -56,34 +58,46 @@ def cmd_split(scenes, today):
               f"test {n('test', False)} present + {n('test', True)} absent")
 
 
-def cmd_install(scenes, today):
+def install_set(data, doc, set_name):
+    """queries.json data with every `set_name` entry replaced by the frozen file's queries (other sets untouched)."""
+    if not doc.get(set_name, {}).get("status", "").startswith("frozen"):
+        raise SystemExit(f"{set_name}: freeze it first")
+    if any(q.get("set") != set_name for q in doc["queries"]):
+        raise SystemExit(f"{set_name}: the file holds queries of another set")
+    have = {q["text"] for q in data["queries"] if q.get("set") != set_name}
+    clash = [q["text"] for q in doc["queries"] if q["text"] in have]
+    if clash:
+        print(f"  texts also in other sets (kept apart by 'set'): {clash}")
+    return dict(data, queries=[q for q in data["queries"] if q.get("set") != set_name] + doc["queries"])
+
+
+def cmd_install(scenes, today, set_name="pool"):
     for scene in scenes:
-        pool = json.loads((DOCS / f"{scene}_pool.json").read_text())
-        if not pool.get("pool", {}).get("status", "").startswith("frozen"):
-            raise SystemExit(f"{scene}: freeze the pool first (split)")
+        doc = json.loads((DOCS / f"{scene}_{set_name}.json").read_text())
         qp = WS / scene / "semantics" / "queries.json"
         if qp.exists():
-            shutil.copy2(qp, qp.with_name(f"queries.before_pool_{today}.json"))
             data = json.loads(qp.read_text())
         else:
             qp.parent.mkdir(parents=True, exist_ok=True)
-            data = {"version": 1, "frame": pool["frame"], "queries": []}
-        have = {q["text"] for q in data["queries"] if q.get("set") != "pool"}
-        clash = [q["text"] for q in pool["queries"] if q["text"] in have]
-        if clash:
-            print(f"  {scene}: texts also in other sets (kept apart by 'set'): {clash}")
-        data["queries"] = [q for q in data["queries"] if q.get("set") != "pool"] + pool["queries"]
+            data = {"version": 1, "frame": doc["frame"], "queries": []}
+        data = install_set(data, doc, set_name)
+        if qp.exists():
+            shutil.copy2(qp, qp.with_name(f"queries.before_{set_name}_{today}.json"))
         qp.write_text(json.dumps(data, indent=2) + "\n")
-        print(f"{scene}: {len(pool['queries'])} pool queries → {qp}")
+        print(f"{scene}: {len(doc['queries'])} {set_name} queries → {qp}")
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["split", "install"])
     ap.add_argument("--scenes", nargs="+", required=True)
+    ap.add_argument("--set", default="pool", help="install: the query set (pool, or pool2 for the 8 Dec held-out test)")
     a = ap.parse_args(argv)
     today = date.today().isoformat()
-    (cmd_split if a.cmd == "split" else cmd_install)(a.scenes, today)
+    if a.cmd == "split":
+        cmd_split(a.scenes, today)
+    else:
+        cmd_install(a.scenes, today, a.set)
     return 0
 
 

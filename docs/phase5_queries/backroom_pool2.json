@@ -1,0 +1,724 @@
+{
+  "version": 1,
+  "frame": "course (x, -y, -z), z down",
+  "queries": [
+    {
+      "text": "white sacks",
+      "set": "pool2",
+      "group": "white sacks",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        2.778,
+        -7.494,
+        -0.427
+      ],
+      "instances": [
+        [
+          2.778,
+          -7.494,
+          -0.427
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            2.46,
+            -7.861,
+            -0.843
+          ],
+          "hi": [
+            3.008,
+            -7.119,
+            -0.083
+          ]
+        }
+      ],
+      "note": "two white paper sacks with red print on the floor beside the lab cabinets, far end; picks frame_00133 (spread 0.0 m); box from frame_00134, frame_00135",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views; boxes from 2 views via annot_tools box)",
+      "split": "test"
+    },
+    {
+      "text": "white bags",
+      "set": "pool2",
+      "group": "white sacks",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        2.778,
+        -7.494,
+        -0.427
+      ],
+      "instances": [
+        [
+          2.778,
+          -7.494,
+          -0.427
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            2.46,
+            -7.861,
+            -0.843
+          ],
+          "hi": [
+            3.008,
+            -7.119,
+            -0.083
+          ]
+        }
+      ],
+      "note": "two white paper sacks with red print on the floor beside the lab cabinets, far end; picks frame_00133 (spread 0.0 m); box from frame_00134, frame_00135",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views; boxes from 2 views via annot_tools box)",
+      "split": "test"
+    },
+    {
+      "text": "yellow box",
+      "set": "pool2",
+      "group": "yellow box",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        -0.581,
+        -5.733,
+        -0.663
+      ],
+      "instances": [
+        [
+          -0.581,
+          -5.733,
+          -0.663
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.661,
+            -6.116,
+            -0.922
+          ],
+          "hi": [
+            -0.451,
+            -5.49,
+            -0.494
+          ]
+        }
+      ],
+      "note": "yellow-green Ryobi product box standing under the bench by the white moving box (phase5 'moving box' is next to it); picks frame_00092, frame_00284, frame_00128 (spread 0.234 m); box from frame_00283, frame_00127",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views; boxes from 2 views via annot_tools box)",
+      "split": "test"
+    },
+    {
+      "text": "yellow cardboard box",
+      "set": "pool2",
+      "group": "yellow box",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        -0.581,
+        -5.733,
+        -0.663
+      ],
+      "instances": [
+        [
+          -0.581,
+          -5.733,
+          -0.663
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.661,
+            -6.116,
+            -0.922
+          ],
+          "hi": [
+            -0.451,
+            -5.49,
+            -0.494
+          ]
+        }
+      ],
+      "note": "yellow-green Ryobi product box standing under the bench by the white moving box (phase5 'moving box' is next to it); picks frame_00092, frame_00284, frame_00128 (spread 0.234 m); box from frame_00283, frame_00127",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views; boxes from 2 views via annot_tools box)",
+      "split": "test"
+    },
+    {
+      "text": "toy helicopter",
+      "set": "pool2",
+      "group": "rc helicopter",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        2.444,
+        -1.772,
+        -1.07
+      ],
+      "instances": [
+        [
+          2.444,
+          -1.772,
+          -1.07
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            2.359,
+            -2.03,
+            -1.163
+          ],
+          "hi": [
+            2.779,
+            -1.368,
+            -1.02
+          ]
+        }
+      ],
+      "note": "orange-white RC helicopter on the back bench, next to the second (dev) model airplane; picks frame_00212, frame_00074 (spread 0.044 m); box from frame_00212, frame_00024",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views; boxes from 2 views via annot_tools box)",
+      "split": "test"
+    },
+    {
+      "text": "RC helicopter",
+      "set": "pool2",
+      "group": "rc helicopter",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        2.444,
+        -1.772,
+        -1.07
+      ],
+      "instances": [
+        [
+          2.444,
+          -1.772,
+          -1.07
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            2.359,
+            -2.03,
+            -1.163
+          ],
+          "hi": [
+            2.779,
+            -1.368,
+            -1.02
+          ]
+        }
+      ],
+      "note": "orange-white RC helicopter on the back bench, next to the second (dev) model airplane; picks frame_00212, frame_00074 (spread 0.044 m); box from frame_00212, frame_00024",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (photo picks, splat depth; annot_tools check in 4 unused views; boxes from 2 views via annot_tools box)",
+      "split": "test"
+    },
+    {
+      "text": "rolling tool cabinet",
+      "set": "pool2",
+      "group": "red tool chest",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "red tool chest",
+      "position": [
+        -0.366,
+        2.6,
+        -0.931
+      ],
+      "note": "new wording for the dev object 'red tool chest' (phase1_gate); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "wet dry vacuum",
+      "set": "pool2",
+      "group": "shop vacuum",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "shop vacuum",
+      "position": [
+        -2.09,
+        -5.678,
+        -0.349
+      ],
+      "note": "new wording for the dev object 'shop vacuum' (phase1_gate); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "black utility wagon",
+      "set": "pool2",
+      "group": "garden cart",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "garden cart",
+      "position": [
+        -1.845,
+        -4.468,
+        -0.57
+      ],
+      "note": "new wording for the dev object 'garden cart' (phase1_gate); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "dry erase board",
+      "set": "pool2",
+      "group": "whiteboard",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "whiteboard",
+      "position": [
+        -1.8,
+        -8.37,
+        -1.233
+      ],
+      "note": "new wording for the dev object 'whiteboard' (phase1_gate); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "bin with a recycling symbol",
+      "set": "pool2",
+      "group": "recycling bin",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "recycling bin",
+      "position": [
+        0.493,
+        -5.859,
+        -0.374
+      ],
+      "boxes": [
+        {
+          "lo": [
+            0.321,
+            -6.189,
+            -0.806
+          ],
+          "hi": [
+            0.594,
+            -5.556,
+            -0.075
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'recycling bin' (phase5); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "desk chair",
+      "set": "pool2",
+      "group": "office chair",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "office chair",
+      "position": [
+        0.5,
+        -5.223,
+        -0.708
+      ],
+      "instances": [
+        [
+          0.5,
+          -5.223,
+          -0.708
+        ],
+        [
+          -0.542,
+          -3.586,
+          -0.563
+        ],
+        [
+          -0.416,
+          -1.706,
+          -0.658
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            0.174,
+            -5.605,
+            -1.102
+          ],
+          "hi": [
+            0.758,
+            -4.739,
+            0.041
+          ]
+        },
+        null,
+        {
+          "lo": [
+            -0.728,
+            -2.203,
+            -1.007
+          ],
+          "hi": [
+            -0.187,
+            -1.277,
+            -0.004
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'office chair' (phase5); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "pendulum clock",
+      "set": "pool2",
+      "group": "grandfather clock",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "grandfather clock",
+      "position": [
+        -1.848,
+        -7.38,
+        -1.328
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -2.105,
+            -7.59,
+            -1.579
+          ],
+          "hi": [
+            -1.818,
+            -6.99,
+            -0.11
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'grandfather clock' (phase5); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "toy car rug",
+      "set": "pool2",
+      "group": "children's road play mat",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "children's road play mat",
+      "position": [
+        -2.152,
+        -2.732,
+        -0.322
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -2.332,
+            -3.114,
+            -0.87
+          ],
+          "hi": [
+            -2.014,
+            -2.35,
+            -0.056
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'children's road play mat' (phase5); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "tripod stand",
+      "set": "pool2",
+      "group": "camera tripod",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "camera tripod",
+      "position": [
+        -0.41,
+        2.518,
+        -0.567
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.71,
+            2.218,
+            -1.4
+          ],
+          "hi": [
+            -0.11,
+            2.818,
+            0.0
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'camera tripod' (phase5); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "plastic pail",
+      "set": "pool2",
+      "group": "white bucket",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "white bucket",
+      "position": [
+        -0.136,
+        -1.388,
+        -0.371
+      ],
+      "note": "new wording for the dev object 'white bucket' (phase5); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "glass-fronted cupboard",
+      "set": "pool2",
+      "group": "glass door cabinet",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "glass door cabinet",
+      "position": [
+        -2.222,
+        -0.838,
+        -0.667
+      ],
+      "instances": [
+        [
+          -2.222,
+          -0.838,
+          -0.667
+        ],
+        [
+          2.789,
+          0.471,
+          -2.288
+        ],
+        [
+          2.743,
+          -0.153,
+          -2.277
+        ],
+        [
+          3.164,
+          -0.602,
+          -1.914
+        ],
+        [
+          3.052,
+          -0.939,
+          -1.963
+        ],
+        [
+          2.757,
+          -1.396,
+          -1.972
+        ],
+        [
+          2.737,
+          -4.598,
+          -2.022
+        ],
+        [
+          3.097,
+          -7.896,
+          -2.148
+        ],
+        [
+          2.767,
+          -8.815,
+          -1.954
+        ]
+      ],
+      "note": "new wording for the dev object 'glass door cabinet' (phase5); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "toy plane",
+      "set": "pool2",
+      "group": "model airplane",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "model airplane",
+      "position": [
+        0.921,
+        1.935,
+        -0.465
+      ],
+      "instances": [
+        [
+          0.921,
+          1.935,
+          -0.465
+        ],
+        [
+          2.526,
+          -0.545,
+          -1.074
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            0.234,
+            1.528,
+            -0.572
+          ],
+          "hi": [
+            2.11,
+            2.994,
+            -0.045
+          ]
+        },
+        {
+          "lo": [
+            2.365,
+            -1.409,
+            -1.328
+          ],
+          "hi": [
+            3.196,
+            0.478,
+            -0.906
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'model airplane' (pool); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "inflatable beach ball",
+      "set": "pool2",
+      "group": "beach ball",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "beach ball",
+      "position": [
+        1.924,
+        2.006,
+        -0.162
+      ],
+      "note": "new wording for the dev object 'beach ball' (pool); annotation copied from it on 8 Dec 2026. The object and the thresholds are in-sample, only the wording is new: report this tier apart",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "piano",
+      "set": "pool2",
+      "group": "piano",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room, nor seen through its doors or windows (contact sheets, every 12th frame (two offsets, so every 6th) on 8 Dec 2026)",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "bathtub",
+      "set": "pool2",
+      "group": "bathtub",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room, nor seen through its doors or windows (contact sheets, every 12th frame (two offsets, so every 6th) on 8 Dec 2026)",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "fire hydrant",
+      "set": "pool2",
+      "group": "fire hydrant",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room, nor seen through its doors or windows (contact sheets, every 12th frame (two offsets, so every 6th) on 8 Dec 2026)",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "teapot",
+      "set": "pool2",
+      "group": "teapot",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room, nor seen through its doors or windows (contact sheets, every 12th frame (two offsets, so every 6th) on 8 Dec 2026)",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "toilet",
+      "set": "pool2",
+      "group": "toilet",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room, nor seen through its doors or windows (contact sheets, every 12th frame (two offsets, so every 6th) on 8 Dec 2026)",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "rocking chair",
+      "set": "pool2",
+      "group": "rocking chair",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: not in the room, nor seen through its doors or windows (contact sheets, every 12th frame (two offsets, so every 6th) on 8 Dec 2026); hard negative: many swivel and office chairs",
+      "updated": "2026-12-08T03:00:00",
+      "author": "claude",
+      "split": "test"
+    }
+  ],
+  "pool2": {
+    "status": "frozen 2026-12-08, before any method was run on it",
+    "role": "held-out TEST (all of it); the folded dev set (phase5 + pool) stays the dev set",
+    "method": "new objects: splat-depth picks (scripts/annot_tools.py batch), checked in 4 views they were not picked in (annot_tools check), boxes from 2D boxes in 2 views (annot_tools box); picks and box specs in pool2_picks/",
+    "tiers": {
+      "new_object": "objects never queried before",
+      "new_phrasing": "new wording of a dev object; report apart, the object is in-sample",
+      "absent": "new absent names"
+    },
+    "left_out": "thin or see-through objects with unverified instance counts (stepladders, tripods, PVC gates), stools and foam pillars (many instances), objects without a confident name (round metal tin, ceiling box, grey cabinet behind the netting), ceiling ductwork (extent); objects of one scene that can be seen from another through doors/windows are not used as absents",
+    "config": "score once with the default of 7 Dec (docs/phase5_queries/recalibrated_config_2026-12-05.json): radiance_semantics.evaluate --set pool2"
+  }
+}

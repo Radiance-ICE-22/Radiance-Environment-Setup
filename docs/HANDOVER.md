@@ -61,10 +61,11 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
 
 ## 3. What's left to do (ranked)
 
-1. **A new held-out test.** Everything measured since 5 Dec is in-sample. Annotate a frozen set *before* looking at
-   results: more queries on the existing scenes ("pool2"), or `src_open`. **Suhan put src_open on hold (5 Dec)**, so
-   ask before starting it. Keep the protocol in HANDOVER 30 Nov §3 (`git show 843e27a:docs/HANDOVER.md`), plus the
-   box hit rule.
+1. **A new held-out test.** **Made and frozen 8 Dec ("pool2", SEMANTICS.md §21), not scored yet.** Suhan chose pool2
+   on the existing scenes, all of it test: 5 new objects (10 queries), 45 new phrasings of dev objects (report apart:
+   only the wording is new) and 20 new absents. Next: score it **once** with the 7 Dec default
+   (`evaluate --set pool2 --variants L-C` per scene). The scenes are nearly exhausted, so the truly held-out part is small;
+   a size target of ~100 present needs a new scene (`src_open`, on hold) or a re-shoot.
 2. **The misses in §2,** in order of gain: the five rejected right goals (view selection), then the floor lamp, then
    the drone gate.
    `evaluate --set folded --variants L-C` per scene is the scorer to use for every change (65 / 60 / 1 / 0 today).
@@ -85,7 +86,7 @@ Chrome) only while that tunnel is up.
 ## 4. Decisions waiting for Suhan (don't decide alone)
 
 1. The default lift: keep the per-query-scale pyramid, or merge `semantic/new` and use LangSplat levels + skip.
-2. The next test pool: src_open (on hold) or pool2 on the existing scenes. Its size and annotation budget.
+2. ~~The next test pool~~: pool2, all test (decided 8 Dec). Open: whether to start `src_open` for a larger held-out set.
 3. Whether to commit the portfolio splat-view files (`backroom_relevancy.bin` 3.2 MB, json, script). The `.splat` is
    delivered by scp.
 4. Branch cleanup: delete `semantic/pool` (merged), and merge or close the variant branches and their worktrees.
