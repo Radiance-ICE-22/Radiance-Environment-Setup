@@ -53,7 +53,7 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
 | --- | --- | --- |
 | floor lamp (flightroom) | Goal goes to a light stand; rejected | Thin/tall object: localisation. Try the LangSplat lift or fusing with it, or a vertical-extent prior |
 | drone gate (flightroom) | Goal goes to the wrong PVC structure, **accepted** (0.103). The only wrong goal | Several near-identical PVC gates; multi-instance answers instead of one goal |
-| tripod (backroom), upholstered chair, Cheerios, black storage bin, softbox | Right goal, **rejected** by the goal check | OWLv2 scores the views low (small, occluded or see-through). Better view selection or more views |
+| tripod (backroom), upholstered chair, Cheerios, black storage bin, softbox | Right goal, **rejected** by the goal check | OWLv2 scores the views low (small, occluded or see-through). **Better view selection tried 9 Dec, no gain**: better views lift absents just as much (SEMANTIC_EXPERIMENTS.md §4j) |
 
 - The acceptance threshold 0.072 sits just above the backroom **"ceiling fan"** absent, at 0.0718. One query sets it,
   so it is fragile; a larger set would move it.
@@ -65,7 +65,8 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
    on the existing scenes, all of it test: 5 new objects (10 queries), 45 new phrasings of dev objects (report apart:
    only the wording is new) and 20 new absents. The scenes are nearly exhausted, so the truly held-out part is small;
    a size target of ~100 present needs a new scene (`src_open`, on hold) or a re-shoot.
-2. **The misses in §2,** in order of gain: the five rejected right goals (view selection), then the floor lamp, then
+2. **The misses in §2.** View selection for the five rejected right goals was tried on 9 Dec and gave no gain (SEMANTICS.md §22). Next: separate
+   absents from right goals (a label-margin rule, or more absents for the threshold), then the floor lamp, then
    the drone gate.
    `evaluate --set folded --variants L-C` per scene is the scorer to use for every change (65 / 60 / 1 / 0 today).
 3. **Portfolio page** (Suhan's laptop session): it builds from BRIEF.md. If the host-side data changes, re-run the

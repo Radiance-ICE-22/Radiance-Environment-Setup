@@ -433,6 +433,37 @@ The 7 Dec default, unchanged (per-query-scale CLIP pyramid, floor 0.50, struct+ 
   tote bag (flightroom), black plastic tote (mid_gate). The right goal for "toy car rug" was rejected (0.035).
 - Outputs: `<scene>/semantics/<run>/eval/pool2/L-C.json`.
 
+### 4j. View selection for the goal check — DEV, negative (9 Dec 2026, intellisense08, after commit `e3e4bfb`)
+
+Question: the goal check rejects five right goals on dev (camera tripod 0.024, upholstered chair 0.061, box of Cheerios
+0.060, black storage bin 0.009, softbox light 0.044). Do better views fix them without letting absents in? Each of the 89
+top candidates on the folded dev set (65 right, 2 wrong, 22 absents that have a candidate) was scored by OWLv2 in
+**every** training view that sees it (`semantics/scripts/view_diag.py`). Then selection rules were replayed offline
+(`view_sim.py`). Re-ranking among the top 5 was not replayed.
+
+What the per-view scores show:
+- The current picks (closest to the image centre plus 0.03 × depth; occlusion tested only at the centroid's pixel) include
+  views where the object is almost hidden. Three of the chair's four views show 0–3 % of its box.
+- Better views exist for every one of the five: chair 0.51 (off-centre views), black bin 0.29 (frame 0233), tripod 0.30.
+
+| Rule (n views ≥ 20° apart, then combine) | Right accepted at 0.072 | Absents accepted at 0.072 | Highest absent | Right above highest absent | AUROC right vs absent |
+| --- | --- | --- | --- | --- | --- |
+| **Current** (centre offset, 4 views, mean of best 2) | **60** | **0** | 0.072 | **60** | **0.990** |
+| Largest visible (area × visible fraction), 6–8 views, mean of best 2 | 61 | 2 | 0.083 | 61 | 0.985 |
+| Largest visible, 6–8 views, best 2 for score, contrast over all | 62 | 4 | 0.108 | 60 | 0.984 |
+| Largest visible, 6–8 views, mean of all | 60 | 0 | 0.066 | 60 | 0.985 |
+| Visible-weighted mean, 6–12 views | 60 | 0 | 0.061 | 60 | 0.985 |
+| Centre offset, 6–8 views, mean of best 2 | 61 | 1 | 0.081 | 61 | 0.987 |
+
+- **Better views raise absent scores as much as right ones.** An absent's candidate is a real object (often a look-alike),
+  so a clearer view of it raises OWLv2's score too. The best rule gains one right goal, and only after re-fitting the
+  threshold above the new highest absent. Every alternative has a lower AUROC than the current rule. That's noise on 65
+  queries, so **the goal check is unchanged.**
+- What would help instead is something that separates absents from right goals, not something that scores objects more
+  clearly: a margin against other text labels on the same box (the contrast term does this, weakly), or a larger set of
+  absents to fit the threshold on.
+- Reproduce: `python semantics/scripts/view_diag.py <out.json>` (kitchen, CPU, ~10 min), then `view_sim.py <out.json>`.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

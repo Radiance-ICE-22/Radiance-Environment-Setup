@@ -46,8 +46,11 @@ gained a dark Aero theme (View ▸ Theme). Tests: semantics 108, Galley 117 + 1 
 phrasings of dev objects (report apart), 20 new absents; installed (`pool_freeze.py install --set pool2`). **Scored once** (SEMANTIC_EXPERIMENTS.md §4i): new objects 8/10, phrasings
 36/45, 2 wrong accepted, 2/20 absents accepted ("toilet" just above 0.072); all 44/55 (80 %) vs 90 % on dev.
 
-**Next task:** the misses (dev: five right goals rejected by OWLv2, floor lamp, drone gate; test shows the 0.072
-acceptance threshold is too low for absents). Tune on dev only; pool2 is now seen, so the next test needs a new set.
+**9 Dec:** view selection for the goal check tried on dev (SEMANTICS.md §22, SEMANTIC_EXPERIMENTS.md §4j): better
+views lift absents as much as right goals (best rule 61 vs 60, lower AUROC), so `verify.py` is unchanged.
+
+**Next task:** the misses: separate absents from right goals (the 0.072 threshold is too low on test), then the floor
+lamp and the drone gate. Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).
 

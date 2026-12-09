@@ -959,3 +959,19 @@ installed into each scene's `semantics/queries.json` with `scripts/pool_freeze.p
   against 0/31. The 0.072 acceptance threshold does not hold on held-out absents.
 - Code: `pool_freeze.py install --set` (any frozen set; `install_set`), test
   `test_install_replaces_only_its_own_set_and_needs_a_frozen_file`. Semantics tests: 109.
+
+## 22. View selection for the goal check: tried, not adopted (9 Dec 2026, intellisense08)
+
+The first item on the misses list was the five right goals on dev that the OWLv2 goal check rejects. I scored every
+training view of all 89 dev top candidates with OWLv2 and replayed other view-selection rules: largest visible views,
+6–12 views, top-2 / mean / visibility-weighted combinations. Full numbers are in SEMANTIC_EXPERIMENTS.md §4j; the scripts
+are `semantics/scripts/view_diag.py` and `view_sim.py`.
+
+- The current rule does pick some views where the object is hidden, because occlusion is only tested at the centroid's
+  pixel. Better views of all five rejected objects exist.
+- But better views lift absents as much as right goals. The best alternative accepts 61 right goals instead of 60, only
+  with the threshold raised to 0.083, and every alternative has a lower right-vs-absent AUROC (≤ 0.987 vs 0.990).
+  **No change to `verify.py`.**
+- Next on the misses: separating absents from right goals, and the threshold. A larger absent set would help, as would a
+  label-margin rule fitted on dev. After that come the floor lamp (thin/tall localisation) and the drone gate
+  (several instances).
