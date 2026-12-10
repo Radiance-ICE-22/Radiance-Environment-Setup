@@ -464,6 +464,33 @@ What the per-view scores show:
   absents to fit the threshold on.
 - Reproduce: `python semantics/scripts/view_diag.py <out.json>` (kitchen, CPU, ~10 min), then `view_sim.py <out.json>`.
 
+### 4k. Contrast vocabulary and acceptance rule — DEV, no gain (10 Dec 2026, intellisense08, after commit `ba9609d`)
+
+Question: does a broader label vocabulary for the contrast term, or a different combination of peak, OWLv2 score and
+contrast, separate absents from right goals better? The OWLv2 boxes that each of the 89 dev top candidates' goal-check
+views match were stored (`semantics/scripts/margin_diag.py`) and the rules were replayed offline (`margin_sim.py`).
+The ImageNet-1k vocabulary is open_clip's class names, minus one name longer than OWLv2's 16 tokens. It is a fixed list,
+not written after seeing the dev absents. The replay of the current rule reproduces the recorded accept scores exactly.
+
+| Vocabulary, synonym cutoff, rule | Right above highest absent | Right above 2nd absent | AUROC |
+| --- | --- | --- | --- |
+| **Current:** COCO-80, 0.8, peak × OWLv2 × σ(c) | **60** | **63** | 0.990 |
+| COCO-80, 0.8–0.9, peak × OWLv2 × σ(c/2) | 61 | 63 | 0.989 |
+| COCO-80 + ImageNet-1k, 0.8–0.9, peak × OWLv2 × σ(c) | 61 | 62 | 0.990 |
+| ImageNet-1k, 0.8–0.9, peak × OWLv2 × σ(c) | 61 | 61 | 0.989 |
+| COCO-80, 0.8, peak × OWLv2 × σ(2c) | 59 | 63 | **0.993** |
+| COCO-80 + ImageNet-1k, 0.7 (any rule) | ≤ 60 | ≤ 62 | ≤ 0.992 |
+| Without peak (OWLv2 × σ(c)) or without OWLv2 (peak × σ(c)) | ≤ 59 | ≤ 63 | ≤ 0.990 |
+
+- **Dev is at its ceiling for this question.** Only 22 absents produce a candidate, and 60 of the 65 right goals already
+  score above all of them. The best of 45 variants gains one query. That's noise, so **nothing changes.**
+- **Pool2's failure is the threshold's placement, not the ranking.** The threshold sits on one dev absent ("ceiling fan",
+  0.0718), so it doesn't carry over: "toilet" scored 0.086–0.089 on test. A rule can't fix that from 22 absents.
+  **More dev absents** can: they need no 3D annotation, only a check that the object isn't in the scene. The threshold
+  could then sit at a chosen false-accept rate instead of on a single query.
+- Reproduce: `python semantics/scripts/margin_diag.py <out.npz>` (kitchen, CPU, ~5 min), then
+  `margin_sim.py <out.npz> --vocab coco80=semantics/baselines/vocab_coco80.txt imagenet=<imagenet names .txt>`.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

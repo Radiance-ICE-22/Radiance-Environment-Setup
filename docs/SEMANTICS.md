@@ -975,3 +975,12 @@ are `semantics/scripts/view_diag.py` and `view_sim.py`.
 - Next on the misses: separating absents from right goals, and the threshold. A larger absent set would help, as would a
   label-margin rule fitted on dev. After that come the floor lamp (thin/tall localisation) and the drone gate
   (several instances).
+
+## 23. Contrast vocabulary and acceptance rule: no gain on dev (10 Dec 2026, intellisense08)
+
+I replayed COCO-80, ImageNet-1k and their union as contrast vocabularies, with synonym cutoffs 0.7–0.9 and five ways of
+combining peak, OWLv2 and contrast, over the 89 dev candidates (SEMANTIC_EXPERIMENTS.md §4k; `semantics/scripts/margin_diag.py`,
+`margin_sim.py`). The best variant beats the current rule by one query, and the AUROC stays at 0.99, so the default is
+unchanged. The dev set can't separate these rules: it has only 22 absents with a candidate, and the threshold sits on
+one of them. **Next: a larger dev absent set** (names only, each checked against the scene photos), then fit the
+threshold at a chosen false-accept rate. This needs Suhan's OK (it changes the default's threshold).

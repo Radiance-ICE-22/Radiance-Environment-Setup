@@ -65,8 +65,9 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
    on the existing scenes, all of it test: 5 new objects (10 queries), 45 new phrasings of dev objects (report apart:
    only the wording is new) and 20 new absents. The scenes are nearly exhausted, so the truly held-out part is small;
    a size target of ~100 present needs a new scene (`src_open`, on hold) or a re-shoot.
-2. **The misses in §2.** View selection for the five rejected right goals was tried on 9 Dec and gave no gain (SEMANTICS.md §22). Next: separate
-   absents from right goals (a label-margin rule, or more absents for the threshold), then the floor lamp, then
+2. **The misses in §2.** View selection for the five rejected right goals was tried on 9 Dec and gave no gain (SEMANTICS.md §22). A broader contrast
+   vocabulary / other acceptance rules also gave no gain on 10 Dec (§23): dev is at its ceiling with 22 absents. Next: a larger dev absent set to fit
+   the threshold on (needs Suhan's OK), then the floor lamp, then
    the drone gate.
    `evaluate --set folded --variants L-C` per scene is the scorer to use for every change (65 / 60 / 1 / 0 today).
 3. **Portfolio page** (Suhan's laptop session): it builds from BRIEF.md. If the host-side data changes, re-run the
