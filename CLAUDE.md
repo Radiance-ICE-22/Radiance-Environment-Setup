@@ -71,10 +71,14 @@ absents at 56/67 right (OWLv2 alone: 36/67). Suhan kept ~2 %, no SigLIP (11 Dec)
 **Floor lamp** (SEMANTICS.md §29): a CLIP recognition miss for these words ("lamp", "torchiere lamp" find it); pooling
 crop-scale groups (57 vs 60) and prompt ensembling (47) are worse; default unchanged.
 
-**Drone gate** (§30): a rack with drones on it is a compositional look-alike; not fixed. OWLv2 boxes that *enclose* a
+**Drone gate** (§30): a rack with drones on it is a compositional look-alike; not fixed ("white pipe gate" finds it). OWLv2 boxes that *enclose* a
 candidate's fragment gain on dev (62 vs 60 right at 2 %, threshold 0.0815) but slip on pool2 (43/3/2 vs 44/2/2).
 
-**Next task:** Suhan's call on enclosing boxes (default change + threshold), then a new held-out test to confirm. Tune on dev only; pool2 is now seen, so the next test needs a new set.
+**pool3** (§31, frozen `91a99d3`): held-out test of 52 new wordings + 168 ImageNet absents. Enclosing boxes not confirmed
+(42 vs 42 right, 5 vs 4 absents), so the 7 Dec default stays (option `OwlVerifier(enclose=ENCLOSE)`, off). The default
+holds 2.4 % absent false accepts on pool3 (2.2 % on dev). pool3 is now seen.
+
+**Next task:** open — the remaining misses are lift-side (thin objects) and OWLv2 confusions; ask Suhan. Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).
 

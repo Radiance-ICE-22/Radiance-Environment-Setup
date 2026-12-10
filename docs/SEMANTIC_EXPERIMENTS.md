@@ -738,6 +738,23 @@ advance):
 - The drone gate is unchanged (0.103, wrong): its fragment's relevancy share, (1.3 / 78.8)^0.5, keeps the rack first.
 - The floor lamp's goal (the light stand) rises to 0.078, under the re-fitted threshold.
 
+### 4s. Held-out pool3: enclosing boxes vs the default (11 Dec 2026, intellisense08, pool3 frozen at `91a99d3`)
+
+pool3 (all test): 52 new wordings of dev objects (in-sample objects) and 168 absents (56 ImageNet-1k names per scene,
+drawn at random with exclusions by rule; `docs/phase5_queries/build_pool3.py`). Scored once per configuration.
+
+| Goal check | Dev right · wrong · absents (of 67 / 139) | pool2 (seen) | **pool3: right · wrong (of 52)** | **pool3 absents (of 168)** |
+| --- | --- | --- | --- | --- |
+| Default (7 Dec, threshold 0.072) | 60 · 1 · 3 | 44 · 2 · 2 | **42 · 0** | **4 (2.4 %)** |
+| Enclosing boxes, threshold 0.0815 | 62 · 1 · 3 | 43 · 3 · 2 | **42 · 0** | **5 (3.0 %)** |
+
+- Not confirmed on held-out data: same right goals, one more false accept ("tent", mid_gate, 0.002 → 0.089). Default kept;
+  the clause stays as an option, off (`OwlVerifier(enclose=ENCLOSE)`).
+- The default holds its false-accept rate on new names: 2.4 % on pool3 vs 2.2 % on dev. Accepted absents: rugby ball
+  (backroom 0.12, mid_gate 0.25, on the beach balls), assault rifle (backroom 0.21), binoculars (flightroom 0.11).
+- New wordings: 42/52 accepted right goals, 0 wrong. "white pipe gate" finds the real drone gate (0.098, accepted);
+  "floor light" still misses the floor lamp.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

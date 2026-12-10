@@ -1093,3 +1093,34 @@ and is accepted (0.103), the one wrong goal on dev.
 - **Default unchanged.** Enclosing boxes is a candidate for the default (a change to `verify.OwlVerifier.view_score` plus a
   threshold of ~0.0815); that and confirming it on a new held-out set are Suhan's call.
   Scripts: `drone_gate_words.py`, `enclose_dump.py` (+ `h3_rerank.py replay`). Details: SEMANTIC_EXPERIMENTS.md §4r.
+
+## 31. Held-out test "pool3": enclosing boxes not confirmed (11 Dec 2026, intellisense08)
+
+Suhan asked (11 Dec) to make enclosing boxes (§30) the default if a new held-out test confirms it. **pool3** was built and
+frozen first (commit `91a99d3`, before any method was run on it; `docs/phase5_queries/build_pool3.py`, installed with
+`pool_freeze.py install --set pool3`), all test:
+- **absent** (56 names × 3 scenes = 168): a fixed random sample (seed 20261211) of 130 ImageNet-1k artifact/food names that
+  are not COCO-80 names nor earlier queries, minus names left out by rule, each with its reason: places and structures,
+  full-size vehicles, non-objects, clothing (people are in view), small bench items, and anything present or arguably
+  present on contact sheets of every 9th photo (desk, crate, cups, bottles, spotlight, …).
+- **new_phrasing** (52): one new wording per dev object, annotation copied. The objects are in-sample. No new objects: the
+  scenes are exhausted (§21).
+
+**Scored once each** (`scripts/eval_config.py --config default_1207`, then `evaluate --set pool3`):
+
+| pool3 | Right · wrong accepted (of 52) | Absents accepted (of 168) |
+| --- | --- | --- |
+| Default (7 Dec: no enclosing boxes, 0.072) | 42 · 0 | 4 (2.4 %) |
+| Enclosing boxes, 0.0815 | 42 · 0 | 5 (3.0 %) |
+
+- **Not confirmed.** No present outcome changes; "tent" (mid_gate) becomes a false accept (0.002 → 0.089). The new
+  wordings of the objects it rescued on dev don't gain: "three-legged camera stand" and "studio softbox" are still rejected.
+- **Default kept (the 7 Dec goal check).** The clause stays in `verify.py` as an option, off by default
+  (`OwlVerifier(enclose=verify.ENCLOSE)`); test `test_enclosing_owl_box_matches_a_fragment_unless_off_or_too_large`.
+  Semantics tests: 110. Dev re-run with the default: 65 / 60 / 1 / 0 (unchanged).
+- **What pool3 says about the default:** at 0.072 it accepts 2.4 % of held-out absents (dev: 2.2 %), so the threshold
+  holds on new names. The accepted absents are look-alikes: "rugby ball" on the beach balls (0.12, 0.25), "binoculars"
+  (0.11), "assault rifle" in backroom (0.21). New wordings: 42/52 right goals accepted (81 %), 0 wrong; "white pipe gate"
+  finds the real drone gate and is accepted.
+- Eval files: `eval/pool3/L-C.json` (default) and `L-C.enclose.json`; the same pair for folded, absent2 and pool2.
+  **pool3 is now seen**; a further test needs a new set or a new scene.

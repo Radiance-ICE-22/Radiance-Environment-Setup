@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from radiance_semantics.verify import OwlVerifier, iou_many  # noqa: E402
+from radiance_semantics.verify import ENCLOSE, OwlVerifier, iou_many, match_boxes  # noqa: E402
 
 
 def scene(tmp_path, boxes, emb, shift=0.0, scale=10.0, depth=None):
@@ -28,6 +28,17 @@ def scene(tmp_path, boxes, emb, shift=0.0, scale=10.0, depth=None):
 def test_iou_many():
     iou, inside, rel = iou_many(np.array([0, 0, 10, 10.]), np.array([[0, 0, 10, 10.], [5, 5, 15, 15.], [2, 2, 4, 4.]]))
     assert abs(iou[0] - 1) < 1e-9 and abs(iou[1] - 25 / 175) < 1e-9 and inside[2] == 1.0 and abs(rel[2] - 0.04) < 1e-9
+
+
+def test_enclosing_owl_box_matches_a_fragment_unless_off_or_too_large():
+    """A fragment (a lamp pole's top) projects to a small box inside the OWLv2 box of the whole object: IoU is low and
+    the OWLv2 box is not inside the projected one, so only the enclosing clause (11 Dec 2026, off by default) matches it."""
+    frag = np.array([300, 200, 340, 240.])                          # 40 x 40
+    B = np.array([[280, 180, 400, 330.],                            # contains it, 6.2 x its area
+                  [0, 0, 640, 480.],                                # contains it, but 192 x its area (whole frame)
+                  [330, 230, 380, 280.]])                           # overlaps a corner only
+    assert list(match_boxes(frag, B, enclose=ENCLOSE)) == [0]
+    assert list(match_boxes(frag, B)) == []
 
 
 def test_score_matches_the_owl_box_over_the_projected_candidate(tmp_path):

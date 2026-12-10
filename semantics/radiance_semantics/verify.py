@@ -17,6 +17,11 @@ Contrast (5 Dec 2026): with a contrast vocabulary (owlv2/vocab.npz, or vocab= an
 the best vocabulary label's logit on that same box, ignoring labels whose OWLv2 text embedding is within syn_cos of the
 query (synonyms, hypernyms). A look-alike ("toaster" on a microwave) scores well in absolute terms but loses to
 "microwave"; the candidate's contrast is the mean over the views its score uses.
+
+Enclosing boxes (11 Dec 2026, SEMANTICS.md §30): an OWLv2 box also matches a projected box when it contains ≥ 80 % of it
+and is at most 16 × its area, so a fragment of a thin object (a lamp pole, a gate's base pipes, tripod legs) is scored
+on the OWLv2 box of the whole object. An option, OFF by default (enclose=ENCLOSE turns it on): it gained on dev (62 vs 60
+right goals at 2 % absents, threshold 0.0815) but not on the held-out pool3 (42 vs 42 right, 5 vs 4 of 168 absents).
 """
 
 import json
@@ -24,6 +29,19 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+
+
+ENCLOSE = (0.8, 16.0)           # (share of the projected box inside the OWLv2 box, max OWLv2 / projected area)
+
+
+def match_boxes(box2d, boxes, enclose=None):
+    """Indices of the OWLv2 boxes that match a projected box: IoU ≥ 0.2, or mostly inside it and at least 10 % of its
+    area (the projected AABB is looser than the object), or (enclose) containing most of it and not too large."""
+    iou, inside, rel = iou_many(box2d, boxes)
+    ok = (iou >= 0.2) | ((inside >= 0.8) & (rel >= 0.10))
+    if enclose is not None:
+        ok |= (inside * rel >= enclose[0]) & (rel <= enclose[1])     # intersection / projected area; OWLv2 / projected
+    return np.flatnonzero(ok)
 
 
 def course_to_splat(p):
@@ -47,8 +65,9 @@ def iou_many(b, B):
 
 class OwlVerifier:
     def __init__(self, scene_dir, owl_dir=None, max_views=4, min_px=20, min_sep_deg=20.0, z_range=(0.5, 9.0),
-                 vocab=None, syn_cos=0.8):
+                 vocab=None, syn_cos=0.8, enclose=None):
         self.scene_dir = Path(scene_dir)
+        self.enclose = enclose
         self.owl = Path(owl_dir) if owl_dir else self.scene_dir / "semantics" / "owlv2"
         tf = json.loads((self.scene_dir / "transforms.json").read_text())
         self.cams = {}
@@ -142,12 +161,10 @@ class OwlVerifier:
 
     # ---------------------------------------------------------------- scoring
     def view_score(self, stem, box2d, q, contrast=False):
-        """Best OWLv2 score among the boxes that match the projected box: IoU ≥ 0.2, or mostly inside it and at least
-        10 % of its area (the projected AABB is looser than the object). With contrast, returns (score, contrast):
+        """Best OWLv2 score among the boxes that match the projected box (match_boxes). With contrast, returns (score, contrast):
         the query's logit on that box minus the best non-synonym vocabulary logit there (None without a vocabulary)."""
         f = self.frame(stem)
-        iou, inside, rel = iou_many(box2d, f["boxes"])
-        m = np.flatnonzero((iou >= 0.2) | ((inside >= 0.8) & (rel >= 0.10)))
+        m = match_boxes(box2d, f["boxes"], self.enclose)
         if not len(m):
             return (0.0, None) if contrast else 0.0
         logit = (f["emb"][m].astype(np.float32) @ q + f["shift"][m]) * f["scale"][m]
@@ -176,8 +193,7 @@ class OwlVerifier:
         out = []
         for stem, b in self.views_for(cand["centroid"], cand["box"]["lo"], cand["box"]["hi"]):
             f = self.frame(stem)
-            iou, inside, rel = iou_many(b, f["boxes"])
-            m = np.flatnonzero((iou >= 0.2) | ((inside >= 0.8) & (rel >= 0.10)))
+            m = match_boxes(b, f["boxes"], self.enclose)
             best, sc = None, 0.0
             if len(m):
                 logit = (f["emb"][m].astype(np.float32) @ q + f["shift"][m]) * f["scale"][m]
@@ -259,7 +275,7 @@ def verify_result(res, verifier, q_emb, s):
     Goal choice: among the candidates, the argmax of (cluster score / top cluster score) ** s.rerank_beta × OWLv2 score
     becomes rank 1 (the others keep their relevancy order; each keeps "relevancy_rank"). Acceptance: the chosen
     candidate is reported as the goal only if peak × OWLv2 × sigmoid(contrast) ≥ s.accept_threshold
-    (docs/phase5_queries/recalibrated_config_2026-12-05.json, SEMANTIC_EXPERIMENTS.md §4h)."""
+    (0.072, SEMANTIC_EXPERIMENTS.md §4h; with enclosing boxes it would be 0.0815, §4r, not adopted)."""
     import time
     t0 = time.time()
     cands = res["candidates"]
@@ -293,8 +309,9 @@ class QueryVerifier:
     """One OWLv2 text encoder and one OwlVerifier per scene directory, for the query worker and the CLI.
     A scene without OWLv2 frame features (semantics/owlv2/frames) is answered unverified, with the reason."""
 
-    def __init__(self, text_encoder=None, vocab_file=VOCAB_FILE):
+    def __init__(self, text_encoder=None, vocab_file=VOCAB_FILE, enclose=None):
         self.text = text_encoder or OwlTextEncoder()
+        self.enclose = enclose
         self.vocab_file = Path(vocab_file)
         self._v = {}
 
@@ -302,7 +319,7 @@ class QueryVerifier:
         scene_dir = Path(scene_dir)
         if scene_dir not in self._v:
             try:
-                v = OwlVerifier(scene_dir)
+                v = OwlVerifier(scene_dir, enclose=self.enclose)
             except FileNotFoundError:
                 v = None
             if v is not None:

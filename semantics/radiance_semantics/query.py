@@ -141,6 +141,7 @@ class Settings:
     # OWLv2 verification (verify.QueryVerifier, default since 7 Dec 2026; recalibrated_config_2026-12-05.json):
     # re-rank the candidates by (cluster score ratio) ** rerank_beta × OWLv2 and accept the goal only if
     # peak × OWLv2 × sigmoid(contrast) ≥ accept_threshold. run_query itself never verifies.
+    # (11 Dec 2026: enclosing boxes with a threshold of 0.0815 gained on dev but not on the held-out pool3; not adopted)
     verify: bool = True
     accept_threshold: float = 0.072
     rerank_beta: float = 0.5
