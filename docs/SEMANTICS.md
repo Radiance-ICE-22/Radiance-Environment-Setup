@@ -1019,3 +1019,18 @@ calibration gets stronger (AUROC 0.985 → 0.97). Default unchanged. With H1 and
 remain are OWLv2 confusions that no rescoring of its own outputs can separate. Next: H3 (wrong instances). For absents,
 a second model with different errors (a CLIP or VLM crop check) is the remaining option. Details:
 SEMANTIC_EXPERIMENTS.md §4n; script `semantics/scripts/h2_prior.py`.
+
+## 27. False accepts, H3 (wrong-instance choice) and where H1–H3 leave us (11 Dec 2026, intellisense08)
+
+The right instance is in the top 5 for 66/67 dev present queries. Replaying the goal choice over β (relevancy order,
+β = 0 … 4) leaves the default β = 0.5 best (65/67 right goals, 60 accepted, 1 wrong, at 2 % absents). Trusting OWLv2
+alone (β = 0) adds 3 wrong goals. Of the three wrong goals accepted (dev drone gate; pool2 photography light and tripod
+stand), OWLv2 prefers the wrong instance in two. Only the pool2 tripod stand is a choice problem that OWLv2 gets right.
+Details: SEMANTIC_EXPERIMENTS.md §4o; script `semantics/scripts/h3_rerank.py`.
+
+**Where H1–H3 leave us:** what remains is OWLv2 confusions (accepted absents, the drone gate, the photography light) and
+localisation misses (floor lamp). Rescoring OWLv2's outputs (views §22, vocabulary §23/§25, calibration §26, re-rank
+weight here) can't separate the confusions. **Next (proposed):** a cheap probe of a third scorer whose errors differ
+from both OWLv2's and the CLIP relevancy's (e.g. SigLIP, or a small VLM asked yes/no on the crop). Score the crops of
+the 3 accepted absents, the drone gate and the 7 rejected right goals; build it into the goal check only if it rejects
+the confusions and accepts most of the right goals. The SigLIP weights (~800 MB) and any VLM install need Suhan's OK.

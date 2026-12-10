@@ -602,6 +602,37 @@ mid_gate) and 749k (flightroom). The percentiles of those scores are the query's
   (umbrella → softbox, cat → office chair). No rescoring of OWLv2's own outputs separates them. Next: H3 (wrong goals);
   for absents, only a second, different model could tell them apart.
 
+### 4o. H3 — are wrong goals a candidate-choice problem? Partly, and the re-rank weight is already right (11 Dec 2026, intellisense08, after `1cb9d98`)
+
+The default query and goal check were re-run on every dev query (folded + absent2), and on pool2 for diagnosis only.
+All candidates were kept: relevancy score, OWLv2 score, contrast, and the box-rule hit of each candidate on its own.
+The goal choice argmax (score / top score)^β × OWLv2 was then replayed. Script: `semantics/scripts/h3_rerank.py` (dump
+~5 min CPU, replay instant). The threshold is re-fitted so that at most 2 % of the 139 dev absents get through.
+
+| Goal choice | Right goals (of 67) | Accepted right | Wrong accepted | Absents accepted |
+| --- | --- | --- | --- | --- |
+| Relevancy order only (no re-rank) | 64 | 59 | 1 | 2 |
+| β = 0 (OWLv2 only) | 62 | 57 | 4 | 2 |
+| **β = 0.25 – 1 (default 0.5)** | **65** | **60** | **1** | **2** |
+| β = 2 – 4 | 64 | 59 | 1 | 2 |
+
+- On dev the right instance is in the top 5 for 66 of 67 present queries; the floor lamp is the exception
+  (localisation, not choice). Re-ranking already gains one goal over relevancy order (hose reel, chosen from #2).
+- **Wrong goals accepted, and where the right instance was:**
+
+| Query | Set | Chosen (OWLv2, relevancy / top) | Right instance (OWLv2, relevancy / top) | Cause |
+| --- | --- | --- | --- | --- |
+| drone gate, flightroom | dev | #1 (0.203, 1.00) | #5 (0.085, 0.02) | OWLv2 prefers the wrong gate |
+| photography light, mid_gate | pool2 | #1 (0.270, 1.00) | #2 (0.154, 0.18) | OWLv2 prefers the wrong object |
+| tripod stand, mid_gate | pool2 | #1 (0.178, 1.00) | #2 (0.329, 0.03) | OWLv2 is right; the relevancy weight overrules it |
+
+- **H3 holds for one of the three.** In two cases OWLv2 itself prefers the wrong instance, the same confusion as the
+  absents. Only the mid_gate tripod stand (and the rejected laptop) would be rescued by trusting OWLv2 more (β → 0), and
+  on dev that costs 3 more wrong goals. **β = 0.5 stays.**
+- **Summary of H1–H3:** every remaining false accept on dev is either an OWLv2 confusion (absents, drone gate) or a
+  localisation miss (floor lamp: the right instance isn't among the candidates). No rescoring of the current signals
+  fixes the confusions, so a scorer with independent errors is the remaining lever (see SEMANTICS.md §27).
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |
