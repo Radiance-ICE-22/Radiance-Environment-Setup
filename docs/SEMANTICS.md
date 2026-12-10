@@ -1045,6 +1045,6 @@ but has its own confusions (skis, ceiling fan) and zeroes some right goals.
 - **A SigLIP veto (floor 0.05) moves the strict end of the trade-off** (exploratory: the floor was chosen on dev).
   It gets zero dev absents at 56/67 right goals, where OWLv2 alone needs a threshold of 0.247 and keeps only 36/67.
   On pool2 (seen) it gives 40/55 right, 0 wrong, 0 absents, against 44 / 2 / 2.
-- **Default unchanged.** Whether the drone should run at ~2 % false accepts (now) or ~0 % (SigLIP veto, −4 right
-  goals) is Suhan's call. If ~0 %, it needs a build into `verify.py` and a new held-out absent set to confirm.
+- **Default unchanged; decided 11 Dec (Suhan): keep ~2 % false accepts, no SigLIP.** The veto (~0 %, −4 right goals)
+  stays an exploratory result and is not built into `verify.py`.
   Scripts: `siglip_crops.py`, `siglip_score.py`, `siglip_eval.py`. Details: SEMANTIC_EXPERIMENTS.md §4p.

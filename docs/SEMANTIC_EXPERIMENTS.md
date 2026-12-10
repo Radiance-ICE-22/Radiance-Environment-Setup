@@ -679,6 +679,7 @@ whose SigLIP score is below a floor.
 - The SigLIP veto costs right goals on small or partly hidden crops: model airplane, cardboard box, drone, cereal box
   on dev; white sacks/bags, wagon, keyboard on pool2.
 - Not tried: SigLIP so400m (3.5 GB, stronger), and higher crop resolution (base runs at 224 px).
+- **Decision (Suhan, 11 Dec): keep the current ~2 % operating point, no SigLIP.** The veto is not built in.
 
 ## 5. Other sweeps
 
