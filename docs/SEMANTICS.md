@@ -995,5 +995,5 @@ baseball bat in backroom (0.088), cat → the mid_gate office chair with a plush
 
 With 139 dev absents (`scripts/absent_threshold.py`), the current 0.072 is a 2.2 % absent false-accept rate (60/67 right
 goals). 0.088 gives 1 % at 58/67. The trade is about one for one, and every accepted absent is a look-alike. A threshold
-can't fix those; telling an object from its look-alike can. Full table: SEMANTIC_EXPERIMENTS.md §4l. **Threshold
-unchanged, waiting on Suhan** (0.072 ≈ 2 %, or 0.088 ≈ 1 %).
+can't fix those; telling an object from its look-alike can. Full table: SEMANTIC_EXPERIMENTS.md §4l. **Suhan decided
+(10 Dec) to keep 0.072.**

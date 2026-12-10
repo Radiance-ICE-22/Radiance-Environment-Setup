@@ -67,7 +67,7 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
    a size target of ~100 present needs a new scene (`src_open`, on hold) or a re-shoot.
 2. **The misses in §2.** View selection for the five rejected right goals was tried on 9 Dec and gave no gain (SEMANTICS.md §22). A broader contrast
    vocabulary / other acceptance rules also gave no gain on 10 Dec (§23): dev is at its ceiling with 22 absents. The larger dev absent set
-   "absent2" (108, 10 Dec, §24) puts 0.072 at a 2.2 % absent false-accept rate; 0.088 = 1 % at −2 right goals (Suhan to pick). Accepted absents
+   "absent2" (108, 10 Dec, §24) puts 0.072 at a 2.2 % absent false-accept rate; Suhan kept 0.072 (10 Dec). Accepted absents
    are all look-alikes. Next: the floor lamp, then
    the drone gate.
    `evaluate --set folded --variants L-C` per scene is the scorer to use for every change (65 / 60 / 1 / 0 today).

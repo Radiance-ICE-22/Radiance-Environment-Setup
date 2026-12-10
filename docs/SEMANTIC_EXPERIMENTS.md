@@ -519,7 +519,7 @@ now total 139 (31 folded + 108), and 94 of them produce a candidate.
 - **No threshold fixes look-alikes.** All the accepted absents (dev and pool2) are look-alikes: umbrella → softbox,
   cat → plush toy, toilet → white bucket-like objects. Rejecting them needs a check that tells the object from its
   look-alike, not a different threshold.
-- The threshold is Suhan's call (0.072 ≈ 2 %, or 0.088 ≈ 1 % at −2 right goals); it's unchanged until he decides.
+- **Decision (Suhan, 10 Dec): keep 0.072** (≈ 2 % absent false accepts). 0.088 (≈ 1 %) was the alternative, at −2 right goals.
 
 ## 5. Other sweeps
 

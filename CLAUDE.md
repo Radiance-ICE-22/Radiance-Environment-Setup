@@ -53,8 +53,8 @@ views lift absents as much as right goals (best rule 61 vs 60, lower AUROC), so 
 dev has only 22 absents with a candidate and is at its ceiling.
 
 **10 Dec, later:** dev absent set **absent2** (108 COCO-80 names, frozen `95612c7`, SEMANTICS.md §24): 3/108 accepted (all
-look-alikes); with 139 dev absents 0.072 = 2.2 % false accepts at 60/67 right, 0.088 = 1 % at 58/67. Threshold
-unchanged pending Suhan.
+look-alikes); with 139 dev absents 0.072 = 2.2 % false accepts at 60/67 right, 0.088 = 1 % at 58/67. Suhan kept
+0.072 (10 Dec).
 
 **Next task:** the floor lamp and the drone gate; look-alike rejection for absents. Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
