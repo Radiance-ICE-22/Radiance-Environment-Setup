@@ -633,6 +633,53 @@ The goal choice argmax (score / top score)^β × OWLv2 was then replayed. Script
   localisation miss (floor lamp: the right instance isn't among the candidates). No rescoring of the current signals
   fixes the confusions, so a scorer with independent errors is the remaining lever (see SEMANTICS.md §27).
 
+### 4p. A third scorer: SigLIP on the goal crops (11 Dec 2026, intellisense08, after `8b048e2`)
+
+H1–H3 left OWLv2 confusions as the main cause of false accepts, so the next idea was a scorer whose errors differ from
+both OWLv2's and the CLIP relevancy's. Model: `google/siglip-base-patch16-224` (779 MB, in
+`~/Radiance/third_party/hf_cache`). It runs in the `owlv2` env, which gained `sentencepiece` and `protobuf<5`
+(`--no-deps`; kitchen is untouched; `setup_owlv2_env.sh` updated). Crops: a square of 1.2 × the projected goal box in the
+views the OWLv2 check already uses (`siglip_crops.py`, kitchen). Score: SigLIP's own pairwise probability for "a photo of
+a {query}" (`siglip_score.py`, CPU, 822 crops). Evaluation: `siglip_eval.py`. Fixed before looking: candidate SigLIP =
+mean of its best two views, combined with the current accept score by product (AND), threshold re-fitted at ≤ 2 % of the
+139 dev absents.
+
+**The probe cases.**
+- SigLIP rejects all three absents that OWLv2 accepts: cat 0.002, baseball bat 0.010, umbrella 0.031.
+- It scores several right goals that OWLv2 rejects higher: softbox 0.38, Cheerios 0.27, upholstered chair 0.17.
+- But it has confusions of its own: skis 0.23 and ceiling fan 0.17 (absents), drone gate 0.18 (wrong goal).
+- It gives near zero to some right goals: camera tripod 0.000, black storage bin 0.000.
+
+| Rule (threshold at ≤ 2 % dev absents) | Dev right (of 67) | Dev wrong | Dev absents | AUROC | pool2 right (of 55) | pool2 wrong | pool2 absents (of 20) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Current accept score** | **60** | 1 | 2 | **0.990** | 44 | 2 | 2 |
+| Current × SigLIP (AND, fixed in advance) | 58 | 1 | 2 | 0.978 | 40 | 1 | 2 |
+| SigLIP alone | 48 | 0 | 2 | 0.958 | — | — | — |
+| Peak × SigLIP (SigLIP instead of OWLv2) | 48 | 0 | 2 | 0.959 | 34 | 1 | 0 |
+
+**Exploratory (the floor was picked after looking, on dev):** keep the current check at 0.072, and also veto any goal
+whose SigLIP score is below a floor.
+
+| SigLIP floor | Dev right | Dev wrong | Dev absents (of 139) | pool2 right | pool2 wrong | pool2 absents (of 20) |
+| --- | --- | --- | --- | --- | --- | --- |
+| none (current) | 60 | 1 | 3 | 44 | 2 | 2 |
+| 0.01 | 59 | 1 | 1 | 41 | 1 | 2 |
+| **0.05** | **56** | 1 | **0** | **40** | **0** | **0** |
+| 0.1 | 50 | 1 | 0 | 37 | 0 | 0 |
+
+- **At the current operating point (about 2 % absents) SigLIP doesn't help.** The rule fixed in advance loses 2 right
+  goals, and the AUROC falls. SigLIP base has more errors of its own than OWLv2, and multiplying mixes in its absents
+  (skis, ceiling fan, toothbrush). This is a negative result for the AND rule.
+- **At a strict operating point it's the first thing that moves the trade-off.** Errors partly independent of OWLv2's
+  pay off when the goal is zero false accepts. With OWLv2 alone, zero dev absents needs a threshold of 0.247, which
+  keeps 36/67 right goals. The SigLIP veto at 0.05 gets zero dev absents with 56/67. On pool2 the same veto removes
+  both wrong goals and both "toilet" accepts (44 → 40 right goals). The floor was chosen on dev and pool2 has been
+  seen, so this needs a new held-out set to confirm.
+- The drone gate (wrong instance, SigLIP 0.18) survives the veto: both models think the other gate is a drone gate.
+- The SigLIP veto costs right goals on small or partly hidden crops: model airplane, cardboard box, drone, cereal box
+  on dev; white sacks/bags, wagon, keyboard on pool2.
+- Not tried: SigLIP so400m (3.5 GB, stronger), and higher crop resolution (base runs at 224 px).
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

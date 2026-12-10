@@ -65,8 +65,10 @@ scene inventory gains 1 right goal.
 **H3** (wrong-instance choice) holds for 1 of 3 wrong goals; β = 0.5 stays (SEMANTICS.md §27). What remains is OWLv2
 confusions + localisation misses.
 
-**Next task (proposed):** probe a third scorer with independent errors (SigLIP or a small VLM yes/no) on the confusion
-crops before building it in; weights/installs need Suhan's OK. Then the floor lamp. Tune on dev only; pool2 is now seen, so the next test needs a new set.
+**SigLIP third scorer** (SEMANTICS.md §28): AND rule no help at ~2 %; a SigLIP veto (floor 0.05, exploratory) gives 0 dev
+absents at 56/67 right (OWLv2 alone: 36/67). Default unchanged; operating point (~2 % vs ~0 %) is Suhan's call.
+
+**Next task:** Suhan's operating-point decision; then the floor lamp. Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).
 

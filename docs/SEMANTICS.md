@@ -1034,3 +1034,17 @@ weight here) can't separate the confusions. **Next (proposed):** a cheap probe o
 from both OWLv2's and the CLIP relevancy's (e.g. SigLIP, or a small VLM asked yes/no on the crop). Score the crops of
 the 3 accepted absents, the drone gate and the 7 rejected right goals; build it into the goal check only if it rejects
 the confusions and accepts most of the right goals. The SigLIP weights (~800 MB) and any VLM install need Suhan's OK.
+
+## 28. Third scorer: SigLIP on the goal crops (11 Dec 2026, intellisense08)
+
+SigLIP base (`google/siglip-base-patch16-224`, owlv2 env + `sentencepiece`/`protobuf<5`; kitchen untouched) scored the goal
+crops in the OWLv2 check's views. It rejects all three absents that OWLv2 accepts (cat, baseball bat, umbrella ≤ 0.031),
+but has its own confusions (skis, ceiling fan) and zeroes some right goals.
+- **The AND rule fixed in advance doesn't help at the current ~2 % operating point:** 58/67 right goals against 60, AUROC
+  0.978 against 0.990.
+- **A SigLIP veto (floor 0.05) moves the strict end of the trade-off** (exploratory: the floor was chosen on dev).
+  It gets zero dev absents at 56/67 right goals, where OWLv2 alone needs a threshold of 0.247 and keeps only 36/67.
+  On pool2 (seen) it gives 40/55 right, 0 wrong, 0 absents, against 44 / 2 / 2.
+- **Default unchanged.** Whether the drone should run at ~2 % false accepts (now) or ~0 % (SigLIP veto, −4 right
+  goals) is Suhan's call. If ~0 %, it needs a build into `verify.py` and a new held-out absent set to confirm.
+  Scripts: `siglip_crops.py`, `siglip_score.py`, `siglip_eval.py`. Details: SEMANTIC_EXPERIMENTS.md §4p.
