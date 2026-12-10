@@ -1070,3 +1070,26 @@ flightroom "floor lamp" (a torchiere by the wall, 1.7 m tall) goes to a light st
 - **Default unchanged.** The floor lamp is a CLIP recognition limit for these words in this scene. What could still help
   is on the lift side (a teacher that segments thin objects whole), which every lift so far has missed too.
   Scripts: `scale_choice.py`, `floor_lamp_owl.py`, `prompt_ensemble_dump.py`. Details: SEMANTIC_EXPERIMENTS.md §4q.
+
+## 30. The drone gate, and OWLv2 boxes that enclose a fragment (11 Dec 2026, intellisense08)
+
+flightroom "drone gate" (a PVC frame on the floor with a teal crossbar) goes to an aluminium rack with drones mounted on it,
+and is accepted (0.103), the one wrong goal on dev.
+- **A compositional look-alike.** The rack has drones on it and two uprights with a crossbar. In the CLIP relevancy the
+  "drone" half of the phrase fires on the rack (0.655 vs 0.577 on the gate) and outweighs "gate" (0.557 gate vs 0.541 rack).
+  Rewordings that drop "drone" find the gate first ("PVC gate", "PVC pipe frame", "hurdle").
+- **Only the base of the gate fires**, so its candidate is a 132-Gaussian fragment on the floor (cluster score 1.3 against the
+  rack's 78.8). OWLv2 on that fragment gives 0.085 against 0.203 on the rack. **On a candidate spanning the whole annotated
+  gate OWLv2 scores 0.319**, so it would prefer the real gate, as with the floor lamp (§29).
+- **Why the goal check can't use that:** it matches an OWLv2 box to a candidate by IoU ≥ 0.2, or by the OWLv2 box lying mostly
+  inside the projected box. The OWLv2 box of a whole object that contains a fragment's small box matches neither way.
+- **Enclosing boxes (rule fixed in advance):** an OWLv2 box also matches if it contains ≥ 80 % of the projected box and is at
+  most 16 × its area. On dev it accepts **62/67 right goals at ≤ 2 % absents, against 60** (threshold re-fitted 0.0815;
+  1 wrong, 2 absents), 61 vs 58 at ≤ 1 %, AUROC 0.970 vs 0.965. Rescued: camera tripod (backroom) 0.023 → 0.306,
+  upholstered chair 0.06 → 0.18, black storage bin 0.009 → 0.22. pool2 (seen) at the same threshold: 43 / 3 / 2 against
+  44 / 2 / 2 (plastic pail becomes a wrong accept). At the current 0.072 it would accept 4 dev absents (2.9 %).
+- **It doesn't fix the drone gate:** the re-rank weighs relevancy, (1.3 / 78.8)^0.5 × 0.32 = 0.04 against the rack's 0.20.
+  Fixing it would need the relevancy to give the whole gate, the same lift-side limit as the floor lamp.
+- **Default unchanged.** Enclosing boxes is a candidate for the default (a change to `verify.OwlVerifier.view_score` plus a
+  threshold of ~0.0815); that and confirming it on a new held-out set are Suhan's call.
+  Scripts: `drone_gate_words.py`, `enclose_dump.py` (+ `h3_rerank.py replay`). Details: SEMANTIC_EXPERIMENTS.md §4r.

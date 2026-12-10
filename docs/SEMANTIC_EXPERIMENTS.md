@@ -709,6 +709,35 @@ Scripts: `semantics/scripts/scale_choice.py` (dump/replay), `prompt_ensemble_dum
 - **Prompt ensembling is negative** (47 vs 60): peaks fall (median 0.640 → 0.566) and 12 queries lose every candidate under
   the 0.50 floor, which was set on bare-word relevancy.
 
+### 4r. The drone gate; OWLv2 boxes that enclose a fragment (11 Dec 2026, intellisense08, after `4e0efac`)
+
+Dev = folded (67 present) + absent2 (139 absents); pool2 (seen) apart. Scripts: `semantics/scripts/drone_gate_words.py`,
+`enclose_dump.py` (+ `h3_rerank.py replay`).
+
+| "drone gate" phrasing | CLIP relevancy, best in box: gate / rack | Rank of the gate's candidate | OWLv2 gate fragment / rack | OWLv2 whole gate |
+| --- | --- | --- | --- | --- |
+| drone gate | 0.598 / 0.683 | 5 of 5 | 0.085 / 0.203 | 0.319 |
+| gate | 0.557 / 0.541 | 4 of 5 | 0.037 / 0.107 | 0.112 |
+| drone | 0.577 / 0.655 | 2 of 5 | 0.006 / 0.056 | 0.029 |
+| racing gate | 0.588 / 0.511 | 3 of 4 | 0.078 / 0.110 | 0.179 |
+| PVC gate | 0.608 / 0.530 | 1 of 5 | 0.098 / 0.153 | 0.189 |
+| PVC pipe frame | 0.811 / 0.638 | 1 of 5 | 0.317 / 0.143 | 0.234 |
+| hurdle | 0.667 / 0.548 | 1 of 5 | 0.144 / 0.117 | 0.341 |
+
+**Enclosing boxes** (an OWLv2 box also matches if it contains ≥ 80 % of the projected box and is ≤ 16 × its area; fixed in
+advance):
+
+| Goal check | Dev right · wrong · absents at ≤ 2 % (threshold) | at ≤ 1 % | AUROC | pool2 at the dev 2 % threshold |
+| --- | --- | --- | --- | --- |
+| Default | 60 · 1 · 2 (0.0732) | 58 · 1 · 1 | 0.965 | 44 · 2 · 2 |
+| **Enclosing boxes** | **62** · 1 · 2 (0.0815) | **61** · 1 · 1 | 0.970 | 43 · 3 · 2 |
+
+- Rescued right goals: camera tripod (backroom) 0.023 → 0.306, upholstered chair 0.06 → 0.18, black storage bin
+  0.009 → 0.22. Rising absents: ceiling fan 0.072 → 0.082, armchair and surfboard to 0.070. pool2: plastic pail becomes a
+  wrong accept (0.116), backroom tripod stand 0.06 → 0.068 (still wrong, rejected).
+- The drone gate is unchanged (0.103, wrong): its fragment's relevancy share, (1.3 / 78.8)^0.5, keeps the rack first.
+- The floor lamp's goal (the light stand) rises to 0.078, under the re-fitted threshold.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |
