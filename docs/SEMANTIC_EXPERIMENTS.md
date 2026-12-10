@@ -491,6 +491,36 @@ not written after seeing the dev absents. The replay of the current rule reprodu
 - Reproduce: `python semantics/scripts/margin_diag.py <out.npz>` (kitchen, CPU, ~5 min), then
   `margin_sim.py <out.npz> --vocab coco80=semantics/baselines/vocab_coco80.txt imagenet=<imagenet names .txt>`.
 
+### 4l. Dev absent set absent2 and the acceptance threshold — DEV (10 Dec 2026, intellisense08, set frozen in commit `95612c7`)
+
+**absent2:** 36 COCO-80 names per scene (108 in total), frozen before any run. These are all of COCO-80 except names
+already queried in some scene, or that might be present (or arguably are) in any scene. Each exclusion and its reason is in
+`docs/phase5_queries/build_absent2.py`; the scenes were checked on contact sheets of every 12th training photo. Scored with
+the default (`evaluate --set absent2 --variants L-C`); the fit is in `semantics/scripts/absent_threshold.py`. Dev absents
+now total 139 (31 folded + 108), and 94 of them produce a candidate.
+
+- **absent2 under the default:** 3/108 accepted. "umbrella" in mid_gate goes to the octagonal softbox (an umbrella-style
+  light, 0.247; the name is arguable). "baseball bat" in backroom goes to something 1 m from the camera tripod (0.088).
+  "cat" in mid_gate goes to the office chair with the plush toy on it (0.073). All three are look-alikes. The rest score
+  at most 0.048.
+
+| Threshold | Dev right goals (of 67) | Dev wrong accepted | Dev absents accepted (of 139) | pool2 right (of 55, seen) | pool2 wrong | pool2 absents (of 20) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **0.072 (current)** | **60** | 1 | **3 (2.2 %)** | 44 | 2 | 2 |
+| 0.0733 (≤ 2 % of dev absents) | 60 | 1 | 2 | 44 | 2 | 2 |
+| 0.0876 (≤ 1 %) | 58 | 1 | 1 | 43 | 2 | 1 |
+| 0.0479 (≤ 5 %) | 62 | 1 | 6 | 44 | 5 | 4 |
+| 0.2471 (0 %, above "umbrella") | 36 | 0 | 0 | 22 | 0 | 0 |
+
+- **The current threshold sits at about a 2 % absent false-accept rate on 139 dev absents.** It isn't as fragile as the
+  single "ceiling fan" point suggested. Moving it trades right goals for absents at about one for one: 0.0876 rejects
+  2 absents and costs 2 right goals on dev; on pool2 it rejects one "toilet" and loses one right goal.
+- pool2's 2/20 (10 %) reflects a harder absent mix ("toilet" on look-alikes) and a small count, not a misplaced threshold.
+- **No threshold fixes look-alikes.** All the accepted absents (dev and pool2) are look-alikes: umbrella → softbox,
+  cat → plush toy, toilet → white bucket-like objects. Rejecting them needs a check that tells the object from its
+  look-alike, not a different threshold.
+- The threshold is Suhan's call (0.072 ≈ 2 %, or 0.088 ≈ 1 % at −2 right goals); it's unchanged until he decides.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

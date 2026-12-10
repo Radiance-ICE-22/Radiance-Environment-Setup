@@ -984,3 +984,16 @@ combining peak, OWLv2 and contrast, over the 89 dev candidates (SEMANTIC_EXPERIM
 unchanged. The dev set can't separate these rules: it has only 22 absents with a candidate, and the threshold sits on
 one of them. **Next: a larger dev absent set** (names only, each checked against the scene photos), then fit the
 threshold at a chosen false-accept rate. This needs Suhan's OK (it changes the default's threshold).
+
+## 24. Dev absent set "absent2" and the threshold (10 Dec 2026, intellisense08, frozen in commit 95612c7)
+
+absent2 is 36 COCO-80 names per scene (108), dev split, frozen before any run: COCO-80 minus names already queried or
+possibly present (`docs/phase5_queries/build_absent2.py` gives each exclusion and its reason). It is installed with
+`pool_freeze.py install --set absent2 --scenes backroom flightroom mid_gate` and scored with
+`evaluate --set absent2 --variants L-C`. The default accepts 3/108: umbrella → the mid_gate softbox (0.247),
+baseball bat in backroom (0.088), cat → the mid_gate office chair with a plush toy (0.073).
+
+With 139 dev absents (`scripts/absent_threshold.py`), the current 0.072 is a 2.2 % absent false-accept rate (60/67 right
+goals). 0.088 gives 1 % at 58/67. The trade is about one for one, and every accepted absent is a look-alike. A threshold
+can't fix those; telling an object from its look-alike can. Full table: SEMANTIC_EXPERIMENTS.md §4l. **Threshold
+unchanged, waiting on Suhan** (0.072 ≈ 2 %, or 0.088 ≈ 1 %).
