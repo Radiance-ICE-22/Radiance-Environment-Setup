@@ -51,7 +51,7 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
 
 | Query (scene) | What happens | Likely fix |
 | --- | --- | --- |
-| floor lamp (flightroom) | Goal goes to a light stand; rejected | Thin/tall object: localisation. Try the LangSplat lift or fusing with it, or a vertical-extent prior |
+| floor lamp (flightroom) | Goal goes to a light stand; rejected | CLIP recognition (§29): "floor lamp" fires only on 3–13 cm fragments; scale pooling and prompt ensembling worse. Lift-side only |
 | drone gate (flightroom) | Goal goes to the wrong PVC structure, **accepted** (0.103). The only wrong goal | Several near-identical PVC gates; multi-instance answers instead of one goal |
 | tripod (backroom), upholstered chair, Cheerios, black storage bin, softbox | Right goal, **rejected** by the goal check | OWLv2 scores the views low (small, occluded or see-through). **Better view selection tried 9 Dec, no gain**: better views lift absents just as much (SEMANTIC_EXPERIMENTS.md §4j) |
 
@@ -68,7 +68,7 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
 2. **The misses in §2.** View selection for the five rejected right goals was tried on 9 Dec and gave no gain (SEMANTICS.md §22). A broader contrast
    vocabulary / other acceptance rules also gave no gain on 10 Dec (§23): dev is at its ceiling with 22 absents. The larger dev absent set
    "absent2" (108, 10 Dec, §24) puts 0.072 at a 2.2 % absent false-accept rate; Suhan kept 0.072 (10 Dec). Accepted absents
-   are all look-alikes; on 11 Dec H1 (missing vocabulary) was refuted: they are OWLv2 confusions (§25); H2 (word prior) real but calibration doesn't help (§26); H3 holds for 1 of 3 wrong goals, β = 0.5 stays (§27). SigLIP third scorer (§28): no help at ~2 %, a veto gives ~0 % at −4 right goals; Suhan kept ~2 %, no SigLIP (11 Dec). Next: the floor lamp, then
+   are all look-alikes; on 11 Dec H1 (missing vocabulary) was refuted: they are OWLv2 confusions (§25); H2 (word prior) real but calibration doesn't help (§26); H3 holds for 1 of 3 wrong goals, β = 0.5 stays (§27). SigLIP third scorer (§28): no help at ~2 %, a veto gives ~0 % at −4 right goals; Suhan kept ~2 %, no SigLIP (11 Dec). Floor lamp (§29): a CLIP recognition miss for these words; pooling crop-scale groups (57 vs 60) and prompt ensembling (47) are worse. Next:
    the drone gate.
    `evaluate --set folded --variants L-C` per scene is the scorer to use for every change (65 / 60 / 1 / 0 today).
 3. **Portfolio page** (Suhan's laptop session): it builds from BRIEF.md. If the host-side data changes, re-run the

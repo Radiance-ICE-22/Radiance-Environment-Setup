@@ -1048,3 +1048,25 @@ but has its own confusions (skis, ceiling fan) and zeroes some right goals.
 - **Default unchanged; decided 11 Dec (Suhan): keep ~2 % false accepts, no SigLIP.** The veto (~0 %, −4 right goals)
   stays an exploratory result and is not built into `verify.py`.
   Scripts: `siglip_crops.py`, `siglip_score.py`, `siglip_eval.py`. Details: SEMANTIC_EXPERIMENTS.md §4p.
+
+## 29. The floor lamp: a CLIP recognition miss, not a choice or scale problem (11 Dec 2026, intellisense08)
+
+flightroom "floor lamp" (a torchiere by the wall, 1.7 m tall) goes to a light stand by the netting and is rejected.
+- **Cause.** The per-query-scale pyramid keeps the coarsest crop-scale group (peak 0.551), where the light stand outscores
+  the lamp: the lamp's best Gaussian is 0.487, under τ = 0.525. In the finest group the lamp is near the top of the scene
+  (13 Gaussians score higher) but that group's peak, 0.467, is under the 0.50 floor. Even there, "floor lamp" lights only
+  3–13 cm fragments of the lamp. Other wordings find it: "lamp", "torchiere lamp", "lamp shade" put the right instance
+  first, and "standing lamp" (pool2) has it at rank 4.
+- **OWLv2 is not the problem.** On a candidate that spans the lamp's pole (0.88 m, from "standing lamp" at the finest scale)
+  OWLv2 scores "floor lamp" 0.48, against 0.21 on the light stand, which reads as "light stand"/"tripod" at 0.68. On the
+  fragments the words "floor lamp" give, it scores 0.004–0.017.
+- **Pooling the candidates of all three crop-scale groups** (rule fixed in advance; the goal check's re-rank chooses across
+  them) is worse on dev: 57/67 right goals accepted at ≤ 2 % absents, against 60. It gives absents more chances, the softbox
+  becomes a wrong goal, and the floor lamp is still missed. A lower floor (0.45) or keeping the group with the best accept
+  score do no better (57–59, more wrong goals).
+- **CLIP prompt ensembling** (5 templates fixed in advance, query and negatives alike) is much worse: 47/67 accepted.
+  It pulls relevancy peaks down (median of present queries 0.640 → 0.566), so 12 dev queries lose every candidate under
+  the 0.50 floor. Re-fitting the floor for it would be a new tuning branch; not pursued.
+- **Default unchanged.** The floor lamp is a CLIP recognition limit for these words in this scene. What could still help
+  is on the lift side (a teacher that segments thin objects whole), which every lift so far has missed too.
+  Scripts: `scale_choice.py`, `floor_lamp_owl.py`, `prompt_ensemble_dump.py`. Details: SEMANTIC_EXPERIMENTS.md §4q.

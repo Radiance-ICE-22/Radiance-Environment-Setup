@@ -681,6 +681,34 @@ whose SigLIP score is below a floor.
 - Not tried: SigLIP so400m (3.5 GB, stronger), and higher crop resolution (base runs at 224 px).
 - **Decision (Suhan, 11 Dec): keep the current ~2 % operating point, no SigLIP.** The veto is not built in.
 
+### 4q. The floor lamp: crop-scale choice and prompt ensembling (11 Dec 2026, intellisense08, after `3360e6b`)
+
+Dev = folded (67 present) + absent2 (139 absents in all); threshold re-fitted at ≤ 2 % dev absents; pool2 (seen) apart.
+Scripts: `semantics/scripts/scale_choice.py` (dump/replay), `prompt_ensemble_dump.py` (+ `h3_rerank.py replay`),
+`floor_lamp_owl.py`.
+
+| Rule | Right goals (any) | Accepted right · wrong · absents at fit | At 0.072 | pool2 at fit: right · wrong · absents |
+| --- | --- | --- | --- | --- |
+| Default (group with the highest peak, floor 0.50) | 65/67 | 60 · 1 · 2 | 60 · 1 · 3 | 43 · 2 · 0 |
+| Finest crop group only | 41/67 | 28 · 1 · 2 | 28 · 1 · 1 | 21 · 3 · 0 |
+| Middle group only | 65/67 | 57 · 0 · 2 | 60 · 0 · 5 | 42 · 0 · 0 |
+| Coarsest group only | 55/67 | 54 · 2 · 2 | 54 · 2 · 1 | 41 · 4 · 0 |
+| **Pool all groups, floor 0.50 (fixed in advance)** | 64/67 | **57** · 2 · 2 | 61 · 2 · 7 | 46 · 2 · 0 |
+| Pool all groups, floor 0.45 | 64/67 | 59 · 3 · 2 | 61 · 3 · 6 | 45 · 4 · 0 |
+| Group with the best accept score, floor 0.50 | 64/67 | 58 · 2 · 2 | 62 · 2 · 7 | 45 · 3 · 0 |
+| Group with the best accept score, floor 0.45 | 64/67 | 59 · 1 · 2 | 62 · 3 · 7 | 44 · 5 · 0 |
+| CLIP prompt ensembling (5 templates), default otherwise | 54/67 | 47 · 1 · 2 | 47 · 1 · 2 | at 0.072: 41 · 1 · 0 |
+
+- **The floor lamp is a CLIP recognition miss.** Under "floor lamp" the lamp's Gaussians peak at 0.487 in the chosen
+  (coarsest) group, where the light stand by the netting wins; in the finest group the lamp is near the scene's top but the
+  group's peak (0.467) is under the floor, and only 3–13 cm fragments of it fire. "lamp", "torchiere lamp" and "lamp shade"
+  find it.
+- **OWLv2 would choose it** given a candidate spanning the pole: "floor lamp" 0.48 on the lamp vs 0.21 on the light stand.
+- **Pooling crop-scale groups is negative** (57 vs 60): more candidates give absents more chances, and the softbox becomes a
+  wrong goal. pool2 moves up (46 vs 43 at fit), but it is seen and dev decides.
+- **Prompt ensembling is negative** (47 vs 60): peaks fall (median 0.640 → 0.566) and 12 queries lose every candidate under
+  the 0.50 floor, which was set on bare-word relevancy.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |
