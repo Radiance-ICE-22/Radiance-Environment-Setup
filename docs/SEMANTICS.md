@@ -1008,3 +1008,14 @@ names (an upper bound) gives 61/67 right goals at 2 % absents with the oracle ex
 against 60/67 now. Default unchanged; the automatic-inventory method (M2) is dropped. Next: H2 (calibrate each query
 against its scene background), then H3 (wrong instances). Details: SEMANTIC_EXPERIMENTS.md §4m; scripts
 `semantics/scripts/margin_diag.py --sets folded absent2` and `h1_lookalike.py`.
+
+## 26. False accepts, H2 (word-level OWLv2 prior): real, but calibration doesn't help (11 Dec 2026, intellisense08)
+
+Every dev query was scored on every OWLv2 box of its scene (450k–749k boxes). A word's background level is a property of
+the word: the median correlates 0.90–0.97 across scenes. It also tracks absents' accept scores (Spearman +0.40 to +0.63).
+But the prior lifts present queries just as much (the same median background), and high percentiles include the object's
+own boxes. Calibrating against the background ties at best (60/67 right goals at 2 % absents) and loses as the
+calibration gets stronger (AUROC 0.985 → 0.97). Default unchanged. With H1 and H2 out, the absent false accepts that
+remain are OWLv2 confusions that no rescoring of its own outputs can separate. Next: H3 (wrong instances). For absents,
+a second model with different errors (a CLIP or VLM crop check) is the remaining option. Details:
+SEMANTIC_EXPERIMENTS.md §4n; script `semantics/scripts/h2_prior.py`.

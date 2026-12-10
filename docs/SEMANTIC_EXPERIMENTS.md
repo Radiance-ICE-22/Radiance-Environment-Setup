@@ -566,6 +566,42 @@ The threshold is re-fitted for each rule so that at most 2 % of the 139 dev abse
 - **So M2 (an automatic scene inventory) is dropped.** Rejecting the remaining look-alikes needs a second opinion that
   OWLv2 doesn't share (another model), or H2's per-query calibration.
 
+### 4n. H2 — do some words get high OWLv2 scores everywhere? Yes, but calibrating for it doesn't help (11 Dec 2026, intellisense08, after `8b5e923`)
+
+Each dev query (folded + absent2) was scored by OWLv2 on **every** precomputed box of its scene: 450k boxes (backroom,
+mid_gate) and 749k (flightroom). The percentiles of those scores are the query's "background". Script:
+`semantics/scripts/h2_prior.py` (CPU, ~10 min); inputs from `margin_diag.py --sets folded absent2`.
+
+**Test, part 1: is there a word-level prior?** Yes.
+- The median background of the same absent2 word correlates 0.90–0.97 between the three scenes, so the level is a
+  property of the word, not of the scene.
+- Among absents, the higher a word's background, the higher its accept score (Spearman +0.40 at the median, +0.63 at
+  P99.9). The accepted absents sit well above their own background ("umbrella": candidate logit −0.10, P99.9 −2.85).
+
+**Test, part 2: is the prior what separates absents from right goals?** No.
+- The median background of right-goal queries and absent queries is the same (−9.04 vs −9.09). The prior lifts both.
+- High percentiles are contaminated: a present object's own boxes are in its tail (right goals P99.9 −2.45 vs absents
+  −3.48), so subtracting them penalises present objects.
+
+**M3:** calibrated OWLv2 score. The threshold is re-fitted for each rule so that at most 2 % of the 139 dev absents get through.
+
+| OWLv2 term | Right goals (of 67) | AUROC |
+| --- | --- | --- |
+| **σ(l), current (replayed)** | **60** | **0.985** |
+| σ(l − P), P = P50 … P99.9, any offset | 52–57 | 0.966–0.976 |
+| σ(l) · σ(l − P) | 59–60 | 0.978–0.985 |
+| σ(l − α (P − median P)), P50 or P90, α = 0.25 | 60 | 0.983 |
+| same, α = 0.5–0.75 | 58 | 0.974–0.981 |
+| same, P99.9, α = 0.5–0.75 | 57–58 (wrong accepted 0) | 0.971–0.977 |
+
+- **H2 is real but not the cause of false accepts.** The word prior lifts right goals as much as absents. Every
+  calibration ties or loses, and the AUROC falls steadily with the strength of the calibration. **Default unchanged.**
+- The replay of the current rule gives 2 absents at 0.072 rather than the recorded 3: the box choice differs slightly
+  from `verify.py` ("ceiling fan" lands at 0.0712 vs 0.0717). The comparison between rules isn't affected.
+- With H1 and H2 both ruled out, the remaining absent false accepts are cases where OWLv2 itself is confused
+  (umbrella → softbox, cat → office chair). No rescoring of OWLv2's own outputs separates them. Next: H3 (wrong goals);
+  for absents, only a second, different model could tell them apart.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

@@ -60,7 +60,9 @@ look-alikes); with 139 dev absents 0.072 = 2.2 % false accepts at 60/67 right, 0
 (SEMANTICS.md §25): accepted absents are OWLv2 confusions (umbrella > "softbox light" on the softbox); even an oracle
 scene inventory gains 1 right goal.
 
-**Next task:** H2 (calibrate each query against its scene's OWLv2 boxes), then H3; then the floor lamp and drone gate. Tune on dev only; pool2 is now seen, so the next test needs a new set.
+**H2** (word-level OWLv2 prior) is real but calibration doesn't help (SEMANTICS.md §26): it lifts right goals equally.
+
+**Next task:** H3 (wrong instances among the top 5); for absents only a second model is left; then the floor lamp. Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).
 
