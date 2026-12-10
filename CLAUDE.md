@@ -78,7 +78,10 @@ candidate's fragment gain on dev (62 vs 60 right at 2 %, threshold 0.0815) but s
 (42 vs 42 right, 5 vs 4 absents), so the 7 Dec default stays (option `OwlVerifier(enclose=ENCLOSE)`, off). The default
 holds 2.4 % absent false accepts on pool3 (2.2 % on dev). pool3 is now seen.
 
-**Next task:** open — the remaining misses are lift-side (thin objects) and OWLv2 confusions; ask Suhan. Tune on dev only; pool2 is now seen, so the next test needs a new set.
+**Thin objects** (§32): the lift is not the bottleneck; where the 2D teacher sees a thin object the lift keeps it. Misses come
+from the crop-scale choice (lamp), the teacher (drone gate) and OWLv2 fragment matching (tripod).
+
+**Next task:** open (teacher-side crops / a scale-choice rule, both new tuning branches; or the SV-Net thread); ask Suhan. Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).
 

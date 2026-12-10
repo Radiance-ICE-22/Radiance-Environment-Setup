@@ -1124,3 +1124,32 @@ frozen first (commit `91a99d3`, before any method was run on it; `docs/phase5_qu
   finds the real drone gate and is accepted.
 - Eval files: `eval/pool3/L-C.json` (default) and `L-C.enclose.json`; the same pair for folded, absent2 and pool2.
   **pool3 is now seen**; a further test needs a new set or a new scene.
+
+## 32. Thin objects: the lift is not the bottleneck (11 Dec 2026, intellisense08)
+
+Before changing the lift, `semantics/scripts/thin_diag.py` split each thin-object miss into the 2D teacher and the lift.
+In 12 training views per object (object pixels: splat-depth pixels whose back-projected point is in the annotated box), it
+scores the teacher's CLIP grid per crop-scale group (is the image's best cell on the object?). In 3D it ranks the
+best lifted Gaussian in the box among all Gaussians, per group.
+
+| Object | 2D: image's best cell on the object (fine / middle / coarse crops) | 3D: rank of the best Gaussian in the box (fine / middle / coarse) |
+| --- | --- | --- |
+| floor lamp (flightroom) | 42 % / 8 % / 8 % | 13 / 2115 / 2955 |
+| floor lamp (mid_gate) | 33 % / 42 % / 8 % | 64 / 43 / 2 |
+| drone gate (flightroom) | 0 % / 0 % / 17 % | 935 / 109 / 2544 |
+| camera tripod (backroom) | 8 % / 50 % / 25 % | 1903 / 0 / 3 |
+| camera tripod (mid_gate) | 33 % / 33 % / 25 % | 3 / 4 / 1 |
+| keyboard (flightroom) | 83 % / 50 % / 8 % | 0 / 0 / 111 |
+| controls: microwave, armchair, garden cart, grandfather clock | 25–75 % | 0–1 at the middle and coarse scales |
+
+- **Wherever the 2D teacher sees a thin object at some crop scale, the lift keeps it near the top of the scene at that
+  scale** (flightroom floor lamp: rank 13 at the finest scale; backroom camera tripod: rank 0 at the middle one). Changing
+  how features are lifted would not help these.
+- **What goes wrong instead:**
+  - floor lamp (flightroom): the scale choice. Only the finest crops see it, but that group's peak (0.467) is under the
+    0.50 floor and the coarsest group wins (§29). Pooling groups or lowering the floor costs more on dev than it gains.
+  - drone gate: the teacher. No fine or middle crop puts the gate first; the drone rack wins in 2D too (§30).
+  - camera tripod (backroom): OWLv2 can't match the fragment (enclosing boxes fix it on dev, not confirmed, §31).
+- **Default unchanged.** What remains would be teacher-side (crops below 5 % of the image, or mask-based crops that
+  segment thin objects whole; LangSplat's SAM levels also missed the lamp and the gate) or a new rule for choosing the
+  crop scale. Both are new tuning branches on dev and need a new held-out set afterwards.
