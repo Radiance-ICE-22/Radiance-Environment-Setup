@@ -68,7 +68,7 @@ On the folded dev set, 7 of 67 present queries don't end in an accepted right go
 2. **The misses in §2.** View selection for the five rejected right goals was tried on 9 Dec and gave no gain (SEMANTICS.md §22). A broader contrast
    vocabulary / other acceptance rules also gave no gain on 10 Dec (§23): dev is at its ceiling with 22 absents. The larger dev absent set
    "absent2" (108, 10 Dec, §24) puts 0.072 at a 2.2 % absent false-accept rate; Suhan kept 0.072 (10 Dec). Accepted absents
-   are all look-alikes. Next: the floor lamp, then
+   are all look-alikes; on 11 Dec H1 (missing vocabulary) was refuted: they are OWLv2 confusions (§25). Next: H2, H3, then the floor lamp, then
    the drone gate.
    `evaluate --set folded --variants L-C` per scene is the scorer to use for every change (65 / 60 / 1 / 0 today).
 3. **Portfolio page** (Suhan's laptop session): it builds from BRIEF.md. If the host-side data changes, re-run the

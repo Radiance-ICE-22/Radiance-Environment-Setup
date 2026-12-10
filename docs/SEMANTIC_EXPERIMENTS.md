@@ -521,6 +521,51 @@ now total 139 (31 folded + 108), and 94 of them produce a candidate.
   look-alike, not a different threshold.
 - **Decision (Suhan, 10 Dec): keep 0.072** (≈ 2 % absent false accepts). 0.088 (≈ 1 %) was the alternative, at −2 right goals.
 
+### 4m. H1 — are absent false accepts look-alikes missing from the contrast vocabulary? Refuted (11 Dec 2026, intellisense08, after `5420851`)
+
+The plan of 10 Dec has three hypotheses for false accepts (H1 look-alikes missing from the vocabulary, H2 query-specific
+OWLv2 priors, H3 wrong-instance choice). This is H1. Each dev top candidate (folded + absent2: 65 right, 2 wrong, 94 absents
+with a candidate) had its goal-check boxes stored (`margin_diag.py --sets folded absent2`). The "inventory" is the names of
+the annotated dev objects in that scene; names within 0.5 m of each other are one object. Script: `semantics/scripts/h1_lookalike.py`.
+
+**Test:** on the candidate's boxes, does the name of the annotated object it sits on (within 0.75 m) beat the query?
+
+| Candidates | Sit on another annotated object | Its own name beats the query |
+| --- | --- | --- |
+| Absents (94) | 43 | **36** |
+| Right goals (65) | 0 | — |
+| Wrong goals (2) | 1 | 0 |
+
+The absents that get accepted are the other 7: OWLv2 prefers the absent name over the object's real name on the same box.
+
+| Absent (accept score) | Sits on | Real name minus query (logit) |
+| --- | --- | --- |
+| umbrella, mid_gate (0.247) | softbox light | −1.50 |
+| cat, mid_gate (0.073) | office chair | −1.92 |
+| ceiling fan, backroom (0.072) | hose reel | −1.10 |
+| hot dog, mid_gate (0.044) | box of Cheerios | −1.37 |
+| baseball bat ×2, hair dryer (0.071–0.088) | no annotated object within 0.75 m | — |
+
+**M1:** contrast against the scene inventory. This is an upper bound, since the inventory comes from the annotations.
+The threshold is re-fitted for each rule so that at most 2 % of the 139 dev absents get through.
+
+| Contrast | Right goals (of 67) | Wrong accepted | AUROC |
+| --- | --- | --- | --- |
+| **COCO-80 (current)** | **60** | 1 | 0.985 |
+| Inventory, synonyms dropped by text similarity (deployable form) | 58 | 1 | 0.983 |
+| min(COCO-80, inventory, text) | 56 | 1 | 0.982 |
+| Inventory, the query's own object dropped (oracle) | 61 | 1 | 0.988 |
+| min(COCO-80, inventory, oracle) | 59 | 1 | 0.986 |
+
+- **H1 is refuted for the false accepts.** Where the real name is available, the contrast term already does its job: on
+  36 of the 43 absents sitting on an annotated object, the real name beats the query. The ones accepted are cases where
+  OWLv2 itself prefers the absent name (umbrella over softbox light, cat over office chair). That's a detector confusion,
+  not a missing label. Even a perfect inventory gains one right goal, which is noise.
+- The deployable form is worse than COCO-80. Synonyms of the same object that aren't close in text ("cereal box" vs "box
+  of Cheerios", "log stump" vs "tree trunk") beat the query on 8 of 65 right goals.
+- **So M2 (an automatic scene inventory) is dropped.** Rejecting the remaining look-alikes needs a second opinion that
+  OWLv2 doesn't share (another model), or H2's per-query calibration.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

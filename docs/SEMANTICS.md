@@ -997,3 +997,14 @@ With 139 dev absents (`scripts/absent_threshold.py`), the current 0.072 is a 2.2
 goals). 0.088 gives 1 % at 58/67. The trade is about one for one, and every accepted absent is a look-alike. A threshold
 can't fix those; telling an object from its look-alike can. Full table: SEMANTIC_EXPERIMENTS.md §4l. **Suhan decided
 (10 Dec) to keep 0.072.**
+
+## 25. False accepts, H1 (look-alikes missing from the contrast vocabulary): refuted (11 Dec 2026, intellisense08)
+
+This is step 1 of the false-accept plan (H1 vocabulary gap, H2 per-query OWLv2 prior, H3 wrong-instance choice). On dev
+(folded + absent2), 43 of the 94 absent candidates sit on an annotated object, and on 36 of those the object's real
+name beats the query, so the contrast term already rejects them. The accepted absents are the opposite case: OWLv2 scores
+"umbrella" above "softbox light" and "cat" above "office chair" on the same box. Contrast against the scene's annotated
+names (an upper bound) gives 61/67 right goals at 2 % absents with the oracle exclusion, and 58/67 in the deployable form,
+against 60/67 now. Default unchanged; the automatic-inventory method (M2) is dropped. Next: H2 (calibrate each query
+against its scene background), then H3 (wrong instances). Details: SEMANTIC_EXPERIMENTS.md §4m; scripts
+`semantics/scripts/margin_diag.py --sets folded absent2` and `h1_lookalike.py`.

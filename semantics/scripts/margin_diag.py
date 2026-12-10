@@ -1,7 +1,7 @@
 """Store, for every top candidate on the folded dev set, the OWLv2 boxes its goal-check views match (embeddings, shift,
 scale), so contrast vocabularies and margin rules can be replayed offline with margin_sim.py (10 Dec 2026).
 
-  python scripts/margin_diag.py margin_diag.npz        # kitchen env, CPU
+  python scripts/margin_diag.py margin_diag.npz [--sets folded absent2]   # kitchen env, CPU
 """
 import glob
 import json
@@ -16,10 +16,11 @@ from radiance_semantics.verify import OwlTextEncoder, OwlVerifier, iou_many  # n
 WS = Path.home() / "Radiance/figs/SousVide/gsplats/workspace"
 
 
-def main(out):
+def main(out, sets=("folded",)):
     enc = OwlTextEncoder()
     meta, embs, shs, scs, owner, view = [], [], [], [], [], []
-    for f in sorted(glob.glob(str(WS / "*/semantics/*/eval/folded/L-C.json"))):
+    files = [(s, f) for s in sets for f in sorted(glob.glob(str(WS / f"*/semantics/*/eval/{s}/L-C.json")))]
+    for set_name, f in files:
         d = json.load(open(f))
         v = OwlVerifier(WS / d["scene"])
         for r in d["records"]:
@@ -27,7 +28,7 @@ def main(out):
             if not t:
                 continue
             i = len(meta)
-            meta.append(dict(scene=d["scene"], text=r["text"], peak=r["peak"], owl=t["owl"], contrast=t["contrast"],
+            meta.append(dict(scene=d["scene"], set=set_name, text=r["text"], centroid=t["centroid"], peak=r["peak"], owl=t["owl"], contrast=t["contrast"],
                              accept=r["accept_score"],
                              kind="absent" if r["negative"] else ("right" if r["hit_box"] else "wrong")))
             for k, (stem, b) in enumerate(v.views_for(t["centroid"], t["box"]["lo"], t["box"]["hi"])):
@@ -46,4 +47,9 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "margin_diag.npz")
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out", nargs="?", default="margin_diag.npz")
+    ap.add_argument("--sets", nargs="+", default=["folded"])
+    a = ap.parse_args()
+    main(a.out, a.sets)
