@@ -1,0 +1,1143 @@
+{
+  "version": 1,
+  "frame": "course (x, -y, -z), z down",
+  "queries": [
+    {
+      "text": "blue recycling container",
+      "set": "pool3",
+      "group": "recycling bin",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "recycling bin",
+      "position": [
+        0.493,
+        -5.859,
+        -0.374
+      ],
+      "boxes": [
+        {
+          "lo": [
+            0.321,
+            -6.189,
+            -0.806
+          ],
+          "hi": [
+            0.594,
+            -5.556,
+            -0.075
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'recycling bin' (phase5); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "computer chair",
+      "set": "pool3",
+      "group": "office chair",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "office chair",
+      "position": [
+        0.5,
+        -5.223,
+        -0.708
+      ],
+      "instances": [
+        [
+          0.5,
+          -5.223,
+          -0.708
+        ],
+        [
+          -0.542,
+          -3.586,
+          -0.563
+        ],
+        [
+          -0.416,
+          -1.706,
+          -0.658
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            0.174,
+            -5.605,
+            -1.102
+          ],
+          "hi": [
+            0.758,
+            -4.739,
+            0.041
+          ]
+        },
+        null,
+        {
+          "lo": [
+            -0.728,
+            -2.203,
+            -1.007
+          ],
+          "hi": [
+            -0.187,
+            -1.277,
+            -0.004
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'office chair' (phase5); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "longcase clock",
+      "set": "pool3",
+      "group": "grandfather clock",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "grandfather clock",
+      "position": [
+        -1.848,
+        -7.38,
+        -1.328
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -2.105,
+            -7.59,
+            -1.579
+          ],
+          "hi": [
+            -1.818,
+            -6.99,
+            -0.11
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'grandfather clock' (phase5); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "play mat with roads",
+      "set": "pool3",
+      "group": "children's road play mat",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "children's road play mat",
+      "position": [
+        -2.152,
+        -2.732,
+        -0.322
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -2.332,
+            -3.114,
+            -0.87
+          ],
+          "hi": [
+            -2.014,
+            -2.35,
+            -0.056
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'children's road play mat' (phase5); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "three-legged camera stand",
+      "set": "pool3",
+      "group": "camera tripod",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "camera tripod",
+      "position": [
+        -0.41,
+        2.518,
+        -0.567
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.71,
+            2.218,
+            -1.4
+          ],
+          "hi": [
+            -0.11,
+            2.818,
+            0.0
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'camera tripod' (phase5); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "purple foam tile",
+      "set": "pool3",
+      "group": "purple foam mat",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "purple foam mat",
+      "position": [
+        0.518,
+        -3.975,
+        -0.373
+      ],
+      "note": "new wording for the dev object 'purple foam mat' (phase5); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "white pail",
+      "set": "pool3",
+      "group": "white bucket",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "white bucket",
+      "position": [
+        -0.136,
+        -1.388,
+        -0.371
+      ],
+      "note": "new wording for the dev object 'white bucket' (phase5); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "lab cabinet with glass doors",
+      "set": "pool3",
+      "group": "glass door cabinet",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "glass door cabinet",
+      "position": [
+        -2.222,
+        -0.838,
+        -0.667
+      ],
+      "instances": [
+        [
+          -2.222,
+          -0.838,
+          -0.667
+        ],
+        [
+          2.789,
+          0.471,
+          -2.288
+        ],
+        [
+          2.743,
+          -0.153,
+          -2.277
+        ],
+        [
+          3.164,
+          -0.602,
+          -1.914
+        ],
+        [
+          3.052,
+          -0.939,
+          -1.963
+        ],
+        [
+          2.757,
+          -1.396,
+          -1.972
+        ],
+        [
+          2.737,
+          -4.598,
+          -2.022
+        ],
+        [
+          3.097,
+          -7.896,
+          -2.148
+        ],
+        [
+          2.767,
+          -8.815,
+          -1.954
+        ]
+      ],
+      "note": "new wording for the dev object 'glass door cabinet' (phase5); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "retractable hose reel",
+      "set": "pool3",
+      "group": "hose reel",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "hose reel",
+      "position": [
+        0.604,
+        -1.972,
+        -2.968
+      ],
+      "note": "new wording for the dev object 'hose reel' (phase5); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "printed moving carton",
+      "set": "pool3",
+      "group": "moving box",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "moving box",
+      "position": [
+        -0.336,
+        -5.856,
+        -0.435
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.626,
+            -6.322,
+            -0.841
+          ],
+          "hi": [
+            0.072,
+            -5.684,
+            -0.061
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'moving box' (phase5); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "foam model aircraft",
+      "set": "pool3",
+      "group": "model airplane",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "model airplane",
+      "position": [
+        0.921,
+        1.935,
+        -0.465
+      ],
+      "instances": [
+        [
+          0.921,
+          1.935,
+          -0.465
+        ],
+        [
+          2.526,
+          -0.545,
+          -1.074
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            0.234,
+            1.528,
+            -0.572
+          ],
+          "hi": [
+            2.11,
+            2.994,
+            -0.045
+          ]
+        },
+        {
+          "lo": [
+            2.365,
+            -1.409,
+            -1.328
+          ],
+          "hi": [
+            3.196,
+            0.478,
+            -0.906
+          ]
+        }
+      ],
+      "note": "new wording for the dev object 'model airplane' (pool); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "inflatable toy ball",
+      "set": "pool3",
+      "group": "beach ball",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "beach ball",
+      "position": [
+        1.924,
+        2.006,
+        -0.162
+      ],
+      "note": "new wording for the dev object 'beach ball' (pool); annotation copied from it on 11 Dec 2026. The object and thresholds are in-sample, only the wording is new",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "payphone",
+      "set": "pool3",
+      "group": "payphone",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "stethoscope",
+      "set": "pool3",
+      "group": "stethoscope",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "throne",
+      "set": "pool3",
+      "group": "throne",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "espresso machine",
+      "set": "pool3",
+      "group": "espresso machine",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "baguette",
+      "set": "pool3",
+      "group": "baguette",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "saxophone",
+      "set": "pool3",
+      "group": "saxophone",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "face powder",
+      "set": "pool3",
+      "group": "face powder",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "piggy bank",
+      "set": "pool3",
+      "group": "piggy bank",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "burrito",
+      "set": "pool3",
+      "group": "burrito",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "rugby ball",
+      "set": "pool3",
+      "group": "rugby ball",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "guillotine",
+      "set": "pool3",
+      "group": "guillotine",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "pineapple",
+      "set": "pool3",
+      "group": "pineapple",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "pool table",
+      "set": "pool3",
+      "group": "pool table",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "unicycle",
+      "set": "pool3",
+      "group": "unicycle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "harmonica",
+      "set": "pool3",
+      "group": "harmonica",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "lipstick",
+      "set": "pool3",
+      "group": "lipstick",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "popsicle",
+      "set": "pool3",
+      "group": "popsicle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "strainer",
+      "set": "pool3",
+      "group": "strainer",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "neck brace",
+      "set": "pool3",
+      "group": "neck brace",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "flute",
+      "set": "pool3",
+      "group": "flute",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "pot pie",
+      "set": "pool3",
+      "group": "pot pie",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "milk can",
+      "set": "pool3",
+      "group": "milk can",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "bell pepper",
+      "set": "pool3",
+      "group": "bell pepper",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "steel drum",
+      "set": "pool3",
+      "group": "steel drum",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "dumbbell",
+      "set": "pool3",
+      "group": "dumbbell",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "acoustic guitar",
+      "set": "pool3",
+      "group": "acoustic guitar",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "cradle",
+      "set": "pool3",
+      "group": "cradle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "marimba",
+      "set": "pool3",
+      "group": "marimba",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "sewing machine",
+      "set": "pool3",
+      "group": "sewing machine",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "knee pad",
+      "set": "pool3",
+      "group": "knee pad",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "quill",
+      "set": "pool3",
+      "group": "quill",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "mailbox",
+      "set": "pool3",
+      "group": "mailbox",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "snorkel",
+      "set": "pool3",
+      "group": "snorkel",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "automated teller machine",
+      "set": "pool3",
+      "group": "automated teller machine",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "chocolate syrup",
+      "set": "pool3",
+      "group": "chocolate syrup",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "violin",
+      "set": "pool3",
+      "group": "violin",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "cello",
+      "set": "pool3",
+      "group": "cello",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "binoculars",
+      "set": "pool3",
+      "group": "binoculars",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "lemon",
+      "set": "pool3",
+      "group": "lemon",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "Crock Pot",
+      "set": "pool3",
+      "group": "Crock Pot",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "seat belt",
+      "set": "pool3",
+      "group": "seat belt",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "dough",
+      "set": "pool3",
+      "group": "dough",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "hot pot",
+      "set": "pool3",
+      "group": "hot pot",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "meatloaf",
+      "set": "pool3",
+      "group": "meatloaf",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "bassinet",
+      "set": "pool3",
+      "group": "bassinet",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "plunger",
+      "set": "pool3",
+      "group": "plunger",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "acorn squash",
+      "set": "pool3",
+      "group": "acorn squash",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "assault rifle",
+      "set": "pool3",
+      "group": "assault rifle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "infant bed",
+      "set": "pool3",
+      "group": "infant bed",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "tent",
+      "set": "pool3",
+      "group": "tent",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "upright piano",
+      "set": "pool3",
+      "group": "upright piano",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "mushroom",
+      "set": "pool3",
+      "group": "mushroom",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "rotisserie",
+      "set": "pool3",
+      "group": "rotisserie",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "gas pump",
+      "set": "pool3",
+      "group": "gas pump",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "muzzle",
+      "set": "pool3",
+      "group": "muzzle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "drum",
+      "set": "pool3",
+      "group": "drum",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not in the room nor seen through its doors or windows (contact sheets of every 9th training photo, 11 Dec 2026)",
+      "updated": "2026-12-11T12:00:00",
+      "author": "claude",
+      "split": "test"
+    }
+  ],
+  "pool3": {
+    "status": "frozen 2026-12-11, before any method was run on it",
+    "role": "TEST: confirm the enclosing-boxes goal check (threshold fitted on dev) against the default; report the absent and new_phrasing tiers apart",
+    "method": "absents: fixed random sample of ImageNet-1k artifact/food names minus EXCLUDED (build_pool3.py); phrasings: one new wording per dev object, annotation copied",
+    "config": "radiance_semantics.evaluate --set pool3 --variants L-C"
+  }
+}
