@@ -45,11 +45,12 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
 
 1. ~~Diagnose p4_smoke~~ **done 11 Dec** (table above; GALLEY_UI.md §6). ~~Observation-path audit~~ answered by it:
    no mismatch, no upstream patch needed.
-2. **Coverage pilot** (cheap: ~45 min GPU, ~6 GB): `data_alpha`'s size with wider start perturbations (a method config
-   in `figs/sousvide_overlay/configs/methods/`, e.g. position/velocity σ 0.5, quaternion 0.15). Compare with p4_smoke via
-   `svnet_diagnose.py` (time to 0.5 / 1 m, coverage p99, test R²). Ask Suhan first.
-3. **Cohort `p4_beta`:** p4_smoke's settings with `--method data_beta` (or `data_beta`-sized with the wider
-   perturbations if step 2 helps).
+2. ~~Coverage pilot~~ **done 11 Dec: cohort `p4_wide`** (method `data_alpha_wide`: start perturbation ±0.6 m and m/s in x/y,
+   ±0.4 in z, ±0.15 quaternion, vs ±0.2/±0.2/±0.1; Galley job 36, 49 min). **The student flies the circuit:** per-point mean
+   0.89 m (was 9.43), max 5.8 m (was 79), within 2 m until 10.95 s. It overshoots only the final stop. Per-step precision is
+   unchanged (test MSE ~10× train). Table: GALLEY_UI.md §6.
+3. **Next: a `data_beta`-sized cohort with the wide perturbations** (`data_beta_wide`: reps 10 × rate 10, the wide bounds;
+   ~60 GB, ~7 h GPU). Ask Suhan first.
    - Cost: rollouts ~30 min, commNet ~6–7 h, ~90 GB.
    - Run it through Galley's queue or `svnet_pipeline.py` in tmux. Check disk first: 198 GB free, and the
      `robustness` cohort is 95 GB.
@@ -95,8 +96,8 @@ Upstream traps that bite SV-Net (GALLEY_UI.md §7):
 
 ## 5. Decisions waiting for Suhan
 
-1. The coverage pilot (~45 min GPU) before `p4_beta` (~7 h GPU, ~90 GB)? (Recommended: the pilot first; p4_smoke is
-   diagnosed, 11 Dec.)
+1. Start the `data_beta_wide` cohort (~7 h GPU, ~60 GB)? The coverage pilot `p4_wide` flies the circuit (11 Dec), so this
+   is the next step.
 2. Delete the 95 GB `robustness` cohort? Delete the old variant teachers and tables (~137 GB)?
 3. ~~Upstream changes for SV-Net~~: not needed, the 11 Dec diagnosis found no observation mismatch. Later options:
    DAgger-style data (an overlay around `rollout_generator`), a histNet that learns m/kt (for randomised frames).

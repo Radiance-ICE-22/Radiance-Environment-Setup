@@ -1,6 +1,6 @@
 # Galley — web console for the pipeline: status and handoff
 
-*Last updated 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
+*Last updated 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
 whole SV-Net chain runs through Galley in 49 min), but the trained student does not fly the
 course yet (§6). intellisense08 is brought up and is now the SV-Net host. `./run_ui.sh`
 starts Galley on any host (§2). The team's airframe is drawn in the course editor and the
@@ -28,7 +28,7 @@ in the browser can be resumed from the shell and vice versa.
 | 1 | Backend core: job queue, config models, log streaming | done | on dummy: 26 tests, real preflight job via the queue, cancel of a running job, bad requests refused |
 | 2 | Splat page: `sfm`/`train` split, frontend, 4 GB training | done | retrain from the UI, curve shown, previous model promoted back, flight re-run |
 | 3 | Course editor (3D waypoints) | done | a browser-built course passes the `course` step and flies. Browser: `backroom_loop` (New loop, start and end keyframes dragged) saved and flew, re-timed 12 s → 8.55 s, 171 frames, tracking max 0.069 m, no dark frames. Script: a course sent the way a browser sends JSON saved as floats and flew (backroom, 173 frames, tracking max 0.074 m, 614 MiB, no dark frames); expert preview of circuit 12.344 s vs recorded flight 12.35 s |
-| 4 | SV-Net stages (`svnet_pipeline.py`) | **pipeline done; policy not flying yet** | intellisense08, 1 Oct, cohort `p4_smoke` (backroom + circuit, `data_alpha`, Maverick, 200/300 epochs, `eval_single`) through Galley's queue: all six steps succeeded in 49 min, commNet peak 6785 MiB. The expert tracks to 1.7 cm; the student Maverick does not fly circuit (per-point tracking mean 9.4 m, 16 % within 0.3 m). Diagnosed 11 Dec (§6): train and deploy see the same inputs; it follows the start, then drifts out of the band its training covers (rollouts stay within 0.39 m of the path, p99) and is lost after ~4.5 s. Next: wider start perturbations and/or `data_beta` (§6) |
+| 4 | SV-Net stages (`svnet_pipeline.py`) | **pipeline done; policy not flying yet** | intellisense08, 1 Oct, cohort `p4_smoke` (backroom + circuit, `data_alpha`, Maverick, 200/300 epochs, `eval_single`) through Galley's queue: all six steps succeeded in 49 min, commNet peak 6785 MiB. The expert tracks to 1.7 cm; the student Maverick does not fly circuit (per-point tracking mean 9.4 m, 16 % within 0.3 m). Diagnosed 11 Dec (§6): train and deploy see the same inputs; it follows the start, then drifts out of the band its training covers (rollouts stay within 0.39 m of the path, p99) and is lost after ~4.5 s. **Cohort `p4_wide` (11 Dec, wider start perturbations) flies the circuit: mean 0.89 m, max 5.8 m, within 2 m until 10.95 s**; it overshoots the final stop. Next: a `data_beta`-sized cohort with the wide perturbations (§6) |
 | Sem | Semantic query: OWLv2 goal check (7 Dec 2026) | **done; checked in the browser 7 Dec** | The query worker now runs the default verified query (SEMANTICS.md §1 row 5b): floor 0.50, struct+ negatives, OWLv2 re-rank and acceptance. The editor's Candidates tile shows "Goal found / Not found" with the acceptance score and an OWLv2 column; Compare tags accepted or rejected. The OWLv2 text tower loads in the worker on first query (~10 s, kitchen's transformers, offline HF cache `~/Radiance/third_party/hf_cache`). Checked through the worker protocol on mid_gate ("basketball" rejected, "beach ball" accepted). `isHit` still uses the old hit rule. Later on 7 Dec: "Query all" scores with the box hit rule and counts a rejected goal as no goal; the build dialog has the pipeline's new `owl` step (OWLv2 features + depth for a new scene; SEMANTICS.md §20). **Browser check (7 Dec, intellisense08, Chrome on Suhan's laptop through the tunnel):** red tool chest "Goal found · accepted 0.234 vs 0.072"; toaster "Not found: the top candidate failed the OWLv2 check · rejected 0.035"; hose reel "Goal found · accepted 0.149 (re-ranked from relevancy #2)"; OWLv2 column and contrast shown; ~3 s per query. "Query all" on backroom (32 annotations, box rule): phase1_gate 5/5, phase5 12/13 (camera tripod rejected), pool 3/3, 11/11 absents clean, the same as `evaluate --set folded` (15/16 accepted, 0/11 absents). |
 | 5 | Hardening: login, systemd, ufw, run diffs, archiving | todo | survives a reboot; reachable on LAN and Tailscale only |
 | 6 | Package + installer (cu118 and cu128 profiles) | todo | one command on a fresh clone brings everything up on the RTX 5060 Ti PC |
@@ -432,16 +432,39 @@ Verdict: case two of the plan ("follows the start, then drifts"): too little and
 not a train/deploy mismatch. So the observation-path audit (old step 2) is answered; no upstream
 patch is needed.
 
+**Coverage pilot, cohort `p4_wide` (11 Dec, intellisense08, Galley job 36, 49 min, succeeded).**
+p4_smoke's settings exactly, but method `data_alpha_wide` (new, in `figs/sousvide_overlay/configs/methods/`,
+copied into the clone): upstream draws the start state **uniformly within ±bounds** (not σ).
+data_alpha uses ±0.2 m, ±0.2 m/s, ±0.1 quaternion; the wide method uses ±0.6 in x/y and ±0.4 in z (the
+course flies 0.7 m up) for position and velocity, and ±0.15 quaternion. Everything else is the same as data_alpha.
+
+| | p4_smoke (`data_alpha`) | p4_wide (`data_alpha_wide`) |
+|---|---|---|
+| rollouts kept / samples / size | 111 / 4,440 / 5.41 GB | 111 / 4,440 / 5.42 GB (the expert recovers from every wider start) |
+| training states: distance to path p50 / p99 / max | 0.12 / 0.39 / 0.72 m | 0.28 / 0.82 / 1.07 m (21 % beyond 0.5 m, was 0.5 %) |
+| histNet test R² (m, kt) | −0.21, 0.10 | −0.24, −0.05 |
+| commNet MSE train / test (eval mode) | 0.0019 / 0.0175 | 0.0053 / 0.0522 (harder data; best checkpoint epoch 200) |
+| commNet test R² nf / wx / wy / wz | 0.29 / 0.19 / 0.34 / 0.98 | 0.30 / 0.25 / 0.24 / 0.93 |
+| deploy: first time off by 0.3 / 0.5 / 1 / 2 m | 1.15 / 2.35 / 4.55 / 5.15 s | 0.65 / 2.10 / 5.80 / **10.95 s** |
+| deploy: per-point mean / max / within 0.3 m (pipeline) | 9.43 m / 79.3 m / 16 % | **0.89 m / 5.84 m / 27 %** |
+| deploy: time-aligned mean / max | 11.9 / 85.3 m | 1.32 / 5.89 m |
+
+**The student now flies the circuit.** Its video passes the expert's landmarks (bin, boxes, red
+tool chest) in order up to ~10.5 s. The error swings between 0.5 and 1.7 m and comes back
+(0.94 m at 10 s) instead of compounding. It flies ~0.3 m high (z −1.0 vs −0.7) for most
+of the course. It fails only at the very end: when the course slows to a stop (desired 0.4–0.8 m/s
+after 10.5 s) it keeps going at ~2.9 m/s and ends 5.9 m past the finish, below the floor height.
+So coverage was the missing piece for recovery. Per-step precision did not improve (test R² the
+same, test MSE still ~10× train): that is the data-quantity problem, which `data_beta`'s density
+addresses. histNet is still at R² ≈ 0. Data: `cohorts/p4_wide/` (7.6 GB).
+
 Next, in order:
 
-1. **Coverage pilot (cheap, ~45 min GPU, ~6 GB):** a cohort with `data_alpha`'s size but wider
-   start perturbations. A method config in our overlay (`figs/sousvide_overlay/configs/methods/`,
-   e.g. position and velocity σ 0.5, quaternion 0.15), no upstream code change. Compare it
-   with p4_smoke via `svnet_diagnose.py`: time to 0.5 / 1 m, coverage p99, test R². Ask Suhan
-   first (GPU on the shared machine).
-2. Cohort `p4_beta` (`data_beta`, ~11× the samples, ~90 GB with depth; rollouts ~30 min, commNet
-   ~6–7 h), or a `data_beta`-sized cohort with the wider perturbations if step 1 helps. Ask
-   Suhan first.
+1. ~~Coverage pilot~~ **done** (above): it flies the course with wider starts.
+2. **A `data_beta`-sized cohort with the wide perturbations** (a `data_beta_wide` method: data_beta's
+   reps 10 × rate 10 with the bounds above). ~11× the samples, so it should cut the overfit gap.
+   Estimate ~60 GB of rollouts by scaling p4_wide (5.4 GB per 111 rollouts); the older "~90 GB with depth"
+   figure is for data_beta. Rollouts ~30 min, commNet ~6–7 h. Ask Suhan first.
 3. If students should fly randomised frames: make histNet learn m/kt (it is at R² ≈ 0 now). Its
    loss is one MSE over unscaled m (σ 0.3) and kt (σ 1.0), so kt dominates, and a 5-step history
    (0.25 s) may be too short.

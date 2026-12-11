@@ -35,8 +35,9 @@ open decisions. The semantics log below is kept for reference.
 **SV-Net, 11 Dec (later):** p4_smoke diagnosed (GALLEY_UI.md §6; `figs/svnet_diagnose.py --cohort <c>`, CPU). **No
 observation mismatch**: the student follows the start, is 0.5 m off at 2.35 s and 1 m at 4.55 s, then falls through the
 floor (FiGS has no collisions). Training rollouts stay within 0.39 m of the path (p99), so it never learned to recover;
-commNet overfits (test MSE 9× train); histNet learned nothing (mass R² −0.2). Next (ask Suhan): a cheap coverage pilot
-with wider start perturbations, then `p4_beta` (HANDOVER.md §2).
+commNet overfits (test MSE 9× train); histNet learned nothing (mass R² −0.2). **Coverage pilot `p4_wide`** (method
+`data_alpha_wide`, start perturbation ±0.6 vs ±0.2; overlay config) **flies the circuit**: mean 0.89 m vs 9.43 m, within 2 m
+until 10.95 s, overshoots the final stop. Next (ask Suhan): a `data_beta`-sized cohort with the wide perturbations (~7 h, ~60 GB).
 
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
