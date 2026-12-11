@@ -32,6 +32,12 @@ cohort `p4_smoke`, 9.43 m mean tracking error). `docs/HANDOVER.md` §1–3 has i
 p4_smoke from its videos first, then an observation-path audit, then cohort `p4_beta`) and commands; §5 has Suhan's
 open decisions. The semantics log below is kept for reference.
 
+**SV-Net, 11 Dec (later):** p4_smoke diagnosed (GALLEY_UI.md §6; `figs/svnet_diagnose.py --cohort <c>`, CPU). **No
+observation mismatch**: the student follows the start, is 0.5 m off at 2.35 s and 1 m at 4.55 s, then falls through the
+floor (FiGS has no collisions). Training rollouts stay within 0.39 m of the path (p99), so it never learned to recover;
+commNet overfits (test MSE 9× train); histNet learned nothing (mass R² −0.2). Next (ask Suhan): a cheap coverage pilot
+with wider start perturbations, then `p4_beta` (HANDOVER.md §2).
+
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch

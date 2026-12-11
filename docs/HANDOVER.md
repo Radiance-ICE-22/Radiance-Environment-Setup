@@ -33,7 +33,8 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
 | Galley | SV-Net pages (`#/svnet`, `#/svnet/<cohort>`): new cohort, steps, loss curves, evaluation table, videos. An SV-Net job is a Galley queue job |
 | Cohort `p4_smoke` (1 Oct, intellisense08) | backroom + `circuit`, `data_alpha`, roster Maverick, expert Viper, frame carl, `nro_ds` 50, histNet 200 / commNet 300 epochs, lr 1e-4, batch 64, `comm_eval eval_single`, deploy `eval_single`. Settings: `~/Radiance/figs/.svnet_pipeline_state/p4_smoke/config.json`; results `results.json`, live losses `live_Maverick_*.jsonl`; data and videos `~/Radiance/figs/SousVide/cohorts/p4_smoke/` (7.6 GB) |
 | p4_smoke numbers | rollout 3 min (111 rollouts kept, 4,440 samples, 5.41 GB); observe 42 s; histNet train 1.055 / test 1.029; **commNet 41 min, peak 6,785 MiB, train 0.00267 / test 0.0185 (7× gap)**; in-loop TTE erratic 228 → 127 → 77 → 75 → 339 → 61 → 30; deploy: expert mean 0.001 m, **student 9.43 m mean, 79.3 m max, 16 % within 0.3 m** |
-| Videos | `cohorts/p4_smoke/deployment_data/sim_circuit_{expert,Maverick}_{rgb,dpt}.mp4`. **Never watched with a diagnosis written down**: step 1 below |
+| Videos | `cohorts/p4_smoke/deployment_data/sim_circuit_{expert,Maverick}_{rgb,dpt}.mp4` |
+| **Diagnosis (11 Dec)** | GALLEY_UI.md §6 "Diagnosis of p4_smoke"; `figs/svnet_diagnose.py --cohort <c>` (CPU) reproduces it. **No observation mismatch** (offline replay reproduces the test loss; in-flight command error on course = test-set level). The student follows the start and drifts: 0.5 m off at 2.35 s, 1 m at 4.55 s, then falls through the floor at 7.3 s (FiGS has no collisions; that fall is most of the 9.43 m). Cause: training rollouts stay within 0.39 m of the path (p99), so it never saw how to recover; commNet overfits (test MSE 9× train, thrust R² 0.29 on test); histNet learned nothing (mass R² −0.2). `data_beta` keeps the same start perturbation (adds density, not coverage) |
 | Cohort `robustness` | `cohorts/robustness/` (95 GB, 28 Sep): a pre-pipeline run on `traverse`, histNet only, no pipeline state or deployment. Origin not recorded. **Don't delete without asking Suhan**; it's the biggest reclaimable item if he agrees |
 | Disk | `/home` 1.6 T, **198 GB free (87 %)** on 11 Dec. `data_beta` with depth was estimated at ~90 GB |
 | GPU | RTX 2080 8 GB. commNet with in-loop evaluation peaks at 6.8 GB: one GPU job at a time, and nothing else on the card. The account owner's own jobs (cifar10 under `~/NeuroPulseCo`) sometimes hold the GPU: check `nvidia-smi` and wait, don't touch them |
@@ -42,19 +43,13 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
 
 ## 2. SV-Net: what to do (ranked; from GALLEY_UI.md §6, still current)
 
-1. **Diagnose p4_smoke from its videos and logs before spending GPU hours** (cheap):
-   - Watch `sim_circuit_Maverick_rgb.mp4` against the expert's.
-   - If it diverges in the first second, suspect an observation mismatch: what `observe` feeds commNet in training
-     versus what `deploy_roster` feeds it in flight (image size or normalisation, history window, frame, state
-     ordering).
-   - If it follows the start and then drifts, suspect too little data or overfitting. The 7× train/test gap and the
-     erratic in-loop TTE point this way.
-   - Write the finding into GALLEY_UI.md §6.
-2. **Observation-path audit** if step 1 suggests a mismatch. Read upstream `sousvide` (rollout → observation_generator →
-   train_policy → deploy_figs): do the network inputs at train and deploy time match? Fix only in our wrapper or an
-   overlay; upstream stays unchanged unless Suhan agrees. A one-rollout replay through the trained commNet, offline
-   against the training observation, is a cheap check.
-3. **Cohort `p4_beta`:** p4_smoke's settings with `--method data_beta`.
+1. ~~Diagnose p4_smoke~~ **done 11 Dec** (table above; GALLEY_UI.md §6). ~~Observation-path audit~~ answered by it:
+   no mismatch, no upstream patch needed.
+2. **Coverage pilot** (cheap: ~45 min GPU, ~6 GB): `data_alpha`'s size with wider start perturbations (a method config
+   in `figs/sousvide_overlay/configs/methods/`, e.g. position/velocity σ 0.5, quaternion 0.15). Compare with p4_smoke via
+   `svnet_diagnose.py` (time to 0.5 / 1 m, coverage p99, test R²). Ask Suhan first.
+3. **Cohort `p4_beta`:** p4_smoke's settings with `--method data_beta` (or `data_beta`-sized with the wider
+   perturbations if step 2 helps).
    - Cost: rollouts ~30 min, commNet ~6–7 h, ~90 GB.
    - Run it through Galley's queue or `svnet_pipeline.py` in tmux. Check disk first: 198 GB free, and the
      `robustness` cohort is 95 GB.
@@ -100,9 +95,11 @@ Upstream traps that bite SV-Net (GALLEY_UI.md §7):
 
 ## 5. Decisions waiting for Suhan
 
-1. Start `p4_beta` (~7 h GPU, ~90 GB) now, or only after the p4_smoke diagnosis (recommended: diagnose first).
+1. The coverage pilot (~45 min GPU) before `p4_beta` (~7 h GPU, ~90 GB)? (Recommended: the pilot first; p4_smoke is
+   diagnosed, 11 Dec.)
 2. Delete the 95 GB `robustness` cohort? Delete the old variant teachers and tables (~137 GB)?
-3. Upstream changes for SV-Net, if the audit finds an observation mismatch: an overlay patch, or keep upstream untouched.
+3. ~~Upstream changes for SV-Net~~: not needed, the 11 Dec diagnosis found no observation mismatch. Later options:
+   DAgger-style data (an overlay around `rollout_generator`), a histNet that learns m/kt (for randomised frames).
 4. The default lift (pyramid vs LangSplat levels on `semantic/new`); branch cleanup (`semantic/pool` merged, variant
    branches and worktrees `~/Radiance/rese-b`, `rese-c`).
 5. Phase 6: a rule-based vs an LLM instruction parser; whether sparse-point clearance is enough for the collision metric;

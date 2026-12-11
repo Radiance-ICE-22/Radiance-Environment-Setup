@@ -1,6 +1,6 @@
 # Galley — web console for the pipeline: status and handoff
 
-*Last updated 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
+*Last updated 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
 whole SV-Net chain runs through Galley in 49 min), but the trained student does not fly the
 course yet (§6). intellisense08 is brought up and is now the SV-Net host. `./run_ui.sh`
 starts Galley on any host (§2). The team's airframe is drawn in the course editor and the
@@ -28,7 +28,7 @@ in the browser can be resumed from the shell and vice versa.
 | 1 | Backend core: job queue, config models, log streaming | done | on dummy: 26 tests, real preflight job via the queue, cancel of a running job, bad requests refused |
 | 2 | Splat page: `sfm`/`train` split, frontend, 4 GB training | done | retrain from the UI, curve shown, previous model promoted back, flight re-run |
 | 3 | Course editor (3D waypoints) | done | a browser-built course passes the `course` step and flies. Browser: `backroom_loop` (New loop, start and end keyframes dragged) saved and flew, re-timed 12 s → 8.55 s, 171 frames, tracking max 0.069 m, no dark frames. Script: a course sent the way a browser sends JSON saved as floats and flew (backroom, 173 frames, tracking max 0.074 m, 614 MiB, no dark frames); expert preview of circuit 12.344 s vs recorded flight 12.35 s |
-| 4 | SV-Net stages (`svnet_pipeline.py`) | **pipeline done; policy not flying yet** | intellisense08, 1 Oct, cohort `p4_smoke` (backroom + circuit, `data_alpha`, Maverick, 200/300 epochs, `eval_single`) through Galley's queue: all six steps succeeded in 49 min, commNet peak 6785 MiB. The expert tracks to 1.7 cm; the student Maverick does not fly circuit (per-point tracking mean 9.4 m, 16 % within 0.3 m). Next: watch its video, then a `data_beta` cohort (§6) |
+| 4 | SV-Net stages (`svnet_pipeline.py`) | **pipeline done; policy not flying yet** | intellisense08, 1 Oct, cohort `p4_smoke` (backroom + circuit, `data_alpha`, Maverick, 200/300 epochs, `eval_single`) through Galley's queue: all six steps succeeded in 49 min, commNet peak 6785 MiB. The expert tracks to 1.7 cm; the student Maverick does not fly circuit (per-point tracking mean 9.4 m, 16 % within 0.3 m). Diagnosed 11 Dec (§6): train and deploy see the same inputs; it follows the start, then drifts out of the band its training covers (rollouts stay within 0.39 m of the path, p99) and is lost after ~4.5 s. Next: wider start perturbations and/or `data_beta` (§6) |
 | Sem | Semantic query: OWLv2 goal check (7 Dec 2026) | **done; checked in the browser 7 Dec** | The query worker now runs the default verified query (SEMANTICS.md §1 row 5b): floor 0.50, struct+ negatives, OWLv2 re-rank and acceptance. The editor's Candidates tile shows "Goal found / Not found" with the acceptance score and an OWLv2 column; Compare tags accepted or rejected. The OWLv2 text tower loads in the worker on first query (~10 s, kitchen's transformers, offline HF cache `~/Radiance/third_party/hf_cache`). Checked through the worker protocol on mid_gate ("basketball" rejected, "beach ball" accepted). `isHit` still uses the old hit rule. Later on 7 Dec: "Query all" scores with the box hit rule and counts a rejected goal as no goal; the build dialog has the pipeline's new `owl` step (OWLv2 features + depth for a new scene; SEMANTICS.md §20). **Browser check (7 Dec, intellisense08, Chrome on Suhan's laptop through the tunnel):** red tool chest "Goal found · accepted 0.234 vs 0.072"; toaster "Not found: the top candidate failed the OWLv2 check · rejected 0.035"; hose reel "Goal found · accepted 0.149 (re-ranked from relevancy #2)"; OWLv2 column and contrast shown; ~3 s per query. "Query all" on backroom (32 annotations, box rule): phase1_gate 5/5, phase5 12/13 (camera tripod rejected), pool 3/3, 11/11 absents clean, the same as `evaluate --set folded` (15/16 accepted, 0/11 absents). |
 | 5 | Hardening: login, systemd, ufw, run diffs, archiving | todo | survives a reboot; reachable on LAN and Tailscale only |
 | 6 | Package + installer (cu118 and cu128 profiles) | todo | one command on a fresh clone brings everything up on the RTX 5060 Ti PC |
@@ -386,16 +386,68 @@ is the smallest dataset; whether upstream expects a flying policy from it is not
 The 6.8 GB commNet peak also settles dummy: with in-loop evaluation it cannot train commNet
 on 4 GB at all (`--comm-eval none` might; not tried).
 
+**Diagnosis of p4_smoke (11 Dec, intellisense08, CPU only, `main` after `7f1dded`).** Frames from the
+expert's and Maverick's videos side by side, the deploy trajectories against the desired one
+(time-aligned), and the saved networks replayed offline on their own observation files. All of it
+is now `figs/svnet_diagnose.py --cohort <c>` (CPU, read-only; JSON with `--json`), so later cohorts
+are scored the same way.
+
+- **What the video shows:** the student follows the expert's view for ~2 s. By 3–4.5 s it is
+  visibly off, at 7.5 s it faces the floor, and from 9 s it is outside the splat (dark, floaters).
+- **Trajectory (time-aligned error to the desired state):** within 0.3 m until 1.15 s, 0.5 m at
+  2.35 s, 1 m at 4.55 s (in the hard turn it yaws too little: wz −0.79 vs −0.97 desired), 2 m at
+  5.15 s. At ~6.5–7 s, about 3 m off the course, it commands a hard roll the expert never would
+  (wx −0.50 vs +0.04), drops, and crosses the floor height at 7.3 s. FiGS has no collisions, so it
+  falls through the floor to 35 m/s and 85 m off. That fall is most of the 9.43 m mean (time-aligned mean
+  up to the 1 m point: 0.43 m). There is no thrust bias in flight (nf −0.003 vs desired up to 7.5 s).
+- **No observation mismatch.** The deploy path matches training on everything commNet takes:
+  raw 640×360 renders through the same resize/crop/normalise, the true state (both configs add
+  no sensor noise and no augmentation), the previous command fed back, histNet features
+  regenerated after histNet training (`regen=True`). The offline replay reproduces the logged test
+  loss (0.0175 vs 0.0185). And while the student is still within 0.5 m, its in-flight command
+  error (RMS nf 0.050, wx 0.104, wy 0.087, wz 0.091) is the test set's level for steps 5+ (0.109,
+  0.101, 0.091, 0.050): flight behaves like one more held-out rollout. One small difference: observation generation never calls
+  `reset_memory` between training rollouts, so each rollout's first 5 history steps hold the
+  previous rollout's end, while deploy resets to `x0`; it touches histNet's input only.
+- **Overfitting:** commNet MSE 0.0019 on a training file vs 0.0175 on the test file (rollout-level
+  split: upstream tests on the last observation file). Per-channel test R²: nf 0.29, wx 0.19,
+  wy 0.34, wz 0.98 (train 0.79 / 0.97 / 0.95 / 0.99). Body-rate errors on test triple in the first
+  5 steps of each rollout (the perturbed-start transients: wx 0.32, wy 0.45 vs 0.10, 0.09 after).
+- **histNet learned nothing usable.** Mass R² −0.21 (predicted spread 0.04 vs label spread 0.30),
+  kt R² 0.10 test / 0.33 train (eval mode; upstream's logged losses are taken with dropout on,
+  as its test pass never calls `eval()`, hence 1.03 logged vs 0.49 here). commNet gets no
+  frame estimate, so on held-out rollouts thrust (which depends on the randomised mass and kt)
+  is the channel that fails to generalise (test bias +0.04, i.e. too little thrust). This does
+  not cause the p4_smoke failure: the deploy frame is nominal and in flight the thrust bias is ~0.
+  But it will matter for randomised frames.
+- **Why it can't recover: coverage.** The expert's training rollouts stay close to the path:
+  distance to the desired state median 0.12 m, p90 0.24 m, p99 0.39 m, max 0.72 m. 0.5 % of
+  training states are more than 0.5 m off and none more than 1 m. The student is 0.5 m off at 2.35 s; after that it is
+  in states it never saw, its errors compound, and it does not come back. `data_alpha`,
+  `data_beta` and `data_gamma` all perturb the start by the same σ 0.2 m / 0.2 m/s / 0.1 (quaternion).
+  `data_beta` adds density (more rollouts, frames and start times; should shrink the overfit gap
+  and drift later) but **not coverage**.
+
+Verdict: case two of the plan ("follows the start, then drifts"): too little and too narrow data,
+not a train/deploy mismatch. So the observation-path audit (old step 2) is answered; no upstream
+patch is needed.
+
 Next, in order:
 
-1. Watch `cohorts/p4_smoke/deployment_data/sim_circuit_Maverick_rgb.mp4` (SV-Net page →
-   `p4_smoke`). Diverging in the first second suggests an observation mismatch between
-   training and deployment; following the start and drifting suggests data/training.
-2. Cohort `p4_beta`: the same settings with `data_beta` (~10× the data, ~90 GB with depth;
-   rollouts ~30 min, commNet ~6–7 h). If it still flies away, audit the observation path
-   (what `observe` feeds commNet versus what `deploy_roster` feeds it in flight).
-3. Then: the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, pilot editors. Deferred until it works as is: the depth-dropping overlay patch,
-`use_compress` by default, `data_beta`/`data_gamma`, pilot editors.
+1. **Coverage pilot (cheap, ~45 min GPU, ~6 GB):** a cohort with `data_alpha`'s size but wider
+   start perturbations. A method config in our overlay (`figs/sousvide_overlay/configs/methods/`,
+   e.g. position and velocity σ 0.5, quaternion 0.15), no upstream code change. Compare it
+   with p4_smoke via `svnet_diagnose.py`: time to 0.5 / 1 m, coverage p99, test R². Ask Suhan
+   first (GPU on the shared machine).
+2. Cohort `p4_beta` (`data_beta`, ~11× the samples, ~90 GB with depth; rollouts ~30 min, commNet
+   ~6–7 h), or a `data_beta`-sized cohort with the wider perturbations if step 1 helps. Ask
+   Suhan first.
+3. If students should fly randomised frames: make histNet learn m/kt (it is at R² ≈ 0 now). Its
+   loss is one MSE over unscaled m (σ 0.3) and kt (σ 1.0), so kt dominates, and a 5-step history
+   (0.25 s) may be too short.
+4. Beyond the expert's own perturbations, DAgger-style data (expert labels on states the student
+   visits) is the standard fix for compounding error. It needs an overlay around `rollout_generator`.
+5. Then: the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, pilot editors.
 
 **Gaussian splat in the course editor (4 Oct).** Course ▸ Show ▸ *Splat* draws the trained splat —
 what the drone's camera sees in FiGS — in the 3D view instead of the SfM points (Points can be
