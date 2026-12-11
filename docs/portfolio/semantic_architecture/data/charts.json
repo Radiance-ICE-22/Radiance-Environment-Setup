@@ -4028,5 +4028,182 @@
    "accepted_rate_at_0_absent": 0.8955223880597015
   }
  ],
- "progress_note": "different query sets per row; read as a trajectory, not a controlled comparison"
+ "progress_note": "different query sets per row; read as a trajectory, not a controlled comparison",
+ "heldout": {
+  "note": "phrases naming objects that are in the room: what the drone would be sent to. Held-out sets were frozen in the repo before any method ran on them, then scored once with the 7 Dec default (threshold 0.072).",
+  "rows": [
+   {
+    "set": "Development (folded dev)",
+    "split": "dev, tuned on",
+    "frozen": null,
+    "n": 67,
+    "right": 60,
+    "wrong": 1,
+    "not_found": 6,
+    "source": "SEMANTIC_EXPERIMENTS.md \u00a74h"
+   },
+   {
+    "set": "New objects (pool2)",
+    "split": "held out, run once 8 Dec",
+    "frozen": "609c8ec",
+    "n": 10,
+    "right": 8,
+    "wrong": 0,
+    "not_found": 2,
+    "source": "\u00a74i"
+   },
+   {
+    "set": "New phrasings of dev objects (pool2)",
+    "split": "held out, run once 8 Dec",
+    "frozen": "609c8ec",
+    "n": 45,
+    "right": 36,
+    "wrong": 2,
+    "not_found": 7,
+    "source": "\u00a74i"
+   },
+   {
+    "set": "New wordings of dev objects (pool3)",
+    "split": "held out, run once 11 Dec",
+    "frozen": "91a99d3",
+    "n": 52,
+    "right": 42,
+    "wrong": 0,
+    "not_found": 10,
+    "source": "\u00a74s"
+   }
+  ]
+ },
+ "absent_rates": {
+  "note": "phrases for objects that are NOT in the room, accepted by mistake (the false-accept rate). Every accepted one is a look-alike.",
+  "rows": [
+   {
+    "set": "Development (31 folded + 108 COCO-80 names, absent2)",
+    "split": "dev",
+    "n": 139,
+    "accepted": 3,
+    "examples": [
+     "umbrella \u2192 umbrella-style softbox light",
+     "baseball bat \u2192 near the camera tripod",
+     "cat \u2192 plush toy on a chair"
+    ],
+    "source": "\u00a74l"
+   },
+   {
+    "set": "pool2 new absents",
+    "split": "held out",
+    "n": 20,
+    "accepted": 2,
+    "examples": [
+     "toilet \u2192 backroom 0.086",
+     "toilet \u2192 flightroom 0.089"
+    ],
+    "source": "\u00a74i"
+   },
+   {
+    "set": "pool3 ImageNet absents",
+    "split": "held out",
+    "n": 168,
+    "accepted": 4,
+    "examples": [
+     "rugby ball \u2192 beach ball (\u00d72)",
+     "assault rifle (backroom)",
+     "binoculars (flightroom)"
+    ],
+    "source": "\u00a74s"
+   }
+  ],
+  "threshold_tradeoff": [
+   {
+    "threshold": 0.072,
+    "dev_right": 60,
+    "dev_absents": 3,
+    "note": "current (Suhan, 10 Dec)"
+   },
+   {
+    "threshold": 0.0876,
+    "dev_right": 58,
+    "dev_absents": 1,
+    "note": "\u2248 1 % false accepts"
+   },
+   {
+    "threshold": 0.0479,
+    "dev_right": 62,
+    "dev_absents": 6,
+    "note": "\u2248 5 %"
+   },
+   {
+    "threshold": 0.2471,
+    "dev_right": 36,
+    "dev_absents": 0,
+    "note": "0 %, above 'umbrella'"
+   }
+  ]
+ },
+ "studies": [
+  {
+   "date": "2026-12-09",
+   "idea": "Choose better views for the goal check",
+   "result": "best rule 61 vs 60 right goals, lower AUROC: better views lift absents as much as right goals",
+   "adopted": false,
+   "source": "SEMANTICS.md \u00a722"
+  },
+  {
+   "date": "2026-12-10",
+   "idea": "Broader contrast vocabulary (ImageNet-1k) and other acceptance rules",
+   "result": "no gain on dev",
+   "adopted": false,
+   "source": "\u00a723"
+  },
+  {
+   "date": "2026-12-11",
+   "idea": "H1: accepted absents are look-alikes missing from the vocabulary",
+   "result": "refuted: they are OWLv2 confusions; even an oracle scene inventory gains 1 right goal",
+   "adopted": false,
+   "source": "\u00a725"
+  },
+  {
+   "date": "2026-12-11",
+   "idea": "H2: per-word OWLv2 prior (some words score high everywhere)",
+   "result": "real, but calibrating for it lifts right goals equally",
+   "adopted": false,
+   "source": "\u00a726"
+  },
+  {
+   "date": "2026-12-11",
+   "idea": "H3: wrong goals come from choosing the wrong instance",
+   "result": "holds for 1 of 3 wrong goals; re-rank weight \u03b2 = 0.5 stays",
+   "adopted": false,
+   "source": "\u00a727"
+  },
+  {
+   "date": "2026-12-11",
+   "idea": "SigLIP as a third scorer on the goal crops",
+   "result": "no help at \u2248 2 % false accepts; a SigLIP veto reaches 0 dev absents at 56/67 right",
+   "adopted": false,
+   "source": "\u00a728"
+  },
+  {
+   "date": "2026-12-11",
+   "idea": "Floor lamp: pool crop-scale groups / prompt ensembling",
+   "result": "57 and 47 vs 60 right goals: a CLIP recognition miss for these words",
+   "adopted": false,
+   "source": "\u00a729"
+  },
+  {
+   "date": "2026-12-11",
+   "idea": "OWLv2 boxes that enclose a candidate's fragment (drone gate)",
+   "result": "dev 62 vs 60 right, but held-out pool3 42 vs 42 right and 5 vs 4 absents: not confirmed",
+   "adopted": false,
+   "source": "\u00a730\u2013\u00a731"
+  },
+  {
+   "date": "2026-12-11",
+   "idea": "Is the 3D lift losing thin objects?",
+   "result": "no: where the 2D teacher sees a thin object the lift keeps it; misses come from crop-scale choice, the teacher and OWLv2 fragments",
+   "adopted": false,
+   "source": "\u00a732"
+  }
+ ],
+ "studies_note": "all tuned or diagnosed on dev only; the 7 Dec default was kept after each"
 }

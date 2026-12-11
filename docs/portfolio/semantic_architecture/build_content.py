@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes data/content.json: the text of the scrollytelling page (architecture blocks, the testing chapters).
-Every number is from the repo docs (SEMANTIC_EXPERIMENTS.md §4b–4h, SEMANTICS.md) or the data/*.json files next to it.
+Every number is from the repo docs (SEMANTIC_EXPERIMENTS.md §4b–4s, SEMANTICS.md) or the data/*.json files next to it.
   python3 docs/portfolio/semantic_architecture/build_content.py
 """
 import json
@@ -151,12 +151,13 @@ BLOCKS = [
   "kicker": "Say “not found” rather than send the drone to the wrong thing",
   "io": {"in": "the chosen candidate", "out": "accepted goal, or “not found”"},
   "summary": "The goal is reported only if three independent signals agree strongly enough: the relevancy peak, OWLv2's score, and the contrast. One threshold, fitted so that no absent object passes on the 98 annotated queries.",
-  "detail": ["Before this round the gate was peak × OWLv2 at 0.159; two look-alikes (toaster on the microwave, basketball on the beach ball) forced it that high and it rejected ~10 real objects. With the contrast those two drop below 0.02, so the threshold falls to 0.072.", "The threshold is fitted on all three scenes (just above the highest absent object, the backroom “ceiling fan” at 0.0718). Fitted on two scenes and applied to the third, it keeps the same 60 hits with one absent object getting through.", "Trade-off: one wrong goal is accepted (flightroom “drone gate”, 0.103). Rejecting it as well would cost about 4 correct goals."],
+  "detail": ["Before this round the gate was peak × OWLv2 at 0.159; two look-alikes (toaster on the microwave, basketball on the beach ball) forced it that high and it rejected ~10 real objects. With the contrast those two drop below 0.02, so the threshold falls to 0.072.", "The threshold is fitted on all three scenes (just above the highest absent object, the backroom “ceiling fan” at 0.0718). Fitted on two scenes and applied to the third, it keeps the same 60 hits with one absent object getting through.", "Trade-off: one wrong goal is accepted (flightroom “drone gate”, 0.103). Rejecting it as well would cost about 4 correct goals.",
+   "Checked since on many more absent names: 3 of 139 development absents pass (2.2 %), and 4 of 168 held-out ImageNet names (2.4 %), every one a look-alike (“rugby ball” on a beach ball). Moving the threshold trades right goals for absents about one for one, so 0.072 was kept (10 Dec)."],
   "equations": [{"tex": "a = \\operatorname{peak}\\cdot o_{k^\\*}\\cdot \\sigma(c_{k^\\*}) \\;\\ge\\; 0.072",
                  "explain": "Accept when the product clears the threshold. σ(c) is close to 1 when the phrase clearly fits the box best and close to 0 when another everyday name fits better."}],
   "chart": {"data": "data/charts.json#acceptance_curve", "kind": "hits vs absent objects accepted as the threshold falls: 1 Dec rule vs proposed"},
   "chart2": {"data": "data/charts.json#scores", "kind": "one dot per query on the acceptance-score axis, coloured correct / wrong / absent, with both thresholds"},
-  "numbers": [{"k": "threshold", "v": "0.072"}, {"k": "absents accepted", "v": "0 / 31"}, {"k": "correct goals accepted", "v": "60 / 67"}],
+  "numbers": [{"k": "threshold", "v": "0.072"}, {"k": "absents accepted", "v": "0 / 31 (3 / 139 with absent2)"}, {"k": "correct goals accepted", "v": "60 / 67"}, {"k": "held-out absents accepted", "v": "4 / 168 (2.4 %)"}],
   "papers": []},
 
  {"id": "goal", "lane": "query", "x": 7, "y": 1, "title": "Goal → course → drone",
@@ -181,13 +182,30 @@ TESTING = [
    "Ground truth: every object is placed from 1–4 photos using the splat's depth, then checked in 4 other photos it was not placed from. Wrong ground truth found along the way was fixed with dated notes (e.g. the backroom white bucket moved 1.84 m).",
    "Hit rule: the top goal's centre is within 0.75 m of the annotated position, or inside its box grown by 0.3 m, or within 0.75 m of the annotated 3D box.",
    "Metrics: right goals (every candidate accepted); absent firing (false positives); and, because a threshold trades one for the other, the whole curve and the hits kept with zero absents accepted.",
-   "Protocol: settings are tuned on a development split only; a frozen configuration was then run once on a held-out test split (1 Dec: 24 present / 16 absent). For this round that test split was folded into development (98 queries), so the honest transfer estimate is leave-one-scene-out: fit the threshold on two scenes, apply it to the third."],
+   "Protocol: settings are tuned on a development split only; a frozen configuration was then run once on a held-out test split (1 Dec: 24 present / 16 absent). For this round that test split was folded into development (98 queries), so the transfer estimate at that point was leave-one-scene-out: fit the threshold on two scenes, apply it to the third.",
+   "Then two new held-out tests were written, frozen in the repo and scored once with the unchanged 7 Dec default: pool2 (8 Dec: 10 phrases for 5 new objects, 45 new phrasings of known objects, 20 absents) and pool3 (11 Dec: 52 new wordings, 168 ImageNet absents). A larger development absent set (absent2, 108 COCO names) measures the false-accept rate."],
   "equations": [{"tex": "\\text{hit} \\iff \\lVert \\mathbf c - \\mathbf p \\rVert \\le 0.75\\,\\text{m} \\;\\lor\\; \\mathbf p \\in B_{+0.3} \\;\\lor\\; d(\\mathbf c, B_{gt}) \\le 0.75\\,\\text{m}",
                  "explain": "c: top goal centroid; p: annotated position; B: the goal's box grown by 0.3 m; B_gt: the annotated box."}]},
  {"id": "results", "title": "What changed, step by step",
   "summary": "Same 67 present / 31 absent queries, same per-query-scale CLIP pyramid, floor 0.50: each row adds one piece.",
   "chart": {"data": "data/charts.json#ladder", "kind": "grouped bars: right goals / accepted at 0 absents / leave-one-scene-out"},
   "points": ["The re-rank fixes goal choice (65 of 67 right, 97 %).", "The contrast fixes acceptance: 53 → 60 correct goals accepted with no absent object accepted (79 % → 90 %).", "Leave-one-scene-out keeps 60, with one absent getting through."]},
+ {"id": "heldout", "title": "Held-out tests: does it transfer?",
+  "summary": "Same system, no changes, run once on phrases it had never seen. The goal check holds: about 80 % of held-out phrases go to the right object, almost all the rest end as “not found”, and the false-accept rate on absent objects stays near 2 %.",
+  "chart": {"data": "data/charts.json#heldout", "kind": "stacked horizontal bars per set: right object / wrong object / not found (100 % = phrases in the set)"},
+  "chart2": {"data": "data/charts.json#absent_rates", "kind": "horizontal bars: % of absent phrases accepted, with the count (3/139, 2/20, 4/168) and the look-alike examples"},
+  "points": [
+   "New objects (pool2): 8 of 10 right; the laptop is missed under both names and rejected, so the drone is not sent anywhere.",
+   "New phrasings (pool2): 36 of 45 right, 2 wrong goals accepted (“photography light”, “tripod stand”, objects development already found only weakly). New wordings (pool3): 42 of 52 right, none wrong.",
+   "Absent objects: 2.2 % on 139 development names, 10 % on pool2 (2 of 20, “toilet” just above the threshold) and 2.4 % on 168 held-out names.",
+   "All 80 % vs 90 % on development: the honest gap between in-sample and held-out."]},
+ {"id": "studies", "title": "What was tried next, and kept out",
+  "summary": "Nine ideas for the remaining misses and false accepts, each tested on development only. None beat the 7 Dec default once checked fairly, so it was kept.",
+  "chart": {"data": "data/charts.json#studies", "kind": "compact list: idea, result, adopted (all no)"},
+  "points": [
+   "The false accepts that remain are OWLv2 confusions between look-alikes, not a missing word or a badly placed threshold.",
+   "OWLv2 boxes that enclose a candidate's fragment gained 2 right goals on development but none on held-out pool3, with one more false accept: the clearest case of why a held-out test matters.",
+   "Thin objects (floor lamp, drone gate, camera tripod) are not lost by the 3D lift: the 2D teacher, the crop-scale choice and OWLv2's fragment matching miss them."]},
  {"id": "methods", "title": "Other feature methods, same gate",
   "summary": "The new gate applied to the strongest alternatives from the earlier study (LangSplat SAM ViT-H regions, Occam's LGS) and to fused relevancies.",
   "chart": {"data": "data/charts.json#methods", "kind": "table or bars per method"},
@@ -198,7 +216,8 @@ TESTING = [
  {"id": "limits", "title": "What is still wrong",
   "points": [
    "7 of 67: flightroom “floor lamp” goes to a tall light stand (rejected) and “drone gate” to the wrong PVC structure (accepted: the one wrong goal); five right goals are rejected (thin camera tripod, an upholstered chair that COCO calls “chair”, a Cheerios box, a black bin, a softbox light).",
-   "All numbers are in-sample on 98 queries; a new frozen test set is needed to confirm them.",
+   "The 98-query numbers are in-sample; the held-out tests (pool2, pool3) give about 80 % right goals vs 90 % in-sample. Only 10 held-out phrases name genuinely new objects.",
+   "About 2 % of absent phrases are still accepted, all look-alikes the detector confuses.",
    "The gate needs OWLv2 photo features per scene (an offline GPU step)."]},
 ]
 
@@ -206,8 +225,8 @@ INTRO = {
  "title": "Finding things for a drone, by name",
  "subtitle": "The semantic layer of a language-guided visuomotor drone: a phrase in, a verified 3D goal out — on a frozen Gaussian splat, with no retraining.",
  "context": "Final-year project (team Radiance, CSE, University of Moratuwa), built on Stanford MSL's SOUS-VIDE / FiGS simulator and SV-Net policy.",
- "headline_numbers": [{"k": "right goal", "v": "65 / 67"}, {"k": "accepted, zero false positives", "v": "60 / 67"}, {"k": "absent objects accepted", "v": "0 / 31"},
-                      {"k": "query time", "v": "a few seconds, CPU"}],
+ "headline_numbers": [{"k": "right goal (development)", "v": "65 / 67"}, {"k": "held-out phrases to the right object", "v": "80 %"},
+                      {"k": "held-out absent objects accepted", "v": "2.4 %"}, {"k": "query time", "v": "a few seconds, CPU"}],
  "lanes": {"offline": "Once per scene · GPU", "query": "Per phrase · CPU"},
 }
 
@@ -215,7 +234,7 @@ INTRO = {
 def main():
     (HERE / "data").mkdir(exist_ok=True)
     out = {"intro": INTRO, "blocks": BLOCKS, "edges": EDGES, "testing": TESTING,
-           "provenance": "Radiance-Environment-Setup main @ 8aa71b6 (7 Dec 2026); numbers from docs/SEMANTIC_EXPERIMENTS.md §4b–4h"}
+           "provenance": "Radiance-Environment-Setup main, 11 Dec 2026 (architecture as of 8aa71b6, 7 Dec); numbers from docs/SEMANTIC_EXPERIMENTS.md §4b–4s and SEMANTICS.md §21–§32"}
     (HERE / "data" / "content.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(len(BLOCKS), "blocks,", len(TESTING), "testing chapters")
 

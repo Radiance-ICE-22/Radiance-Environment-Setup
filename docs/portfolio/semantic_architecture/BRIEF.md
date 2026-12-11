@@ -130,3 +130,32 @@ CUDA_VISIBLE_DEVICES= python docs/portfolio/semantic_architecture/build_splat.py
    --out ../docs/portfolio/semantic_architecture/figspec/out)      # heat_* / owl_* (GPU; mid_gate needs RADIANCE_POSES=raw)
 CUDA_VISIBLE_DEVICES= python docs/portfolio/semantic_architecture/build_figures.py      # copies them + the extra figures
 ```
+
+## 6. Update of 11 Dec 2026: held-out results (apply to the live page)
+
+The page at `/open-vocabulary-detection` was built from the 7 Dec bundle. Since then the system was tested on held-out
+phrases. The architecture (the 13 blocks, the equations, the splat interlude) is **unchanged**; only the numbers and the
+testing chapters change. Pull the repo, then copy `data/content.json` and `data/charts.json` over the page's copies and
+make these changes:
+
+1. **Hero numbers** (`content.json → intro.headline_numbers`): now 65 / 67 right goal (development), **80 %** held-out
+   phrases to the right object, **2.4 %** held-out absent objects accepted, and the query time.
+2. **Acceptance gate block:** one new `detail` line and one new `numbers` entry (held-out absents 4 / 168).
+3. **Two new testing chapters**, between "What changed, step by step" and "Other feature methods":
+   - `heldout`, "Held-out tests: does it transfer?" It has two charts:
+     - `charts.json#heldout`: 100 % stacked horizontal bars, one row per set (development 67, new objects 10, new
+       phrasings 45, new wordings 52), segments right / wrong / not found. Use the same colours as the scores chart
+       (correct / wrong), and grey for "not found". Label each row with the right-goal % and the count. Mark the
+       development row as "tuned on".
+     - `charts.json#absent_rates`: horizontal bars of accepted / n (3/139, 2/20, 4/168), each labelled with % and count.
+       Show the `examples` on hover or as a caption line. The 0.072 trade-off table (`threshold_tradeoff`) can go in a
+       small footnote table.
+   - `studies`, "What was tried next, and kept out": `charts.json#studies` as a compact list (date, idea, result, a
+     "not adopted" tag). It reads as an honest log, not a chart.
+4. **Protocol and limits chapters:** the texts changed (the old line "a new frozen test set is needed" is replaced by the
+   held-out results). Take them from `content.json → testing` as given.
+5. **Trajectory chart:** unchanged (`progress`). Don't add the held-out rows to it: those are different query types.
+6. **Provenance line:** `content.json → provenance` (11 Dec 2026, numbers from SEMANTIC_EXPERIMENTS.md §4b–4s).
+
+Honesty notes to add to the ones in §4: only 10 held-out phrases name objects never used in development, and 80 %
+held-out vs 90 % in-sample is the gap to report. pool2 and pool3 have now been seen, so any later tuning needs a new set.
