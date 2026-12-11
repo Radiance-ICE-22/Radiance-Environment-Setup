@@ -1223,3 +1223,37 @@ only, no new extraction):
   - `semantics/scripts/sam_vs_pyramid.py` (the analysis) and `semantics/scripts/sam_grow.py` (the verifier);
   - a `samgrow` config in `eval_config.py` and a `--file` option in `absent_threshold.py`;
   - dev eval files `eval/{folded,absent2}/L-C.samgrow.json`.
+
+## 34. Finer teacher crops: GPU pilot, negative (11 Dec 2026, intellisense08)
+
+The idea from §32 was to add CLIP crops finer than the current smallest (5 % of the image's short side) so thin objects
+are seen. `semantics/scripts/fine_crops_pilot.py` ran on the GPU for about 35 min, using the same 10 objects as
+`thin_diag.py`, in 12 training views each.
+- **What it does:** it embeds crops at 2.5 %, 3.5 % and 5 % of the short side, one scale at a time, plus a "fine mix" (the
+  mean of the three).
+- **What it compares against:** the cached finest group `clip_s0` (5 % and 12.5 % crops averaged).
+- **Metrics:**
+  - **top:** in what fraction of views the image's best-matching cell lands on the object;
+  - **pct:** the best object cell's percentile in the image.
+
+| Object | cached group (5 + 12.5 %) | 2.5 % | 3.5 % | 5 % alone | fine mix |
+| --- | --- | --- | --- | --- | --- |
+| floor lamp (flightroom) | **0.42** | 0.25 | 0.33 | 0.42 | 0.25 |
+| floor lamp (mid_gate) | **0.33** | 0.25 | 0.17 | 0.17 | 0.25 |
+| drone gate (flightroom) | 0.00 | 0.08 | 0.08 | 0.00 | 0.08 |
+| camera tripod (backroom) | 0.08 | 0.08 | 0.08 | 0.08 | 0.00 |
+| camera tripod (mid_gate) | **0.33** | 0.00 | 0.00 | 0.08 | 0.08 |
+| keyboard (flightroom) | **0.83** | 0.08 | 0.25 | 0.33 | 0.33 |
+| controls: microwave, armchair, garden cart, grandfather clock | **0.25–0.42** | 0.00–0.17 | 0.00–0.08 | 0.00–0.33 | 0.00–0.08 |
+
+(top: fraction of the 12 views where the image's best cell is on the object)
+
+- **Finer crops don't help thin objects, and they hurt everything else.** The floor lamps and the mid_gate tripod are found
+  in fewer views at 2.5–3.5 % than with the cached group. The drone gate goes from 0 to 1 view of 12. The keyboard falls
+  from 10 views to 1–4. The controls fall from 3–5 views to 0–2.
+- **Crops that small lose the context CLIP needs.** Even the 5 % scale alone is worse than the cached group: the 12.5 %
+  crops in the same group do much of the work. A 2.5 % crop (27 px on backroom's 1080 px side, upsampled to 224) shows
+  a texture, not an object.
+- **No full extraction** (it would have cost 4–11 GPU hours). Teacher-side crop scale is closed. Two thin-object options
+  remain, both untested: mask-shaped crops (but SAM's levels also missed the lamp and the gate, §18–19, §33) and a
+  scale-choice rule (§29).

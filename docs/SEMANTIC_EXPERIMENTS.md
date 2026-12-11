@@ -782,6 +782,21 @@ masks; dev 67 present / 139 absents, threshold re-fitted with `absent_threshold.
 (0.085) and the wrong flightroom floor-lamp goal (0.135) rise too. At 2 % it gains 1 right and 1 wrong: no gain. Not
 adopted, no held-out run. SEMANTICS.md §33 has the cost table.
 
+
+### 4u. Finer teacher crops, GPU pilot — negative (11 Dec 2026, intellisense08, `semantics/scripts/fine_crops_pilot.py`)
+
+Fraction of 12 training views where the image's best CLIP cell is on the object:
+
+| Object | cached group (5 + 12.5 %) | 2.5 % | 3.5 % | 5 % alone | fine mix |
+| --- | --- | --- | --- | --- | --- |
+| floor lamp (flightroom / mid_gate) | 0.42 / 0.33 | 0.25 / 0.25 | 0.33 / 0.17 | 0.42 / 0.17 | 0.25 / 0.25 |
+| drone gate (flightroom) | 0.00 | 0.08 | 0.08 | 0.00 | 0.08 |
+| camera tripod (backroom / mid_gate) | 0.08 / 0.33 | 0.08 / 0.00 | 0.08 / 0.00 | 0.08 / 0.08 | 0.00 / 0.08 |
+| keyboard (flightroom) | 0.83 | 0.08 | 0.25 | 0.33 | 0.33 |
+| 4 controls | 0.25–0.42 | 0.00–0.17 | 0.00–0.08 | 0.00–0.33 | 0.00–0.08 |
+
+Finer crops lose context. They don't recover thin objects, and they hurt the rest. No full extraction. SEMANTICS.md §34.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

@@ -86,7 +86,9 @@ objects SAM's masks miss (65 vs 61 right), while SAM gives whole-object boxes wh
 SAM-grown boxes in the goal check fix those but grow look-alikes too (61/2 vs 60/1 at 2 %); not adopted. SAM tells where,
 not what; the bottleneck is OWLv2 look-alike confusion.
 
-**Next task:** open (teacher-side crops / a scale-choice rule, both new tuning branches; or the SV-Net thread); ask Suhan. Tune on dev only; pool2 is now seen, so the next test needs a new set.
+**Finer crops** (§34, GPU pilot): 2.5–3.5 % crops lose context; thin objects aren't recovered and the rest get worse. No full extraction.
+
+**Next task:** open (a scale-choice rule, a new tuning branch; or the SV-Net thread); ask Suhan. Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).
 
