@@ -25,7 +25,13 @@ host itself** — run the tests, the probes and the gates yourself, read the log
 
 Read only the sections you need; they are long.
 
-## Where we left off (8 Dec 2026) — start with `docs/HANDOVER.md`
+## Where we left off (11 Dec 2026) — start with `docs/HANDOVER.md`
+
+**Handover (11 Dec):** semantics paused at its dev ceiling; **the next thread is the SV-Net student** (it doesn't fly:
+cohort `p4_smoke`, 9.43 m mean tracking error). `docs/HANDOVER.md` §1–3 has its state, the ranked steps (diagnose
+p4_smoke from its videos first, then an observation-path audit, then cohort `p4_beta`) and commands; §5 has Suhan's
+open decisions. The semantics log below is kept for reference.
+
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
@@ -92,7 +98,7 @@ not what; the bottleneck is OWLv2 look-alike confusion.
 (best 61/2 vs 60/1 at 2 %); the floor lamp stays wrong at every scale. Every query-side lever on dev now lands at ≈ +1 right / +1 wrong:
 the 7 Dec query is at the dev ceiling.
 
-**Next task:** open (the SV-Net thread; or new information: a better 2D teacher / look-alike detector, then a new held-out set); ask Suhan. Tune on dev only; pool2 is now seen, so the next test needs a new set.
+**Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).
 
