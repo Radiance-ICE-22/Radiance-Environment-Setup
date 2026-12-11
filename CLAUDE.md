@@ -81,6 +81,11 @@ holds 2.4 % absent false accepts on pool3 (2.2 % on dev). pool3 is now seen.
 **Thin objects** (§32): the lift is not the bottleneck; where the 2D teacher sees a thin object the lift keeps it. Misses come
 from the crop-scale choice (lamp), the teacher (drone gate) and OWLv2 fragment matching (tripod).
 
+**SAM** (§33): the pyramid matches the SAM region methods because the two strengths cancel: the pyramid finds small
+objects SAM's masks miss (65 vs 61 right), while SAM gives whole-object boxes where the pyramid has a fragment (tripod, bin).
+SAM-grown boxes in the goal check fix those but grow look-alikes too (61/2 vs 60/1 at 2 %); not adopted. SAM tells where,
+not what; the bottleneck is OWLv2 look-alike confusion.
+
 **Next task:** open (teacher-side crops / a scale-choice rule, both new tuning branches; or the SV-Net thread); ask Suhan. Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).

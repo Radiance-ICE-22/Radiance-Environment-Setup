@@ -1153,3 +1153,73 @@ best lifted Gaussian in the box among all Gaussians, per group.
 - **Default unchanged.** What remains would be teacher-side (crops below 5 % of the image, or mask-based crops that
   segment thin objects whole; LangSplat's SAM levels also missed the lamp and the gate) or a new rule for choosing the
   crop scale. Both are new tuning branches on dev and need a new held-out set afterwards.
+
+## 33. Why the plain CLIP pyramid matches the SAM region methods under the goal check, and what SAM could still add (11 Dec 2026, intellisense08)
+
+Question (Suhan): the per-query-scale CLIP pyramid with the goal check matches or beats the SAM region methods
+(LangSplat SAM ViT-H levels with our lift, Occam's LGS), which need hours of SAM ViT-H extraction per scene. Why, and
+can SAM still improve the existing pipeline?
+
+**Why** (`semantics/scripts/sam_vs_pyramid.py`, the 5 Dec recalibration records, folded dev 67 present / 31 absent, floor
+0.50, 7 Dec rule):
+
+| Method | Right goal | Right object in top 5, not chosen | No top-5 candidate on the object | Accepted right at 0 of 31 absents | AUROC right vs absent |
+| --- | --- | --- | --- | --- | --- |
+| Per-query-scale CLIP pyramid | **65** | 1 | 1 | **60** | 0.993 |
+| LangSplat SAM ViT-H levels | 61 | 2 | 4 | 56 | 0.988 |
+| Occam's LGS | 61 | 1 | 5 | 57 | 0.994 |
+
+- **The pyramid wins on goal choice: small objects.** The SAM methods lose the drone, quadcopter, keyboard, paper plate and
+  box of Cheerios. These are small, flat, or on a table, and SAM's automatic masks merge them into the surface or miss
+  them. The pyramid's 5 % crops still see them. With the goal check in place, which object is chosen matters more than
+  how clean its features are.
+- **The SAM methods win on acceptance: whole-object extents.** For objects both find, the pyramid sometimes lights only a
+  fragment. The backroom camera tripod gives a 0.32 m tall box against 1.04 m (OWLv2 0.053 vs 0.528); the black storage
+  bin 0.19 m against 0.51 m (0.026 vs 0.458). The projected fragment then doesn't match OWLv2's whole-object box, and a
+  right goal is rejected. This is the "OWLv2 fragment" miss of §32. The SAM methods accept the tripod, the upholstered
+  chair and the black bin, which the pyramid rejects.
+- **Net:** the two strengths cancel, so the region methods' extraction cost buys nothing on this metric. Fusing the
+  relevancies (5 Dec, 65 / 60) didn't combine the strengths either. A score-level upper bound (the pyramid picks, and
+  the SAM method's score is used when it chose the same object) gives 63 instead of 60 at 0 of 31 absents. That
+  suggested a cheaper combination: SAM only for the box in the goal check.
+
+**Experiment: SAM-grown boxes in the goal check** (`semantics/scripts/sam_grow.py`, `eval_config.py --config samgrow`; CPU
+only, no new extraction):
+- **Masks:** the SAM ViT-H automatic masks that LangSplat's extraction already cached for every training photo
+  (`teachers/4f4bdb1a08/langsplat/<stem>_s.npy`).
+- **Grown box:** in each verification view, the projected box is also tried grown to the mask that covers most of its
+  central 40 % (per SAM level). The mask must cover ≥ 30 % of that window, be ≤ 16× the box and ≤ 25 % of the image.
+- **Matching:** an OWLv2 box counts if it matches the projected box or a grown box.
+- **Scored on:** dev (folded + absent2: 67 present / 139 absents), with the threshold re-fitted.
+
+| Goal check | ≤ 1 % of dev absents: right · wrong · absents | **≤ 2 %**: right · wrong · absents | at 0.072 | ≤ 5 % |
+| --- | --- | --- | --- | --- |
+| Default (7 Dec) | 58 · 1 · 1 (t 0.0876) | **60 · 1 · 2** (t 0.0733) | 60 · 1 · 3 | 62 · 1 · 6 |
+| SAM-grown boxes | 58 · 1 · 1 (t 0.1169) | **61 · 2 · 2** (t 0.0876) | 63 · 2 · 6 | 63 · 2 · 6 |
+
+- **It fixes exactly the targeted misses:** camera tripod (backroom) 0.024 → 0.306, upholstered chair 0.060 → 0.177, black
+  storage bin 0.009 → 0.224.
+- **It also grows look-alikes into whole objects:**
+  - absent "armchair" (backroom) 0.009 → 0.117 and "hair dryer" 0.048 → 0.085;
+  - the wrong flightroom "floor lamp" goal (a tall light stand) 0.006 → 0.135.
+- At equal false accepts it gains 1 right and 1 wrong: no real gain. This is the same pattern as enclosing OWLv2 boxes
+  (§30–31, a dev gain that didn't hold up). **Not adopted, and not spent on a held-out test.**
+
+**Feasibility of SAM for the current pipeline:**
+
+| Use of SAM | Cost per new scene | Measured effect | Verdict |
+| --- | --- | --- | --- |
+| Region teacher instead of the pyramid (LangSplat levels / Occam's LGS) | SAM ViT-H automatic masks + CLIP per mask: 4.7–5.1 h (37–70 s per photo) | 61 vs 65 right, 56–57 vs 60 accepted | worse |
+| Fuse region and pyramid relevancy | both extractions | 65 / 60 (= pyramid) | no gain |
+| SAM-grown boxes in the goal check (today) | the cached automatic masks; in production, prompted SAM with precomputed image embeddings (≈ 3 min GPU per scene, ≈ 0.6 GB; mask decoder ~ms per box on the CPU) | +1 right, +1 wrong at 2 % | no gain |
+| SAM to grow the 3D candidate (mask-consistent Gaussians) | as above + a lift of mask ids | not run; would raise the same look-alikes at the gate | not worth it |
+
+- **SAM is cheap to add** if it's used only for boxes (prompted, not automatic masks): the expensive part of LangSplat is
+  automatic mask generation plus CLIP on every mask. Cost is not the obstacle.
+- **The obstacle is the bottleneck.** What remains is look-alike confusion in OWLv2 (§25–28: umbrella → softbox, armchair →
+  office chair, rugby ball → beach ball), plus the teacher missing the drone gate and the lamp (§29–30, §32). A better
+  object extent makes right goals and look-alikes more convincing alike. SAM tells where an object is, not what it is.
+- **Default unchanged.** Changes in the repo:
+  - `semantics/scripts/sam_vs_pyramid.py` (the analysis) and `semantics/scripts/sam_grow.py` (the verifier);
+  - a `samgrow` config in `eval_config.py` and a `--file` option in `absent_threshold.py`;
+  - dev eval files `eval/{folded,absent2}/L-C.samgrow.json`.

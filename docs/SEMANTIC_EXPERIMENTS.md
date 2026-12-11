@@ -755,6 +755,33 @@ drawn at random with exclusions by rule; `docs/phase5_queries/build_pool3.py`). 
 - New wordings: 42/52 accepted right goals, 0 wrong. "white pipe gate" finds the real drone gate (0.098, accepted);
   "floor light" still misses the floor lamp.
 
+
+### 4t. SAM: why the pyramid matches the region methods, and SAM-grown boxes in the goal check (11 Dec 2026, intellisense08, after `9a9c585`)
+
+Folded dev, floor 0.50, 7 Dec rule (5 Dec recalibration records; `semantics/scripts/sam_vs_pyramid.py`):
+
+| Method | Right goal (of 67) | Choice miss | Candidate miss | Accepted right at 0 of 31 absents | AUROC |
+| --- | --- | --- | --- | --- | --- |
+| Per-query-scale CLIP pyramid | 65 | 1 | 1 | 60 | 0.993 |
+| LangSplat SAM ViT-H levels, our lift | 61 | 2 | 4 | 56 | 0.988 |
+| Occam's LGS | 61 | 1 | 5 | 57 | 0.994 |
+
+The pyramid finds small objects that SAM's masks miss: drone, quadcopter, keyboard, paper plate, Cheerios. The SAM methods
+give whole-object extents where the pyramid has a fragment, so they accept the camera tripod, upholstered chair and black
+bin that the pyramid rejects.
+
+SAM-grown boxes in the goal check (`scripts/sam_grow.py`, `eval_config.py --config samgrow`; cached SAM ViT-H automatic
+masks; dev 67 present / 139 absents, threshold re-fitted with `absent_threshold.py --file L-C.samgrow`):
+
+| Goal check | ≤ 1 % absents | **≤ 2 % absents** | at 0.072 | ≤ 5 % |
+| --- | --- | --- | --- | --- |
+| Default (7 Dec) | 58 · 1 · 1 | **60 · 1 · 2** | 60 · 1 · 3 | 62 · 1 · 6 |
+| SAM-grown boxes | 58 · 1 · 1 | **61 · 2 · 2** | 63 · 2 · 6 | 63 · 2 · 6 |
+
+(right · wrong · absents accepted). The tripod, chair and bin are fixed, but absent "armchair" (0.117), "hair dryer"
+(0.085) and the wrong flightroom floor-lamp goal (0.135) rise too. At 2 % it gains 1 right and 1 wrong: no gain. Not
+adopted, no held-out run. SEMANTICS.md §33 has the cost table.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

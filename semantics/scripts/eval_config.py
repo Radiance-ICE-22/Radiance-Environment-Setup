@@ -2,6 +2,7 @@
 <variant>.<config>.json, leaving the default's file as it was (11 Dec 2026: pool3 compared the two).
   default_1207  no enclosing boxes, threshold 0.072 (the default)
   enclose       enclosing OWLv2 boxes (verify.ENCLOSE), threshold 0.0815 fitted on dev (SEMANTICS.md §30-31)
+  samgrow       projected boxes also grown to the cached SAM ViT-H mask under them (scripts/sam_grow.py), 0.072
 
   python scripts/eval_config.py --config enclose --set pool3 --scenes backroom flightroom mid_gate
 """
@@ -19,7 +20,8 @@ from radiance_semantics.verify import QueryVerifier  # noqa: E402
 
 PROJECT = Path.home() / "Radiance/figs"
 CONFIGS = {"default_1207": dict(enclose=None, accept_threshold=0.072),
-           "enclose": dict(enclose=(0.8, 16.0), accept_threshold=0.0815)}
+           "enclose": dict(enclose=(0.8, 16.0), accept_threshold=0.0815),
+           "samgrow": dict(enclose=None, accept_threshold=0.072, sam=True)}   # scripts/sam_grow.py (12 Dec)
 
 
 def main(argv=None):
@@ -30,6 +32,10 @@ def main(argv=None):
     ap.add_argument("--variant", default="L-C")
     a = ap.parse_args(argv)
     c = CONFIGS[a.config]
+    if c.get("sam"):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import sam_grow
+        sam_grow.install()
     E.Settings = lambda: replace(Settings(), accept_threshold=c["accept_threshold"])   # run_variants calls Settings()
     for scene in a.scenes:
         run = find_scene_run(PROJECT, scene)
