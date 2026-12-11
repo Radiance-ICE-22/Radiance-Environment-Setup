@@ -49,12 +49,10 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    ±0.4 in z, ±0.15 quaternion, vs ±0.2/±0.2/±0.1; Galley job 36, 49 min). **The student flies the circuit:** per-point mean
    0.89 m (was 9.43), max 5.8 m (was 79), within 2 m until 10.95 s. It overshoots only the final stop. Per-step precision is
    unchanged (test MSE ~10× train). Table: GALLEY_UI.md §6.
-3. **Next: a `data_beta`-sized cohort with the wide perturbations** (`data_beta_wide`: reps 10 × rate 10, the wide bounds;
-   ~60 GB, ~7 h GPU). Ask Suhan first.
-   - Cost: rollouts ~30 min, commNet ~6–7 h, ~90 GB.
-   - Run it through Galley's queue or `svnet_pipeline.py` in tmux. Check disk first: 198 GB free, and the
-     `robustness` cohort is 95 GB.
-   - Ask Suhan before starting: it's a long GPU job on a shared machine.
+3. ~~`data_beta`-sized wide cohort~~ **done 12 Dec: cohort `p4_beta_wide`** (method `data_beta_wide`, Galley job 38,
+   9 h 28 min, 85 GB). **The student flies the circuit and stops:** per-point mean 0.092 m, max 0.19 m, 100 % within
+   0.3 m; time-aligned max 0.43 m; ends 0.6 m from the goal at 0.1 m/s. Upstream kept the epoch-50 checkpoint.
+   Table: GALLEY_UI.md §6. Next: robustness evals of this student (other eval methods and courses), then Phase 6.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.
@@ -96,8 +94,8 @@ Upstream traps that bite SV-Net (GALLEY_UI.md §7):
 
 ## 5. Decisions waiting for Suhan
 
-1. Start the `data_beta_wide` cohort (~7 h GPU, ~60 GB)? The coverage pilot `p4_wide` flies the circuit (11 Dec), so this
-   is the next step.
+1. ~~Start the `data_beta_wide` cohort~~ done 12 Dec (it flies). Next: robustness evals of `p4_beta_wide` (other eval
+   methods and courses, ~minutes each), or straight to Phase 6? `/home` is 94 % full (98 GB free; the cohort is 85 GB).
 2. Delete the 95 GB `robustness` cohort? Delete the old variant teachers and tables (~137 GB)?
 3. ~~Upstream changes for SV-Net~~: not needed, the 11 Dec diagnosis found no observation mismatch. Later options:
    DAgger-style data (an overlay around `rollout_generator`), a histNet that learns m/kt (for randomised frames).

@@ -37,7 +37,12 @@ observation mismatch**: the student follows the start, is 0.5 m off at 2.35 s an
 floor (FiGS has no collisions). Training rollouts stay within 0.39 m of the path (p99), so it never learned to recover;
 commNet overfits (test MSE 9× train); histNet learned nothing (mass R² −0.2). **Coverage pilot `p4_wide`** (method
 `data_alpha_wide`, start perturbation ±0.6 vs ±0.2; overlay config) **flies the circuit**: mean 0.89 m vs 9.43 m, within 2 m
-until 10.95 s, overshoots the final stop. Next (ask Suhan): a `data_beta`-sized cohort with the wide perturbations (~7 h, ~60 GB).
+until 10.95 s, overshoots the final stop.
+
+**SV-Net, 12 Dec: the student flies.** Cohort `p4_beta_wide` (method `data_beta_wide` = data_beta density + wide starts,
+Galley job 38, 9.5 h, 85 GB): per-point mean 0.092 m, max 0.19 m, 100 % within 0.3 m; time-aligned max 0.43 m; stops
+0.6 m from the goal (GALLEY_UI.md §6). One flight on the training course. Next (ask Suhan): robustness evals of this
+student (other eval methods, other courses), then Phase 6. `/home` is 94 % full.
 
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
@@ -113,7 +118,7 @@ and the dated handovers (`git log -- docs/HANDOVER.md`).
 | --- | --- |
 | P0–P4 | DONE (refined poses, lift, Galley worker, splat editor, FMGS gate 6 Oct) |
 | P5 evaluation + teacher study | DONE. Best: **Occam's LGS on LangSplat SAM ViT-H features 25/29** (1/6 absent firing); LangSplat SAM ViT-H levels with our lift 24/29 (`semantic/new`, unmerged); default on main = per-query-scale CLIP pyramid 22/29. FMGS dropped 13 Oct |
-| P6 instruction → semantic-course → SV-Net | Not started (experiment waits on SV-Net flying) |
+| P6 instruction → semantic-course → SV-Net | Not started; SV-Net flies circuit since 12 Dec (`p4_beta_wide`) |
 
 Remaining misses of the top methods are mostly localisation near-misses on thin/tall objects (floor lamp, drone gate,
 water jug), one cluster-size miss (keyboard) and one wrong object (white bucket). Work from `semantic/new`. Separate
