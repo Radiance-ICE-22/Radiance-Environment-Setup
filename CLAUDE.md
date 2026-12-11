@@ -88,7 +88,11 @@ not what; the bottleneck is OWLv2 look-alike confusion.
 
 **Finer crops** (§34, GPU pilot): 2.5–3.5 % crops lose context; thin objects aren't recovered and the rest get worse. No full extraction.
 
-**Next task:** open (a scale-choice rule, a new tuning branch; or the SV-Net thread); ask Suhan. Tune on dev only; pool2 is now seen, so the next test needs a new set.
+**Scale-choice rule** (§35): calibrated peaks, a lower floor in the chosen group, and a fallback to other groups: none beats the default
+(best 61/2 vs 60/1 at 2 %); the floor lamp stays wrong at every scale. Every query-side lever on dev now lands at ≈ +1 right / +1 wrong:
+the 7 Dec query is at the dev ceiling.
+
+**Next task:** open (the SV-Net thread; or new information: a better 2D teacher / look-alike detector, then a new held-out set); ask Suhan. Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).
 

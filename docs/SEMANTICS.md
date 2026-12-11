@@ -1257,3 +1257,44 @@ are seen. `semantics/scripts/fine_crops_pilot.py` ran on the GPU for about 35 mi
 - **No full extraction** (it would have cost 4–11 GPU hours). Teacher-side crop scale is closed. Two thin-object options
   remain, both untested: mask-shaped crops (but SAM's levels also missed the lamp and the gate, §18–19, §33) and a
   scale-choice rule (§29).
+
+## 35. A crop-scale choice rule: none beats the default (11 Dec 2026, intellisense08)
+
+The default keeps the crop-scale group with the highest raw relevancy peak. §29 showed this picks the coarse group for
+the flightroom floor lamp, while only the finest group sees the lamp. Pooling groups, keeping the best-accept group and a
+lower floor were already worse (§29). `semantics/scripts/scale_rule.py` replays three new rules on the per-group dump of
+`scale_choice.py`. All three were fixed before any result was looked at:
+
+- **calib:** per scene and group, subtract the group's median peak over the absent2 phrases (36 COCO-80 names per scene,
+  a fixed vocabulary), then keep the group with the highest calibrated peak (floor 0.50).
+- **calib@0.45:** the same, with floor 0.45 in the chosen group.
+- **fallback:** the default; if its goal scores under 0.072, try the other groups and keep the best accept.
+
+Group baselines (median peak on absent phrases, fine / middle / coarse): backroom 0.520 / 0.492 / 0.441, flightroom
+0.505 / 0.493 / 0.464, mid_gate 0.516 / 0.497 / 0.468. **The finest crops peak highest on phrases for things that aren't
+there.** So the raw peak doesn't favour the coarse group across the board; the floor lamp is a case where that group
+genuinely outscores the rest.
+
+| Rule | Right goal (of 67) | ≤ 1 % of 139 dev absents: right · wrong · absents | **≤ 2 %** | ≤ 5 % | Folded absents only, ≤ 2 % of 31 |
+| --- | --- | --- | --- | --- | --- |
+| Default (highest raw peak) | **65** | 58 · 1 · 1 | **60 · 1 · 2** | 62 · 1 · 6 | 60 · 1 · 0 |
+| calib | 62 | 58 · 2 · 1 | 61 · 2 · 2 | 62 · 2 · 6 | 62 · 2 · 0 |
+| calib@0.45 | 63 | 58 · 3 · 1 | 60 · 3 · 2 | 62 · 3 · 6 | 58 · 3 · 0 |
+| fallback | 64 | 56 · 2 · 1 | 58 · 2 · 2 | 62 · 2 · 6 | 59 · 2 · 0 |
+
+- **calib** gains the upholstered chair (0.060 → 0.176) and the black storage bin (0.009 → 0.079), the same objects that
+  enclosing and SAM-grown boxes rescue. It loses the camera tripods (backroom: no candidate; mid_gate: wrong goal) and
+  turns the softbox light into a wrong accepted goal. At 2 %: +1 right, +1 wrong.
+- **The floor lamp isn't fixed by choosing the scale.** calib@0.45 does pick the fine group for it, but the goal there is
+  again the wrong instance, now accepted (0.115). This confirms §29: the words "floor lamp" light only fragments of
+  the lamp at any scale.
+- **fallback** gives absents a second chance: 7 accepted at 0.072.
+- **Default unchanged.** Every lever on the query side has now been tried on dev. Each lands at about +1 right / +1 wrong
+  at a 2 % false-accept rate:
+  - goal-check view selection, vocabulary and acceptance rule (§22–23);
+  - word priors and SigLIP (§26, §28);
+  - enclosing boxes and SAM boxes (§30, §33);
+  - crop-scale rules (§29, §35) and finer crops (§34).
+
+  The 7 Dec query sits at the dev ceiling. Further gains need different information: a better 2D teacher for thin and
+  compositional objects, or a detector that tells look-alikes apart. Then a new held-out set (pool2 and pool3 are seen).

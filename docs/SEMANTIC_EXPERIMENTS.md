@@ -797,6 +797,22 @@ Fraction of 12 training views where the image's best CLIP cell is on the object:
 
 Finer crops lose context. They don't recover thin objects, and they hurt the rest. No full extraction. SEMANTICS.md §34.
 
+
+### 4v. Crop-scale choice rules — DEV, no gain (11 Dec 2026, intellisense08, `semantics/scripts/scale_rule.py`)
+
+Replayed on the `scale_choice.py` dump; rules fixed in advance. Columns: right goal (of 67), then right · wrong · absents
+at the threshold re-fitted to ≤ 1 / 2 / 5 % of the 139 dev absents.
+
+| Rule | Right goal | ≤ 1 % | **≤ 2 %** | ≤ 5 % |
+| --- | --- | --- | --- | --- |
+| Default: highest raw peak | 65 | 58 · 1 · 1 | **60 · 1 · 2** | 62 · 1 · 6 |
+| calib: peak minus the group's median absent2 peak | 62 | 58 · 2 · 1 | 61 · 2 · 2 | 62 · 2 · 6 |
+| calib@0.45 | 63 | 58 · 3 · 1 | 60 · 3 · 2 | 62 · 3 · 6 |
+| fallback: other groups only when the default's goal is rejected | 64 | 56 · 2 · 1 | 58 · 2 · 2 | 62 · 2 · 6 |
+
+The floor lamp stays wrong (calib@0.45 picks the fine group, but the goal there is a fragment of the wrong instance, now
+accepted at 0.115). SEMANTICS.md §35.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |
