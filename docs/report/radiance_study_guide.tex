@@ -1,0 +1,821 @@
+\documentclass[11pt,a4paper]{article}
+
+% Engine-safe encoding (compiles cleanly with pdflatex, xelatex, tectonic, Overleaf)
+\ifx\XeTeXrevision\undefined
+  \ifx\luatexversion\undefined
+    \usepackage[T1]{fontenc}
+    \usepackage[utf8]{inputenc}
+  \fi
+\fi
+
+\usepackage[margin=2.1cm, top=2.3cm, bottom=2.2cm, headheight=22pt]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true, linkcolor=navy, citecolor=accent, urlcolor=accent]{hyperref}
+
+% ── Color Palette (toner-friendly, crisp in both color and B/W print) ─────────
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{accent}{HTML}{1D4ED8}
+\definecolor{slate}{HTML}{475569}
+\definecolor{softbg}{HTML}{F8FAFC}
+\definecolor{bluebg}{HTML}{EFF6FF}
+\definecolor{greenbg}{HTML}{F0FDF4}
+\definecolor{greenfg}{HTML}{166534}
+\definecolor{amberbg}{HTML}{FFFBEB}
+\definecolor{amberfg}{HTML}{92400E}
+\definecolor{redbg}{HTML}{FEF2F2}
+\definecolor{redfg}{HTML}{991B1B}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+% ── Typography & Spacing ──────────────────────────────────────────────────────
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlist{itemsep=2.5pt, topsep=3pt, parsep=1pt}
+\captionsetup{font=small, labelfont=bf, margin=6pt}
+
+% ── Headers & Footers ─────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{slate}\textbf{TEAM RADIANCE FYP} --- Technical Study \& Scientific Audit Guide}
+\fancyhead[R]{\footnotesize\ttfamily\color{slate}Radiance-Environment-Setup}
+\fancyfoot[L]{\footnotesize\sffamily\color{slate}Dept.\ of CSE, University of Moratuwa \textperiodcentered{} Snapshot: 11 Dec 2026}
+\fancyfoot[R]{\footnotesize\sffamily\color{navy}\textbf{Page \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \footrulewidth\hfill}}
+
+% ── Custom Commands & Callout Boxes ───────────────────────────────────────────
+\newcommand{\code}[1]{{\ttfamily\footnotesize #1}}
+\newcommand{\codetbl}[1]{{\ttfamily\scriptsize #1}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\tcbset{
+  studybox/.style={
+    enhanced, breakable, boxrule=0.6pt, arc=2.5pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    before skip=7pt, after skip=7pt,
+    fonttitle=\sffamily\bfseries\small
+  }
+}
+\newtcolorbox{intuition}[1]{studybox, colback=bluebg, colframe=accent!45, coltitle=navy, borderline west={3pt}{0pt}{accent}, title={CS/Engineering Intuition --- #1}}
+\newtcolorbox{trapbox}[1]{studybox, colback=amberbg, colframe=amberfg!40, coltitle=amberfg, borderline west={3pt}{0pt}{amberfg}, title={Engineering Trap --- #1}}
+\newtcolorbox{blockerbox}[1]{studybox, colback=redbg, colframe=redfg!40, coltitle=redfg, borderline west={3pt}{0pt}{redfg}, title={#1}}
+\newtcolorbox{strengthbox}[1]{studybox, colback=greenbg, colframe=greenfg!40, coltitle=greenfg, borderline west={3pt}{0pt}{greenfg}, title={#1}}
+\newtcolorbox{checkpoint}[1]{studybox, colback=softbg, colframe=navy!50, coltitle=navy, borderline={0.8pt}{0pt}{navy!60, dashed}, title={Follow-Along Checkpoint --- #1}}
+
+\tikzset{
+  pbox/.style={draw=navy, rounded corners=3pt, align=center, font=\sffamily\footnotesize, inner sep=4.5pt, fill=white, line width=0.8pt},
+  pblue/.style={pbox, fill=bluebg, draw=accent},
+  pgreen/.style={pbox, fill=greenbg, draw=greenfg},
+  pamber/.style={pbox, fill=amberbg, draw=amberfg},
+  pred/.style={pbox, fill=redbg, draw=redfg},
+  pgray/.style={pbox, fill=softbg, draw=slate},
+  parr/.style={-{Stealth[length=2.2mm]}, thick, draw=navy!80}
+}
+
+% ── Title Styling ─────────────────────────────────────────────────────────────
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}%
+  \begin{tcolorbox}[enhanced, colback=softbg, colframe=navy, boxrule=1pt, borderline north={4pt}{0pt}{navy}, arc=3pt, left=12pt, right=12pt, top=10pt, bottom=10pt]
+    {\sffamily\footnotesize\bfseries\color{accent} TEAM RADIANCE \textperiodcentered{} FINAL YEAR PROJECT STUDY \& VALIDATION GUIDE}\\[4pt]
+    {\LARGE\bfseries\color{navy} Language-Guided Goals for Simulation-Trained Visuomotor Drone Policies}\\[5pt]
+    {\normalsize\color{slate} A ground-up explanation of how \code{Radiance-Environment-Setup} works, how testing and experimentation were conducted, an honest peer-review audit of scientific validity, and the 25 research papers behind the codebase.}\\[8pt]
+    \rule{\linewidth}{0.5pt}\\[5pt]
+    {\footnotesize\sffamily\color{slate}
+      \textbf{Audience:} CSE students new to 3DGS, vision-language models, and drone control \quad\textbar\quad
+      \textbf{Upstream Base:} Stanford MSL SOUS-VIDE / FiGS~\cite{sousvide} \quad\textbar\quad
+      \textbf{Repo Snapshot:} \code{main} (11 Dec 2026)
+    }
+  \end{tcolorbox}
+  \vspace{4pt}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This printable study guide teaches you the entire Team Radiance Final Year Project (\code{Radiance-\allowbreak Environment-\allowbreak Setup}) from first principles. It assumes a solid Computer Science and Engineering background (linear algebra, calculus, backpropagation, operating systems, software testing, and basic machine learning), and explains every domain-specific robotics and 3D computer vision concept---Structure-from-Motion, ArUco metric alignment, 3D Gaussian Splatting, Minimum-Snap MPC control, CLIP/DINOv2/SAM/OWLv2 foundation models, training-free 3D feature lifting, and imitation learning---before walking through our exact implementation, testing layers, experimental history, and an objective peer-review assessment of what is scientifically proven versus what remains open.
+\end{abstract}
+
+{\small\setlength{\parskip}{1.5pt}\tableofcontents}
+\clearpage
+
+%=======================================================================================
+\section{The Big Picture: What Problem Are We Solving?}
+%=======================================================================================
+
+Imagine you want an autonomous quadrotor drone to fly inside a real indoor room---say, a cluttered university lab---and stop safely in front of an object a human describes in plain English, such as \emph{``red tool chest''} or \emph{``whiteboard''}, using only its onboard camera and compute.
+
+Why is that hard? Two classical bottlenecks stand in the way:
+\begin{enumerate}
+  \item \textbf{The Sim-to-Real Visual Gap:} Training a neural drone policy directly in the real world causes expensive crashes. Training it in a traditional 3D game engine (like Unity or Gazebo) is safe, but synthetic rooms look cartoonish, so a vision-based neural network trained in simulation fails when transferred to a real camera.
+  \item \textbf{Manual 3D Coordinate Engineering:} Even with a photorealistic simulator, specifying every navigation goal requires manually measuring 3D $(x, y, z)$ coordinates in the room's coordinate frame.
+\end{enumerate}
+
+\textbf{Stanford MSL's SOUS-VIDE / FiGS framework}~\cite{sousvide} tackled Bottleneck~1. You walk around a real room filming a phone video; the pipeline reconstructs the room as a photorealistic \textbf{3D Gaussian Splat (3DGS)}~\cite{3dgs}, wraps it inside a fast drone physics simulator called \textbf{FiGS} (\emph{Flying in Gaussian Splats}), flies an omniscient mathematical controller (an \emph{expert}) through the splat to generate thousands of camera-image-to-motor-command demonstrations, and distills those flights into a lightweight camera-only neural network (\textbf{SV-Net}).
+
+\textbf{Team Radiance's FYP} builds an engineering and research stack on top of SOUS-VIDE to tackle Bottleneck~2 as well, organized into \textbf{four pillars} (Figure~\ref{fig:arch}):
+\begin{enumerate}
+  \item \textbf{Pillar 1 --- Automated Capture-to-Flight Pipeline (\code{figs/figs\_pipeline.py}):} Turns a raw phone video plus a printed ArUco marker into a metrically accurate 3D Gaussian Splat and runs validated expert MPC flights across 14 resumable steps.
+  \item \textbf{Pillar 2 --- Semantic 3D Goal Grounding (\code{semantics/radiance\_semantics/}):} Attaches open-vocabulary vision-language features onto the frozen 3D splat so any typed English phrase resolves offline into a verified 3D goal and a collision-checked drone approach waypoint (or gets cleanly rejected if the object is absent from the room).
+  \item \textbf{Pillar 3 --- Galley Web Console (\code{ui/}):} A FastAPI + React/Three.js web console with a serial single-GPU job queue, a 3D Course Editor, and a 3D Splat Editor for querying semantics and sending goals straight to flight courses.
+  \item \textbf{Pillar 4 --- SV-Net Visuomotor Policy Pipeline (\code{figs/svnet\_pipeline.py}):} Orchestrates Stanford's upstream imitation-learning pipeline (expert rollouts $\to$ observation extraction $\to$ \code{histNet} $\to$ \code{commNet} $\to$ deployment) so Phase~6 can test whether language-generated courses train visuomotor drone policies as well as hand-crafted courses.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=5mm and 5mm]
+  \node[pgray, text width=2.4cm] (vid) {\textbf{Phone Video}\\+ ArUco~\cite{aruco}\\{\scriptsize 1080p30, known side}};
+  \node[pblue, right=6mm of vid, text width=4.9cm] (p1) {\textbf{Pillar 1: FiGS Capture \& Splat}\\{\scriptsize \code{figs\_pipeline.py} (14 steps)}\\{\scriptsize hloc/COLMAP~\cite{colmap,hloc,superpoint,superglue} + ArUco $\to$ 3DGS~\cite{3dgs,nerfstudio,gsplat}}\\{\scriptsize \color{greenfg}\textbf{Output: Frozen Metric 3D Splat}}};
+  \node[pblue, right=6mm of p1, text width=5.7cm] (p2) {\textbf{Pillar 2: Semantic 3D Grounding}\\{\scriptsize \code{semantic\_pipeline.py} + \code{radiance\_semantics/}}\\{\scriptsize CLIP pyramid~\cite{clip,openclip,lerf} $\to$ Training-free lift~\cite{ludvig,occam}}\\{\scriptsize CPU query + OWLv2/COCO check~\cite{owlv2,coco}}\\{\scriptsize \color{accent}\textbf{Output: Verified 3D Goal + Standoff}}};
+
+  \coordinate (row1bot) at ($(p2.south)+(0,-10mm)$);
+  \node[pgreen, anchor=north, text width=6.1cm] (p3) at ($(p1.center |- row1bot)+(-1.1cm,0)$) {\textbf{Pillar 3: Galley Web Console (\code{ui/})}\\{\scriptsize FastAPI (\code{uv}) + React 19 / Three.js Win7 Ribbon UI}\\{\scriptsize 1-GPU SQLite queue; CPU Course \& Splat Editors}};
+  \node[pgreen, right=6mm of p3, text width=6.5cm] (exp) {\textbf{Course Planner \& Expert MPC Flight}\\{\scriptsize \code{course\_tools.py} + FiGS \code{Simulator} + \code{VehicleRateMPC}}\\{\scriptsize Min-Snap~\cite{minsnap} + \code{acados} MPC~\cite{acados} in course frame}\\{\scriptsize \color{greenfg}\textbf{Validated: Viper tracks to 0.008--0.073 m}}};
+
+  \node[pred, below=9mm of p3, xshift=1.5cm, text width=7.6cm] (p4) {\textbf{Pillar 4: SV-Net Student (\code{svnet\_pipeline.py}) --- BLOCKER}\\{\scriptsize Viper rollouts $\to$ observe $\to$ \code{histNet} $\to$ \code{commNet} $\to$ Maverick~\cite{sousvide}}\\{\scriptsize \color{redfg}\textbf{Pipeline runs (49 min), but Maverick fails (9.43 m error; 7$\times$ loss gap)}}};
+  \node[pamber, dashed, right=6mm of p4, text width=4.6cm] (p6) {\textbf{Phase 6: Language $\to$ SV-Net}\\{\scriptsize Multi-goal instruction $\to$ courses}\\{\scriptsize \color{amberfg}\textbf{Blocked until SV-Net flies}}};
+
+  \draw[parr] (vid) -- (p1);
+  \draw[parr] (p1) -- (p2);
+  \draw[parr] (p1.south) -- ++(0,-4.5mm) -| (p3.north);
+  \draw[parr] (p2.south) -- ++(0,-5mm) -| (exp.north);
+  \draw[parr] (p3) -- (exp);
+  \draw[parr, draw=redfg] (exp.south) -- ++(0,-4.5mm) -| (p4.north);
+  \draw[parr, dashed, draw=amberfg] (p4) -- (p6);
+\end{tikzpicture}%
+}
+\caption{End-to-end architecture of \code{Radiance-Environment-Setup}. Pillars~1--3 and expert MPC flights are validated; Pillar~4 (SV-Net student flight) is the active blocker gating Phase~6.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Status Snapshot (As of 11 December 2026)}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}P{2.3cm}L@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Status} & \textbf{Headline Measured Facts} \\
+\midrule
+Pillar 1: FiGS Capture $\to$ Splat $\to$ Expert & \textbf{\color{greenfg}Validated} & 14 resumable steps; trains on 4\,GB GPU with \code{--cache-images cpu} (2,360\,MiB peak). Expert Viper tracks \code{backroom/circuit} to \textbf{0.034\,m} max error. \\
+Pillar 2: Semantic Grounding & \textbf{\color{accent}Paused at Dev Ceiling} & 7~Dec default: per-scale CLIP pyramid + training-free lift + \code{struct+} + OWLv2 check ($\ge 0.072$). Dev (in-sample): \textbf{60/67} accepted right, 1 wrong, \textbf{2.2\%} of 139 absents. Held-out \code{pool2}: \textbf{44/55} right, 2/20 absents. Held-out \code{pool3}: \textbf{42/52} phrasings, \textbf{4/168 (2.4\%)} absents. \\
+Pillar 3: Galley Web UI & \textbf{\color{greenfg}Working (P0--P4)} & FastAPI + React~19 Win7 ribbon UI, 3D Course \& Splat Editors, chunked uploads, Google Drive import. Hardening (P5) and Blackwell \code{cu128} installer (P6) TODO. \\
+Pillar 4: SV-Net Student & \textbf{\color{redfg}Policy Fails} & Cohort \code{p4\_smoke} (1~Oct, \code{data\_alpha}, 49\,min, 6,785\,MiB): Viper 0.001\,m mean error; student Maverick \textbf{9.43\,m mean error} (16\% within 0.3\,m), 7$\times$ \code{commNet} train/test gap. \\
+Phase 6: Lang $\to$ SV-Net & \textbf{\color{amberfg}Blocked} & Not started; waits on a flying SV-Net student on manual courses first. \\
+\bottomrule
+\end{tabularx}
+\caption{Project status across all subsystems as of 11 December 2026.}
+\label{tab:status}
+\end{table}
+
+%=======================================================================================
+\section{Prerequisites Taught From Scratch (For CSE Students)}
+%=======================================================================================
+
+Before looking at code details, let us build clear mental models for the six domain concepts that may be new to a computer science student.
+
+\subsection{Structure-from-Motion (SfM) \& Why Scale Needs an ArUco Marker}
+
+Suppose you walk through a room taking 300 photos with a smartphone. \textbf{Structure-from-Motion (SfM)} recovers two things solely from those 2D photos: (a) the 3D position and rotation (6-DoF \emph{camera pose}) of every photo, and (b) a sparse 3D point cloud of distinct visual corners in the room.
+
+Inside FiGS, this uses \textbf{hloc}~\cite{hloc} + \textbf{COLMAP}~\cite{colmap}:
+\begin{enumerate}
+  \item \textbf{SuperPoint}~\cite{superpoint} (a convolutional network) detects repeatable keypoints and descriptors in every frame.
+  \item \textbf{SuperGlue}~\cite{superglue} (a Graph Neural Network with attention and optimal transport) matches keypoints across pairs of images, far more reliably than classical SIFT+RANSAC on indoor walls.
+  \item \textbf{COLMAP}~\cite{colmap} runs incremental triangulation and \emph{bundle adjustment} (nonlinear least squares minimizing 2D reprojection error) to estimate all camera poses and sparse 3D points.
+\end{enumerate}
+
+\begin{intuition}{Why SfM Has Scale Ambiguity (The Miniature-Room Illusion)}
+A pinhole camera only measures \emph{angles} (rays from the camera center through each pixel). If you shrunk an entire room and every camera translation by a factor of $10\times$, every single photo would be pixel-for-pixel identical! Therefore, monocular SfM reconstructs a scene only up to an unknown global scale factor. A physics simulator cannot fly a 0.3\,m drone with $g = 9.81\,\text{m/s}^2$ gravity inside a room whose units are unknown!
+
+\textbf{Solution:} We place a printed \textbf{ArUco marker}~\cite{aruco} (a high-contrast binary square barcode with an exact measured side length, e.g., $0.18\,\text{m}$) in the room while filming. Solving the marker's 3D pose from its 4 corners (\code{SOLVEPNP\_IPPE\_SQUARE}) gives camera positions in real \textbf{metres}. Fitting a RANSAC similarity transform $\mathrm{Sim}(3)$ (rotation, translation, and scale) aligns the entire COLMAP reconstruction to metres.
+\end{intuition}
+
+\subsection{3D Gaussian Splatting (3DGS): What a ``Splat'' Actually Is}
+
+In computer graphics, you usually represent a 3D world with triangle meshes. Meshes are hard to reconstruct cleanly from phone videos (thin wires, shiny metal, and clutter break mesh surfaces). \textbf{Neural Radiance Fields (NeRFs)} solved photorealism by storing a scene inside an MLP, but rendering requires querying the network hundreds of times along every pixel ray---too slow for real-time drone simulation.
+
+\textbf{3D Gaussian Splatting (3DGS)}~\cite{3dgs} represents the room instead as a cloud of $N$ (typically 300k--1M) soft, semi-transparent 3D ellipsoids called \emph{Gaussians}. Each Gaussian $i \in \{1,\dots,N\}$ stores:
+\begin{itemize}
+  \item \textbf{3D center} $\vect{\mu}_i \in \mathbb{R}^3$ (where it sits in space),
+  \item \textbf{3D shape and orientation} via a quaternion $\vect{q}_i \in \mathbb{R}^4$ and axis scales $\vect{s}_i \in \mathbb{R}^3$, forming covariance $\Sigma_i = R_i S_i S_i^\top R_i^\top$,
+  \item \textbf{Opacity} $o_i \in (0, 1)$ (stored as a logit, passed through sigmoid), and
+  \item \textbf{View-dependent color} $\vect{c}_i$ parameterized by Spherical Harmonics (SH).
+\end{itemize}
+
+To render an image from any camera, the GPU projects each 3D ellipsoid onto the 2D image plane (creating a 2D Gaussian ``splat''), sorts overlapping Gaussians front-to-back by depth within $16\times 16$ screen tiles, and computes each pixel's color by \textbf{alpha compositing}:
+\begin{equation}
+  I(p) = \sum_{i=1}^{M} w_i(p)\,\vect{c}_i,
+  \qquad
+  w_i(p) = \alpha_i(p)\prod_{j < i}\bigl(1 - \alpha_j(p)\bigr),
+  \label{eq:alpha}
+\end{equation}
+where $\alpha_i(p) = o_i \exp\bigl(-\tfrac{1}{2}(p - \vect{x}'_i)^\top \Sigma_i'^{-1}(p - \vect{x}'_i)\bigr)$ is the Gaussian's local opacity at pixel $p$, and $T_i(p) = \prod_{j<i}(1-\alpha_j(p))$ is the \emph{transmittance} (how much light survives past closer Gaussians). Notice that the whole rendering pipeline is differentiable, so gradient descent optimizes $(\vect{\mu}_i, \vect{q}_i, \vect{s}_i, o_i, \vect{c}_i)$ from the training photos (in this project, via \textbf{nerfstudio}'s \code{splatfacto}~\cite{nerfstudio} backed by \textbf{gsplat}~\cite{gsplat}). Once trained, rendering runs at $>100$\,FPS---fast enough to simulate a flying drone camera!
+
+\subsection{Quadrotor Control: Differential Flatness, Minimum Snap, MPC \& Imitation Learning}
+
+A quadrotor has 6 degrees of freedom---3D position $(x, y, z)$ and 3D orientation (roll $\phi$, pitch $\theta$, yaw $\psi$)---yet only 4 independent control inputs (collective thrust + 3 body torques). Because it cannot accelerate sideways without tilting first, it is an \emph{underactuated} nonlinear dynamical system.
+\begin{itemize}
+  \item \textbf{Differential Flatness \& Minimum Snap~\cite{minsnap}:} Mellinger \& Kumar proved a remarkable mathematical property: a quadrotor's entire state, attitude, thrust, and motor torques can be derived algebraically from just four smooth functions of time---$(x(t), y(t), z(t), \psi(t))$---and their derivatives! Specifically, body angular accelerations (which require rapid motor torque changes) depend on the \textbf{fourth derivative of position}, called \textbf{snap} ($d^4\vect{p}/dt^4$). Planning piecewise polynomials between waypoints that minimize
+  \begin{equation}
+    J = \int_0^T \left\|\frac{d^4\vect{p}(t)}{dt^4}\right\|^2 dt \;+\; k_T\,T
+  \end{equation}
+  produces dynamically smooth, aggressive trajectories that respect thrust and body-rate limits. Here $k_T > 0$ penalizes total flight duration $T$ so the optimizer trades off smoothness against speed.
+  \item \textbf{Model Predictive Control (MPC) via \code{acados}~\cite{acados}:} To fly the planned trajectory robustly in FiGS, the expert controller (\code{Viper}, \code{VehicleRateMPC}) solves a receding-horizon optimal control problem at every timestep using the fast C/CasADi solver \code{acados}, applying the first control action and re-solving on the next tick.
+  \item \textbf{Imitation Learning / SV-Net~\cite{sousvide}:} MPC needs the exact global 3D pose and pre-planned reference path (which a real drone outdoors or in a GPS-denied room does not have). SOUS-VIDE therefore runs \emph{behavior cloning}: it flies Viper on randomized perturbations of a course, logs onboard rendered RGB images + state history + Viper's optimal commands, and trains a two-part neural student (\textbf{SV-Net}): \code{histNet} encodes temporal dynamics from history, and \code{commNet} predicts flight commands from camera images + history.
+\end{itemize}
+
+\subsection{The Five Vision Foundation Models Used in Semantics}
+
+A trained Gaussian splat only stores geometry and RGB color---it has zero concept of what a ``chair'' or ``tool chest'' is. We borrow semantic knowledge from large pretrained 2D neural networks:
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{2.5cm}P{2.9cm}L@{}}
+\toprule
+\textbf{Model} & \textbf{Output Type} & \textbf{What It Does (Plain-English Intuition)} \\
+\midrule
+\textbf{CLIP / OpenCLIP}~\cite{clip,openclip} & One 512-D unit vector per image crop & Trained via contrastive learning on 2B image--caption pairs (LAION-2B). Maps images and English text into the \emph{same} 512-D hypersphere: matching pairs have high dot product $\langle \vect{v}_{\text{img}}, \vect{v}_{\text{txt}}\rangle$. Has no native pixel localization, so we slide a multi-scale crop window across each photo. \\
+\textbf{DINOv2}~\cite{dinov2} & Dense 384-D vector per $14\times 14$ patch & Self-supervised Vision Transformer (no text!). Patches on the same physical object share very similar vectors, capturing crisp object boundaries and part geometry. \\
+\textbf{SAM}~\cite{sam} & Binary 2D segmentation masks & \emph{Segment Anything Model}: cuts a photo into crisp object/part outlines at multiple granularities. Knows \emph{where} objects end, not \emph{what} they are called. \\
+\textbf{OWLv2}~\cite{owlv2} & 2D bounding boxes + open-vocab logits & Open-vocabulary 2D object detector trained via web-scale self-training (1B+ examples). For each of $60\times 60$ image patches, predicts a bounding box and a 512-D class vector so any text label can be scored as $\sigma\bigl((\langle\hat{\vect{e}}_{\text{img}}, \hat{\vect{e}}_{\text{txt}}\rangle + \text{shift})\cdot\text{scale}\bigr)$. \\
+\textbf{SigLIP}~\cite{siglip} & Pairwise image--text probability & Like CLIP, but trained with independent pairwise binary \emph{sigmoid} loss rather than batch-wide softmax. Tested in our ablations as an independent third verifier. \\
+\bottomrule
+\end{tabularx}
+\caption{The five 2D foundation models used or evaluated in \code{radiance\_semantics}.}
+\label{tab:models}
+\end{table}
+
+\subsection{Quick Glossary of Math, Vision \& Stats Terms Used in This Guide}
+
+If you encounter an unfamiliar abbreviation while reading Sections~3--6, refer back to Table~\ref{tab:glossary}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}P{3.3cm}L@{}}
+\toprule
+\textbf{Term / Symbol} & \textbf{Plain-English Meaning (for CSE Students)} \\
+\midrule
+\textbf{PSNR (dB)} & \emph{Peak Signal-to-Noise Ratio}: $10\log_{10}(1/\text{MSE})$ between rendered and ground-truth RGB images (pixels in $[0,1]$). Every $+3$\,dB halves squared pixel error; $>30$\,dB looks visually crisp. \\
+\textbf{$\mathrm{SO}(3)\times\mathbb{R}^3$ vs.\ $\mathrm{Sim}(3)$} & $\mathrm{SO}(3)\times\mathbb{R}^3$ is a 6-DoF rigid transform (3D rotation + translation, preserves distances). $\mathrm{Sim}(3)$ adds a 7th parameter---uniform scale $s>0$---needed to align unitless SfM to metres. \\
+\textbf{Spherical Harmonics (SH)} & Smooth angular basis functions on the 2-sphere (like a 2D Fourier series wrapped around a ball). Lets each 3D Gaussian shift color subtly with camera angle to model sheen/reflections. \\
+\textbf{IoU} & \emph{Intersection over Union} of two 2D boxes: $\text{Area}(A\cap B)/\text{Area}(A\cup B)\in[0,1]$ ($0=$ disjoint, $1=$ exact match). \\
+\textbf{AUROC} & \emph{Area Under the ROC Curve}: probability that a randomly chosen present object gets a higher score than a randomly chosen absent object ($0.5=$ coin flip, $1.0=$ perfect separation; threshold-free). \\
+\textbf{Wilson 95\% CI} & Accurate binomial confidence interval for a hit rate $k/n$ that stays valid for small $n$ or rates near $0\%/100\%$ (unlike the textbook Wald formula $\hat{p}\pm 1.96\,[\hat{p}(1-\hat{p})/n]^{1/2}$, which breaks near extremes). \\
+\textbf{i.i.d.\ vs.\ Clustered} & \emph{Independent and identically distributed} trials give $N$ full degrees of freedom. Repeating the same 56 absent words across 3 rooms creates \emph{clustered, correlated} trials with far fewer effective samples than $168$. \\
+\textbf{\code{mmap} \& \code{killpg}} & OS primitives used by Galley: \code{mmap} maps multi-GB feature files straight from disk pages into virtual memory without copying; \code{os.killpg} kills an entire Unix process group (parent + GPU child processes). \\
+\bottomrule
+\end{tabularx}
+\caption{Plain-English glossary of domain terminology used across the codebase and evaluation reports.}
+\label{tab:glossary}
+\end{table}
+
+%=======================================================================================
+\section{How the System Works in Detail (Pillars 1--4)}
+%=======================================================================================
+
+\subsection{Environments, Coordinate Frames \& Pillar 1 Traps}
+
+A key systems-engineering lesson from this project is \textbf{strict environment isolation}. Compiled CUDA extensions (\code{tiny-cuda-nn}, \code{gsplat}, \code{acados}) are bound to exact C++/PyTorch/NumPy binary interfaces (ABIs). Letting \code{pip} upgrade \code{numpy} to 2.x or \code{timm} past 0.6.7 silently breaks the whole stack. Hence the project maintains \textbf{five isolated Python environments}:
+\begin{enumerate}
+  \item \code{kitchen} (conda, Python 3.10): \code{torch 2.1.2} (cu118), \code{nerfstudio 1.1.4}, \code{gsplat 1.0.0}, \code{tinycudann 2.0}, \code{open\_clip\_torch 2.24.0}, \code{numpy < 2}, \code{timm 0.6.7}. Runs FiGS, SousVide, all \code{figs/*.py}, and \code{radiance\_semantics}. \textbf{Always} activate via \code{source <prefix>/figs\_env.sh} (never bare \code{conda activate}), because \code{figs\_env.sh} sets \code{ACADOS\_SOURCE\_DIR}, \code{LD\_LIBRARY\_PATH}, and \code{PYTHONNOUSERSITE=1}.
+  \item \code{ui/backend/.venv} (\code{uv} venv): FastAPI + Uvicorn + Pydantic for Galley; spawns \code{kitchen} scripts in child subshells.
+  \item \code{owlv2} (conda, Python 3.10): \code{torch 2.3.1+cu121}, \code{transformers 4.44.2} for GPU OWLv2 extraction and SigLIP scoring.
+  \item \code{occamlgs} (conda, Python 3.10) and \code{ludvig} (conda, Python 3.11): isolated baseline environments running the original upstream authors' LangSplat~\cite{langsplat}, Occam's LGS~\cite{occam}, and LUDVIG~\cite{ludvig} code without touching \code{kitchen}.
+\end{enumerate}
+
+\code{figs/figs\_pipeline.py} executes 14 resumable steps (\code{preflight} $\to$ \code{probe} $\to$ \code{transcode} $\to$ \code{aruco} $\to$ \code{config} $\to$ \code{patch} $\to$ \code{sfm} $\to$ \code{train} $\to$ \code{verify} $\to$ \code{bounds} $\to$ \code{course} $\to$ \code{simulate} $\to$ \code{validate} $\to$ \code{record}), saving parameter-hashed \code{.done} markers under \code{.figs\_pipeline\_state/<scene>/}. Surprisingly, training \code{splatfacto} fits comfortably on a 4\,GB laptop GPU (\textbf{2,360\,MiB} peak VRAM) when passing \code{--cache-images cpu}, whereas nerfstudio's default GPU image cache consumed 5,203\,MiB.
+
+\begin{trapbox}{Four Silent Pillar 1 Failures You Must Know}
+\begin{itemize}
+  \item \textbf{Coordinate Frame Sign Flip (Figure~\ref{fig:frames}):} The splat and \code{transforms.json} live in an OpenGL-like \textbf{z-up} world frame. FiGS courses live in a \textbf{z-down} (NED/FRD aviation) frame related by a 180$^\circ$ rotation about the $X$-axis:
+  \[
+    (x, y, z)_{\text{course}} = (x, -y, -z)_{\text{splat}} \qquad\text{(self-inverse in \code{query.to\_course})}.
+  \]
+  \emph{Worked example:} The \code{backroom} \emph{red tool chest} sits at $(-0.366, -2.60, +0.931)$\,m in the splat (0.93\,m above $z{=}0$), which becomes $(-0.366, +2.60, -0.931)$\,m in FiGS course coordinates---so \textbf{more negative $z$ means higher altitude}! Meanwhile \code{gsplat} uses OpenCV camera coordinates ($x$ right, $y$ down, $z$ forward), handled by \code{render.viewmat\_from\_c2w()}. All annotations and \code{semantic\_goal} outputs use the \textbf{course frame}.
+  \item \textbf{JSON Integer Cells in Courses:} In JavaScript, \code{JSON.stringify(0.0)} emits \code{0}. Upstream FiGS's \code{KF\_to\_TpFO} silently treats any JSON integer in a keyframe's \code{fo} matrix as ``repeat the previous cell'' with no error! Galley writes explicit floats, \code{figs\_pipeline.py} rejects integer cells, and \code{/api/courses/<name>/lint} checks for them.
+  \item \textbf{MinTimeSnap SLSQP Stall:} Because snap cost scales as $1/\Delta t^7$, giving two keyframes too short a time interval badly scales the optimization, causing SciPy's SLSQP solver to halt on the initial guess while reporting success (producing impossible 33\,m/s, 528\% thrust trajectories). \code{course\_fast\_segments()} flags legs $> 5$\,m/s.
+  \item \textbf{Filming Failures Look Like Software Bugs:} Both custom lab phone captures failed at the geometry stage: \code{GTN\_lab\_v1} folded two identical-logo walls onto one wall (a \emph{doppelganger} SfM failure), registered 3/600 cameras 100--219\,m away (filtered by \code{pose\_inliers}), and suffered 18.1\,dB PSNR from un-tonemapped 10-bit HLG HDR video; \code{intellisense\_v1} had no visible ArUco marker.
+\end{itemize}
+\end{trapbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\sffamily\footnotesize]
+  % Frame 1: Splat (z-up)
+  \begin{scope}[shift={(0,0)}]
+    \draw[thick, redfg, ->] (0,0) -- (1.45,0) node[right] {$+x$};
+    \draw[thick, greenfg, ->] (0,0) -- (0.72,0.58) node[above right=-1pt] {$+y$};
+    \draw[thick, accent, ->] (0,0) -- (0,1.45) node[above] {$+z$ (UP)};
+    \fill[navy] (0,0) circle (1.6pt);
+    \node[align=center, anchor=north, text=navy] at (0.55,-0.95) {\textbf{1. Splat / Nerfstudio}\\{\scriptsize World z-up (\code{transforms.json})}};
+  \end{scope}
+  % Transform arrow
+  \node[align=center, font=\sffamily\scriptsize, text=slate] at (3.6,0.55) {$\xleftrightarrow{\;\;180^\circ\text{ about }X\;\;}$\\$(x,-y,-z)$};
+  % Frame 2: FiGS Course (z-down)
+  \begin{scope}[shift={(5.8,0.85)}]
+    \draw[thick, redfg, ->] (0,0) -- (1.45,0) node[right] {$+x$};
+    \draw[thick, greenfg, ->] (0,0) -- (-0.72,-0.58) node[below left=-1pt] {$+y$};
+    \draw[thick, accent, ->] (0,0) -- (0,-1.15) node[below] {$+z$ (DOWN)};
+    \fill[navy] (0,0) circle (1.6pt);
+    \node[align=center, anchor=north, text=navy] at (0.35,-1.80) {\textbf{2. FiGS Course Frame}\\{\scriptsize Aviation z-down (annotations, goals)}};
+  \end{scope}
+  % Frame 3: OpenCV / gsplat camera
+  \begin{scope}[shift={(11.1,0.85)}]
+    \draw[thick, redfg, ->] (0,0) -- (1.45,0) node[right] {$+x$ (right)};
+    \draw[thick, greenfg, ->] (0,0) -- (0,-1.15) node[below] {$+y$ (down)};
+    \draw[thick, accent, ->] (0,0) -- (0.72,0.58) node[above right=-1pt] {$+z$ (forward)};
+    \fill[navy] (0,0) circle (1.6pt);
+    \node[align=center, anchor=north, text=navy] at (0.55,-1.80) {\textbf{3. \code{gsplat} / OpenCV Camera}\\{\scriptsize Converted via \code{viewmat\_from\_c2w()}}};
+  \end{scope}
+\end{tikzpicture}
+\caption{The three right-handed 3D coordinate conventions in the repository. Forgetting the $(x,-y,-z)$ flip between Splat and Course frames puts every drone waypoint upside-down beneath the floor.}
+\label{fig:frames}
+\end{figure}
+
+%---------------------------------------------------------------------------------------
+\subsection{Pillar 2: Semantic 3D Grounding --- Step-by-Step Math}
+%---------------------------------------------------------------------------------------
+
+The default semantic system (adopted 7~Dec 2026) splits into an \textbf{offline GPU build} (once per scene) and a \textbf{fast online CPU query} ($\sim$1--3\,s warm), illustrated in Figure~\ref{fig:sem}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=4mm and 4.5mm]
+  % Offline row
+  \node[pblue, text width=3.2cm] (t1) {\textbf{1. 2D CLIP Pyramid}\\{\scriptsize OpenCLIP ViT-B/16~\cite{openclip}}\\{\scriptsize 7 scales (5--50\%) $\to$ 3 groups}\\{\scriptsize 31--53\,min/scene}};
+  \node[pblue, right=4.5mm of t1, text width=3.7cm] (t2) {\textbf{2. Training-Free 3D Lift}\\{\scriptsize Refined \code{SO3xR3} poses}\\{\scriptsize \code{gsplat} bwd (32-ch)~\cite{ludvig,occam}}\\{\scriptsize 17--23\,min $\to$ \code{.splat} order}};
+  \node[pgray, right=4.5mm of t2, text width=2.8cm] (t3) {\textbf{Feature Table}\\{\scriptsize \code{clip\_scales.f16}}\\{\scriptsize \code{weight.f32}, \code{geom.f32}}\\{\scriptsize \code{mmap}, \code{order\_sha}}};
+  \node[pamber, right=4.5mm of t3, text width=3.4cm] (t4) {\textbf{3. Offline OWLv2 Cache}\\{\scriptsize \code{owlv2} env, \textbf{fp32}~\cite{owlv2}}\\{\scriptsize Top 1,500 boxes/frame}\\{\scriptsize + 320-px splat depth}};
+  \node[above=1.5mm of t1.north west, anchor=south west, font=\sffamily\scriptsize\bfseries, text=slate, inner sep=1pt] (hdr1) {OFFLINE BUILD (GPU \textperiodcentered{} ONCE PER SCENE \textperiodcentered{} \code{figs/semantic\_pipeline.py})};
+
+  % Online row
+  \node[pgreen, below=20mm of t1, text width=2.9cm] (q1) {\textbf{A. Text Encode}\\{\scriptsize Query $q$ + \code{struct+}}\\{\scriptsize negatives (LERF +}\\{\scriptsize ceiling/wall/floor/\dots)}};
+  \node[pgreen, right=4.5mm of q1, text width=3.6cm] (q2) {\textbf{B. Relevancy \& Clusters}\\{\scriptsize Best scale group by peak}\\{\scriptsize Adaptive $\tau$ (floor 0.50)}\\{\scriptsize 0.1\,m voxel CC $\to$ Top 5}};
+  \node[pamber, right=4.5mm of q2, text width=4.0cm] (q3) {\textbf{C. OWLv2 Check~\cite{owlv2,coco}}\\{\scriptsize Project into $\le 4$ unoccluded views}\\{\scriptsize Re-rank ($\beta{=}0.5$) + COCO contrast}\\{\scriptsize \textbf{Accept $\ge 0.072$}}};
+  \node[pgreen, right=4.5mm of q3, text width=2.9cm] (q4) {\textbf{D. Standoff \& Gap}\\{\scriptsize 1.0\,m horiz.\ standoff}\\{\scriptsize Clip to camera box}\\{\scriptsize 5-NN gap $\ge 0.15$\,m}};
+  \node[above=1.8mm of q1.west |- q3.north, anchor=south west, font=\sffamily\scriptsize\bfseries, text=greenfg, inner sep=1pt] (hdr2) {ONLINE QUERY (CPU \textperiodcentered{} 1--3\,s)};
+
+  \begin{scope}[on background layer]
+    \node[draw=slate!70, dashed, rounded corners=4pt, fill=softbg, inner sep=6pt, fit=(hdr1)(t1)(t4)] (bg1) {};
+    \node[draw=greenfg!60, rounded corners=4pt, fill=greenbg!60, inner sep=6pt, fit=(hdr2)(q1)(q3)(q4)] (bg2) {};
+  \end{scope}
+
+  \draw[parr] (t1) -- (t2);
+  \draw[parr] (t2) -- (t3);
+  \draw[parr, dashed, draw=slate] (t3.south) -- ++(0,-6mm) -| (q2.north);
+  \draw[parr, dashed, draw=amberfg] (t4.south) -- ++(0,-6mm) -| (q3.north);
+  \draw[parr] (q1) -- (q2);
+  \draw[parr] (q2) -- (q3);
+  \draw[parr] (q3) -- (q4);
+\end{tikzpicture}%
+}
+\caption{Offline GPU lifting and OWLv2 caching vs.\ online CPU text query and 2D verification (7~Dec 2026 default).}
+\label{fig:sem}
+\end{figure}
+
+\subsubsection*{Step 1: Multi-Scale 2D CLIP Pyramid (\code{teachers.py})}
+Because CLIP outputs a single 512-D vector per image, \code{teachers.py} adopts LERF's sliding crop pyramid~\cite{lerf}: for each training photo, square crops at 7 sizes linearly spaced from 5\% to 50\% of the image's short side slide at 50\% stride, get embedded with OpenCLIP \code{ViT-B-16} (\code{laion2b\_s34b\_b88k}), and are bilinearly resampled onto a common grid ($\sim 71\times 40$ cells). Instead of averaging all 7 scales into one map (which blurs small objects into surrounding furniture), the default keeps \textbf{3 scale groups} separately: fine (\code{clip\_s0}: $<15\%$), medium (\code{clip\_s1}: 15--40\%), and coarse (\code{clip\_s2}: $>40\%$).
+
+\subsubsection*{Step 2: Training-Free 3D Alpha-Blend Lifting (\code{lift.py}, \code{render.py})}
+How do we transfer those 2D feature grids $F_v(p) \in \mathbb{R}^{512}$ from every training view $v$ onto the $N$ frozen 3D Gaussians? Look back at Equation~\eqref{eq:alpha}. For fixed geometry, rendering per-Gaussian features $\vect{f} = (\vect{f}_1, \dots, \vect{f}_N)$ is a \textbf{purely linear map} $\hat{F} = W \vect{f}$, where entry $w_i(v,p)$ is Gaussian $i$'s alpha-blending weight at pixel $p$ in view $v$.
+
+Both \textbf{LUDVIG}~\cite{ludvig} and \textbf{Occam's LGS}~\cite{occam} show that the natural closed-form estimator for Gaussian $i$'s 3D feature is the visibility-weighted average across all views and pixels:
+\begin{equation}
+  \hat{\vect{f}}_i = \frac{\sum_{v,p} w_i(v,p)\, F_v(p)}{\sum_{v,p} w_i(v,p)}
+  \qquad\Longleftrightarrow\qquad
+  \hat{\vect{f}} = D^{-1} W^\top F.
+  \label{eq:lift}
+\end{equation}
+In Occam's LGS~\cite{occam}, assuming Gaussian observation noise $F_v(p) = \sum_k w_k(v,p)\vect{f}_k + \varepsilon$ and negligible inter-Gaussian cross-talk ($w_i w_k \approx 0$ for $i\neq k$), setting the log-likelihood gradient to zero yields Equation~\eqref{eq:lift} as the exact closed-form Maximum Likelihood estimate. In LUDVIG~\cite{ludvig}, $D^{-1} W^\top F$ is equivalently one preconditioned gradient step on $\|F - W\vect{f}\|^2$ starting from $\vect{f}=\vect{0}$.
+
+\begin{intuition}{The Autodiff Trick Inside \code{lift.py} (Chain Rule Magic!)}
+Forming the huge sparse matrix $W$ (hundreds of millions of pixels $\times$ 532,361 Gaussians) explicitly would blow up RAM. Instead, consider the scalar inner product
+\[
+  L(\vect{f}) = \sum_{p} \bigl\langle \mathrm{render}(\vect{f})_p,\; F_v(p) \bigr\rangle
+  = \sum_{p} \sum_{i=1}^{N} w_i(v,p)\,\langle \vect{f}_i,\, F_v(p)\rangle.
+\]
+By elementary calculus, what is the gradient of $L$ with respect to $\vect{f}_i$ evaluated at $\vect{f} = \vect{0}$?
+\[
+  \left.\frac{\partial L}{\partial \vect{f}_i}\right|_{\vect{f}=\vect{0}} = \sum_{p} w_i(v,p)\, F_v(p)!
+\]
+Calling PyTorch's \code{.backward()} once per view accumulates the \textbf{exact weighted numerator} directly into \code{f.grad} using \code{gsplat}'s fast CUDA rasterizer, with zero custom CUDA code and zero neural training! Likewise, passing \code{ones = torch.ones(N, 1, requires\_grad=True)} and calling \code{render(ones).sum().backward()} puts the exact denominator $\sum_p w_i(v,p)$ into \code{ones.grad}.
+\end{intuition}
+
+Three critical implementation details in \code{lift.py} and \code{cameras.py}:
+\begin{itemize}
+  \item \textbf{Refined Camera Poses:} Nerfstudio trains \code{splatfacto} with \code{SO3xR3} camera pose optimization, but silently turns it off in eval mode. Applying it explicitly via \code{cameras.optimized\_c2w()} improved alignment by \textbf{+4.22\,dB PSNR} on \code{backroom} (31.68 vs.\ 27.46\,dB). Exception: \code{mid\_gate} rendered 0.72\,dB worse with refined poses, so its tables use \code{--poses raw}.
+  \item \textbf{32-Channel Backward Limit:} \code{gsplat 1.0.0}~\cite{gsplat} accepts $\le 512$ channels forward, but its backward CUDA kernel crashes above \textbf{32 channels}. \code{render\_features()} transparently chunks grad-requiring tensors into 32-channel passes (29 passes/image for 512-d CLIP + 384-d DINO + 1 weight pass).
+  \item \textbf{Why FMGS~\cite{fmgs} Lost to the Lift:} We also implemented FMGS (\code{fmgs/train.py}): an \textbf{Instant-NGP} 24-level multi-resolution hash grid~\cite{instantngp} (split into two $12\times 8$ \code{tiny-cuda-nn} grids because RTX 2080 Turing \code{sm\_75} fails to launch 192-d hash grids) plus CLIP and DINO MLP heads. On unit-norm CLIP teachers, the paper's $0.2\cdot\text{Huber}$ CLIP loss was $\sim 10^{-4}$ while $0.8\cdot L_2$ DINO was $\sim 2$---a \textbf{$10^4\times$ imbalance} that let DINO hijack the hash grid and shattered CLIP into tiny disconnected clusters (4/16 on \code{flightroom} vs.\ lift's 10/16). Even CLIP-only FMGS (\code{F-C}) trailed the lift while taking $4\times$ longer to build.
+\end{itemize}
+
+\subsubsection*{Step 3: Online Query, LERF Relevancy \& 3D Voxel Clustering (\code{query.py})}
+Given a typed phrase $q$, why not just rank Gaussians by raw cosine similarity $\langle \vect{f}_i, \vect{e}_q\rangle$? Because raw CLIP cosine similarities sit in a narrow band (typically $0.18$--$0.32$) whose baseline varies wildly by word. Following \textbf{LERF}~\cite{lerf}, we compute a pairwise softmax \textbf{relevancy} against a fixed list of canonical negative phrases (\code{struct+}: LERF's \emph{``object, things, stuff, texture''} plus room-structure words \emph{``ceiling, wall, floor, ceiling light, window''}):
+\begin{equation}
+  \mathrm{rel}_i = \min_{j \in \text{struct}^+} \sigma\!\Bigl(10 \cdot \bigl(\langle \vect{f}_i, \vect{e}_q\rangle - \langle \vect{f}_i, \vect{e}_{\text{neg}_j}\rangle\bigr)\Bigr) \in (0, 1).
+  \label{eq:rel}
+\end{equation}
+A score of $0.5$ means the Gaussian matches the query no better than the strongest generic/wall/ceiling negative; unseen Gaussians (\code{weight == 0}) get $0$. Adding the room-structure words stopped absent queries like \emph{``ceiling fan''} from firing on bare ceilings and lights.
+
+Next, for tables with 3 scale groups, we pick the scale group whose \code{peak} (mean of the top-100 valid Gaussians with opacity $\ge 0.1$) is highest, and select Gaussians above an \textbf{adaptive relative threshold}:
+\begin{equation}
+  \tau = 0.50 + 0.5\,\max(0,\; \mathrm{peak} - 0.50).
+\end{equation}
+Why adaptive? A fixed threshold (0.55) let 75,596 white wall and ceiling Gaussians match \emph{``whiteboard''}, merging the entire room into 10\,m clusters. Tying $\tau$ halfway between the floor and the query's own peak isolates only the sharpest match. Selected Gaussians are scored by $(\mathrm{rel}_i - \tau)\cdot o_i$, quantized onto a \textbf{0.1\,m 3D voxel grid}, grouped via \textbf{26-connected components} (standard 3D graph BFS via \code{scipy.ndimage.label}, dropping tiny noise specks $< 15$ Gaussians), and the top 5 clusters become our 3D candidates.
+
+\subsubsection*{Step 4: 2D OWLv2 Goal Check, Vocabulary Contrast \& Safe Standoff (\code{verify.py})}
+CLIP relevancy alone struggles with \textbf{open-set rejection}: if you ask for \emph{``toaster''} in a room with no toaster, CLIP still highlights the microwave as the ``most toaster-like'' object. To catch both wrong rankings and absent objects, the 7~Dec default adds a CPU-only 2D detector check using \textbf{OWLv2}~\cite{owlv2}:
+\begin{enumerate}
+  \item \textbf{Offline Cache (\code{owl\_features.py}, \code{owlv2} env, fp32):} Because OWLv2's per-patch bounding boxes, 512-D class embeddings $\hat{\vect{e}}_{\text{img}}$, shifts, and scales depend \emph{only on the image}, we precompute the top 1,500 boxes by objectness per photo ($\sim 0.5$\,s/frame) in \textbf{fp32} (fp16 autocast shifted logits by up to 3.0!), plus 320-px rendered splat depth maps for occlusion testing.
+  \item \textbf{Multi-View Projection \& Occlusion:} At query time, each top-5 candidate's 3D bounding box is projected into up to 4 training photos separated by $\ge 20^\circ$, discarding views where splat depth at the centroid is $< 0.8\,z$ (occluded by a closer wall/object). Matching OWLv2 boxes ($\mathrm{IoU} \ge 0.2$, or $\ge 80\%$ inside and $\ge 10\%$ area) are scored against \emph{``a photo of a \{query\}''}, taking the mean of the best 2 views.
+  \item \textbf{COCO-80 Vocabulary Contrast:} On the best matching box, we subtract the highest logit among \textbf{COCO's 80 published object names}~\cite{coco} (skipping synonyms whose OWLv2 text cosine with the query is $\ge 0.8$). Example: asking for \emph{``toaster''} on a microwave gives a high raw OWLv2 score (0.27), but \emph{``microwave''} beats \emph{``toaster''} by $+2.0$ logits, yielding $\text{contrast} = -2.0$ and crushing the false positive!
+  \item \textbf{Re-Rank \& Accept:} Among the top-5 candidates (with cluster score $S_k$), we pick the winner and accept or reject the goal via:
+  \begin{equation}
+    \begin{aligned}
+      k^* &= \arg\max_{k \in \{1\dots 5\}} \left(\frac{S_k}{S_0}\right)^{0.5}\!\cdot \mathrm{OWLv2}_k, \\
+      \text{Accept iff}\quad &\mathrm{peak}\cdot \mathrm{OWLv2}_{k^*}\cdot \sigma(\mathrm{contrast}_{k^*}) \ge 0.072.
+    \end{aligned}
+    \label{eq:accept}
+  \end{equation}
+  \item \textbf{Drone Approach Point \& Clearance:} From the winning centroid, the query steps \textbf{1.0\,m horizontally} toward the cameras that viewed the cluster (inverse-distance-squared weighted), clips into the safe inset camera bounding box, and computes obstacle clearance as the distance to the \textbf{5th-nearest SfM sparse point} (ignoring isolated 1--4 point SfM outliers) minus the drone's \textbf{0.19\,m} CAD bounding sphere (feasible if gap $\ge 0.15$\,m).
+\end{enumerate}
+
+\begin{intuition}{Worked Numerical Walkthrough (Real 7~Dec Browser Queries on \code{backroom})}
+Tracing Equation~\eqref{eq:accept} on three real queries shows how all three factors cooperate:
+\begin{enumerate}
+  \item \textbf{Present, Clear Match (\emph{``red tool chest''}):} High CLIP peak, strong OWLv2 detection, and no competing COCO-80 label beats it $\implies$ $\text{peak}\cdot\text{OWLv2}\cdot\sigma(\text{contrast}) = \mathbf{0.234} \ge 0.072$ $\implies$ \textbf{\color{greenfg}Goal found!} Approach waypoint placed 1.0\,m in front with $+0.40$\,m clearance gap.
+  \item \textbf{Present, Rescued by Re-Ranking (\emph{``hose reel''}):} Pure CLIP relevancy placed the real hose reel at rank~\#2 behind a distractor, but OWLv2 scored candidate~\#2 far higher $\implies$ Equation~\eqref{eq:accept}'s $(S_k/S_0)^{0.5}\!\cdot\mathrm{OWLv2}_k$ promoted it to rank~\#1 and accepted at $\mathbf{0.149} \ge 0.072$.
+  \item \textbf{Absent Look-Alike (\emph{``toaster''} in a room with a microwave):} CLIP highlights the microwave, and raw OWLv2 is fooled ($\mathrm{OWLv2} = 0.27$). Under the old 1~Dec rule ($\text{peak}\cdot\text{OWLv2} \approx 0.16$), this set a painfully high threshold. With COCO-80 contrast, \emph{``microwave''} beats \emph{``toaster''} on the same box by $+2.0$ logits ($\text{contrast} = -2.0 \implies \sigma(-2.0) = 0.119$), slashing the combined score to $\mathbf{0.035} < 0.072$ $\implies$ \textbf{\color{redfg}Cleanly rejected!}
+\end{enumerate}
+\end{intuition}
+
+%---------------------------------------------------------------------------------------
+\subsection{Pillars 3 \& 4: Galley Web Console \& The SV-Net Student Blocker}
+%---------------------------------------------------------------------------------------
+
+\textbf{Galley (\code{ui/})} wraps every CLI script in a FastAPI backend (\code{ui/backend/galley/}) and React~19 / Three.js frontend (\code{ui/frontend/src/}) styled as a Windows~7 Aero ribbon workstation. Its core engineering invariant is that \textbf{the CLI scripts remain the single source of truth}---browser jobs and shell runs share the exact same state directories and can resume each other seamlessly. Three process tiers prevent resource conflicts:
+\begin{itemize}
+  \item \textbf{Serial GPU Job Queue (\code{jobs.py}, \code{db.py}):} A SQLite WAL queue runs strictly one GPU job at a time in its own OS process group (\code{start\_new\_session=True}), so Cancel sends \code{SIGTERM}/\allowbreak\code{SIGKILL} via \code{os.killpg} to kill child \code{ns-train}/COLMAP/\code{ffmpeg} processes cleanly. Byte-level pipe reading preserves \code{tqdm} \code{\textbackslash r} progress redraws over WebSockets without persisting 90k duplicate lines.
+  \item \textbf{Zero-GPU Course \& Splat Tools (\code{course.py}, \code{course\_tools.py}):} Exports 32-byte \code{.splat} files sorted by \code{splat\_order()} (verified against semantic tables via \code{order\_sha}) and runs FiGS \code{MinTimeSnap} previews purely on CPU.
+  \item \textbf{Long-Lived CPU Semantic Worker (\code{semworker.py}, \code{semantic\_worker.py}):} A stdin/stdout JSON-lines daemon (\code{CUDA\_VISIBLE\_DEVICES=""}) that keeps CLIP/OWLv2 text encoders and \code{mmap}'d feature tables warm in RAM, auto-reloading when \code{index.json} changes and exiting after 600\,s idle.
+\end{itemize}
+
+\textbf{SV-Net (\code{figs/svnet\_pipeline.py})} runs Stanford's upstream \code{sousvide} learning steps unchanged across 6 chained child processes (\code{preflight $\to$ rollout $\to$ observe $\to$ train\_hist $\to$ train\_comm $\to$ deploy}), ensuring GPU memory resets cleanly between steps.
+
+\begin{blockerbox}{Current Project Blocker: SV-Net Cohort \code{p4\_smoke} (1 Oct 2026, intellisense08 RTX 2080 8\,GB)}
+Every step executed end-to-end through Galley's queue in 49 minutes (\code{backroom + circuit}, \code{data\_alpha}, pilot \code{Maverick}, 200 \code{histNet} / 300 \code{commNet} epochs):
+\begin{itemize}
+  \item \textbf{Rollouts \& Observe:} 111 Viper rollouts kept (\textbf{4,440 samples}, 5.41\,GB); \code{observe} built 2.68\,GB of tensors (3,207\,MiB peak).
+  \item \textbf{Training:} \code{histNet} converged smoothly (train 1.055 / test 1.029). \code{commNet} peaked at \textbf{6,785\,MiB} (exceeding a 4\,GB laptop) with a \textbf{7$\times$ overfitting gap} (train 0.00267 vs.\ test 0.0185) and erratic in-loop TTE (228 $\to$ 127 $\to$ 77 $\to$ 75 $\to$ 339 $\to$ 61 $\to$ 30).
+  \item \textbf{Deployment:} Expert \textbf{Viper} tracked \code{circuit} to \textbf{0.001\,m mean / 0.017\,m max} (100\% within 0.3\,m). Student \textbf{Maverick} left the course: \textbf{9.43\,m mean / 79.3\,m max} (only 16\% within 0.3\,m).
+  \item \textbf{Critical Upstream Bug Found:} Upstream \code{compute\_flight\_metrics} computes \code{np.linalg.norm(P[i] - Pd, axis=0)} (norm across the \emph{whole path per axis}, instead of \code{axis=1} per point), so a planar flight scores near zero regardless of true error---and upstream uses that buggy TTE to select \code{commNet}'s best checkpoint! \code{svnet\_pipeline.py} now reports true per-point error alongside \code{upstream\_tte}.
+\end{itemize}
+\end{blockerbox}
+
+\begin{checkpoint}{Pillars 1--4 Core Concepts}
+\begin{enumerate}
+  \item \textbf{Why does \code{lift.py} differentiate a dummy inner product at $\vect{f}=\vect{0}$?} \emph{Ans:} Rendering is linear ($\hat{F}=W\vect{f}$), so $\nabla_{\vect{f}}\langle W\vect{f}, F\rangle = W^\top F$ yields the exact blend-weighted feature sum in one backward pass without training a network.
+  \item \textbf{Why did COCO-80 contrast solve the ``toaster on microwave'' failure?} \emph{Ans:} Even though OWLv2 gave ``toaster'' a 0.27 score on the microwave, ``microwave'' (a COCO-80 class) beat ``toaster'' by $+2.0$ logits on that same box, making $\sigma(\text{contrast})$ tiny and rejecting the false positive.
+  \item \textbf{Why does \code{svnet\_pipeline.py} spawn a new child process for every step?} \emph{Ans:} Running all steps in one process left the splat, observation tensors, and PyTorch's CUDA cache resident on the GPU, OOMing \code{commNet} in epoch~2.
+\end{enumerate}
+\end{checkpoint}
+
+%=======================================================================================
+\section{How Testing Has Been Done (Four Verification Layers)}
+%=======================================================================================
+
+A major engineering strength of this codebase is that verification is layered cleanly from fast laptop CPU tests all the way to full-GPU physical simulation gates (Table~\ref{tab:tests}). Why bother with four layers? In robotics and 3D vision, a single full-GPU run takes 30--60 minutes, so relying only on end-to-end tests makes debugging painfully slow. Conversely, mocked unit tests alone cannot catch subtle CUDA kernel limits, precision drift, or physics-engine bugs. Layer~1 catches logic and API regressions in seconds on any laptop; Layer~2 checks the real browser and WebGL splat renderer; Layer~3 proves mathematical and floating-point identities directly on CUDA; and Layer~4 gates every engineering phase on real GPU flights.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{@{}P{2.2cm}P{3.3cm}P{1.9cm}L@{}}
+\toprule
+\textbf{Layer} & \textbf{Location / Tool} & \textbf{Scale} & \textbf{What Is Real vs.\ Mocked} \\
+\midrule
+\textbf{1a. Frontend Unit Tests} & \codetbl{ui/frontend/tests/\allowbreak *.test.ts} (\codetbl{npm test}) & \textbf{22 tests} \newline {\scriptsize (verified locally)} & \textbf{100\% real pure TS:} \codetbl{hit.ts}, \codetbl{model.ts} (yaw/approach/fast legs), \codetbl{format.ts} (32-byte \codetbl{.splat} + frame flip), \codetbl{recolor.ts} (1M splats $<1$\,s), \codetbl{pick.ts} (1M splats $<200$\,ms). Zero mocks; runs in 0.45\,s. \\
+\textbf{1b. Semantics Unit Tests} & \codetbl{semantics/tests/} \newline (13 pytest files, CPU) & \textbf{110 cases} \newline {\scriptsize (49 pure-Py verified)} & \textbf{Real:} relevancy, voxel clustering, OWLv2 projection/occlusion/contrast, \codetbl{evaluate.py}, \codetbl{pool\_freeze.py}, CPU \codetbl{reference} lifting, CPU \codetbl{TorchHashGrid} FMGS + OOM ladder, \codetbl{semantic\_worker.py}, nerfstudio \codetbl{SO3xR3}/\allowbreak\codetbl{get\_viewmat} parity. \textbf{Mocked:} model weights, CUDA \codetbl{gsplat} (\codetbl{FakeGsplat} enforces 32-ch limit). \\
+\textbf{1c. Galley Backend Tests} & \codetbl{ui/backend/tests/} \newline (10 pytest files, \codetbl{uv}) & \textbf{118 cases} & \textbf{Real:} FastAPI \codetbl{TestClient}, SQLite WAL, real \codetbl{bash}+Python subprocesses, \codetbl{os.killpg} cancel, WebSocket logs, \codetbl{figs\_pipeline.sh()} \codetbl{\textbackslash r} handling, \codetbl{tfevents.py} on real \codetbl{tensorboardX}, real \codetbl{ffmpeg/ffprobe}, Drive HTTP \codetbl{Range} resume, \codetbl{SemWorker} crash/timeout recovery. \textbf{Mocked:} GPU scripts (\codetbl{fake\_pipeline.py}, \codetbl{FAKE\_WORKER}, etc.). \\
+\textbf{2. Browser E2E \& Visual Diff} & \codetbl{ui/frontend/tests/\allowbreak e2e/}, \codetbl{compare/} & $\sim$35 checks + pixel diff & Headless Chromium (Playwright) drives real Galley + built React \codetbl{dist/} on a synthetic 120k-Gaussian room (query, heatmap, picking, annotate, Send to course, FMGS Compare); pixel-diffs vendored \codetbl{SplatMesh} vs.\ \codetbl{@react-three/drei}. \\
+\textbf{3. Numerical \& ABI Probes} & \codetbl{probe.py}, \codetbl{cameras.py}, \codetbl{env\_check.py}, \codetbl{owl\_features.py} & 4 math identities + parity & \textbf{Real CUDA GPU:} proves gsplat linearity, \textbf{finite-difference gradient match}, $\text{alpha}=\sum w$, 64-ch chunked grad parity; refined $\ge$ raw PSNR; OWLv2 fp32 manual logits match HuggingFace to $8\times 10^{-6}$; Gaussian + \codetbl{.ckpt} SHA-256 unchanged after FMGS. \\
+\textbf{4. Hardware Phase Gates} & \codetbl{ui/deploy/\allowbreak phase1..4}, \codetbl{sem0..4\_gate.sh}, \codetbl{verify\_figs.sh} & 11 GPU gate scripts & End-to-end GPU acceptance tests closing every phase: 4\,GB training probe, browser-JSON course flight, full \codetbl{p4\_smoke} SV-Net cohort, P1 lift + 5/5 queries, P3 phrase $\to$ course $\to$ GPU expert flight ($<0.3$\,m error), P4 4,200-step FMGS $<8$\,GB. \\
+\bottomrule
+\end{tabularx}
+\caption{The four verification layers covering software contracts, numerical correctness, and GPU hardware.}
+\label{tab:tests}
+\end{table}
+
+\begin{trapbox}{Testing \& Implementation Gaps Found During Code Audit}
+Auditing the actual source files (not just the docs) revealed six real maintenance gaps:
+\begin{enumerate}
+  \item \code{sem2\_gate.sh:108} still asserts warm query latency $<1000$\,ms, which can fail now that OWLv2 verification ($\sim$1--3\,s) is on by default; \code{sem2}/\code{sem3}/\code{sem4\_gate.sh} still inline the older centroid hit rule rather than \code{hit\_box}.
+  \item \code{phase1\_gate.sh} and \code{phase2\_train\_probe.sh} hardcode \code{dummy} paths instead of sourcing \code{host.sh}.
+  \item In \code{install\_figs.sh}, \code{do\_acados} and \code{do\_tcnn} return early if \code{libacados.so} exists or \code{import tinycudann} succeeds---so \code{--redo tcnn} / \code{--new-host} silently skips recompiling for a new GPU architecture! Also, \code{sousvide} and \code{transformers} are installed outside \code{install\_figs.sh}.
+  \item \code{figs\_pipeline.py} does not chain step markers (unlike \code{svnet\_pipeline.py} and \code{semantic\_pipeline.py}); \code{semantic\_pipeline.py} does not hash \code{--poses} in markers, and switching backends re-triggers \code{owl}.
+  \item \code{ui/machines/dummy.toml} binds \code{host = "0.0.0.0"} even though \code{docs/GALLEY\_UI.md} states both profiles bind loopback.
+  \item Backend caches \code{RelevancyCache} (\code{app.py}) and \code{\_geo} (\code{course.py}) lack thread locks under concurrent HTTP requests.
+\end{enumerate}
+\end{trapbox}
+
+%=======================================================================================
+\section{How Experimentations Were Done (October \texorpdfstring{$\to$}{to} December 2026)}
+%=======================================================================================
+
+\subsection{Experimental Protocol, Freezing Discipline \& Metrics}
+
+To avoid ``tuning on the test set'' (a classic ML error where repeatedly inspecting test scores causes you to overfit hyperparameters to your benchmark), the team established a formal evaluation workflow centered on one canonical scorer (\code{python -m radiance\_semantics.evaluate}):
+\begin{itemize}
+  \item \textbf{Ground-Truth Annotation:} 3D object centers were labeled from training photos using the \code{annotations.py locate} CLI (initially SfM sparse points, later dense splat-depth picks via \code{scripts/annot\_tools.py} verified across 4 unused views). Forty objects $\ge 0.5$\,m also carry 3D bounding boxes (\code{boxes}) checked as wireframes in 3 spread views.
+  \item \textbf{Git-Frozen Query Pools:} Every benchmark set under \code{docs/phase5\_queries/} was split deterministically by \emph{object group} (keeping synonyms together via \code{pool\_freeze.py split}) and committed to git with a \code{"status": "frozen <date>"} header \emph{before} running any method on it.
+  \item \textbf{Hit Rules:}
+  \begin{itemize}
+    \item \emph{Old rule (\code{hit}):} ground-truth point lies inside the top candidate's box $+0.3$\,m pad, OR top centroid is $\le 0.75$\,m from any annotated instance.
+    \item \emph{Box rule (\code{hit\_box}, 1~Dec):} old rule OR top centroid is $\le 0.75$\,m from the annotated 3D bounding box ($0$ inside). Both rules are always reported together.
+  \end{itemize}
+  \item \textbf{Open-Set Rejection Metrics:} Failures are classified into \code{no candidate}, \code{bad position} ($\le 1.5$\,m), and \code{wrong object} ($>1.5$\,m). For absent queries, \code{evaluate.py} computes threshold-free \code{neg\_auroc}, \code{accept\_curve} (\code{hits\_at\_0\_absent} and \code{hit\_auc} = area under hit rate vs.\ absent false-accept rate), and verified operating-point counts (\code{accepted\_right}, \code{accepted\_wrong}, \code{rejected\_right}, \code{absent\_accepted}).
+\end{itemize}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{@{}P{1.9cm}P{2.3cm}P{4.5cm}L@{}}
+\toprule
+\textbf{Query Set} & \textbf{Frozen Commit} & \textbf{Composition (3 Stanford Rooms)} & \textbf{Scientific Role \& Status} \\
+\midrule
+\code{phase1\_gate} & 5 Oct & 5 present (\code{backroom}) & Phase~1 dev set (shaped $\alpha$ \& floor 0.55). Excluded from Phase~5. \\
+\code{phase5} & 6 Oct (\code{f38225b}); amended 7 Oct, 1 Dec & 29 present (13 br, 16 fr), 6 absent & Original backend/teacher/baseline benchmark. Later folded into dev. \\
+\code{pool} & 1 Dec (\code{2dbadd3}) & Dev: 14 pos / 9 neg.\newline Test: 24 pos / 16 neg (18 \code{mid\_gate}). & \textbf{1~Dec held-out test}, scored once (frozen threshold 0.159): pyramid 20/24 right (24/24 all), 0/16 absents. \textbf{Folded into dev 5~Dec.} \\
+\code{folded} & 5 Dec & \code{phase5} + all of \code{pool} = \textbf{67 pos / 31 neg} & Primary \textbf{in-sample dev set} used to fit 7~Dec default (\code{prod} + COCO-80 contrast + 0.072). \\
+\code{pool2} & 8 Dec (\code{609c8ec}) & 10 \code{new\_object} (5 obj $\times$ 2), 45 \code{new\_phrasing}, 20 \code{absent} & \textbf{Held-out test}, scored once 8~Dec: 44/55 right (8/10 new obj, 36/45 phrasings), 2 wrong, 2/20 absents. \textbf{Now seen.} \\
+\code{absent2} & 10 Dec (\code{95612c7}) & 108 absent (same 36 COCO-80 $\times$ 3 scenes) & \textbf{Dev absents} (139 total dev absents); calibrates 0.072 to 2.2\% FA rate. \\
+\code{pool3} & 11 Dec (\code{91a99d3}) & 52 \code{new\_phrasing} + 168 \code{absent} (same 56 ImageNet-1k~\cite{imagenet} $\times$ 3) & \textbf{Held-out confirmation test} for enclosing boxes vs.\ default: enclosing boxes \textbf{not confirmed} (42 vs 42, 5 vs 4 FA); default confirmed at 2.4\% FA. \textbf{Now seen.} \\
+\bottomrule
+\end{tabularx}
+\caption{Complete chronology of the seven query sets used across \code{backroom}, \code{flightroom}, and \code{mid\_gate}.}
+\label{tab:sets}
+\end{table}
+
+\subsection{The Four-Stage Experimental Arc}
+
+\subsubsection*{Stage 1: Backends, Teachers \& Controlled Baselines (6--16 Oct, \code{phase5} /29)}
+First, the team compared our training-free lift against FMGS (\code{F-C}, \code{F-CD}), query-time DINOv2 diffusion (\code{L-CD}), multiple 2D teachers (averaged pyramid, per-scale pyramid, SAM ViT-B, CLIP ViT-L/14, LangSplat SAM ViT-H), and the original upstream code of \textbf{LUDVIG}~\cite{ludvig} and \textbf{Occam's LGS}~\cite{occam} (Table~\ref{tab:stage1}).
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Lrrrrrrr@{}}
+\toprule
+\textbf{Method (Named by Technique)} & \textbf{Hits} & \textbf{Abs} & \textbf{@0Abs} & \textbf{hit\_auc} & \textbf{2D Feat.} & \textbf{3D Lift} & \textbf{Query ms} \\
+\midrule
+\textbf{Occam's LGS~\cite{occam} on LangSplat SAM ViT-H~\cite{langsplat}} & \textbf{25/29} & \textbf{1/6} & 19 & \textbf{0.828} & 4.7--5.1\,h & \textbf{28--34\,s} & 1965--2728 \\
+LangSplat SAM ViT-H levels, our lift (skip) & 24/29 & 1/6 & \textbf{20} & 0.805 & 4.7--5.1\,h & 18--21\,m & 1955--2688 \\
+\textbf{Per-query-scale CLIP pyramid (default)} & 22/29 & 2/6 & 13 & 0.695 & 32--53\,m & 17--23\,m & 1959--2698 \\
+SAM ViT-B area levels + fallback (flat) & 21/29 & 1/6 & 11$^*$ & 0.655$^*$ & 41--47\,m & 15--17\,m & 530--712 \\
+Averaged CLIP pyramid (original FMGS recipe) & 20/29 & 2/6 & 10 & 0.632 & 31--50\,m & 3.0--4.4\,m & 537--779 \\
+LUDVIG pipeline~\cite{ludvig} (CLIP / +DINO diff.) & 19/18 & 1/6 & 9 & 0.598 & 29--37\,m & incl. & 590--973 \\
+CLIP ViT-L/14 pyramid (calibrated floor 0.522) & 19/29 & 1/6 & 7 & 0.586 & 3.6--6.1\,h & 3.7--5.4\,m & 900--1450 \\
+FMGS~\cite{fmgs} CLIP-only (\codetbl{F-C}) / paper (\codetbl{F-CD}) & 15/11 & --- & --- & --- & 31--50\,m & 12--31\,m & 538--742 \\
+\bottomrule
+\end{tabularx}
+\caption{Stage~1 Phase~5 comparison (floor 0.55, no OWLv2 check; $^*$SAM ViT-B with level choice; LUDVIG and FMGS rows show both sub-variants out of 29). On $N{=}29$, 25 vs.\ 22 is not statistically significant (sign test $p\approx 0.25$). Controlled lift isolation (13~Oct) on identical Gaussians, refined cameras, and cached teachers confirmed our lift $\equiv$ LUDVIG (cosine \code{1.0000}) and Occam's lift is within $\pm 1$--2 queries.}
+\label{tab:stage1}
+\end{table}
+
+\textbf{Key Stage 1 discoveries:} (1) \emph{2D teachers are the bottleneck, not the 3D lift}; (2) DINOv2 query diffusion added zero hits (lifted DINO vectors were already smooth, mean neighbor cosine 0.945); (3) FMGS never beat the lift; (4) a post-hoc floor sweep exposed that taking the max over 3 scale groups shifts \emph{every} peak up by $\approx +0.045$ (including absents)---an honest self-correction showing the per-scale pyramid's lead at floor 0.55 was partly a floor-shift artifact.
+
+\subsubsection*{Stages 2--3: Solving False Positives With OWLv2 \& Held-Out Tests (30 Nov -- 10 Dec)}
+Computing \code{accept\_curve} revealed a stark problem: with peak relevancy alone, silencing the single loudest absent object (\emph{``ceiling fan''}) dropped Occam's LGS from 25 down to 19 hits. Adding \code{struct+} negatives removed \emph{``ceiling fan''} for free, and adding the \textbf{OWLv2 2D verifier} at floor 0.50 flipped the trade-off dramatically:
+\begin{itemize}
+  \item \textbf{1 Dec Frozen Test (\code{pool} test, 24 pos / 16 neg, frozen config \code{0.159}):} The cheap CLIP pyramid reached \textbf{20/24 accepted right (24/24 all candidates), 0 wrong, 0/16 absents}---matching or beating 5-hour SAM ViT-H methods (LangSplat 20/24, Occam 19/24)! Why? Once OWLv2 rejects false positives, finding the right object in the top 5 matters more than mask sharpness, and SAM's automatic masks miss small tabletop items (drone, keyboard, paper plate, Cheerios) that the 5\% CLIP crops catch.
+  \item \textbf{5 Dec Recalibration (\code{folded} dev, 67 pos / 31 neg):} Folding \code{pool} test into dev, adding \code{prod} re-ranking ($\beta=0.5$) and \textbf{COCO-80 vocabulary contrast} crushed look-alikes (\emph{toaster} $\to$ microwave, \emph{basketball} $\to$ beach ball), lowering the threshold from 0.159 $\to$ \textbf{0.072} and raising dev accepted hits from 53 $\to$ \textbf{60/67} (1 wrong, 0/31 absents; leave-one-scene-out 60/1/1). Adopted as the 7~Dec default.
+  \item \textbf{8 Dec \code{pool2} \& 10 Dec \code{absent2}:} Scored once on \code{pool2}: \textbf{8/10} truly new objects, \textbf{36/45} new phrasings (all 44/55 = 80\% vs.\ 90\% in-sample dev), 2 wrong, and \textbf{2/20 absents} (\emph{``toilet''} fired in two rooms at 0.086--0.089, just above 0.072). Adding 108 COCO-80 dev absents (\code{absent2}, 139 total dev absents) showed 0.072 sits cleanly at a \textbf{2.2\%} false-accept rate (3/139: \emph{umbrella}$\to$softbox, \emph{cat}$\to$plush toy on chair, \emph{baseball bat}$\to$near tripod).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.078cm, y=0.62cm, font=\sffamily\footnotesize]
+  % Grid 0..100%
+  \foreach \x in {0,25,50,75,100} {
+    \draw[rulegray, thin] (\x, 0.3) -- (\x, 7.1);
+    \node[below, font=\sffamily\scriptsize, text=slate] at (\x, 0.3) {\x\%};
+  }
+  % Bars: (y, pct, lo, hi, fillcol, label, text)
+  \newcommand{\cibar}[7]{
+    \node[left, align=right, font=\sffamily\scriptsize, text=navy] at (-2, #1) {#6};
+    \fill[#5, rounded corners=1pt] (0, #1-0.28) rectangle (#2, #1+0.28);
+    \draw[navy!70, thin] (0, #1-0.28) rectangle (#2, #1+0.28);
+    \draw[black, thick] (#3, #1) -- (#4, #1);
+    \draw[black, thick] (#3, #1-0.16) -- (#3, #1+0.16);
+    \draw[black, thick] (#4, #1-0.16) -- (#4, #1+0.16);
+    \node[right, font=\sffamily\scriptsize\bfseries, text=navy] at (102, #1) {#7};
+  }
+  \cibar{6.5}{83.3}{64.1}{93.3}{accent!35}{1 Dec Test (frozen 0.159)}{20/24 (83.3\%) [64--93]}
+  \cibar{5.5}{89.6}{80.0}{94.8}{accent!70}{Folded Dev (in-sample, 0.072)}{60/67 (89.6\%) [80--95]}
+  \cibar{4.5}{80.0}{49.0}{94.3}{greenfg!40}{pool2: New Objects (5 obj $\times$ 2)}{8/10 (80.0\%) [49--94]}
+  \cibar{3.5}{80.0}{66.2}{89.1}{greenfg!40}{pool2: New Phrasings}{36/45 (80.0\%) [66--89]}
+  \cibar{2.5}{80.8}{68.1}{89.2}{greenfg!40}{pool3: New Phrasings}{42/52 (80.8\%) [68--89]}
+  \draw[rulegray, dashed] (-45, 1.9) -- (145, 1.9);
+  \cibar{1.4}{2.2}{0.7}{6.2}{redfg!60}{Dev Absents FA (folded+absent2)}{3/139 (2.2\%) [0.7--6.2]}
+  \cibar{0.65}{2.4}{0.9}{6.0}{redfg!40}{pool3 Held-Out Absents FA}{4/168 (2.4\%) [0.9--6.0]}
+\end{tikzpicture}
+\caption{Performance of the 7~Dec verified system with exact Wilson 95\% confidence intervals (computed directly from frozen query files). Note the wide interval on \code{pool2} new objects ($49\text{--}94\%$) and the consistent $\sim$80\% held-out phrasing rate vs.\ 90\% in-sample dev.}
+\label{fig:ci}
+\end{figure}
+
+\subsubsection*{Stage 4: Ten Falsified Dev Experiments \& \code{pool3} Confirmation (9--11 Dec)}
+Between 9 and 11~Dec, the team ran a rigorous battery of diagnostic experiments targeting every remaining miss (Table~\ref{tab:neg}). Every query-side lever landed at roughly $+1$ right / $+1$ wrong at 2\% false accepts, confirming the 7~Dec system sits at its \textbf{dev ceiling}. Crucially, the \emph{one} idea that improved dev---allowing OWLv2 boxes that \emph{enclose} a thin object fragment (62 vs.\ 60 right on dev)---was tested on a newly frozen held-out set (\textbf{\code{pool3}}, 11~Dec) and \textbf{failed to confirm} (42 vs.\ 42 right, 5 vs.\ 4 absents), so the team kept it \textbf{OFF} by default.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{@{}P{3.3cm}P{3.1cm}L@{}}
+\toprule
+\textbf{Lever / Hypothesis} & \textbf{Script / Model} & \textbf{Measured Result \& Decision} \\
+\midrule
+Better view selection (\S22) & \codetbl{view\_diag/sim.py} & Clearer views exist for all 5 rejected objects, but raise look-alike absents equally (61 vs 60, lower AUROC). \emph{Rejected.} \\
+ImageNet-1k contrast (\S23) & \codetbl{margin\_diag/sim.py} & 45 combinations over COCO-80 + ImageNet-1k~\cite{imagenet}: best gains +1 query (noise). \emph{Rejected.} \\
+\textbf{H1}: Missing vocab (\S25) & \codetbl{h1\_lookalike.py} & \textbf{Refuted.} On 36/43 absents on real objects, contrast already wins; accepted absents are detector confusions (OWLv2 scores \emph{umbrella} $+1.5$ logits above \emph{softbox light}). Oracle inventory gains only +1. \\
+\textbf{H2}: Word prior (\S26) & \codetbl{h2\_prior.py} & \textbf{Real prior} (median background correlates $r=0.90\text{--}0.97$ across rooms), \textbf{but lifts positives equally}; calibrating drops AUROC. \emph{Rejected.} \\
+\textbf{H3}: Re-rank $\beta$ (\S27) & \codetbl{h3\_rerank.py} & Explains only 1 of 3 wrong goals (\codetbl{pool2} tripod); $\beta=0$ adds 3 wrong dev goals. \emph{Keep $\beta=0.5$.} \\
+SigLIP 3rd scorer (\S28) & \codetbl{siglip\_*.py}~\cite{siglip} & Pre-specified AND rule hurts at 2\% FA (58 vs 60). Exploratory 0.05 veto gets 0/139 dev absents at 56/67 right (OWLv2 alone: 36/67). \emph{Kept out by choice (keep 2\% FA).} \\
+Prompt ensembling \& scale rules (\S29, \S35) & \codetbl{prompt\_ensemble}, \codetbl{scale\_rule.py} & 5 templates pull peaks down (47/67); pooling or calibrating scale groups lands at 57--61/67 with more wrong goals. \emph{``Floor lamp''} is a CLIP wording miss. \\
+\textbf{Enclosing boxes (\S30--31)} & \codetbl{enclose\_dump.py}, \codetbl{eval\_config.py} & Won on dev (62 vs 60 at 2\%, threshold 0.0815), \textbf{not confirmed on \codetbl{pool3}} (42 vs 42, 5 vs 4 absents). \emph{Kept OFF.} \\
+SAM-grown boxes (\S33) & \codetbl{sam\_grow.py}~\cite{sam} & Rescues tripod/chair/bin, but grows look-alikes too (61/2 vs 60/1 at 2\%). SAM tells \emph{where}, not \emph{what}. \emph{Rejected.} \\
+Finer 2.5--3.5\% crops (\S34) & \codetbl{fine\_crops\_pilot.py} & 35-min GPU pilot: 27-px crops lose context, hurting both thin objects and controls. \emph{No full extraction.} \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of all ten pre-specified negative/falsified semantic experiments (9--11 Dec 2026).}
+\label{tab:neg}
+\end{table}
+
+%=======================================================================================
+\section{Scientific Validity Audit: Honest Peer-Review Verdict}
+%=======================================================================================
+
+If you are new to research methodology, evaluating whether experiments are \emph{scientifically valid} means asking two separate questions:
+\begin{enumerate}
+  \item \textbf{Internal validity:} Were the comparisons fair, bug-free, uncontaminated by data leakage, and properly controlled so the measured effect actually comes from the proposed change?
+  \item \textbf{External validity \& statistical power:} Do the results genuinely generalize to new rooms, new objects, and the overarching thesis claim, or are sample sizes too small / correlated to draw strong conclusions?
+\end{enumerate}
+
+\begin{strengthbox}{What Is Scientifically Strong (Internal Validity \& Discipline)}
+\begin{enumerate}
+  \item \textbf{True Pre-Registration via Git Commits:} Frozen query sets and operating configurations were committed to git \emph{before} scoring (\code{f38225b}, \code{2dbadd3}, \code{609c8ec}, \code{95612c7}, \code{91a99d3}).
+  \item \textbf{Rejecting Unconfirmed Dev Gains:} Turning down enclosing OWLv2 boxes after \code{pool3} failed to confirm its $+2$ dev win is textbook resistance to adaptive overfitting.
+  \item \textbf{Controlled Variable Isolation:} Running our lift, LUDVIG, and Occam's LGS on identical inputs proved the lift algorithm barely moves accuracy; sweeping render widths (480/720/960\,px) proved teacher grid resolution dominates.
+  \item \textbf{Catching Subtle Confounders Before Publishing:} Exposed the per-query-scale pyramid's $+0.045$ floor-shift artifact, OWLv2's fp16 logit drift, upstream SousVide's \code{axis=0} TTE bug, and MinTimeSnap's SLSQP stall.
+  \item \textbf{Transparent Negative Results \& Statistical Humility:} Ten falsified experiments are fully documented, non-significance on $N=29$ ($p\approx 0.25$) is openly stated, and \code{new\_phrasing} is strictly separated from truly unseen \code{new\_object} queries.
+\end{enumerate}
+\end{strengthbox}
+
+\begin{blockerbox}{Critical Threats to Validity (What Examiners Will Rightly Challenge)}
+\begin{enumerate}
+  \item \textbf{Overarching FYP Thesis Unproven (Phase 6 / SV-Net):} The project's title targets \emph{visuomotor drone policies}, yet only offline 3D semantic grounding and \textbf{2 expert MPC flights} (\emph{red tool chest}, \emph{whiteboard}) are demonstrated. Student Maverick fails to fly (9.43\,m error) and Phase~6 has not started.
+  \item \textbf{Zero Custom Scenes Evaluated (External Validity):} All 3 benchmarked scenes (\code{backroom}, \code{flightroom}, \code{mid\_gate}) are Stanford MSL's shipped rooms---and \code{flightroom} and \code{mid\_gate} are the \emph{same physical mocap room} with rearranged props (and \code{mid\_gate}'s doorway looks into \code{backroom})! Both custom phone captures failed, so generalization to custom captures is untested.
+  \item \textbf{Small Effective Sample Size \& Clustered (Non-i.i.d.) Trials:}
+  \begin{itemize}
+    \item In \code{pool2}, \code{new\_object} has only \textbf{5 physical objects} (10 correlated synonym queries, and \emph{computer monitor} was already a dev class in \code{flightroom}) $\implies$ 8/10 has a huge Wilson 95\% CI of \textbf{[49.0\%, 94.3\%]}.
+    \item In \code{pool3}, \textbf{0 objects are truly unseen} (all 52 present queries reword dev objects).
+    \item In \code{absent2} ($36\times 3 = 108$) and \code{pool3} ($56\times 3 = 168$), the \textbf{exact same words repeat across all 3 rooms}. Because H2 proved cross-scene OWLv2 word priors correlate at $r=0.90\text{--}0.97$ (e.g., \emph{``rugby ball''} fired on beach balls in both \code{backroom} and \code{mid\_gate}), these are \emph{clustered, correlated trials}---not 168 independent draws!
+  \end{itemize}
+  \item \textbf{No Remaining Unseen Test Set:} \code{pool} test was folded into dev; \code{pool2} and \code{pool3} are now seen. Any further semantic change requires a genuinely new scene (\code{src\_open} or a clean custom ArUco capture).
+  \item \textbf{Single (AI) Annotator \& Asymmetric Error Auditing:} Almost all Phase~5 / \code{pool} / \code{pool2} / \code{pool3} ground truth was drafted by Claude (\code{author: "claude"}) with no independent second annotator (no inter-annotator agreement). While the 7~Oct and 1~Dec amendments transparently fixed real SfM depth leaks, auditing \emph{misses} more thoroughly than \emph{hits} introduces mild upward verification bias. Also, \code{hit\_box} accepts centroids up to \textbf{0.75\,m outside} an object's 3D box---generous on crowded benches.
+  \item \textbf{Scope Caveats on FMGS \& Clearance:} FMGS \code{F-CD} failed under unadjusted paper weights ($10^4\times$ loss imbalance); a re-weighted FMGS was not tuned. Drone clearance checks 5th-nearest \emph{sparse SfM points}, which miss glass, blank walls, and thin wires; dense splat-surface collision checking remains open.
+\end{enumerate}
+\end{blockerbox}
+
+\subsection{Viva Preparation: Five Questions Examiners Will Ask}
+
+\begin{enumerate}
+  \item \textbf{``Why drop SAM region teachers (LangSplat / Occam) when they led 25/29 vs.\ 22/29 in October?''}\\
+  Without a 2D verifier, SAM ViT-H's sharp masks reduced false positives. Once OWLv2 + COCO-80 contrast handled rejection, \emph{top-5 proposal recall} became the bottleneck: SAM's automatic masks miss small tabletop objects (drone, keyboard, plate, Cheerios), so the pyramid found 65/67 right goals vs.\ SAM's 61/67 while taking 35--50\,min instead of $\sim$5 GPU-hours.
+  \item \textbf{``You folded your 1 Dec test split into dev. Isn't that data leakage?''}\\
+  No, because the seen/unseen boundary was strictly tracked: the 1~Dec test was scored once on a git-frozen config (20/24, 0/16 absents) before folding. Both \code{pool2} and \code{pool3} were built and frozen afterwards and scored once, and we rejected enclosing boxes when \code{pool3} failed to confirm them. We transparently state that no unseen test set remains.
+  \item \textbf{``Are the 168 absent queries in \code{pool3} independent trials?''}\\
+  No---56 unique ImageNet-1k names were repeated across 3 rooms, and H2 proved cross-scene word-prior correlation of $r=0.90\text{--}0.97$. They are clustered trials (effective $N$ closer to 56 words / 3 scenes), which we disclose alongside the 2.4\% rate.
+  \item \textbf{``Why did FMGS fail here when its paper achieved 93.2\% on LERF?''}\\
+  On unit-norm CLIP teachers, FMGS's $0.2\cdot\text{Huber}$ CLIP loss was $10^4\times$ smaller than $0.8\cdot L_2$ DINO, fragmenting CLIP; furthermore, our task requires 3D volumetric clustering across whole rooms rather than 2D single-pixel argmax on tabletop views. Even CLIP-only FMGS (\code{F-C}) scored 15/29 vs.\ the lift's 20--22/29.
+  \item \textbf{``How will you resolve the SV-Net failure and finish Phase 6?''}\\
+  Step~1 (zero GPU): watch \code{sim\_circuit\_Maverick\_rgb.mp4} vs.\ Viper's video on \code{intellisense08}---divergence within 1\,s indicates a train/deploy observation mismatch, while gradual drift confirms \code{data\_alpha} overfitting (4,440 samples, 7$\times$ loss gap). Step~2: audit train-vs-deploy observations and check upstream's buggy \code{axis=0} checkpoint selector. Step~3: run \code{p4\_beta} (\code{data\_beta}, $\sim 11\times$ samples, $\sim$7\,h GPU, $\sim$90\,GB disk). Step~4: implement Phase~6 (\code{instruction.py} + \code{semantic-course}) and compare manual vs.\ language-generated SV-Net cohorts, ideally adding one clean custom ArUco scene or \code{src\_open} with independent human annotations.
+\end{enumerate}
+
+%=======================================================================================
+\clearpage
+\section{Paper-to-Codebase Reference Map}
+%=======================================================================================
+
+Use Table~\ref{tab:map} as a quick cross-reference while reading the codebase or drafting your thesis literature review.
+
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}P{2.8cm}P{5.5cm}L@{}}
+\toprule
+\textbf{Paper / Work} & \textbf{Core Concept Used} & \textbf{Exact Codebase Location} \\
+\midrule
+SOUS-VIDE / FiGS~\cite{sousvide} & Gaussian-splat drone sim (FiGS), Viper MPC, SV-Net (\codetbl{histNet}+\codetbl{commNet}). & Upstream clone pinned at \codetbl{a2400aa}; wrapped by \codetbl{figs/figs\_pipeline.py}, \codetbl{svnet\_pipeline.py}. \\
+3DGS~\cite{3dgs}, Nerfstudio~\cite{nerfstudio}, \codetbl{gsplat}~\cite{gsplat} & 3D Gaussian representation, \codetbl{splatfacto} + \codetbl{SO3xR3} poses, differentiable CUDA rasterizer. & \codetbl{figs\_pipeline.py} (\codetbl{train}), \codetbl{radiance\_semantics/\allowbreak cameras.py}, \codetbl{render.py}, \codetbl{probe.py}. \\
+Instant-NGP~\cite{instantngp} & Multi-resolution hash encoding (\codetbl{tiny-cuda-nn} \codetbl{HashGrid}) for compact 3D fields. & \codetbl{radiance\_semantics/\allowbreak fmgs/field.py} (\codetbl{split=2} on Turing + CPU \codetbl{TorchHashGrid}). \\
+COLMAP~\cite{colmap}, hloc~\cite{hloc}, SuperPoint~\cite{superpoint}, SuperGlue~\cite{superglue} & Learned keypoint detection, GNN matching, incremental SfM camera calibration. & \codetbl{figs\_pipeline.py} steps \codetbl{sfm} and \codetbl{patch} (fixing \codetbl{pycolmap 4.1.1} \& OpenCV~5 fork crash). \\
+ArUco~\cite{aruco} & Binary fiducial markers for metric $\mathrm{Sim}(3)$ alignment into metres. & \codetbl{figs\_pipeline.py} steps \codetbl{aruco} (10\,s histogram) and \codetbl{sfm} (\codetbl{SOLVEPNP\_IPPE\_SQUARE}). \\
+Min-Snap~\cite{minsnap}, \codetbl{acados}~\cite{acados} & Differentially flat minimum-snap trajectory planning \& embedded nonlinear MPC. & \codetbl{figs/course\_tools.py} (\codetbl{MinTimeSnap} preview), \codetbl{figs\_pipeline.py} (\codetbl{VehicleRateMPC}). \\
+CLIP~\cite{clip}, OpenCLIP~\cite{openclip} & Contrastive vision-language embeddings (\codetbl{ViT-B-16/\allowbreak laion2b\_s34b\_b88k}; ablated \codetbl{ViT-L-14}). & \codetbl{radiance\_semantics/\allowbreak models.py}, \codetbl{teachers.py} (7-scale pyramid), \codetbl{query.py} (\codetbl{TextEncoder}). \\
+DINOv2~\cite{dinov2} & Self-supervised dense patch tokens (\codetbl{vits14}; LUDVIG baseline uses \codetbl{vitg14}). & \codetbl{teachers.py} (\codetbl{dino\_dense}), \codetbl{query.py} (\codetbl{dino\_graph}, \codetbl{diffuse}, \codetbl{dino\_split}), \codetbl{fmgs/losses.py}. \\
+SAM~\cite{sam} & Automatic 2D segmentation masks (\codetbl{ViT-B}, \codetbl{ViT-H}) for region CLIP \& grown-box test. & \codetbl{semantics/baselines/\allowbreak langsplat\_features.py}, \codetbl{scripts/sam\_grow.py}, \codetbl{sam\_vs\_pyramid.py}. \\
+LERF~\cite{lerf} & Multi-scale CLIP crop pyramid + pairwise softmax relevancy against canonical negatives. & \codetbl{teachers.py} (\codetbl{clip\_pyramid}), \codetbl{query.py} (\codetbl{relevancy}, $T{=}10$, extended \codetbl{struct+}). \\
+FMGS~\cite{fmgs} & Hash-grid 3D feature distillation (averaged CLIP + DINO + pixel-alignment loss). & \codetbl{radiance\_semantics/fmgs/\allowbreak \{field,losses,train,\allowbreak bake,diag\}.py} (evaluated P4/5, dropped). \\
+LangSplat~\cite{langsplat} & 3-level SAM ViT-H masks (subpart/part/whole) with per-mask CLIP embeddings. & \codetbl{baselines/\allowbreak langsplat\_features.py}, \codetbl{teachers.py:\allowbreak extract\_langsplat}, \codetbl{lift.py:\allowbreak lift\_segment\_views}. \\
+LUDVIG~\cite{ludvig} & Training-free all-pixel linear lifting $\vect{f}=D^{-1}W^\top F$ + DINOv2 graph diffusion. & \codetbl{radiance\_semantics/lift.py} (default; cos \codetbl{1.0000} with upstream); branch \codetbl{semantic/LUDVIG}. \\
+Occam's LGS~\cite{occam} & Closed-form ML derivation of lifting + fast centre-pixel forward pass ($\sim$30\,s/scene). & \codetbl{semantics/baselines/\allowbreak occam\_lift.py} (controlled baseline \& full LangSplat pipeline). \\
+OWLv2~\cite{owlv2} & Factorized open-vocabulary 2D object detector for re-ranking \& absent rejection. & \codetbl{baselines/owl\_features.py} (fp32 cache), \codetbl{radiance\_semantics/\allowbreak verify.py} (\codetbl{QueryVerifier}). \\
+SigLIP~\cite{siglip} & Sigmoid pairwise scorer tested as independent 3rd verifier (AND rule vs.\ 0.05 veto). & \codetbl{semantics/scripts/\allowbreak siglip\_\{crops,score,eval\}.py} (exploratory; not adopted). \\
+COCO~\cite{coco}, ImageNet~\cite{imagenet} & Published vocabularies: COCO-80 for contrast \& \codetbl{absent2}; ImageNet-1k for \codetbl{pool3}. & \codetbl{baselines/vocab\_coco80.txt}, \codetbl{docs/phase5\_queries/\allowbreak build\_absent2.py}, \codetbl{build\_pool3.py}. \\
+\bottomrule
+\end{tabularx}
+\caption{Mapping of all 25 foundational research papers directly to the modules in \code{Radiance-Environment-Setup}.}
+\label{tab:map}
+\end{table}
+
+%=======================================================================================
+\clearpage
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2.5pt}
+
+\bibitem{sousvide} J.~Low, M.~Adang, J.~Yu, K.~Nagami, and M.~Schwager, ``SOUS VIDE: Cooking Visual Drone Navigation Policies in a Gaussian Splatting Vacuum,'' Stanford Multi-Robot Systems Lab, \emph{arXiv:2412.16346}, 2024.
+
+\bibitem{3dgs} B.~Kerbl, G.~Kopanas, T.~Leimk\"uhler, and G.~Drettakis, ``3D Gaussian Splatting for Real-Time Radiance Field Rendering,'' \emph{ACM Transactions on Graphics (SIGGRAPH)}, vol.~42, no.~4, 2023.
+
+\bibitem{nerfstudio} M.~Tancik, E.~Weber, E.~Ng, R.~Li, B.~Yi, J.~Kerr, T.~Wang, A.~Kristofferson, J.~Austin, K.~Salahi, A.~Ahuja, D.~McAllister, and A.~Kanazawa, ``Nerfstudio: A Modular Framework for Neural Radiance Field Development,'' \emph{ACM SIGGRAPH Conference Proceedings}, 2023 (\emph{arXiv:2302.04264}; DOI: 10.1145/3588432.3591516).
+
+\bibitem{gsplat} V.~Ye, R.~Li, J.~Kerr, M.~Turkulainen, B.~Yi, Z.~Pan, O.~Seiskari, J.~Ye, J.~Hu, M.~Tancik, and A.~Kanazawa, ``gsplat: An Open-Source Library for Gaussian Splatting,'' \emph{Journal of Machine Learning Research (MLOSS)}, 2025 (\emph{arXiv:2409.06765}).
+
+\bibitem{instantngp} T.~M\"uller, A.~Evans, C.~Schied, and A.~Keller, ``Instant Neural Graphics Primitives with a Multiresolution Hash Encoding,'' \emph{ACM Transactions on Graphics (SIGGRAPH)}, vol.~41, no.~4, 2022.
+
+\bibitem{colmap} J.~L.~Sch\"onberger and J.-M.~Frahm, ``Structure-from-Motion Revisited,'' \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2016.
+
+\bibitem{hloc} P.-E.~Sarlin, C.~Cadena, R.~Siegwart, and M.~Dymczyk, ``From Coarse to Fine: Robust Hierarchical Localization at Large Scale,'' \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2019.
+
+\bibitem{superpoint} D.~DeTone, T.~Malisiewicz, and A.~Rabinovich, ``SuperPoint: Self-Supervised Interest Point Detection and Description,'' \emph{IEEE/CVF CVPR Workshops (CVPRW)}, 2018.
+
+\bibitem{superglue} P.-E.~Sarlin, D.~DeTone, T.~Malisiewicz, and A.~Rabinovich, ``SuperGlue: Learning Feature Matching with Graph Neural Networks,'' \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2020.
+
+\bibitem{aruco} S.~Garrido-Jurado, R.~Mu\~noz-Salinas, F.~J.~Madrid-Cuevas, and M.~J.~Mar\'in-Jim\'enez, ``Automatic Generation and Detection of Highly Reliable Fiducial Markers under Occlusion,'' \emph{Pattern Recognition}, vol.~47, no.~6, pp.~2280--2292, 2014.
+
+\bibitem{minsnap} D.~Mellinger and V.~Kumar, ``Minimum Snap Trajectory Generation and Control for Quadrotors,'' \emph{IEEE International Conference on Robotics and Automation (ICRA)}, 2011.
+
+\bibitem{acados} R.~Verschueren, G.~Frison, D.~Kouzoupis, J.~Frey, N.~van Duijkeren, A.~Zanelli, B.~Novoselnik, T.~Albin, R.~Quirynen, and M.~Diehl, ``acados---a modular open-source framework for fast embedded optimal control,'' \emph{Mathematical Programming Computation}, vol.~14, pp.~147--183, 2022 (DOI: 10.1007/s12532-021-00208-8).
+
+\bibitem{clip} A.~Radford, J.~W.~Kim, C.~Hallacy, A.~Ramesh, G.~Goh, S.~Agarwal, G.~Sastry, A.~Askell, P.~Mishkin, J.~Clark, G.~Krueger, and I.~Sutskever, ``Learning Transferable Visual Models From Natural Language Supervision,'' \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem{openclip} M.~Cherti, R.~Beaumont, R.~Wightman, M.~Wortsman, G.~Ilharco, C.~Gordon, C.~Schuhmann, L.~Schmidt, and J.~Jitsev, ``Reproducible Scaling Laws for Contrastive Language-Image Learning,'' \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2023 (\emph{arXiv:2212.07143}).
+
+\bibitem{dinov2} M.~Oquab et al., ``DINOv2: Learning Robust Visual Features without Supervision,'' \emph{Transactions on Machine Learning Research (TMLR)}, 2024.
+
+\bibitem{sam} A.~Kirillov, E.~Mintun, N.~Ravi, H.~Mao, C.~Rolland, L.~Gustafson, T.~Xiao, S.~Whitehead, A.~C.~Berg, W.-Y.~Lo, P.~Doll\'ar, and R.~Girshick, ``Segment Anything,'' \emph{IEEE/CVF International Conference on Computer Vision (ICCV)}, 2023.
+
+\bibitem{lerf} J.~Kerr, C.~M.~Kim, K.~Goldberg, A.~Kanazawa, and M.~Tancik, ``LERF: Language Embedded Radiance Fields,'' \emph{IEEE/CVF International Conference on Computer Vision (ICCV)}, 2023.
+
+\bibitem{fmgs} X.~Zuo, P.~Samangouei, Y.~Zhou, Y.~Di, and M.~Li, ``FMGS: Foundation Model Embedded 3D Gaussian Splatting for Holistic 3D Scene Understanding,'' \emph{International Journal of Computer Vision (IJCV)}, 2024 (\emph{arXiv:2401.01970}).
+
+\bibitem{langsplat} M.~Qin, W.~Li, J.~Zhou, H.~Wang, and H.~Pfister, ``LangSplat: 3D Language Gaussian Splatting,'' \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2024.
+
+\bibitem{ludvig} J.~Marrie, R.~M\'en\'egaux, M.~Arbel, D.~Larlus, and J.~Mairal, ``LUDVIG: Learning-free Uplifting of 2D Visual Features to Gaussian Splatting Scenes,'' \emph{arXiv:2410.14462}, 2024 (v5, Jul 2025).
+
+\bibitem{occam} J.~Cheng, J.-N.~Zaech, L.~Van Gool, and D.~P.~Paudel, ``Occam's LGS: An Efficient Approach for Language Gaussian Splatting,'' \emph{arXiv:2412.01807}, 2024 (v2, Mar 2025).
+
+\bibitem{owlv2} M.~Minderer, A.~Gritsenko, and N.~Houlsby, ``Scaling Open-Vocabulary Object Detection,'' \emph{Advances in Neural Information Processing Systems (NeurIPS, Spotlight)}, 2023 (\emph{arXiv:2306.09683}).
+
+\bibitem{siglip} X.~Zhai, B.~Mustafa, A.~Kolesnikov, and L.~Beyer, ``Sigmoid Loss for Language Image Pre-Training,'' \emph{IEEE/CVF International Conference on Computer Vision (ICCV)}, 2023 (\emph{arXiv:2303.15343}).
+
+\bibitem{coco} T.-Y.~Lin, M.~Maire, S.~Belongie, J.~Hays, P.~Perona, D.~Ramanan, P.~Doll\'ar, and C.~L.~Zitnick, ``Microsoft COCO: Common Objects in Context,'' \emph{European Conference on Computer Vision (ECCV)}, 2014.
+
+\bibitem{imagenet} O.~Russakovsky et al., ``ImageNet Large Scale Visual Recognition Challenge,'' \emph{International Journal of Computer Vision (IJCV)}, vol.~115, no.~3, pp.~211--252, 2015.
+
+\end{thebibliography}
+
+\end{document}
