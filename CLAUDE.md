@@ -41,7 +41,7 @@ until 10.95 s, overshoots the final stop.
 
 **SV-Net, 12 Dec: the student flies.** Cohort `p4_beta_wide` (method `data_beta_wide` = data_beta density + wide starts,
 Galley job 38, 9.5 h, 85 GB): per-point mean 0.092 m, max 0.19 m, 100 % within 0.3 m; time-aligned max 0.43 m; stops
-0.6 m from the goal (GALLEY_UI.md §6). One flight on the training course. Next (ask Suhan): robustness evals of this
+0.13 m from the goal (GALLEY_UI.md §6). One flight on the training course. Next (ask Suhan): robustness evals of this
 student (other eval methods, other courses), then Phase 6. `/home` is 94 % full.
 
 

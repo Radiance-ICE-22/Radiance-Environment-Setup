@@ -51,7 +51,7 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    unchanged (test MSE ~10× train). Table: GALLEY_UI.md §6.
 3. ~~`data_beta`-sized wide cohort~~ **done 12 Dec: cohort `p4_beta_wide`** (method `data_beta_wide`, Galley job 38,
    9 h 28 min, 85 GB). **The student flies the circuit and stops:** per-point mean 0.092 m, max 0.19 m, 100 % within
-   0.3 m; time-aligned max 0.43 m; ends 0.6 m from the goal at 0.1 m/s. Upstream kept the epoch-50 checkpoint.
+   0.3 m; time-aligned max 0.43 m; ends 0.13 m from the goal at 0.1 m/s. Upstream kept the epoch-50 checkpoint.
    Table: GALLEY_UI.md §6. Next: robustness evals of this student (other eval methods and courses), then Phase 6.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
