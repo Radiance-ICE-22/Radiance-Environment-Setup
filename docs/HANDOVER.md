@@ -62,7 +62,12 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    commNet epoch 69/100; the epoch-50 checkpoint (also p4_beta_wide's best) was flown: clean flight 0.39 m per-point,
    ends 0.53 m from the goal; `eval_nominal` 2/10, `eval_challenged` 3/10 (expert 0/10). Overpowered frames climb
    away; the rest end 0.2–0.8 m off. Next (Suhan): fix histNet, finish commNet, or more data on the course.
-   `p4_beta_wide/rollout_data` deleted (Suhan's OK, 57 GB); `/home` 90 GB free.
+   `p4_beta_wide/rollout_data` deleted (Suhan's OK, 57 GB).
+3d. **histNet fix, first try: pilot `Maverick_c`** (15 Dec, GALLEY_UI.md §6): histNet predicts `c = 4kt/m` (the only
+   observable frame parameter) and learns it (test R² 0.91 vs m 0.43 / kt 0.19). Clean flight 0.27 m vs 0.39 m, but
+   `eval_nominal` 2/10 and `eval_challenged` 2/10: high-`c` frames still climb, because the expert's command is
+   nf ≈ −g/c and commNet doesn't learn the division. Next (Suhan): commNet predicts nf·c and the deploy divides by ĉ
+   (overlay patch), or oversample/narrow high-`c` frames. `/home` 68 GB free.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

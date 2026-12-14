@@ -54,6 +54,10 @@ course-specific). Next (ask Suhan): Phase 6 with a student per semantic course, 
 commNet epoch 69; epoch 50 flown: 0.39 m per-point clean flight (circuit student there 1.5 m), but 2/10 `eval_nominal`
 (overpowered frames climb away; others end 0.2–0.8 m off). Next (ask Suhan): fix histNet, finish commNet, or more data.
 
+**15 Dec, later: histNet fix `Maverick_c`** (GALLEY_UI.md §6): histNet now predicts `c = 4kt/m` (R² 0.91; m/kt are not
+observable), clean flight 0.27 m, but still 2/10 nominal: high-`c` frames need nf ≈ −g/c and commNet doesn't divide.
+Next (ask Suhan): commNet predicts nf·c, deploy divides by ĉ (overlay patch), or oversample high-`c` frames.
+
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
 and disk cleanup). Everything is pushed (`main` = `origin/main` at `645ac52`); only the portfolio splat-view data files

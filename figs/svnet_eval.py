@@ -123,6 +123,10 @@ def run(a, root, repo, cohort_dir):
                                                 for k, v in r.items()} for r in rows]}
     ev_f = root / ".svnet_pipeline_state" / a.cohort / "evals.json"
     evals = json.loads(ev_f.read_text()) if ev_f.exists() else {}
+    old = evals.get(tag)
+    if old and old.get("seed") == a.seed and old.get("scene") == a.scene:
+        # same starts: keep pilots flown earlier (e.g. a cohort re-trained with another roster)
+        entry["pilots"] = {**old.get("pilots", {}), **entry["pilots"]}
     evals[tag] = entry
     tmp = ev_f.with_suffix(".tmp")
     tmp.write_text(json.dumps(evals, indent=1) + "\n")

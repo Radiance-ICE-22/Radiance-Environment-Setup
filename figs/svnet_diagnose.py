@@ -157,7 +157,12 @@ def check_histnet(cohort_dir, pilot, course, n_train_files):
         yk = next(iter(Y))
         L = Y[yk].numpy()
         P = out[yk].numpy() if yk in out else next(v for k, v in out.items() if v.shape == Y[yk].shape).numpy()
-        names = ["m", "kt", "nf_gain"][:L.shape[1]]
+        names = ["m", "kt", "c"][:L.shape[1]]
+        try:                                   # the pilot's own label names (e.g. ["c"] for Maverick_c)
+            prof = json.loads((cohort_dir.parent.parent / "configs" / "pilots" / f"{pilot}.json").read_text())
+            names = prof["networks"]["histNet"]["outputs"]["prediction"]["parameters"][0]
+        except Exception:
+            pass
         res[split] = {"file": os.path.basename(f), "n": len(L), "label_std": dict(zip(names, L.std(0))),
                       "pred_std": dict(zip(names, P.std(0))), "r2": dict(zip(names, _r2(P, L)))}
     return res

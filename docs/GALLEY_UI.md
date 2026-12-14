@@ -1,6 +1,6 @@
 # Galley — web console for the pipeline: status and handoff
 
-*Last updated 2026-12-15: **Phase 6 first student `p6_sem_cart`** (§6): on the semantic course `sem_cart` 0.39 m per-point on a clean flight, 2/10 under `eval_nominal` (overpowered frames climb away; the rest end 0.2–0.8 m off); the host rebooted mid-commNet, epoch 50 flown. 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
+*Last updated 2026-12-15 (later): **histNet fix `Maverick_c`** (§6): histNet predicting `c = 4kt/m` learns it (R² 0.91 vs ≈ 0 for m/kt), clean flight 0.27 m vs 0.39 m, but still 2/10 nominal: high-`c` frames need nf ≈ −g/c, which commNet doesn't learn. 2026-12-15: **Phase 6 first student `p6_sem_cart`** (§6): on the semantic course `sem_cart` 0.39 m per-point on a clean flight, 2/10 under `eval_nominal` (overpowered frames climb away; the rest end 0.2–0.8 m off); the host rebooted mid-commNet, epoch 50 flown. 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
 whole SV-Net chain runs through Galley in 49 min), but the trained student does not fly the
 course yet (§6). intellisense08 is brought up and is now the SV-Net host. `./run_ui.sh`
 starts Galley on any host (§2). The team's airframe is drawn in the course editor and the
@@ -569,6 +569,31 @@ Flown with `figs/svnet_eval.py` (epoch-50 student, seed 0; medians, max = worst 
   course is harder (altitude changes, 22 % fewer samples than circuit at the same method).
 
 Data: `cohorts/p6_sem_cart/` (evals under `deployment_data/evals/`), state `.svnet_pipeline_state/p6_sem_cart/`.
+
+**histNet fix, first try: pilot `Maverick_c` (15 Dec, same `p6_sem_cart` rollouts, a clean A/B).** Why histNet
+learns nothing: upstream's frame parameters are `[m, kt, c]` with `c = n_rotors·kt/m` (mass-normalised thrust gain),
+and the pilots predict `[m, kt]`. With rate commands the motion depends on `c` only, so `m` and `kt` apart are not
+observable from the history. Offline (CPU, histNet-sized MLP, p6_sem_cart's histNet observations, held-out file): R²
+`m` 0.42 / `kt` 0.14 vs **`c` 0.92** (0.95 with normalised inputs and target). `Maverick_c`
+(`figs/sousvide_overlay/configs/pilots/Maverick_c.json`) is Maverick with `"parameters": [["c"]]`, no code change.
+
+| | Maverick (`[m, kt]`) | Maverick_c (`[c]`) |
+|---|---|---|
+| histNet test R² (svnet_diagnose) | m 0.43, kt 0.19 | **c 0.91** (train 0.93) |
+| commNet | epoch 50 (host crash at 69) | 100 epochs, upstream kept **ckpt100**; logged train 0.0059; observe 10 min, histNet 25 min, commNet 107 min |
+| `eval_single` per-point mean / max · end | 0.39 / 0.81 m · 0.53 m | **0.27 / 0.62 m** · 0.63 m |
+| `eval_nominal` ok · median per-point · median end | 2/10 · 0.61 m · 0.74 m | 2/10 · 0.55 m · 1.74 m |
+| `eval_challenged` ok · median per-point · median end | 3/10 · 0.67 m · 1.38 m | 2/10 · 0.54 m · 1.65 m |
+
+- **Mid and low `c` frames track better** (c 15.9: 0.2–0.6 m mid-course vs 0.9–1.2 m), but **high-`c` frames still
+  climb away, further** (c 50: z to −11.5 vs −7.4; c 39.3: −9.1 vs −3.5). Knowing `c` is not enough.
+- **Why:** the expert's thrust command is **nf ≈ −g / c** (nf × c = −9.4 … −10.5 in every `c` band of the training
+  data), so a c = 45 frame needs under half the command of a c = 17 frame. commNet must learn a division by `c` from an
+  8-dim feature through additive layers, and only 9 % of training samples have c ≥ 39 (p95 43.9, max 54).
+- Confound: Maverick_c is epoch 100, Maverick epoch 50 (Maverick's later checkpoints were lost to the crash).
+- Next options: (1) predict thrust per unit `c` — commNet outputs `a = nf·c` and the deploy divides by histNet's
+  `ĉ` (an overlay patch around upstream's label and pilot command; the physics-shaped fix); (2) oversample or narrow
+  high-`c` frames; (3) accept the frame range the students fly and evaluate with narrower parameters.
 
 Next, in order:
 
