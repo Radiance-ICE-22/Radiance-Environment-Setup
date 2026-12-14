@@ -1,6 +1,6 @@
 # Galley — web console for the pipeline: status and handoff
 
-*Last updated 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
+*Last updated 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
 whole SV-Net chain runs through Galley in 49 min), but the trained student does not fly the
 course yet (§6). intellisense08 is brought up and is now the SV-Net host. `./run_ui.sh`
 starts Galley on any host (§2). The team's airframe is drawn in the course editor and the
@@ -487,12 +487,56 @@ This is one deploy flight on the training course (`eval_single`), the same cours
 it shows the student can fly, not that it generalises. Upstream's TTE is not a distance (§7); use the
 per-point and time-aligned numbers. Data: `cohorts/p4_beta_wide/` (85 GB).
 
+**Robustness of `p4_beta_wide` (14 Dec, intellisense08, 11 min of GPU in total).** `figs/svnet_eval.py`
+(new) calls upstream's `deploy_roster` for any course × eval method, seeds numpy (seed 0, so expert and
+student fly from the same perturbed starts and frames), saves every rollout and the last flight's video
+under `cohorts/<c>/deployment_data/evals/<course>__<method>/` (the pipeline's own deploy files are left
+alone) and scores each rollout per-point and time-aligned into `.svnet_pipeline_state/<c>/evals.json`
+(`--summary` prints the table). Success = time-aligned error stays < 1 m and the flight ends < 0.5 m from
+the goal. Medians over rollouts; "max" is the worst rollout.
+
+| course · method | pilot | ok | per-point mean / max | time-aligned mean / max | end distance, speed |
+|---|---|---|---|---|---|
+| circuit · `eval_single` (1 flight; reproduces the pipeline) | expert | 1/1 | 0.001 / 0.02 m | 0.002 / 0.03 m | 0.01 m, 0.16 m/s |
+| | student | 1/1 | 0.092 / 0.19 m | 0.27 / 0.43 m | 0.13 m, 0.10 m/s |
+| circuit · `eval_nominal` (10: starts ±0.2, random frame) | expert | 10/10 | 0.011 / 0.23 m | 0.021 / 0.25 m | 0.01 m, 0.16 m/s |
+| | student | **9/10** | 0.094 / 1.03 m | 0.26 / 1.60 m | 0.12 m, 0.13 m/s |
+| circuit · `eval_challenged` (10: starts ±0.4, sensor noise incl. 3 m on x/y) | expert | **0/10** | 92 / 718 m | 95 / 724 m | 285 m, 49 m/s |
+| | student | **8/10** | 0.103 / 1.02 m | 0.37 / 1.44 m | 0.10 m, 0.20 m/s |
+| circuit · `eval_extreme` (upstream reps null = 1 flight; + model noise) | expert | 0/1 | 70 / 197 m | 71 / 198 m | 198 m |
+| | student | 1/1 | 0.086 / 0.22 m | 0.18 / 0.28 m | 0.12 m, 0.38 m/s |
+| backroom_loop · `eval_single` | expert | 1/1 | 0.003 / 0.05 m | 0.005 / 0.07 m | 0.01 m |
+| | student | 0/1 | 6.5 / 10.9 m | 7.5 / 11.8 m | 8.0 m (falls through the floor, z to +4.4) |
+| traverse · `eval_single` | expert | 1/1 | 0.001 / 0.01 m | 0.001 / 0.01 m | 0.01 m |
+| | student | 0/1 | 0.54 / 0.92 m | 2.7 / 5.9 m | 5.9 m, 0.04 m/s (stops short) |
+| sem_cart · `eval_single` (a Galley semantic course) | expert | 1/1 | 0.002 / 0.03 m | 0.004 / 0.05 m | 0.02 m |
+| | student | 0/1 | 1.5 / 3.0 m | 3.8 / 7.1 m | 5.0 m |
+
+- **On its training course the student is robust to starts and sensor noise.** Median flights under
+  nominal, challenged and extreme match the single flight (≈ 0.09 m per-point, ≈ 0.12 m from the goal).
+  Under `eval_challenged`/`eval_extreme` the expert MPC diverges (3 m position noise on x/y), while the
+  student, which uses no x/y position (image, height, velocity, attitude), still flies: the SOUS-VIDE
+  argument, reproduced on our splat.
+- **Its failures are the frame, not the noise.** The same seed gives the same 10 frames in nominal and
+  challenged; error rises with thrust-to-weight (mass vs motor thrust coefficient; Spearman 0.66 nominal,
+  0.45 challenged). The 3 failures are the two lightest, most overpowered frames (m 0.66 kg / kt 8.3, ratio 50,
+  and m 0.76 / kt 7.5, ratio 39; carl is m 1.14 / kt 6.9): the student climbs 0.4–1 m above the course
+  (z to −1.72) and ends up to 0.8 m from the goal. That is histNet at R² ≈ 0: the student cannot tell the
+  frame it flies, so it applies circuit-trained thrust to any frame. The heaviest frames are fine.
+- **Off its course it does not generalise, as expected.** The student has no goal or course input, so on
+  another course it can only react to images it has not seen: it neither follows the new course nor traces
+  the circuit's shape (mean 2.4–6.9 m from a circuit-shaped path from its own start). The expert flies all
+  three. Durations follow Viper's re-timing, not the keyframe times (sem_cart 9.7 s vs 28 s; §7).
+- So a course-specific student works and is robust on its course; Phase 6's semantic courses need a student
+  trained per course (or a goal input, an architecture change). Shorter commNet training (≤ 100 epochs)
+  would have given the same checkpoint (epoch 50) and saves ~5 h per cohort.
+
 Next, in order:
 
 1. ~~Coverage pilot~~ and ~~`data_beta`-sized wide cohort~~ **done**: the student flies circuit.
-2. **Robustness of this student** (cheap, no retraining): deploy with `eval_nominal` (10 flights) and the
-   challenged/extreme eval methods, and on other courses (`traverse`, `backroom_loop`) to see what it
-   generalises to. Shorter commNet training (≤ 100 epochs) would have given the same checkpoint and saves ~5 h.
+2. ~~Robustness of this student~~ **done 14 Dec** (above): robust on circuit to starts and sensor noise
+   (9/10 nominal, 8/10 challenged, 1/1 extreme; the expert 0/10 under challenged); fails on overpowered
+   frames (histNet) and on every other course (no goal input).
 3. **Phase 6**: a semantic course (Galley's phrase → goal → course) as training data for a student, then dynamic
    and multi-goal tests. Ask Suhan which experiment comes first.
 4. If students should fly randomised frames: make histNet learn m/kt (it is at R² ≈ 0). Its loss is one MSE

@@ -45,6 +45,11 @@ Galley job 38, 9.5 h, 85 GB): per-point mean 0.092 m, max 0.19 m, 100 % within 0
 student (other eval methods, other courses), then Phase 6. `/home` is 94 % full.
 
 
+**SV-Net, 14 Dec: robustness of `p4_beta_wide`** (`figs/svnet_eval.py`, GALLEY_UI.md §6): on circuit 9/10 under
+`eval_nominal`, 8/10 under `eval_challenged` (expert MPC 0/10: 3 m position noise), 1/1 `eval_extreme`; failures are
+overpowered random frames (histNet learns no m/kt). Fails on every other course (no goal input: a student is
+course-specific). Next (ask Suhan): Phase 6 with a student per semantic course, or fix histNet first.
+
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
 and disk cleanup). Everything is pushed (`main` = `origin/main` at `645ac52`); only the portfolio splat-view data files

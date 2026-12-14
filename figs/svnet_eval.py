@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""
+svnet_eval.py — robustness evaluation of a trained SV-Net cohort: fly the expert and the students
+on any course with any upstream eval method, without touching the cohort's pipeline state.
+
+svnet_pipeline.py's deploy step flies one course with one method and writes
+deployment_data/sim_<course>_<pilot>.{pt,mp4} (overwritten on every run). This script calls the
+same upstream deploy_roster, but:
+
+  * saves every rollout and the last flight's videos under
+    deployment_data/evals/<course>__<method>/ (the pipeline's own deploy files are left alone);
+  * seeds numpy first (--seed), so expert and students fly from the same perturbed starts and a
+    rerun gives the same starts;
+  * scores each rollout two ways and writes them to
+    <project_root>/.svnet_pipeline_state/<cohort>/evals.json (one entry per course__method):
+      per-point     distance to the nearest point of the desired path (the pipeline's figure)
+      time-aligned  distance to where the desired trajectory is at the same time (stricter)
+    plus the end: distance to the last desired point and speed. A rollout "succeeds" when its
+    time-aligned error stays under --ok-m (default 1 m) and it ends within --goal-m (0.5 m) of
+    the goal.
+
+The student's inputs are the camera image, height, velocity and attitude (no goal or course), so
+on a course other than its training course it can only fly what it learned; such runs show how it
+behaves from unseen views, not whether it generalises to a new goal.
+
+    source ~/Radiance/figs/figs_env.sh
+    python figs/svnet_eval.py --cohort p4_beta_wide --course circuit --method eval_nominal
+    python figs/svnet_eval.py --cohort p4_beta_wide --summary          # table of all evals so far
+
+GPU: one deploy (splat + commNet), ~1.3 min per rollout pair on circuit. Upstream is only called.
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from figs_pipeline import resolve_project_root  # noqa: E402
+
+
+def desired_at(tXUd, T):
+    import numpy as np
+    t = tXUd[:, 0]
+    return np.stack([np.interp(T, t, tXUd[:, j]) for j in range(1, tXUd.shape[1])], axis=1)
+
+
+def score_rollout(tr, ok_m, goal_m):
+    import numpy as np
+    T, X, tXUd = tr["Tro"], tr["Xro"], tr["tXUd"]
+    P = X[:, 0:3]
+    pp = np.linalg.norm(P[:, None, :] - tXUd[None, :, 1:4], axis=2).min(axis=1)
+    ta = np.linalg.norm(P - desired_at(tXUd, T)[:, 0:3], axis=1)
+    goal = tXUd[-1, 1:4]
+    end_d = float(np.linalg.norm(P[-1] - goal))
+    end_v = float(np.linalg.norm(X[-1, 3:6]))
+    first = {f"{th}m": (round(float(T[np.argmax(ta > th)] - T[0]), 2) if (ta > th).any() else None)
+             for th in (0.3, 0.5, 1, 2)}
+    return {
+        "t0": round(float(T[0]), 3), "duration_s": round(float(T[-1] - T[0]), 2),
+        "pp_mean": float(pp.mean()), "pp_max": float(pp.max()), "pp_within_0.3": float((pp < 0.3).mean()),
+        "ta_mean": float(ta.mean()), "ta_max": float(ta.max()), "first_ta_above": first,
+        "end_dist_m": end_d, "end_speed": end_v, "z_max": float(P[:, 2].max()), "z_min": float(P[:, 2].min()),
+        "ok": bool(ta.max() < ok_m and end_d < goal_m),
+        "x0_offset_m": float(np.linalg.norm(X[0, 0:3] - desired_at(tXUd, T[:1])[0, 0:3])),
+    }
+
+
+def aggregate(rows):
+    import numpy as np
+    out = {"rollouts": len(rows), "success": sum(r["ok"] for r in rows)}
+    for k in ("pp_mean", "pp_max", "ta_mean", "ta_max", "end_dist_m", "end_speed", "pp_within_0.3"):
+        v = np.array([r[k] for r in rows])
+        out[k] = {"median": round(float(np.median(v)), 4), "mean": round(float(v.mean()), 4),
+                  "worst": round(float(v.min() if k == "pp_within_0.3" else v.max()), 4)}
+    return out
+
+
+def run(a, root, repo, cohort_dir):
+    import numpy as np
+    import torch
+    os.chdir(repo)                                     # upstream resolves configs from the repo
+    import sousvide.flight.deploy_figs as df
+    import figs.visualize.generate_videos as gv
+    from svnet_pipeline import _release_after_deploy
+    _release_after_deploy()                            # free the splat after the call (as the pipeline does)
+
+    tag = f"{a.course}__{a.method}"
+    out_dir = cohort_dir / "deployment_data" / "evals" / tag
+    out_dir.mkdir(parents=True, exist_ok=True)
+    saved = {}
+
+    def save_here(cohort_name, course_name, pilot_name, data, is_generate=False):
+        trs = data["trajectories"]
+        torch.save(trs, out_dir / f"{pilot_name}.pt")
+        if not a.no_video:
+            gv.images_to_mp4(data["video"]["rgb"], str(out_dir / f"{pilot_name}_rgb.mp4"), data["video"]["hz"])
+        saved[pilot_name] = trs
+
+    upstream_save = df.save_deployments
+    df.save_deployments = save_here
+    np.random.seed(a.seed)
+    t0 = time.time()
+    try:
+        df.deploy_roster(a.cohort, a.course, a.scene, a.method, a.roster, expert_name=a.expert,
+                         bframe_name=a.frame, mode="visualize", show_table=True)
+    finally:
+        df.save_deployments = upstream_save
+    wall = time.time() - t0
+
+    entry = {"course": a.course, "method": a.method, "scene": a.scene, "seed": a.seed,
+             "ok_m": a.ok_m, "goal_m": a.goal_m, "wallclock_s": round(wall, 1),
+             "finished": datetime.now().isoformat(timespec="seconds"), "dir": str(out_dir.relative_to(repo)),
+             "pilots": {}}
+    for name, trs in saved.items():
+        pilot = a.expert if name == "expert" else name
+        rows = [score_rollout(tr, a.ok_m, a.goal_m) for tr in trs]
+        entry["pilots"][pilot] = {"role": "expert" if name == "expert" else "student",
+                                  "summary": aggregate(rows),
+                                  "rollouts": [{k: (round(v, 4) if isinstance(v, float) else v)
+                                                for k, v in r.items()} for r in rows]}
+    ev_f = root / ".svnet_pipeline_state" / a.cohort / "evals.json"
+    evals = json.loads(ev_f.read_text()) if ev_f.exists() else {}
+    evals[tag] = entry
+    tmp = ev_f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(evals, indent=1) + "\n")
+    tmp.replace(ev_f)
+    print_summary({tag: entry})
+    print(f"\nsaved: {out_dir}\nscores: {ev_f}  ({wall / 60:.1f} min)")
+
+
+def print_summary(evals):
+    hdr = (f"{'course__method':<34} {'pilot':<9} {'n':>3} {'ok':>4}  {'pp mean':>8} {'pp max':>7}  "
+           f"{'ta mean':>8} {'ta max':>7}  {'end d':>6} {'end v':>6}   (medians; max = worst rollout)")
+    print(hdr)
+    print("-" * len(hdr))
+    for tag, e in evals.items():
+        for p, d in e["pilots"].items():
+            s = d["summary"]
+            print(f"{tag:<34} {p:<9} {s['rollouts']:>3} {s['success']:>2}/{s['rollouts']:<2} "
+                  f"{s['pp_mean']['median']:>7.3f} {s['pp_max']['worst']:>7.2f}  "
+                  f"{s['ta_mean']['median']:>8.3f} {s['ta_max']['worst']:>7.2f}  "
+                  f"{s['end_dist_m']['median']:>6.2f} {s['end_speed']['median']:>6.2f}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--cohort", required=True)
+    ap.add_argument("--project-root")
+    ap.add_argument("--course", help="course to fly (default: the cohort's deploy course)")
+    ap.add_argument("--method", default="eval_nominal", help="upstream eval method (default eval_nominal)")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--ok-m", type=float, default=1.0, help="success: time-aligned error stays below this")
+    ap.add_argument("--goal-m", type=float, default=0.5, help="success: ends this close to the goal")
+    ap.add_argument("--no-video", action="store_true")
+    ap.add_argument("--summary", action="store_true", help="print the table of evals so far and exit")
+    a = ap.parse_args()
+
+    root = resolve_project_root(a.project_root).resolve()
+    repo = root / "SousVide"
+    cohort_dir = repo / "cohorts" / a.cohort
+    state = root / ".svnet_pipeline_state" / a.cohort
+    if a.summary:
+        ev_f = state / "evals.json"
+        print_summary(json.loads(ev_f.read_text()) if ev_f.exists() else {})
+        return 0
+    cfg = json.loads((state / "config.json").read_text())
+    if not (cohort_dir / "roster").is_dir():
+        ap.error(f"no trained roster in {cohort_dir}")
+    a.scene, a.roster, a.expert, a.frame = cfg["scene"], cfg["roster"], cfg["expert"], cfg["frame"]
+    a.course = a.course or cfg.get("deploy_course") or cfg["courses"][0]
+    for k in ("course", "method"):
+        f = repo / "configs" / ("courses" if k == "course" else "methods") / f"{getattr(a, k)}.json"
+        if not f.exists():
+            ap.error(f"--{k}: {f} not found")
+    run(a, root, repo, cohort_dir)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
