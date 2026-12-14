@@ -464,6 +464,52 @@ What the per-view scores show:
   absents to fit the threshold on.
 - Reproduce: `python semantics/scripts/view_diag.py <out.json>` (kitchen, CPU, ~10 min), then `view_sim.py <out.json>`.
 
+**Addendum, occlusion (14 Dec 2026, intellisense08, after commit `8741c0b`).** Re-run of `view_diag.py`: the same 89
+candidates, and `view_sim.py` reproduces the table (current 60 / 0, AUROC 0.990; best alternative 61 / 2). Two new checks
+(`semantics/scripts/occl_sim.py`):
+- **Only one of the five rejected right goals is an occlusion case.** The upholstered chair: 3 of its 4 chosen views show
+  0–3 % of it, and its best visible view scores 0.51. Box of Cheerios and black storage bin are rejected on fully
+  visible views (vis ≥ 0.94), so OWLv2 recognition is the problem there. Camera tripod is thin: its best visible view
+  scores only 0.098. Softbox light is half visible, and its best visible view is no better (0.24).
+- **A stricter occlusion filter on the current rule doesn't help.**
+
+  | Views kept (visible fraction from splat depth) | Right | Absent | AUROC |
+  | --- | --- | --- | --- |
+  | Current (centroid-pixel test) | **60** | **0** | **0.990** |
+  | vis ≥ 0.25 | 60 | 1 | 0.991 |
+  | vis ≥ 0.5 | 55 | 0 | 0.918 |
+  | vis ≥ 0.75 | 41 | 0 | 0.725 |
+
+  The visible fraction samples 64 points in the candidate's axis-aligned box. For non-box shapes (chairs, tripods,
+  lamps), the empty space in the box reads as occluded, so a strict filter throws away good views. The limit here is
+  this proxy, not the depth map.
+- Absents' chosen views are less visible than right goals' (mean 0.54 vs 0.60; 46 % vs 34 % below 0.5). So cleaner views
+  raise absents as well, as above.
+
+**Addendum 2: visibility from the candidate's own Gaussians (14 Dec 2026).** `semantics/scripts/gauss_vis.py` re-runs
+each query and recovers the top candidate's member Gaussians: all 89, every centroid within 1 cm, member counts within
+±4 of the evaluated ones because τ is saved rounded. It projects them onto the cached splat depth. A grid cell counts as
+visible when the splat's depth there is not in front of the nearest member, within max(5 cm, 3 %), so an object's own
+back side is never "occluded". `gauss_sim.py` replays the rules.
+- **The measure is right where the box proxy was wrong.** Tripod views go from box vis 0.36 to 0.81, and the softbox from
+  0.38–0.42 to 0.64–0.68. The upholstered chair is still the one occlusion case (chosen views 0.24, 0, 0.01, 0.01).
+- **Still no gain:**
+
+  | Rule (Gaussian visibility) | Right | Absent | Highest absent | AUROC |
+  | --- | --- | --- | --- | --- |
+  | Current (centroid-pixel test) | **60** | **0** | 0.0717 | **0.990** |
+  | Current rule, vis ≥ 0.25 | 59 | 0 | 0.0717 | 0.990 |
+  | Current rule, vis ≥ 0.5 | 60 | 1 | 0.0730 | 0.988 |
+  | Current rule, vis ≥ 0.75 | 44 | 0 | 0.0537 | 0.814 |
+  | Largest visible, 4–8 views, best 2 | 58 | 1–2 | 0.080 | 0.975 |
+  | Largest visible, vis ≥ 0.5, mean of 4–8 | 57 | 0 | 0.0552 | 0.979 |
+
+  Visible views raise the per-object scores (tripod best 0.30 vs 0.05 chosen, softbox 0.31 vs 0.24, chair 0.51). But
+  they raise absents' look-alikes just as much, so the 7 Dec rule stays best.
+- **So depth quality isn't the limit for occluded objects.** An exact visibility test on the splat's own geometry does
+  not beat the centroid-pixel test. A depth model per photo (Depth Anything V2) can at best match this. SEMANTICS.md
+  §36 has the feasibility note.
+
 ### 4k. Contrast vocabulary and acceptance rule — DEV, no gain (10 Dec 2026, intellisense08, after commit `ba9609d`)
 
 Question: does a broader label vocabulary for the contrast term, or a different combination of peak, OWLv2 score and

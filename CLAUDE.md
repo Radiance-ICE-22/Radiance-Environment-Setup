@@ -110,6 +110,10 @@ not what; the bottleneck is OWLv2 look-alike confusion.
 (best 61/2 vs 60/1 at 2 %); the floor lamp stays wrong at every scale. Every query-side lever on dev now lands at ≈ +1 right / +1 wrong:
 the 7 Dec query is at the dev ceiling.
 
+**Occlusion** (§36, 14 Dec): only 1 of the 5 rejected right goals is occluded (upholstered chair). Exact visibility from
+the candidate's own Gaussians on splat depth doesn't beat the centroid-pixel test (at best 60/1 vs 60/0), so a depth
+model per photo (Depth Anything V2) isn't worth adding.
+
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).

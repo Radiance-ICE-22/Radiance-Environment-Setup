@@ -1298,3 +1298,27 @@ genuinely outscores the rest.
 
   The 7 Dec query sits at the dev ceiling. Further gains need different information: a better 2D teacher for thin and
   compositional objects, or a detector that tells look-alikes apart. Then a new held-out set (pool2 and pool3 are seen).
+
+## 36. Occlusion in the goal check, and Depth Anything V2: not worth it (14 Dec 2026, intellisense08)
+
+The question was whether OWLv2's goal check fails on occluded objects, and whether a depth model per photo (Depth Anything
+V2) would fix it. It wouldn't. Full numbers: SEMANTIC_EXPERIMENTS.md §4j, addenda 1 and 2; scripts
+`semantics/scripts/occl_sim.py`, `gauss_vis.py`, `gauss_sim.py`. All are on dev only, and no default changed.
+
+- **Occlusion explains one of the five rejected right goals.** That's the upholstered chair: 3 of 4 chosen views show
+  0–3 % of it. Box of Cheerios and black storage bin are rejected on fully visible views (OWLv2 recognition). The camera
+  tripod and softbox light are visible but score low.
+- **Exact visibility doesn't help either.** The candidate's own Gaussians were tested against the splat's depth in every
+  view (§4j addendum 2). Every rule that uses it ties or loses against the 7 Dec centroid-pixel test: at best 60 right /
+  1 absent vs 60 / 0, AUROC ≤ 0.990. Clearer views raise right goals and absents' look-alikes alike, as in §22.
+- **Depth Anything V2:** easy to run, but it can't beat what's already there.
+  - Setup: the `owlv2` env (torch 2.3.1, transformers 4.44.2) has `DepthAnythingForDepthEstimation`, so kitchen wouldn't
+    change. Loading the V2 weights with that version isn't checked.
+  - Cost: minutes per scene on the 2080, plus a weights download. Only the Small model is Apache-2.0; Base and Large are
+    CC-BY-NC-4.0.
+  - Accuracy: it gives relative depth from one photo, so each photo needs a scale and shift fitted to the splat. The
+    splat's own rendered depth is already metric, consistent across views and in the candidates' frame, so the depth
+    model could at best equal it.
+  - Since even exact visibility on that depth gives no gain, it isn't worth adding.
+- **What would move it:** unchanged from §35. A detector that tells look-alikes apart, or a better 2D teacher, then a new
+  held-out set.
