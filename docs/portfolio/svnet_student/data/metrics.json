@@ -1,0 +1,178 @@
+{
+ "expert": {
+  "time_aligned_mean_m": 0.002,
+  "time_aligned_max_m": 0.034,
+  "first_time_off_by_s": {
+   "0.3": null,
+   "0.5": null,
+   "1.0": null,
+   "2.0": null
+  },
+  "end_distance_to_goal_m": 0.015,
+  "end_speed_mps": 0.161,
+  "max_speed_mps": 2.384,
+  "mean_height_m": 0.7
+ },
+ "cohorts": {
+  "p4_smoke": {
+   "label": "Narrow data",
+   "method": "data_alpha",
+   "reps": 3,
+   "rate": 3,
+   "start_bounds": {
+    "pos_xy_m": 0.2,
+    "pos_z_m": 0.2,
+    "vel_xy_mps": 0.2,
+    "vel_z_mps": 0.2,
+    "quat": 0.1
+   },
+   "rollouts": 111,
+   "samples": 4440,
+   "rollout_gb": 5.41,
+   "wallclock": {
+    "rollout": "2m 58s",
+    "observe": "34.6s",
+    "histNet": "2m 52s",
+    "commNet": "40m 42s",
+    "deploy": "1m 25s"
+   },
+   "commNet_peak_vram_mib": 6785,
+   "n_train": 4096,
+   "n_test": 448,
+   "commNet_final_loss": {
+    "train": 0.0027,
+    "test": 0.0185
+   },
+   "histNet_final_loss": {
+    "train": 1.0552,
+    "test": 1.0294
+   },
+   "flight": {
+    "time_aligned_mean_m": 11.9293,
+    "time_aligned_max_m": 85.2579,
+    "first_time_off_by_s": {
+     "0.3": 1.15,
+     "0.5": 2.35,
+     "1.0": 4.55,
+     "2.0": 5.15
+    },
+    "end_distance_to_goal_m": 85.2579,
+    "end_speed_mps": 34.2656,
+    "max_speed_mps": 36.8685,
+    "mean_height_m": -3.7332,
+    "per_point_mean_m": 9.4337,
+    "per_point_max_m": 79.2759,
+    "per_point_within_0.3m": 0.165
+   }
+  },
+  "p4_wide": {
+   "label": "Wide starts",
+   "method": "data_alpha_wide",
+   "reps": 3,
+   "rate": 3,
+   "start_bounds": {
+    "pos_xy_m": 0.6,
+    "pos_z_m": 0.4,
+    "vel_xy_mps": 0.6,
+    "vel_z_mps": 0.4,
+    "quat": 0.15
+   },
+   "rollouts": 111,
+   "samples": 4440,
+   "rollout_gb": 5.42,
+   "wallclock": {
+    "rollout": "3m 1s",
+    "observe": "34.8s",
+    "histNet": "2m 51s",
+    "commNet": "40m 1s",
+    "deploy": "1m 25s"
+   },
+   "commNet_peak_vram_mib": 6588,
+   "n_train": 4096,
+   "n_test": 448,
+   "commNet_final_loss": {
+    "train": 0.0061,
+    "test": 0.0517
+   },
+   "histNet_final_loss": {
+    "train": 1.4142,
+    "test": 1.2219
+   },
+   "flight": {
+    "time_aligned_mean_m": 1.3231,
+    "time_aligned_max_m": 5.8878,
+    "first_time_off_by_s": {
+     "0.3": 0.65,
+     "0.5": 2.1,
+     "1.0": 5.8,
+     "2.0": 10.95
+    },
+    "end_distance_to_goal_m": 5.8799,
+    "end_speed_mps": 1.4216,
+    "max_speed_mps": 3.9354,
+    "mean_height_m": 0.8441,
+    "per_point_mean_m": 0.8851,
+    "per_point_max_m": 5.8449,
+    "per_point_within_0.3m": 0.27
+   }
+  },
+  "p4_beta_wide": {
+   "label": "Wide starts + 11\u00d7 data",
+   "method": "data_beta_wide",
+   "reps": 10,
+   "rate": 10,
+   "start_bounds": {
+    "pos_xy_m": 0.6,
+    "pos_z_m": 0.4,
+    "vel_xy_mps": 0.6,
+    "vel_z_mps": 0.4,
+    "quat": 0.15
+   },
+   "rollouts": 1237,
+   "samples": 49480,
+   "rollout_gb": 60.47,
+   "wallclock": {
+    "rollout": "20m 48s",
+    "observe": "13m 46s",
+    "histNet": "136m 35s",
+    "commNet": "394m 32s",
+    "deploy": "1m 26s"
+   },
+   "commNet_peak_vram_mib": 7902,
+   "n_train": 48960,
+   "n_test": 1600,
+   "commNet_final_loss": {
+    "train": 0.0036,
+    "test": 0.0116
+   },
+   "histNet_final_loss": {
+    "train": 0.5079,
+    "test": 0.5876
+   },
+   "flight": {
+    "time_aligned_mean_m": 0.2645,
+    "time_aligned_max_m": 0.4291,
+    "first_time_off_by_s": {
+     "0.3": 5.2,
+     "0.5": null,
+     "1.0": null,
+     "2.0": null
+    },
+    "end_distance_to_goal_m": 0.1291,
+    "end_speed_mps": 0.0966,
+    "max_speed_mps": 2.4995,
+    "mean_height_m": 0.7256,
+    "per_point_mean_m": 0.092,
+    "per_point_max_m": 0.1903,
+    "per_point_within_0.3m": 1.0
+   }
+  }
+ },
+ "notes": [
+  "Losses are upstream's logged MSE with dropout on (its test pass never calls eval()), summed over the four command channels.",
+  "per_point_* = distance from each flown point to the nearest point of the expert's path (the pipeline's tracking error).",
+  "time_aligned_* = distance to where the expert's path is at the same moment (stricter: it also counts being early or late).",
+  "One deploy flight per cohort, on the training course (circuit), method eval_single.",
+  "p4_beta_wide: upstream kept the commNet checkpoint of epoch 50 (lowest in-loop error); epochs 51-300 did not improve the flight."
+ ]
+}

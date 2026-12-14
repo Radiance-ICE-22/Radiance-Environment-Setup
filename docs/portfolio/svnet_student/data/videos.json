@@ -1,0 +1,38 @@
+{
+ "expert_rgb": {
+  "src": "video/expert_rgb.mp4",
+  "poster": "video/expert_rgb.jpg",
+  "bytes": 1063147,
+  "from": "cohorts/p4_beta_wide/deployment_data/sim_circuit_expert_rgb.mp4"
+ },
+ "expert_depth": {
+  "src": "video/expert_depth.mp4",
+  "poster": "video/expert_depth.jpg",
+  "bytes": 4542687,
+  "from": "cohorts/p4_beta_wide/deployment_data/sim_circuit_expert_dpt.mp4"
+ },
+ "p4_smoke_rgb": {
+  "src": "video/p4_smoke_rgb.mp4",
+  "poster": "video/p4_smoke_rgb.jpg",
+  "bytes": 840622,
+  "from": "cohorts/p4_smoke/deployment_data/sim_circuit_Maverick_rgb.mp4"
+ },
+ "p4_wide_rgb": {
+  "src": "video/p4_wide_rgb.mp4",
+  "poster": "video/p4_wide_rgb.jpg",
+  "bytes": 1216393,
+  "from": "cohorts/p4_wide/deployment_data/sim_circuit_Maverick_rgb.mp4"
+ },
+ "p4_beta_wide_rgb": {
+  "src": "video/p4_beta_wide_rgb.mp4",
+  "poster": "video/p4_beta_wide_rgb.jpg",
+  "bytes": 1077701,
+  "from": "cohorts/p4_beta_wide/deployment_data/sim_circuit_Maverick_rgb.mp4"
+ },
+ "p4_beta_wide_depth": {
+  "src": "video/p4_beta_wide_depth.mp4",
+  "poster": "video/p4_beta_wide_depth.jpg",
+  "bytes": 4464143,
+  "from": "cohorts/p4_beta_wide/deployment_data/sim_circuit_Maverick_dpt.mp4"
+ }
+}

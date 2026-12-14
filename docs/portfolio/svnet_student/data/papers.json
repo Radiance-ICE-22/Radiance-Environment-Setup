@@ -1,0 +1,44 @@
+{
+ "papers": [
+  {
+   "id": "sousvide",
+   "title": "SOUS VIDE: Cooking Visual Drone Navigation Policies in a Gaussian Splatting Vacuum",
+   "authors": "J. Low, M. Adang, J. Yu, K. Nagami, M. Schwager",
+   "venue": "IEEE RA-L 2025",
+   "url": "https://arxiv.org/abs/2412.16346",
+   "role": "The simulator (FiGS), the expert and the SV-Net student used here, run unchanged."
+  },
+  {
+   "id": "3dgs",
+   "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering",
+   "authors": "B. Kerbl, G. Kopanas, T. Leimkühler, G. Drettakis",
+   "venue": "SIGGRAPH 2023",
+   "url": "https://arxiv.org/abs/2308.04079",
+   "role": "The room the drone flies through and the images it sees."
+  },
+  {
+   "id": "squeezenet",
+   "title": "SqueezeNet: AlexNet-level accuracy with 50x fewer parameters and <0.5MB model size",
+   "authors": "F. N. Iandola, S. Han, M. W. Moskewicz, K. Ashraf, W. J. Dally, K. Keutzer",
+   "venue": "arXiv 2016",
+   "url": "https://arxiv.org/abs/1602.07360",
+   "role": "The student's image encoder."
+  },
+  {
+   "id": "dagger",
+   "title": "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning",
+   "authors": "S. Ross, G. J. Gordon, J. A. Bagnell",
+   "venue": "AISTATS 2011",
+   "url": "https://arxiv.org/abs/1011.0686",
+   "role": "Why behaviour cloning compounds errors off the expert's states, and DAgger, the standard fix (a later option here)."
+  },
+  {
+   "id": "acados",
+   "title": "acados: a modular open-source framework for fast embedded optimal control",
+   "authors": "R. Verschueren, G. Frison, D. Kouzoupis, J. Frey, N. van Duijkeren, A. Zanelli, B. Novoselnik, T. Albin, R. Quirynen, M. Diehl",
+   "venue": "Mathematical Programming Computation 2022",
+   "url": "https://arxiv.org/abs/1910.13753",
+   "role": "The solver behind the expert's model-predictive controller."
+  }
+ ]
+}
