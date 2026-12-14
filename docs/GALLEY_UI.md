@@ -1,6 +1,6 @@
 # Galley — web console for the pipeline: status and handoff
 
-*Last updated 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
+*Last updated 2026-12-15: **Phase 6 first student `p6_sem_cart`** (§6): on the semantic course `sem_cart` 0.39 m per-point on a clean flight, 2/10 under `eval_nominal` (overpowered frames climb away; the rest end 0.2–0.8 m off); the host rebooted mid-commNet, epoch 50 flown. 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
 whole SV-Net chain runs through Galley in 49 min), but the trained student does not fly the
 course yet (§6). intellisense08 is brought up and is now the SV-Net host. `./run_ui.sh`
 starts Galley on any host (§2). The team's airframe is drawn in the course editor and the
@@ -531,14 +531,54 @@ the goal. Medians over rollouts; "max" is the worst rollout.
   trained per course (or a goal input, an architecture change). Shorter commNet training (≤ 100 epochs)
   would have given the same checkpoint (epoch 50) and saves ~5 h per cohort.
 
+**Phase 6, first student on a semantic course: cohort `p6_sem_cart` (14–15 Dec, intellisense08, tmux).**
+`sem_cart` (Galley's phrase → goal → course; keyframes span 28 s, Viper re-times it to 9.7 s, 12.8 m, mean 1.32 m/s,
+z −0.79 … −1.66, so it climbs and descends where circuit is flat at −0.7). p4_beta_wide's settings (`data_beta_wide`,
+Maverick, Viper, carl) except **commNet 100 epochs** (p4_beta_wide's kept checkpoint was epoch 50). Before it,
+`p4_beta_wide/rollout_data` (57 GB) was deleted with Suhan's OK (the trained student, observations and evals stay).
+The preflight size estimate now uses the re-timed duration (it read 28 s and would have refused).
+
+| step | result |
+|---|---|
+| rollout | 16 min; 970 rollouts kept, 38,800 samples, 45.4 GB |
+| observe | 11 min; commNet observations 23.4 GB |
+| histNet | 25 min; final train loss 0.554 |
+| commNet | **host rebooted at 21:56 (crash, no cause in the journal) at epoch 69/100**; `commNet_ckpt050` saved and is `commNet.pt` (upstream's lowest in-loop TTE); train loss at epoch 50 0.0077 (p4_beta_wide 0.0072). `train_comm` and `deploy` markers not written |
+| disk | cohort 65 GB; `/home` 90 GB free (95 %) |
+
+Flown with `figs/svnet_eval.py` (epoch-50 student, seed 0; medians, max = worst rollout):
+
+| sem_cart · method | pilot | ok | per-point mean / max | time-aligned mean / max | end distance |
+|---|---|---|---|---|---|
+| `eval_single` | expert | 1/1 | 0.002 / 0.03 m | 0.004 / 0.05 m | 0.02 m |
+| | student | 0/1 | 0.39 / 0.81 m | 0.57 / 0.99 m | 0.53 m (just over 0.5) |
+| `eval_nominal` (10) | expert | 10/10 | 0.017 / 0.24 m | 0.16 / 0.61 m | 0.03 m |
+| | student | **2/10** | 0.61 / 8.9 m | 0.71 / 11.5 m | 0.74 m |
+| `eval_challenged` (10) | expert | 0/10 | 50 / 337 m | 52 / 338 m | 155 m |
+| | student | **3/10** | 0.67 / 8.3 m | 0.95 / 11.0 m | 1.38 m |
+| (p4_beta_wide's circuit student on sem_cart, `eval_single`) | student | 0/1 | 1.5 / 3.0 m | 3.8 / 7.1 m | 5.0 m |
+
+- **The semantic-course student flies the course roughly but not precisely.** Clean flight 0.39 m per-point vs
+  1.5 m for the circuit student on the same course; but far looser than the circuit student on its own course
+  (0.09 m, 9/10 nominal).
+- **Two failure modes in the 10 nominal flights.** The three overpowered frames (thrust-to-weight 31.6, 39.3, 50)
+  climb away (z to −2.9 … −7.4) and end 8–11 m off: the histNet problem, worse here than on circuit. The other seven
+  drift 0.7–1.2 m off mid-course (2–6 s), often ~0.3 m high, then come back and end 0.2–0.8 m from the goal: four of
+  the "failures" end within 0.8 m.
+- Not explained by the crash: the loss at epoch 50 equals p4_beta_wide's, whose flying student is also epoch 50. The
+  course is harder (altitude changes, 22 % fewer samples than circuit at the same method).
+
+Data: `cohorts/p6_sem_cart/` (evals under `deployment_data/evals/`), state `.svnet_pipeline_state/p6_sem_cart/`.
+
 Next, in order:
 
 1. ~~Coverage pilot~~ and ~~`data_beta`-sized wide cohort~~ **done**: the student flies circuit.
 2. ~~Robustness of this student~~ **done 14 Dec** (above): robust on circuit to starts and sensor noise
    (9/10 nominal, 8/10 challenged, 1/1 extreme; the expert 0/10 under challenged); fails on overpowered
    frames (histNet) and on every other course (no goal input).
-3. **Phase 6**: a semantic course (Galley's phrase → goal → course) as training data for a student, then dynamic
-   and multi-goal tests. Ask Suhan which experiment comes first.
+3. **Phase 6**: first student on a semantic course (`p6_sem_cart`, 15 Dec, above): 0.39 m on a clean flight, 2/10 nominal.
+   Options: fix histNet (item 4; 3/10 failures are overpowered frames), finish commNet (`--from train_comm` resumes
+   from `commNet.pt`), or more/denser data on the course. Then dynamic and multi-goal tests.
 4. If students should fly randomised frames: make histNet learn m/kt (it is at R² ≈ 0). Its loss is one MSE
    over unscaled m (σ 0.3) and kt (σ 1.0), so kt dominates, and a 5-step history (0.25 s) may be too short.
 5. Storage: the cohort is 85 GB and `/home` is 94 % full. The depth-dropping overlay patch and `use_compress`

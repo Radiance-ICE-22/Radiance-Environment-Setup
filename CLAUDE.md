@@ -50,6 +50,10 @@ student (other eval methods, other courses), then Phase 6. `/home` is 94 % full.
 overpowered random frames (histNet learns no m/kt). Fails on every other course (no goal input: a student is
 course-specific). Next (ask Suhan): Phase 6 with a student per semantic course, or fix histNet first.
 
+**Phase 6, 15 Dec: first student on a semantic course** (cohort `p6_sem_cart`, GALLEY_UI.md §6): host rebooted at
+commNet epoch 69; epoch 50 flown: 0.39 m per-point clean flight (circuit student there 1.5 m), but 2/10 `eval_nominal`
+(overpowered frames climb away; others end 0.2–0.8 m off). Next (ask Suhan): fix histNet, finish commNet, or more data.
+
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
 and disk cleanup). Everything is pushed (`main` = `origin/main` at `645ac52`); only the portfolio splat-view data files

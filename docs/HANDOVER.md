@@ -57,7 +57,12 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    9/10 under `eval_nominal`, 8/10 under `eval_challenged` (3 m position noise; the expert MPC 0/10) and 1/1
    `eval_extreme`, median 0.09 m per-point, 0.12 m from the goal. Failures are the lightest, most overpowered
    random frames (it climbs up to 1 m: histNet learns no m/kt). It fails on backroom_loop, traverse and
-   sem_cart: no goal input, so a student is course-specific. Next: Phase 6 (a student per semantic course).
+   sem_cart: no goal input, so a student is course-specific.
+3c. **Phase 6, first semantic-course student: cohort `p6_sem_cart`** (15 Dec, GALLEY_UI.md §6). The host rebooted at
+   commNet epoch 69/100; the epoch-50 checkpoint (also p4_beta_wide's best) was flown: clean flight 0.39 m per-point,
+   ends 0.53 m from the goal; `eval_nominal` 2/10, `eval_challenged` 3/10 (expert 0/10). Overpowered frames climb
+   away; the rest end 0.2–0.8 m off. Next (Suhan): fix histNet, finish commNet, or more data on the course.
+   `p4_beta_wide/rollout_data` deleted (Suhan's OK, 57 GB); `/home` 90 GB free.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

@@ -361,18 +361,26 @@ def step_preflight(c):
     else:
         ok(f"scene {a.scene}: model {models[0].parent.name}")
 
-    # size estimate from the course files' times (the expert re-times them, so ±30 %)
+    # size estimate from the course duration the expert actually flies (it re-times the course
+    # file: sem_cart's keyframes span 28 s, Viper flies it in 9.7 s); the file's times if that fails
     try:
         method = json.loads((cfg / "methods" / f"{a.method}.json").read_text())
         frame = json.loads((cfg / "frames" / f"{a.frame}.json").read_text())
-        hz = json.loads((cfg / "pilots" / f"{a.expert}.json").read_text())["track"]["hz"]
+        expert = json.loads((cfg / "pilots" / f"{a.expert}.json").read_text())
+        hz = expert["track"]["hz"]
         h, w = frame["camera"]["height"], frame["camera"]["width"]
         per_sample = h * w * 3 * 2                 # rgb + depth, uint8, as upstream stores them
         est_samples = est_rollouts = 0
         for course in a.courses:
-            kf = json.loads((cfg / "courses" / f"{course}.json").read_text())["waypoints"]["keyframes"]
-            ts = [k["t"] for k in kf.values()]
-            dur = ts[-1] - ts[0]
+            wp = json.loads((cfg / "courses" / f"{course}.json").read_text())["waypoints"]
+            try:
+                from figs.tsplines.min_time_snap import MinTimeSnap
+                Tsd, _ = MinTimeSnap(wp, hz, expert["plan"]["kT"],
+                                     expert["plan"]["use_l2_time"]).get_desired_trajectory()
+                dur = float(Tsd[-1] - Tsd[0])
+            except Exception:
+                ts = [k["t"] for k in wp["keyframes"].values()]
+                dur = ts[-1] - ts[0]
             dt_ro = method["duration"] or dur
             rate = method["rate"] or 1 / dt_ro
             nro = int(round((method["reps"] or 1) * int(round(rate * dur))))
