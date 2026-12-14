@@ -84,16 +84,27 @@
    "x": 1,
    "y": 0,
    "title": "2D teachers",
+   "diagram_parts": [
+    {
+     "label": "CLIP pyramid",
+     "used": true
+    },
+    {
+     "label": "DINOv2",
+     "used": false,
+     "note": "stored, unused"
+    }
+   ],
    "kicker": "What each photo means, patch by patch",
    "io": {
     "in": "the training photos",
-    "out": "per-pixel CLIP features in 3 scale groups (512-d) + DINOv2 features (384-d)"
+    "out": "per-pixel CLIP features in 3 scale groups (512-d); DINOv2 features (384-d) are also extracted but the query does not use them"
    },
    "summary": "CLIP only understands whole images, so each photo is cut into overlapping square crops at seven sizes and every crop is embedded. A pixel's feature is the average over the crops that cover it, kept separately for small, medium and large crops.",
    "detail": [
     "Crop sides are 5, 12.5, 20, 27.5, 35, 42.5 and 50 % of the image's short side, with a stride of half a crop (LERF's pyramid). Crops are grouped by size into small (5, 12.5 %), medium (20–35 %) and large (42.5, 50 %).",
     "Why keep the groups apart: a keyboard is best described by small crops, a tool chest by large ones. Averaging all scales (the older 'averaged pyramid') blurs small objects; keeping three groups lets the query pick the scale later.",
-    "CLIP is OpenCLIP ViT-B/16 trained on LAION-2B (laion2b_s34b_b88k), LERF's configuration. DINOv2 ViT-S/14 adds dense self-supervised features that follow object boundaries.",
+    "CLIP is OpenCLIP ViT-B/16 trained on LAION-2B (laion2b_s34b_b88k), LERF's configuration. DINOv2 ViT-S/14 patch features (384-d) are extracted too, for a variant that smooths relevancy and splits candidates by DINOv2 similarity (CLIP + DINO at query time). It never added a right goal on the development set, so the default query does not read them: they are lifted and stored, but unused.",
     "Cost on the RTX 2080: about 39 min of teacher extraction for a 300-photo scene."
    ],
    "algorithm": [
@@ -116,7 +127,7 @@
      "v": "512"
     },
     {
-     "k": "DINOv2 dim",
+     "k": "DINOv2 dim (unused)",
      "v": "384"
     }
    ],
@@ -149,9 +160,9 @@
    "summary": "Each Gaussian gets the weighted average of the 2D features at every pixel it contributes to, across all photos, weighted by how much it contributes there. Those weights are exactly the alpha-blending weights of the splat renderer.",
    "detail": [
     "Rendering is linear in a per-Gaussian feature, so the weighted sums can be read off gradients: the numerator is the gradient of Σ⟨render(f), F⟩ at f = 0 and the denominator the gradient of Σ render(1). Two backward passes per photo, no optimisation (the same idea as Occam's LGS and LUDVIG).",
-    "gsplat 1.0's backward kernel takes at most 32 channels, so the 512 + 3×512 + 384 channels go through in 32-channel chunks (29 passes per photo).",
+    "gsplat 1.0's backward kernel takes at most 32 channels, so the 3 × 512 CLIP channels and 384 DINOv2 channels go through in 32-channel chunks: 61 passes per photo with the weight pass, 12 of them for the DINOv2 features the default query never reads.",
     "Gaussians never seen by any photo get weight 0 and are ignored at query time.",
-    "Cost: about 7 min for a 300-photo scene. The alternative, a trained feature field (FMGS, 31 min of training), was reproduced and scored worse (13 Oct), so it was dropped."
+    "Cost: about 18 min on backroom (270 photos, 16,470 render passes, 8 Oct). The alternative, a trained feature field (FMGS, 31 min of training), was reproduced and scored worse (13 Oct), so it was dropped."
    ],
    "equations": [
     {
@@ -162,11 +173,11 @@
    "numbers": [
     {
      "k": "passes per photo",
-     "v": "29"
+     "v": "61"
     },
     {
      "k": "lift time",
-     "v": "≈ 7 min"
+     "v": "≈ 18 min"
     },
     {
      "k": "trained parameters",
@@ -188,10 +199,21 @@
    "x": 3,
    "y": 0,
    "title": "Feature table",
+   "diagram_parts": [
+    {
+     "label": "CLIP × 3 scales",
+     "used": true
+    },
+    {
+     "label": "DINOv2",
+     "used": false,
+     "note": "stored, unused"
+    }
+   ],
    "kicker": "One row per Gaussian, in the simulator's own order",
    "io": {
     "in": "lifted features",
-    "out": "memory-mapped table: geometry + CLIP (mean and 3 scale groups) + DINOv2 + weight"
+    "out": "memory-mapped table: geometry + CLIP (mean and 3 scale groups) + weight; DINOv2 rows are stored but unused"
    },
    "summary": "The features are stored as a table whose row i is record i of the .splat file the web viewer and simulator load. Its key (run, checkpoint, file time) is the same key as the viewer's cache, so the two can never silently disagree.",
    "detail": [
@@ -746,5 +768,5 @@
    ]
   }
  ],
- "provenance": "Radiance-Environment-Setup main, 11 Dec 2026 (architecture as of 8aa71b6, 7 Dec); numbers from docs/SEMANTIC_EXPERIMENTS.md §4b–4s and SEMANTICS.md §21–§32"
+ "provenance": "Radiance-Environment-Setup main, 14 Dec 2026 (architecture as of 8aa71b6, 7 Dec; DINOv2 marked unused 14 Dec); numbers from docs/SEMANTIC_EXPERIMENTS.md §4b–4s and SEMANTICS.md §21–§32"
 }

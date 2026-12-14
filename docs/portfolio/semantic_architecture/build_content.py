@@ -25,16 +25,17 @@ BLOCKS = [
   "papers": ["sousvide", "3dgs", "nerfstudio"]},
 
  {"id": "teachers", "lane": "offline", "x": 1, "y": 0, "title": "2D teachers",
+  "diagram_parts": [{"label": "CLIP pyramid", "used": True}, {"label": "DINOv2", "used": False, "note": "stored, unused"}],
   "kicker": "What each photo means, patch by patch",
-  "io": {"in": "the training photos", "out": "per-pixel CLIP features in 3 scale groups (512-d) + DINOv2 features (384-d)"},
+  "io": {"in": "the training photos", "out": "per-pixel CLIP features in 3 scale groups (512-d); DINOv2 features (384-d) are also extracted but the query does not use them"},
   "summary": "CLIP only understands whole images, so each photo is cut into overlapping square crops at seven sizes and every crop is embedded. A pixel's feature is the average over the crops that cover it, kept separately for small, medium and large crops.",
   "detail": [
    "Crop sides are 5, 12.5, 20, 27.5, 35, 42.5 and 50 % of the image's short side, with a stride of half a crop (LERF's pyramid). Crops are grouped by size into small (5, 12.5 %), medium (20–35 %) and large (42.5, 50 %).",
    "Why keep the groups apart: a keyboard is best described by small crops, a tool chest by large ones. Averaging all scales (the older 'averaged pyramid') blurs small objects; keeping three groups lets the query pick the scale later.",
-   "CLIP is OpenCLIP ViT-B/16 trained on LAION-2B (laion2b_s34b_b88k), LERF's configuration. DINOv2 ViT-S/14 adds dense self-supervised features that follow object boundaries.",
+   "CLIP is OpenCLIP ViT-B/16 trained on LAION-2B (laion2b_s34b_b88k), LERF's configuration. DINOv2 ViT-S/14 patch features (384-d) are extracted too, for a variant that smooths relevancy and splits candidates by DINOv2 similarity (CLIP + DINO at query time). It never added a right goal on the development set, so the default query does not read them: they are lifted and stored, but unused.",
    "Cost on the RTX 2080: about 39 min of teacher extraction for a 300-photo scene."],
   "algorithm": ["for each photo, for each crop size s in {0.05 … 0.5} × short side:", "  slide a square window with stride s/2, embed each crop with CLIP", "  add the embedding to every grid cell the crop covers, in its scale group", "average per cell and group → 3 feature maps per photo"],
-  "numbers": [{"k": "crop sizes", "v": "7"}, {"k": "scale groups", "v": "3"}, {"k": "CLIP dim", "v": "512"}, {"k": "DINOv2 dim", "v": "384"}],
+  "numbers": [{"k": "crop sizes", "v": "7"}, {"k": "scale groups", "v": "3"}, {"k": "CLIP dim", "v": "512"}, {"k": "DINOv2 dim (unused)", "v": "384"}],
   "images": [{"src": "img/pyramid_crops.jpg", "caption": "The seven crop sizes on a backroom photo, coloured by scale group; the faint row shows the half-crop stride of one size."}],
   "papers": ["lerf", "clip", "openclip", "dinov2", "langsplat", "sam"]},
 
@@ -44,17 +45,18 @@ BLOCKS = [
   "summary": "Each Gaussian gets the weighted average of the 2D features at every pixel it contributes to, across all photos, weighted by how much it contributes there. Those weights are exactly the alpha-blending weights of the splat renderer.",
   "detail": [
    "Rendering is linear in a per-Gaussian feature, so the weighted sums can be read off gradients: the numerator is the gradient of Σ⟨render(f), F⟩ at f = 0 and the denominator the gradient of Σ render(1). Two backward passes per photo, no optimisation (the same idea as Occam's LGS and LUDVIG).",
-   "gsplat 1.0's backward kernel takes at most 32 channels, so the 512 + 3×512 + 384 channels go through in 32-channel chunks (29 passes per photo).",
+   "gsplat 1.0's backward kernel takes at most 32 channels, so the 3 × 512 CLIP channels and 384 DINOv2 channels go through in 32-channel chunks: 61 passes per photo with the weight pass, 12 of them for the DINOv2 features the default query never reads.",
    "Gaussians never seen by any photo get weight 0 and are ignored at query time.",
-   "Cost: about 7 min for a 300-photo scene. The alternative, a trained feature field (FMGS, 31 min of training), was reproduced and scored worse (13 Oct), so it was dropped."],
+   "Cost: about 18 min on backroom (270 photos, 16,470 render passes, 8 Oct). The alternative, a trained feature field (FMGS, 31 min of training), was reproduced and scored worse (13 Oct), so it was dropped."],
   "equations": [{"tex": "f_i = \\frac{\\sum_{v,p} w_i(v,p)\\,F_v(p)}{\\sum_{v,p} w_i(v,p)}, \\qquad w_i(v,p) = \\alpha_i(v,p)\\prod_{j<i}\\bigl(1-\\alpha_j(v,p)\\bigr)",
                  "explain": "f_i: Gaussian i's feature. F_v(p): the teacher feature at pixel p of view v. w_i: Gaussian i's alpha-compositing weight at that pixel (its opacity times the transmittance in front of it)."}],
-  "numbers": [{"k": "passes per photo", "v": "29"}, {"k": "lift time", "v": "≈ 7 min"}, {"k": "trained parameters", "v": "0"}],
+  "numbers": [{"k": "passes per photo", "v": "61"}, {"k": "lift time", "v": "≈ 18 min"}, {"k": "trained parameters", "v": "0"}],
   "papers": ["occamlgs", "ludvig", "gsplat", "3dgs", "fmgs", "ingp"]},
 
  {"id": "table", "lane": "offline", "x": 3, "y": 0, "title": "Feature table",
+  "diagram_parts": [{"label": "CLIP × 3 scales", "used": True}, {"label": "DINOv2", "used": False, "note": "stored, unused"}],
   "kicker": "One row per Gaussian, in the simulator's own order",
-  "io": {"in": "lifted features", "out": "memory-mapped table: geometry + CLIP (mean and 3 scale groups) + DINOv2 + weight"},
+  "io": {"in": "lifted features", "out": "memory-mapped table: geometry + CLIP (mean and 3 scale groups) + weight; DINOv2 rows are stored but unused"},
   "summary": "The features are stored as a table whose row i is record i of the .splat file the web viewer and simulator load. Its key (run, checkpoint, file time) is the same key as the viewer's cache, so the two can never silently disagree.",
   "detail": ["Stored as float16 memory-mapped arrays, so a CPU worker can query 532 k rows without loading them all into RAM.", "If the splat is retrained, the key changes and the table is marked stale everywhere."],
   "numbers": [{"k": "rows (backroom)", "v": "532,361"}],
@@ -234,7 +236,7 @@ INTRO = {
 def main():
     (HERE / "data").mkdir(exist_ok=True)
     out = {"intro": INTRO, "blocks": BLOCKS, "edges": EDGES, "testing": TESTING,
-           "provenance": "Radiance-Environment-Setup main, 11 Dec 2026 (architecture as of 8aa71b6, 7 Dec); numbers from docs/SEMANTIC_EXPERIMENTS.md §4b–4s and SEMANTICS.md §21–§32"}
+           "provenance": "Radiance-Environment-Setup main, 14 Dec 2026 (architecture as of 8aa71b6, 7 Dec; DINOv2 marked unused 14 Dec); numbers from docs/SEMANTIC_EXPERIMENTS.md §4b–4s and SEMANTICS.md §21–§32"}
     (HERE / "data" / "content.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(len(BLOCKS), "blocks,", len(TESTING), "testing chapters")
 

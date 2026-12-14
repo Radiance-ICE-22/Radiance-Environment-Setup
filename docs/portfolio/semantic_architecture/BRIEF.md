@@ -77,7 +77,7 @@ Fiber one** (Suhan's instruction) and keep the R3F set.
 
 | Path | What | How to use |
 | --- | --- | --- |
-| `data/content.json` | `intro`, `blocks[13]` (id, lane, x, y, title, kicker, io, summary, detail[], algorithm[], equations[{tex, explain}], numbers[], images[], chart, chart2, papers[]), `edges`, `testing[5]` | the page's text; equations are KaTeX strings |
+| `data/content.json` | `intro`, `blocks[13]` (id, lane, x, y, title, diagram_parts[] (two blocks, §7), kicker, io, summary, detail[], algorithm[], equations[{tex, explain}], numbers[], images[], chart, chart2, papers[]), `edges`, `testing[5]` | the page's text; equations are KaTeX strings |
 | `data/charts.json` | `acceptance_curve.{old_1dec,proposed}.points[{t,hits,wrong,fire}]` (n_pos 67, n_neg 31); `scores.{old_1dec,proposed}[]` (per query: s, absent, hit, peak, owl, contrast, relevancy_rank); `contrast_strip[]`; `methods[6]`; `ladder[4]`; `progress[4]` | the charts named in `chart` / `chart2` (`file#key`) |
 | `data/examples.json` | `rerank_hosereel` (4 candidates: cluster score, OWLv2, contrast, product), `contrast[4]` (toaster, microwave, basketball, beach ball: the query's logit against the top 6 COCO logits on the same box, synonyms flagged) | the bar charts of the contrast and re-rank blocks |
 | `data/backroom_points.bin` + `.json` | 90,000 points of the backroom splat. The binary is little-endian: float32 xyz [N,3] (three.js frame, y up, metres), then uint8 rgb [N,3], then uint8 relevancy [Q,N] (/255) in the order of `queries`. Per query, the JSON has `candidates` (box_min, box_max, centroid, approach, owl, contrast, rank, relevancy_rank), `verify` and `accepted`. It also has `bounds` and `camera_positions` | the 3D interlude: `THREE.Points` with a small custom shader; colour = mix(rgb, heat(rel), smoothstep(0.5, 0.75, rel)) |
@@ -159,3 +159,26 @@ make these changes:
 
 Honesty notes to add to the ones in §4: only 10 held-out phrases name objects never used in development, and 80 %
 held-out vs 90 % in-sample is the gap to report. pool2 and pool3 have now been seen, so any later tuning needs a new set.
+
+## 7. Update of 14 Dec 2026: DINOv2 is extracted but unused (apply to the live page)
+
+The default query reads only CLIP. DINOv2 features are still extracted (block 02), lifted (block 03) and stored
+(block 04), but nothing in the query lane reads them (`query.Settings.dino_diffuse` and `dino_split` are both off).
+The variant that used them at query time never added a right goal. Pull the repo, copy `data/content.json` over the
+page's copy and make these changes:
+
+1. **Diagram.** The `teachers` and `table` blocks have a new field, `diagram_parts`: a list of
+   `{label, used, note?}`. Draw it inside the block, under the title, as small chips in a row:
+   - `used: true`: the block's normal accent colour, e.g. "CLIP pyramid".
+   - `used: false`: muted (about 40 % opacity), label struck through or followed by a dashed outline, with the `note`
+     in small text, e.g. "DINOv2 · stored, unused".
+
+   Keep the block's size and the edges as they are. Blocks without `diagram_parts` don't change. When the reader
+   scrolls to `teachers` or `table`, keep the DINOv2 chip muted. Only the CLIP chip lights up with the block.
+2. **Block text.** These changed in `content.json`; take them as given:
+   - `teachers`: `io.out`, the third `detail` line, and the `numbers` entry "DINOv2 dim (unused)".
+   - `lift`: the channel line (61 passes per photo, 12 of them DINOv2) and the cost line, which is now the measured
+     ≈ 18 min on backroom. The old 29 passes counted the scale-averaged pyramid's channels. Also the `numbers`
+     entries "passes per photo" and "lift time".
+   - `table`: `io.out`.
+3. **Provenance line:** `content.json → provenance` (14 Dec).
