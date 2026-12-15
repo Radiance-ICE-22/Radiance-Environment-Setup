@@ -63,6 +63,10 @@ divides by histNet's ĉ (`figs/svnet_patches.py`, opt-in pilot key `thrust_label
 `eval_challenged` (were 2/10), clean flight 0.155 m; no frame climbs away. Next (ask Suhan): Maverick_cn as the default
 student, a student per semantic course, or a goal-conditioned student.
 
+**16 Dec: `Maverick_cn` on circuit** (relabelled `p4_beta_wide` observations, `figs/svnet_relabel.py`): 10/10 nominal,
+10/10 challenged, 1/1 extreme (Maverick 9/10, 8/10); every frame flies, but it stops ~0.4 m from the goal (Maverick
+0.1 m). Next: diagnose the stop offset, then decide the default student (ask Suhan).
+
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
 and disk cleanup). Everything is pushed (`main` = `origin/main` at `645ac52`); only the portfolio splat-view data files

@@ -572,7 +572,10 @@ def step_train_comm(c):
     if dep:
         info(f"in-loop evaluation every {a.lim_sv} epochs on {a.deploy_course} with {a.comm_eval}; "
              "upstream keeps the checkpoint with the lowest (upstream) TTE")
-    _train(c, "commNet", a.comm_epochs, True, dep)       # regen: histNet's features are inputs
+    regen = (c.cohort_dir / "rollout_data").is_dir()
+    if not regen:                                         # e.g. after figs/svnet_relabel.py on a cohort without rollouts
+        warn("no rollout_data in this cohort: training on the existing observations (not regenerated)")
+    _train(c, "commNet", a.comm_epochs, regen, dep)      # regen: histNet's features are inputs
 
 
 def _tte_per_point(trajectories):

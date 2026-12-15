@@ -74,6 +74,10 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    (2/10 and 2/10 before), clean flight 0.155 m per-point (max 0.28), ends 0.25 m from the goal; every flight within
    0.54 m of the path; failures are near-misses (c 50: time-aligned max 1.05 m, end 0.60 m). The student flies
    `sem_cart`. 59 GB of regenerable SV-Net data deleted (Suhan, 15 Dec); `/home` 105 GB free.
+3f. **`Maverick_cn` on circuit** (16 Dec, GALLEY_UI.md §6): trained on `p4_beta_wide`'s relabelled observations
+   (`figs/svnet_relabel.py`; that cohort has no rollouts): **10/10 nominal, 10/10 challenged, 1/1 extreme** (Maverick
+   9/10, 8/10, 1/1); the c 50 flight is fixed (worst 0.48 m vs 1.03 m). But it ends 0.39–0.49 m from the goal on
+   every frame (Maverick ~0.1 m): a final-stop offset to diagnose before making it the default student. `/home` ~75 GB free.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.
