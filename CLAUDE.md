@@ -58,6 +58,11 @@ commNet epoch 69; epoch 50 flown: 0.39 m per-point clean flight (circuit student
 observable), clean flight 0.27 m, but still 2/10 nominal: high-`c` frames need nf ≈ −g/c and commNet doesn't divide.
 Next (ask Suhan): commNet predicts nf·c, deploy divides by ĉ (overlay patch), or oversample high-`c` frames.
 
+**15 Dec, night: thrust × c, `Maverick_cn` flies `sem_cart`** (GALLEY_UI.md §6): commNet predicts nf·c/g and the deploy
+divides by histNet's ĉ (`figs/svnet_patches.py`, opt-in pilot key `thrust_label`): 9/10 `eval_nominal`, 8/10
+`eval_challenged` (were 2/10), clean flight 0.155 m; no frame climbs away. Next (ask Suhan): Maverick_cn as the default
+student, a student per semantic course, or a goal-conditioned student.
+
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
 and disk cleanup). Everything is pushed (`main` = `origin/main` at `645ac52`); only the portfolio splat-view data files

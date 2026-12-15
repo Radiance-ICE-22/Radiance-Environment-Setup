@@ -86,6 +86,8 @@ def run(a, root, repo, cohort_dir):
     import figs.visualize.generate_videos as gv
     from svnet_pipeline import _release_after_deploy
     _release_after_deploy()                            # free the splat after the call (as the pipeline does)
+    import svnet_patches                               # our runtime patches (pilot-config opt-in)
+    svnet_patches.install()
 
     tag = f"{a.course}__{a.method}"
     out_dir = cohort_dir / "deployment_data" / "evals" / tag

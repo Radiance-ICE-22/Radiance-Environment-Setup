@@ -810,6 +810,8 @@ def main():
     a.scene_model = models[0].parent.name if len(models) == 1 else None
     a.course_digests = [course_digest(c.repo, x) for x in a.courses]
     if a.in_step:
+        import svnet_patches                           # our runtime patches (pilot-config opt-in)
+        svnet_patches.install()
         return run_step_here(c, a.in_step)
     _atomic(cfg_path, json.dumps({k: getattr(a, k) for k in DEFAULTS}, indent=2) + "\n")
     c.results["config"] = {k: getattr(a, k) for k in DEFAULTS}

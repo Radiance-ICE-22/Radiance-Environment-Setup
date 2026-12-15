@@ -35,8 +35,8 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
 | p4_smoke numbers | rollout 3 min (111 rollouts kept, 4,440 samples, 5.41 GB); observe 42 s; histNet train 1.055 / test 1.029; **commNet 41 min, peak 6,785 MiB, train 0.00267 / test 0.0185 (7× gap)**; in-loop TTE erratic 228 → 127 → 77 → 75 → 339 → 61 → 30; deploy: expert mean 0.001 m, **student 9.43 m mean, 79.3 m max, 16 % within 0.3 m** |
 | Videos | `cohorts/p4_smoke/deployment_data/sim_circuit_{expert,Maverick}_{rgb,dpt}.mp4` |
 | **Diagnosis (11 Dec)** | GALLEY_UI.md §6 "Diagnosis of p4_smoke"; `figs/svnet_diagnose.py --cohort <c>` (CPU) reproduces it. **No observation mismatch** (offline replay reproduces the test loss; in-flight command error on course = test-set level). The student follows the start and drifts: 0.5 m off at 2.35 s, 1 m at 4.55 s, then falls through the floor at 7.3 s (FiGS has no collisions; that fall is most of the 9.43 m). Cause: training rollouts stay within 0.39 m of the path (p99), so it never saw how to recover; commNet overfits (test MSE 9× train, thrust R² 0.29 on test); histNet learned nothing (mass R² −0.2). `data_beta` keeps the same start perturbation (adds density, not coverage) |
-| Cohort `robustness` | `cohorts/robustness/` (95 GB, 28 Sep): a pre-pipeline run on `traverse`, histNet only, no pipeline state or deployment. Origin not recorded. **Don't delete without asking Suhan**; it's the biggest reclaimable item if he agrees |
-| Disk | `/home` 1.6 T, **198 GB free (87 %)** on 11 Dec. `data_beta` with depth was estimated at ~90 GB |
+| Cohort `robustness` | `cohorts/robustness/` (95 GB, 28 Sep): a pre-pipeline run on `traverse`, histNet only, no pipeline state or deployment. Origin not recorded. **Suhan: keep it (15 Dec)** |
+| Disk | `/home` 1.6 T, **105 GB free (94 %)** on 15 Dec, after deleting regenerable SV-Net data (59 GB: `p6_sem_cart` commNet observations of Maverick and Maverick_c, rollouts and observations of `p4_smoke` and `p4_wide`; rosters, deployments and results kept). `p4_beta_wide`'s observations (28 GB) are its only training data (rollouts deleted 14 Dec). Was 198 GB free on 11 Dec. `data_beta` with depth was estimated at ~90 GB |
 | GPU | RTX 2080 8 GB. commNet with in-loop evaluation peaks at 6.8 GB: one GPU job at a time, and nothing else on the card. The account owner's own jobs (cifar10 under `~/NeuroPulseCo`) sometimes hold the GPU: check `nvidia-smi` and wait, don't touch them |
 | Upstream methods | `data_alpha` = reps 3 × rate 3; `data_beta` = reps 10 × rate 10 (≈ 11× the samples); `data_gamma`; eval methods `eval_single`, `eval_nominal` (the notebook's, 10 full-course rollouts per save, ~10× cost), `eval_challenged`, `eval_extreme`, `eval_mocap`. Pilots: Maverick, Iceman, Jester, Rooster (students), Viper (expert) |
 | Courses | `circuit`, `traverse`, `infinity`, `backroom_loop`, `flightroom_loop`, `intellisense_loop`, `button_prod`, and the semantic ones made by Galley from phrase goals: `sem_cart`, `sem_gate_red_tool_chest`, `sem_tool_box`, `sem_whiteboard` |
@@ -68,6 +68,12 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    `eval_nominal` 2/10 and `eval_challenged` 2/10: high-`c` frames still climb, because the expert's command is
    nf ≈ −g/c and commNet doesn't learn the division. Next (Suhan): commNet predicts nf·c and the deploy divides by ĉ
    (overlay patch), or oversample/narrow high-`c` frames. `/home` 68 GB free.
+3e. **Thrust × c: pilot `Maverick_cn`** (15 Dec, GALLEY_UI.md §6): commNet's thrust label is nf·c/g (≈ −1 for every
+   frame) and the deploy divides by histNet's ĉ (`figs/svnet_patches.py`, runtime patches, opt-in by the pilot key
+   `"thrust_label": "nf_c"`). Same rollouts and histNet as Maverick_c: **`eval_nominal` 9/10, `eval_challenged` 8/10**
+   (2/10 and 2/10 before), clean flight 0.155 m per-point (max 0.28), ends 0.25 m from the goal; every flight within
+   0.54 m of the path; failures are near-misses (c 50: time-aligned max 1.05 m, end 0.60 m). The student flies
+   `sem_cart`. 59 GB of regenerable SV-Net data deleted (Suhan, 15 Dec); `/home` 105 GB free.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.
@@ -111,9 +117,10 @@ Upstream traps that bite SV-Net (GALLEY_UI.md §7):
 
 1. ~~Start the `data_beta_wide` cohort~~ done 12 Dec (it flies); ~~robustness evals~~ done 14 Dec (robust on circuit,
    course-specific). Next: Phase 6 — train a student on a semantic course (e.g. `sem_cart`)? Or first fix histNet
-   (m/kt) for overpowered frames? Was: robustness evals of `p4_beta_wide` (other eval
+   (m/kt) for overpowered frames? **Done 15 Dec: `Maverick_cn` (3e) flies sem_cart 9/10.** Next: Maverick_cn as the
+   default student (re-check on circuit), a student per semantic course, or a goal-conditioned student? Was: robustness evals of `p4_beta_wide` (other eval
    methods and courses, ~minutes each), or straight to Phase 6? `/home` is 94 % full (98 GB free; the cohort is 85 GB).
-2. Delete the 95 GB `robustness` cohort? Delete the old variant teachers and tables (~137 GB)?
+2. ~~Delete the 95 GB `robustness` cohort?~~ Keep (Suhan, 15 Dec). Delete the old variant teachers and tables (~137 GB)?
 3. ~~Upstream changes for SV-Net~~: not needed, the 11 Dec diagnosis found no observation mismatch. Later options:
    DAgger-style data (an overlay around `rollout_generator`), a histNet that learns m/kt (for randomised frames).
 4. The default lift (pyramid vs LangSplat levels on `semantic/new`); branch cleanup (`semantic/pool` merged, variant

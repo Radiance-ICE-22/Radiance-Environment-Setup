@@ -1,6 +1,6 @@
 # Galley — web console for the pipeline: status and handoff
 
-*Last updated 2026-12-15 (later): **histNet fix `Maverick_c`** (§6): histNet predicting `c = 4kt/m` learns it (R² 0.91 vs ≈ 0 for m/kt), clean flight 0.27 m vs 0.39 m, but still 2/10 nominal: high-`c` frames need nf ≈ −g/c, which commNet doesn't learn. 2026-12-15: **Phase 6 first student `p6_sem_cart`** (§6): on the semantic course `sem_cart` 0.39 m per-point on a clean flight, 2/10 under `eval_nominal` (overpowered frames climb away; the rest end 0.2–0.8 m off); the host rebooted mid-commNet, epoch 50 flown. 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
+*Last updated 2026-12-15 (night): **thrust × c, pilot `Maverick_cn`** (§6): commNet predicts nf·c/g and the deploy divides by histNet's ĉ (`figs/svnet_patches.py`); on `sem_cart` 9/10 `eval_nominal` and 8/10 `eval_challenged` (vs 2/10 and 2/10), 0.155 m on a clean flight, no frame climbs away. 2026-12-15 (later): **histNet fix `Maverick_c`** (§6): histNet predicting `c = 4kt/m` learns it (R² 0.91 vs ≈ 0 for m/kt), clean flight 0.27 m vs 0.39 m, but still 2/10 nominal: high-`c` frames need nf ≈ −g/c, which commNet doesn't learn. 2026-12-15: **Phase 6 first student `p6_sem_cart`** (§6): on the semantic course `sem_cart` 0.39 m per-point on a clean flight, 2/10 under `eval_nominal` (overpowered frames climb away; the rest end 0.2–0.8 m off); the host rebooted mid-commNet, epoch 50 flown. 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
 whole SV-Net chain runs through Galley in 49 min), but the trained student does not fly the
 course yet (§6). intellisense08 is brought up and is now the SV-Net host. `./run_ui.sh`
 starts Galley on any host (§2). The team's airframe is drawn in the course editor and the
@@ -595,17 +595,41 @@ observable from the history. Offline (CPU, histNet-sized MLP, p6_sem_cart's hist
   `ĉ` (an overlay patch around upstream's label and pilot command; the physics-shaped fix); (2) oversample or narrow
   high-`c` frames; (3) accept the frame range the students fly and evaluate with narrower parameters.
 
+**Thrust per unit `c`: pilot `Maverick_cn` (15 Dec, option 1, same rollouts; a clean A/B with Maverick_c).**
+`Maverick_cn` is `Maverick_c` plus `"thrust_label": "nf_c"`. `figs/svnet_patches.py` (runtime patches, loaded by
+`svnet_pipeline.py --in-step` and `svnet_eval.py`; no upstream file edited, pilots without the key untouched):
+observe multiplies commNet's thrust label by the rollout's true `c / g` (so it is ≈ −1 for every frame), and
+`Policy.forward` multiplies commNet's thrust output by `g / ĉ`, with ĉ histNet's own estimate (clamped 5–80), so the
+pilot state, the simulator and the in-loop evaluation all see a physical nf. Checked on the GPU before training: labels
+−0.98 … −1.00 on frames with c 15–26; the flown command equals output × g / ĉ exactly, rates untouched; ĉ 25.1–26.2 for
+c 26.35. Maverick_c's trained histNet was reused (copied), so only commNet's label differs; both are epoch 100.
+
+| `sem_cart` | Maverick (`[m, kt]`) | Maverick_c (`[c]`) | **Maverick_cn (`[c]`, thrust × c)** |
+|---|---|---|---|
+| commNet | epoch 50 | ckpt100, train 0.0059 | ckpt100, train 0.0059, test 0.017; regen 10 min + 97 min |
+| `eval_single` per-point mean / max · time-aligned max · end | 0.39 / 0.81 · 0.99 · 0.53 m | 0.27 / 0.62 · 0.63 · 0.63 m | **0.155 / 0.28 · 0.42 · 0.25 m (ok)** |
+| `eval_nominal` ok · median per-point · worst per-point · median end | 2/10 · 0.61 · 8.9 · 0.74 m | 2/10 · 0.55 · 13.2 · 1.74 m | **9/10 · 0.18 · 0.47 · 0.26 m** |
+| `eval_challenged` (expert 0/10) | 3/10 · 0.67 · 8.3 · 1.38 m | 2/10 · 0.54 · 13.4 · 1.65 m | **8/10 · 0.19 · 0.54 · 0.25 m** |
+
+- **No frame climbs away any more.** Every flight stays within 0.54 m of the path; the c 50 and c 39.3 frames
+  (z to −11.5 / −9.1 with Maverick_c) now hold altitude (z min −1.9).
+- The three failures are near-misses: c 50 (nominal and challenged: time-aligned max 1.05 / 1.06 m, end 0.60 m) and
+  one c 28.7 challenged flight (time-aligned max 1.08 m, end 0.39 m). The c 39.3 frame passes (0.93 / 0.98 m).
+- So the student's failures on overpowered frames came from the thrust scale, not from histNet: commNet can't learn a
+  division by `c`; written into the label and the deploy, the whole frame range flies.
+
 Next, in order:
 
 1. ~~Coverage pilot~~ and ~~`data_beta`-sized wide cohort~~ **done**: the student flies circuit.
 2. ~~Robustness of this student~~ **done 14 Dec** (above): robust on circuit to starts and sensor noise
    (9/10 nominal, 8/10 challenged, 1/1 extreme; the expert 0/10 under challenged); fails on overpowered
    frames (histNet) and on every other course (no goal input).
-3. **Phase 6**: first student on a semantic course (`p6_sem_cart`, 15 Dec, above): 0.39 m on a clean flight, 2/10 nominal.
-   Options: fix histNet (item 4; 3/10 failures are overpowered frames), finish commNet (`--from train_comm` resumes
-   from `commNet.pt`), or more/denser data on the course. Then dynamic and multi-goal tests.
-4. If students should fly randomised frames: make histNet learn m/kt (it is at R² ≈ 0). Its loss is one MSE
-   over unscaled m (σ 0.3) and kt (σ 1.0), so kt dominates, and a 5-step history (0.25 s) may be too short.
+3. **Phase 6**: first student on a semantic course (`p6_sem_cart`, 15 Dec, above). With histNet predicting `c` and
+   thrust × c (`Maverick_cn`) it flies `sem_cart`: 9/10 nominal, 8/10 challenged, 0.155 m on a clean flight.
+   Next: `Maverick_cn` as the default student for new cohorts (re-check on circuit), a student per semantic course
+   (no goal input), then dynamic and multi-goal tests.
+4. ~~Make histNet learn m/kt~~: not observable with rate commands; histNet predicts `c` (`Maverick_c`) and commNet
+   predicts thrust × c (`Maverick_cn`), above.
 5. Storage: the cohort is 85 GB and `/home` is 94 % full. The depth-dropping overlay patch and `use_compress`
    would cut it; deleting cohorts (`robustness` 95 GB, this one's rollouts) needs Suhan's OK.
 
