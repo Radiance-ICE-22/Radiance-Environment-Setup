@@ -164,6 +164,7 @@ def main():
     ap.add_argument("--ok-m", type=float, default=1.0, help="success: time-aligned error stays below this")
     ap.add_argument("--goal-m", type=float, default=0.5, help="success: ends this close to the goal")
     ap.add_argument("--no-video", action="store_true")
+    ap.add_argument("--pilots", help="comma-separated pilots to fly (default: the cohort's roster)")
     ap.add_argument("--summary", action="store_true", help="print the table of evals so far and exit")
     a = ap.parse_args()
 
@@ -179,6 +180,8 @@ def main():
     if not (cohort_dir / "roster").is_dir():
         ap.error(f"no trained roster in {cohort_dir}")
     a.scene, a.roster, a.expert, a.frame = cfg["scene"], cfg["roster"], cfg["expert"], cfg["frame"]
+    if a.pilots:
+        a.roster = [p.strip() for p in a.pilots.split(",") if p.strip()]
     a.course = a.course or cfg.get("deploy_course") or cfg["courses"][0]
     for k in ("course", "method"):
         f = repo / "configs" / ("courses" if k == "course" else "methods") / f"{getattr(a, k)}.json"

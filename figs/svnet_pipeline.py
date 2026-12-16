@@ -465,6 +465,62 @@ def step_observe(c):
     c.results["observe"] = {"pilots": summary, "wallclock": elapsed(t0), "peak_vram_mib": vm.peak}
 
 
+def student_hist_cfg(repo, name):
+    """The pilot key "student_hist" ({"base": pilot, "method", "seed", "holdout"}), or None."""
+    try:
+        cfg = json.loads((Path(repo) / "configs" / "pilots" / f"{name}.json").read_text())
+    except Exception:
+        return None
+    sh = cfg.get("student_hist")
+    return sh if isinstance(sh, dict) and sh.get("base") else None
+
+
+def step_student_hist(c):
+    """histNet data from student-flown histories (figs/svnet_dagger.py): for each roster pilot with a "student_hist"
+    key, its base pilot (already trained in this cohort) flies the data method's segments and those histories, labelled
+    with the simulator's frame parameters, join the base's expert histNet observations as this pilot's histNet data."""
+    import subprocess
+    a = c.a
+    here = Path(__file__).resolve().parent
+    sys.path.insert(0, str(here))
+    import svnet_dagger
+    from svnet_relabel import hist_names
+    done = {}
+    for p in a.roster:
+        sh = student_hist_cfg(c.repo, p)
+        if not sh:
+            continue
+        base = sh["base"]
+        method, seed, holdout = sh.get("method") or a.method, int(sh.get("seed", 7)), int(sh.get("holdout", 50))
+        rdir = c.cohort_dir / "roster" / base
+        if not ((rdir / "histNet.pt").exists() and (rdir / "commNet.pt").exists()):
+            raise StepFailed(f"{p} learns from {base}'s flights, but {base} is not trained in this cohort.\n"
+                             f"Train it first:  svnet_pipeline.py --cohort {a.cohort} --roster {base}")
+        if hist_names(c.repo, base) != hist_names(c.repo, p):
+            raise StepFailed(f"{base} and {p} have different histNet labels "
+                             f"({hist_names(c.repo, base)} vs {hist_names(c.repo, p)})")
+        for course in a.courses:
+            if not (c.cohort_dir / "observation_data" / base / "histNet" / course).is_dir():
+                raise StepFailed(f"no histNet observations of {base} for {course} to start from")
+            flights = (c.cohort_dir / "deployment_data" / "evals" / f"{course}__{method}__student" / f"{base}.pt")
+            if flights.exists():
+                info(f"{base} on {course}: reusing {flights.relative_to(c.repo)}")
+            else:
+                info(f"{base} flies {course} with {method} (seed {seed}) for {p}'s histNet data")
+                rc = subprocess.run([sys.executable, str(here / "svnet_eval.py"), "--project-root",
+                                     str(c.project_root), "--cohort", a.cohort, "--course", course,
+                                     "--method", method, "--seed", str(seed), "--pilots", base, "--no-video",
+                                     "--tag-suffix", "__student"]).returncode
+                if rc != 0 or not flights.exists():
+                    raise StepFailed(f"{base}'s flights on {course} failed (svnet_eval.py exit {rc})")
+            r = svnet_dagger.build(c.repo, a.cohort, course, flights, p, base, holdout=holdout,
+                                   log=lambda m: info(m))
+            ok(f"{p} {course}: {r['train_samples']:,} student histories + {base}'s expert data, "
+               f"{r['holdout_samples']:,} held out")
+            done[f"{p}/{course}"] = {"base": base, "method": method, "seed": seed, **r}
+    c.results["student_hist"] = done
+
+
 def _fresh(c, net):
     if net not in c.a.fresh:
         return
@@ -578,6 +634,12 @@ def step_train_comm(c):
     regen = (c.cohort_dir / "rollout_data").is_dir()
     if not regen:                                         # e.g. after figs/svnet_relabel.py on a cohort without rollouts
         warn("no rollout_data in this cohort: training on the existing observations (not regenerated)")
+        for p in a.roster:
+            have = c.cohort_dir / "observation_data" / p / "commNet"
+            if not have.is_dir() or not any(have.rglob("observations*.pt")):
+                raise StepFailed(f"no rollouts to regenerate {p}'s commNet observations from, and none saved.\n"
+                                 f"Relabel another pilot's (after train_hist):  svnet_relabel.py --cohort {a.cohort} "
+                                 f"--src Maverick --dst {p} --part comm")
     _train(c, "commNet", a.comm_epochs, regen, dep)      # regen: histNet's features are inputs
 
 
@@ -642,6 +704,8 @@ STEPS = [
     ("rollout", step_rollout, ["scene", "scene_model", "courses", "course_digests", "method", "expert",
                                "frame", "nro_ds", "use_compress"], "expert rollouts through the splat (LONG, GPU)"),
     ("observe", step_observe, ["roster", "subsample"], "per-pilot observations"),
+    ("student_hist", step_student_hist, ["roster"],
+     "histNet data from the base pilot's own flights (pilots with a student_hist key; else skipped)"),
     ("train_hist", step_train_hist, ["roster", "hist_epochs", "lr", "batch_size", "lim_sv"],
      "train histNet (dynamics history → [m, kt])"),
     ("train_comm", step_train_comm, ["roster", "comm_epochs", "lr", "batch_size", "lim_sv", "comm_eval",
@@ -848,6 +912,8 @@ def main():
     prev = None
     for n, fn, keys, desc in STEPS:
         this_prev = prev if n != "preflight" else None
+        if n == "student_hist" and not any(student_hist_cfg(c.repo, p) for p in a.roster):
+            continue                                 # no-op: keeps existing cohorts' markers valid
         if n != "preflight":
             prev = n
         if n not in selected:

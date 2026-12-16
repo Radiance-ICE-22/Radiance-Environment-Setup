@@ -1,5 +1,5 @@
 // SV-Net (Phase 4): SOUS-VIDE's learning half through figs/svnet_pipeline.py.
-// rollout → observe → train_hist → train_comm → deploy, one cohort at a time.
+// rollout → observe → (student_hist) → train_hist → train_comm → deploy, one cohort at a time.
 // The "SV-Net" document is the new-cohort form; each cohort is its own document.
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -19,6 +19,7 @@ const STEP_HELP: Record<SvStep, string> = {
   preflight: "environment, configs, scene, disk estimate (runs every time)",
   rollout: "expert flies the courses many times, randomised (long, GPU)",
   observe: "turn rollouts into each pilot's network inputs",
+  student_hist: "base pilot flies the data segments; its histories join histNet's data (pilots with student_hist; else skipped)",
   train_hist: "histNet: flight history → drone parameters",
   train_comm: "regenerate observations, then commNet: image + state → command",
   deploy: "fly expert and students in FiGS; metrics and videos",

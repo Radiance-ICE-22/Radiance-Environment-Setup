@@ -112,6 +112,10 @@ tmux new -d -s p4b 'source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance
   python figs/svnet_pipeline.py --cohort p4_beta --scene backroom --courses circuit --method data_beta \
   --roster Maverick --comm-eval eval_single --deploy-method eval_single > ~/Radiance/p4_beta.log 2>&1'
 # resume / redo: --cohort only resumes; --redo STEP re-runs STEP and everything after; --fresh commNet retrains from scratch
+# the Maverick_cnd recipe (student_hist step; pilot key "student_hist": {"base": "Maverick_cn", ...}):
+#   1) train the base:  --cohort C --roster Maverick_cn       2) then:  --cohort C --roster Maverick_cnd --from student_hist
+#   student_hist flies the base on the cohort's data method (seed 7, ~25 min a course) and builds Maverick_cnd's histNet
+#   data; train_comm regenerates commNet observations from the rollouts (no rollouts: svnet_relabel.py --part comm first)
 # the Phase 4 gate (tests + preflight + p4_smoke through Galley's queue)
 tmux new -d -s p4 'bash ui/deploy/phase4_gate.sh > ~/Radiance/phase4_gate.log 2>&1'
 (cd ui/backend && .venv/bin/python -m pytest -q)                   # Galley backend tests (117 + 1 skipped on 8 Dec)

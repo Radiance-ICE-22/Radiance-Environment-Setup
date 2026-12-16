@@ -16,8 +16,8 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from .settings import Settings
 
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]{0,63}$")
-STEPS = ["preflight", "rollout", "observe", "train_hist", "train_comm", "deploy"]
-SvStep = Literal["preflight", "rollout", "observe", "train_hist", "train_comm", "deploy"]
+STEPS = ["preflight", "rollout", "observe", "student_hist", "train_hist", "train_comm", "deploy"]
+SvStep = Literal["preflight", "rollout", "observe", "student_hist", "train_hist", "train_comm", "deploy"]
 
 
 class SvnetRun(BaseModel):

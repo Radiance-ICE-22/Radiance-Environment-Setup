@@ -1,6 +1,12 @@
 {
     "thrust_label": "nf_c",
     "c_hat_scale": 1.0,
+    "student_hist": {
+        "base": "Maverick_cn",
+        "method": null,
+        "seed": 7,
+        "holdout": 50
+    },
     "hz": 20,
     "networks": {
         "histNet": {

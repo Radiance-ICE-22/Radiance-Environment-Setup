@@ -293,7 +293,7 @@ export const semApi = {
 };
 
 // ── SV-Net cohorts (Phase 4) ─────────────────────────────────────────────────
-export const SV_STEPS = ["preflight", "rollout", "observe", "train_hist", "train_comm", "deploy"] as const;
+export const SV_STEPS = ["preflight", "rollout", "observe", "student_hist", "train_hist", "train_comm", "deploy"] as const;
 export type SvStep = (typeof SV_STEPS)[number];
 export interface SvnetRun {
   cohort: string; scene?: string; courses?: string[]; method?: string; roster?: string[];
