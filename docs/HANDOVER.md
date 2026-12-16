@@ -86,6 +86,12 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    sem_cart), ĉ × 1.06 removes the height offset and improves every median end distance, but the drone lags in turns
    (time-aligned failures 1.0–1.5 m): 38/42 vs 41/42 at ×1. Pilot key `c_hat_scale` kept, Maverick_cn at 1.0. Next:
    histNet on student-flown histories (DAgger-style rollouts; new rollouts, disk ~75 GB free).
+3i. **histNet on student-flown histories, `Maverick_cnd`** (16 Dec, night, GALLEY_UI.md §6): `Maverick_cn` flew the
+   `data_beta_wide` segments on `sem_cart`; `figs/svnet_dagger.py` adds those histories (labels = the simulator's `c`)
+   to histNet's data; histNet and commNet retrained. ĉ/c on held-out student histories 1.00 (was 0.98, 0.89 at c > 40).
+   `sem_cart`: more accurate everywhere (median end 0.14–0.19 m vs 0.23–0.26 m, per-point 0.07 m on the clean
+   flight), level on success (38/41 vs 37/41); the remaining failures are time lag under 3 m position noise. Next (ask
+   Suhan): adopt `Maverick_cnd` as the student recipe and repeat it on circuit, or tackle the timing lag.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

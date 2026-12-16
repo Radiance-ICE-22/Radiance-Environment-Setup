@@ -70,6 +70,10 @@ student, a student per semantic course, or a goal-conditioned student.
 retrain histNet on student-flown histories. **Scale not adopted** (16 Dec, evening): on held-out seeds ĉ × 1.06
 removes the offset but lags in turns (38/42 vs 41/42); Maverick_cn stays at 1.0; next is histNet on student-flown histories.
 
+**16 Dec, night: `Maverick_cnd`** (histNet on student-flown histories, `figs/svnet_dagger.py`, GALLEY_UI.md §6): in-flight ĉ
+bias mostly gone (ĉ/c 1.00 vs 0.98); on `sem_cart` end 0.14–0.19 m vs 0.23–0.26 m, success level (38/41 vs 37/41);
+failures are timing lag under 3 m noise. Next (ask Suhan): adopt it and repeat on circuit, or the timing lag.
+
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
 and disk cleanup). Everything is pushed (`main` = `origin/main` at `645ac52`); only the portfolio splat-view data files

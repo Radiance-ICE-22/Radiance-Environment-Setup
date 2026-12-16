@@ -392,8 +392,11 @@ def step_preflight(c):
                                  "rollout_gb": _gb(est), "free_gb": _gb(free)}
         info(f"estimate for {a.method}: ~{est_rollouts} rollouts, ~{est_samples:,} samples, "
              f"~{_gb(est)} GB of rollout data (+ observations); {_gb(free)} GB free")
-        if est > 0.9 * free:
+        rolls = "rollout" in os.environ.get("SVNET_STEPS", "rollout").split(",")
+        if est > 0.9 * free and rolls:
             problems.append(f"not enough disk: ~{_gb(est)} GB needed, {_gb(free)} GB free")
+        elif est > 0.9 * free:
+            warn(f"a new rollout would not fit (~{_gb(est)} GB, {_gb(free)} GB free); not run here")
         elif est > 0.5 * free:
             warn("this cohort would use over half the free disk")
     except Exception as e:
@@ -702,6 +705,7 @@ def run_step_child(c, name):
     env = os.environ.copy()
     env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "max_split_size_mb:128")   # less fragmentation on small cards
     env["PYTHONUNBUFFERED"] = "1"
+    env["SVNET_STEPS"] = ",".join(c.selected)   # preflight fails on disk only if a rollout will run
     try:
         return subprocess.run(argv, env=env).returncode
     except KeyboardInterrupt:
@@ -833,6 +837,7 @@ def main():
             selected = [n for n in selected if names.index(n) <= names.index(a.stop_after)]
     if "preflight" not in selected:
         selected = ["preflight"] + selected          # cheap, and catches a broken environment
+    c.selected = selected
 
     print(f"{_C['b']}SV-Net pipeline{_C['x']}  cohort={a.cohort}  scene={a.scene}  "
           f"courses={','.join(a.courses)}  roster={','.join(a.roster)}  steps={','.join(selected)}")
