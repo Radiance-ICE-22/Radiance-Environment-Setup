@@ -78,6 +78,10 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    (`figs/svnet_relabel.py`; that cohort has no rollouts): **10/10 nominal, 10/10 challenged, 1/1 extreme** (Maverick
    9/10, 8/10, 1/1); the c 50 flight is fixed (worst 0.48 m vs 1.03 m). But it ends 0.39–0.49 m from the goal on
    every frame (Maverick ~0.1 m): a final-stop offset to diagnose before making it the default student. `/home` ~75 GB free.
+3g. **Stop offset diagnosed** (16 Dec, GALLEY_UI.md §6): it is a height offset (0.4 m high on circuit, 0.24 m on
+   sem_cart) caused by histNet underestimating `c` by ~5 % in closed loop (unbiased offline; the flown histories differ).
+   Flying with ĉ × 1.06 removes it: circuit 10/10, ends 0.27 m from the goal; sem_cart 10/10, 0.13 m. Next (Suhan):
+   adopt a calibrated ĉ scale, or train histNet on student-flown histories (DAgger-style).
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

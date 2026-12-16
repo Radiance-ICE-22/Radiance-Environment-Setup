@@ -89,7 +89,7 @@ def run(a, root, repo, cohort_dir):
     import svnet_patches                               # our runtime patches (pilot-config opt-in)
     svnet_patches.install()
 
-    tag = f"{a.course}__{a.method}"
+    tag = f"{a.course}__{a.method}{a.tag_suffix}"
     out_dir = cohort_dir / "deployment_data" / "evals" / tag
     out_dir.mkdir(parents=True, exist_ok=True)
     saved = {}
@@ -158,6 +158,7 @@ def main():
     ap.add_argument("--course", help="course to fly (default: the cohort's deploy course)")
     ap.add_argument("--method", default="eval_nominal", help="upstream eval method (default eval_nominal)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--tag-suffix", default="", help="appended to <course>__<method> (diagnostic variants)")
     ap.add_argument("--ok-m", type=float, default=1.0, help="success: time-aligned error stays below this")
     ap.add_argument("--goal-m", type=float, default=0.5, help="success: ends this close to the goal")
     ap.add_argument("--no-video", action="store_true")

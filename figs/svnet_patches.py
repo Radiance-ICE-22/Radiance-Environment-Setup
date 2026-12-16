@@ -19,11 +19,14 @@ Call install() once, before any SousVide pilot is built. Pilots without the key 
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 
 G = 9.81
 C_MIN, C_MAX = 5.0, 80.0
+# Diagnostic only: SVNET_CHAT_SCALE multiplies histNet's c estimate at flight time (default 1 = unchanged).
+C_HAT_SCALE = float(os.environ.get("SVNET_CHAT_SCALE", "1"))
 
 _installed = False
 
@@ -81,7 +84,7 @@ def install() -> None:
                 self._c_idx = _c_index(self)
             c_hat = hist(nh.extract_io(Xnn, hist.io_idxs["xdp"]))["parameters"][..., self._c_idx]
             ynn = ynn.clone()
-            ynn[..., 0] = ynn[..., 0] * G / c_hat.clamp(C_MIN, C_MAX)
+            ynn[..., 0] = ynn[..., 0] * G / (c_hat * C_HAT_SCALE).clamp(C_MIN, C_MAX)
         return ynn, pch, cls, Xpd
 
     Policy.forward = forward

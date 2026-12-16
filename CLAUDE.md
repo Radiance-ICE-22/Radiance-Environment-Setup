@@ -65,7 +65,9 @@ student, a student per semantic course, or a goal-conditioned student.
 
 **16 Dec: `Maverick_cn` on circuit** (relabelled `p4_beta_wide` observations, `figs/svnet_relabel.py`): 10/10 nominal,
 10/10 challenged, 1/1 extreme (Maverick 9/10, 8/10); every frame flies, but it stops ~0.4 m from the goal (Maverick
-0.1 m). Next: diagnose the stop offset, then decide the default student (ask Suhan).
+0.1 m). **Diagnosed** (16 Dec, later): histNet underestimates `c` by ~5 % in closed loop, so it holds 0.2–0.4 m high;
+ĉ × 1.06 removes it (circuit end 0.27 m, sem_cart 0.13 m, 10/10). Next (ask Suhan): a calibrated ĉ scale, or
+retrain histNet on student-flown histories.
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
