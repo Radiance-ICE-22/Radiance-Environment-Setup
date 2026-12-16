@@ -90,8 +90,12 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    `data_beta_wide` segments on `sem_cart`; `figs/svnet_dagger.py` adds those histories (labels = the simulator's `c`)
    to histNet's data; histNet and commNet retrained. ĉ/c on held-out student histories 1.00 (was 0.98, 0.89 at c > 40).
    `sem_cart`: more accurate everywhere (median end 0.14–0.19 m vs 0.23–0.26 m, per-point 0.07 m on the clean
-   flight), level on success (38/41 vs 37/41); the remaining failures are time lag under 3 m position noise. Next (ask
-   Suhan): adopt `Maverick_cnd` as the student recipe and repeat it on circuit, or tackle the timing lag.
+   flight), level on success (38/41 vs 37/41); the remaining failures are time lag under 3 m position noise.
+   **On circuit** (same recipe, `p4_beta_wide`): the 0.4 m stop offset is gone (median end 0.10–0.18 m vs 0.39–0.47 m),
+   42/43 vs 43/43 over seeds 0 and 1 (one challenged flight lags 1.3 m mid-flight, ends 0.09 m from the goal).
+   Next (ask Suhan): `Maverick_cnd` as the default recipe (student flights + histNet retrain per course), or the timing
+   lag under position noise. Disk: `/home` 99 % (27 GB free); `p4_beta_wide/observation_data/Maverick_cn/commNet`
+   (28 GB) is regenerable with `svnet_relabel.py` if Maverick_cnd is adopted (ask before deleting).
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

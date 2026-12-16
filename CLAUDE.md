@@ -72,7 +72,8 @@ removes the offset but lags in turns (38/42 vs 41/42); Maverick_cn stays at 1.0;
 
 **16 Dec, night: `Maverick_cnd`** (histNet on student-flown histories, `figs/svnet_dagger.py`, GALLEY_UI.md §6): in-flight ĉ
 bias mostly gone (ĉ/c 1.00 vs 0.98); on `sem_cart` end 0.14–0.19 m vs 0.23–0.26 m, success level (38/41 vs 37/41);
-failures are timing lag under 3 m noise. Next (ask Suhan): adopt it and repeat on circuit, or the timing lag.
+failures are timing lag under 3 m noise. **On circuit** the 0.4 m stop offset is gone (median end 0.10–0.18 m vs
+0.39–0.47 m), 42/43 vs 43/43. Next (ask Suhan): Maverick_cnd as the default recipe, or the timing lag. `/home` 99 %.
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
