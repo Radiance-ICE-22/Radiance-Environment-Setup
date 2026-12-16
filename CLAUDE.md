@@ -67,7 +67,8 @@ student, a student per semantic course, or a goal-conditioned student.
 10/10 challenged, 1/1 extreme (Maverick 9/10, 8/10); every frame flies, but it stops ~0.4 m from the goal (Maverick
 0.1 m). **Diagnosed** (16 Dec, later): histNet underestimates `c` by ~5 % in closed loop, so it holds 0.2–0.4 m high;
 ĉ × 1.06 removes it (circuit end 0.27 m, sem_cart 0.13 m, 10/10). Next (ask Suhan): a calibrated ĉ scale, or
-retrain histNet on student-flown histories.
+retrain histNet on student-flown histories. **Scale not adopted** (16 Dec, evening): on held-out seeds ĉ × 1.06
+removes the offset but lags in turns (38/42 vs 41/42); Maverick_cn stays at 1.0; next is histNet on student-flown histories.
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch

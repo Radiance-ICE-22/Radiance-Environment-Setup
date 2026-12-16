@@ -82,6 +82,10 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    sem_cart) caused by histNet underestimating `c` by ~5 % in closed loop (unbiased offline; the flown histories differ).
    Flying with ĉ × 1.06 removes it: circuit 10/10, ends 0.27 m from the goal; sem_cart 10/10, 0.13 m. Next (Suhan):
    adopt a calibrated ĉ scale, or train histNet on student-flown histories (DAgger-style).
+3h. **Calibrated ĉ scale not adopted** (16 Dec, GALLEY_UI.md §6): on held-out seed 1 (six eval runs on circuit and
+   sem_cart), ĉ × 1.06 removes the height offset and improves every median end distance, but the drone lags in turns
+   (time-aligned failures 1.0–1.5 m): 38/42 vs 41/42 at ×1. Pilot key `c_hat_scale` kept, Maverick_cn at 1.0. Next:
+   histNet on student-flown histories (DAgger-style rollouts; new rollouts, disk ~75 GB free).
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

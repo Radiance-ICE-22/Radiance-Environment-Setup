@@ -1,5 +1,6 @@
 {
     "thrust_label": "nf_c",
+    "c_hat_scale": 1.0,
     "hz": 20,
     "networks": {
         "histNet": {

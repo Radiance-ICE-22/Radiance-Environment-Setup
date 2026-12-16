@@ -1,6 +1,6 @@
 # Galley — web console for the pipeline: status and handoff
 
-*Last updated 2026-12-16 (later): **stop offset diagnosed** (§6): histNet underestimates `c` by ~5 % in closed loop (unbiased offline), so `Maverick_cn` holds 0.2–0.4 m high; flying with ĉ × 1.06 removes it (circuit end 0.27 m, sem_cart 0.13 m, 10/10 both). 2026-12-16: **`Maverick_cn` on circuit** (§6, relabelled `p4_beta_wide` observations, `figs/svnet_relabel.py`): 10/10 `eval_nominal`, 10/10 `eval_challenged`, 1/1 `eval_extreme` (Maverick 9/10, 8/10, 1/1); worst 0.53 m, but it ends ~0.4 m from the goal on every frame (Maverick 0.1 m). 2026-12-15 (night): **thrust × c, pilot `Maverick_cn`** (§6): commNet predicts nf·c/g and the deploy divides by histNet's ĉ (`figs/svnet_patches.py`); on `sem_cart` 9/10 `eval_nominal` and 8/10 `eval_challenged` (vs 2/10 and 2/10), 0.155 m on a clean flight, no frame climbs away. 2026-12-15 (later): **histNet fix `Maverick_c`** (§6): histNet predicting `c = 4kt/m` learns it (R² 0.91 vs ≈ 0 for m/kt), clean flight 0.27 m vs 0.39 m, but still 2/10 nominal: high-`c` frames need nf ≈ −g/c, which commNet doesn't learn. 2026-12-15: **Phase 6 first student `p6_sem_cart`** (§6): on the semantic course `sem_cart` 0.39 m per-point on a clean flight, 2/10 under `eval_nominal` (overpowered frames climb away; the rest end 0.2–0.8 m off); the host rebooted mid-commNet, epoch 50 flown. 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
+*Last updated 2026-12-16 (evening): **calibrated ĉ scale not adopted** (§6): on held-out seeds ĉ × 1.06 removes the height offset but the drone lags in turns (38/42 vs 41/42 at ×1); `Maverick_cn` stays at 1.0; next is histNet on student-flown histories. 2026-12-16 (later): **stop offset diagnosed** (§6): histNet underestimates `c` by ~5 % in closed loop (unbiased offline), so `Maverick_cn` holds 0.2–0.4 m high; flying with ĉ × 1.06 removes it (circuit end 0.27 m, sem_cart 0.13 m, 10/10 both). 2026-12-16: **`Maverick_cn` on circuit** (§6, relabelled `p4_beta_wide` observations, `figs/svnet_relabel.py`): 10/10 `eval_nominal`, 10/10 `eval_challenged`, 1/1 `eval_extreme` (Maverick 9/10, 8/10, 1/1); worst 0.53 m, but it ends ~0.4 m from the goal on every frame (Maverick 0.1 m). 2026-12-15 (night): **thrust × c, pilot `Maverick_cn`** (§6): commNet predicts nf·c/g and the deploy divides by histNet's ĉ (`figs/svnet_patches.py`); on `sem_cart` 9/10 `eval_nominal` and 8/10 `eval_challenged` (vs 2/10 and 2/10), 0.155 m on a clean flight, no frame climbs away. 2026-12-15 (later): **histNet fix `Maverick_c`** (§6): histNet predicting `c = 4kt/m` learns it (R² 0.91 vs ≈ 0 for m/kt), clean flight 0.27 m vs 0.39 m, but still 2/10 nominal: high-`c` frames need nf ≈ −g/c, which commNet doesn't learn. 2026-12-15: **Phase 6 first student `p6_sem_cart`** (§6): on the semantic course `sem_cart` 0.39 m per-point on a clean flight, 2/10 under `eval_nominal` (overpowered frames climb away; the rest end 0.2–0.8 m off); the host rebooted mid-commNet, epoch 50 flown. 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
 whole SV-Net chain runs through Galley in 49 min), but the trained student does not fly the
 course yet (§6). intellisense08 is brought up and is now the SV-Net host. `./run_ui.sh`
 starts Galley on any host (§2). The team's airframe is drawn in the course editor and the
@@ -667,6 +667,27 @@ relabel 9 min, commNet 100 epochs (135 min; ckpt100, train 0.0055, test 0.014).
 - Fix options: (1) a calibrated ĉ scale in `svnet_patches.py` (one constant; validate on a course not used to choose
   it); (2) train histNet on the histories it sees in flight (student-flown rollouts, DAgger-style), the root cause;
   (3) feed ĉ to commNet as an input and keep the label physical (removes the division but brings back learning it).
+
+**Calibrated ĉ scale, validated on held-out seeds (16 Dec): not adopted.** The scale is a pilot key (`"c_hat_scale"`,
+default 1; evals record it). Seed 1 (new starts and frames; 1.06 was chosen on seed 0), each run at 1 and 1.06:
+
+| `Maverick_cn`, seed 1 | ĉ × 1: ok · end height · median end dist · worst time-aligned | ĉ × 1.06: same |
+|---|---|---|
+| circuit nominal | 10/10 · −0.43 · 0.45 · 0.76 m | 9/10 · +0.09 · 0.30 · 1.07 m |
+| circuit challenged (expert 0/10) | 10/10 · −0.41 · 0.41 · 0.79 m | 9/10 · +0.08 · 0.28 · 1.25 m |
+| circuit extreme | 1/1 · −0.38 · 0.41 · 0.79 m | 1/1 · −0.07 · 0.25 · 0.64 m |
+| sem_cart nominal (expert 9/10) | 10/10 · −0.23 · 0.25 · 0.61 m | 10/10 · +0.09 · 0.14 · 0.59 m |
+| sem_cart challenged (expert 0/10) | 9/10 · −0.20 · 0.23 · 1.05 m | 8/10 · +0.06 · 0.16 · 1.50 m |
+| sem_cart extreme | 1/1 · −0.12 · 0.22 · 0.57 m | 1/1 · +0.01 · 0.15 · 0.73 m |
+| **total** | **41/42** | **38/42** |
+
+- 1.06 removes the height offset everywhere (end height within ±0.1 m) and every median end distance improves, but
+  less thrust also means less horizontal acceleration: the drone falls behind the schedule in turns (circuit's
+  time-aligned error 0.47 → 1.00 m on a typical flight; the failures are 1.0–1.5 m lateral at the 4 s / 7.8 s turns,
+  still on the path, worst per-point 0.28–0.55 m). The in-flight ĉ error is not a constant factor, so one scale trades
+  height for timing. `Maverick_cn` keeps `c_hat_scale` 1.0.
+- So the fix is the root cause: histNet trained on the histories it sees in flight (student-flown rollouts,
+  DAgger-style: an overlay around `rollout_generator` that flies the student and labels with the expert).
 
 Next, in order:
 

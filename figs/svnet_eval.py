@@ -120,6 +120,8 @@ def run(a, root, repo, cohort_dir):
         pilot = a.expert if name == "expert" else name
         rows = [score_rollout(tr, a.ok_m, a.goal_m) for tr in trs]
         entry["pilots"][pilot] = {"role": "expert" if name == "expert" else "student",
+                                  **({} if name == "expert" or svnet_patches.thrust_label(pilot) != "nf_c"
+                                     else {"c_hat_scale": svnet_patches.c_hat_scale(pilot)}),
                                   "summary": aggregate(rows),
                                   "rollouts": [{k: (round(v, 4) if isinstance(v, float) else v)
                                                 for k, v in r.items()} for r in rows]}
