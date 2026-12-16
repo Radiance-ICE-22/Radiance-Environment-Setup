@@ -435,10 +435,20 @@ def step_rollout(c):
         d = c.cohort_dir / "rollout_data" / course
         trajs = sorted((d / "trajectories").glob("*.pt"))
         n_ro = n_dp = 0
+        empty = []
         for f in trajs:
             data = _torch_load(f)
+            if not data:                       # a batch where no rollout met tol_select: upstream's observe
+                empty.append(f)                # step crashes on it (save_observations reads Observations[0])
+                continue
             n_ro += len(data)
             n_dp += sum(int(t["Ndata"]) for t in data)
+        for f in empty:                        # empty files only; their image twins are empty too
+            f.unlink()
+            (d / "images" / f.name.replace("trajectories", "images")).unlink(missing_ok=True)
+        if empty:
+            warn(f"{course}: removed {len(empty)} empty batch file(s) (no rollout met tol_select)")
+        trajs = [f for f in trajs if f not in empty]
         summary[course] = {"files": len(trajs), "rollouts": n_ro, "samples": n_dp, "gb": _gb(_du(d))}
         ok(f"{course}: {n_ro} rollouts kept (tol_select), {n_dp:,} samples, {summary[course]['gb']} GB")
     if not any(s["rollouts"] for s in summary.values()):
