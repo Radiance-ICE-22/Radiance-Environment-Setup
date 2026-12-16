@@ -74,7 +74,8 @@ removes the offset but lags in turns (38/42 vs 41/42); Maverick_cn stays at 1.0;
 bias mostly gone (ĉ/c 1.00 vs 0.98); on `sem_cart` end 0.14–0.19 m vs 0.23–0.26 m, success level (38/41 vs 37/41);
 failures are timing lag under 3 m noise. **On circuit** the 0.4 m stop offset is gone (median end 0.10–0.18 m vs
 0.39–0.47 m), 42/43 vs 43/43. **17 Dec:** adopted as the recipe: pipeline step `student_hist` (pilot key
-`student_hist`; train the base `Maverick_cn` first, then `--roster Maverick_cnd --from student_hist`). `/home` 99 %.
+`student_hist`; train the base `Maverick_cn` first, then `--roster Maverick_cnd --from student_hist`). Disk freed
+(Suhan): 100 GB of regenerable commNet observations + 92 GB of FMGS folders deleted, `/home` 217 GB free (86 %).
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch

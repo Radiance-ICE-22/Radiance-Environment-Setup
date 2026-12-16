@@ -8,6 +8,9 @@ built, how to run it, and the numbers measured.
 
 ## 1. Status
 
+**17 Dec: FMGS tables and training folders deleted** for backroom and flightroom (92 GB, Suhan, disk). FMGS was
+dropped on 13 Oct; its scores below stand, but `--backend fmgs` queries and Compare need a rebuild (`semantic_pipeline.py --backend fmgs`).
+
 | Phase | What | State |
 | --- | --- | --- |
 | 0 | Environment and pose check | **DONE.** Gate PASSED on intellisense08, 5 Oct 09:48 (second run; the first found gsplat's 32-channel backward limit). |
