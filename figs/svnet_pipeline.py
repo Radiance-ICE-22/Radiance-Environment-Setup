@@ -69,11 +69,14 @@ from figs_pipeline import (  # noqa: E402  (shared helpers; figs_pipeline import
 
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]{0,63}$")
 
-# Defaults follow the upstream notebook, except in-loop commNet evaluation (see --comm-eval).
+# Defaults follow the upstream notebook, except in-loop commNet evaluation (see --comm-eval) and the student
+# recipe (18 Dec, Suhan): Maverick_cn (histNet predicts c, commNet learns thrust x c; flies every course since 17 Dec)
+# on data_beta_wide rollouts with 100 commNet epochs, as in Phase 6. The upstream notebook used Maverick, data_alpha
+# and 300 epochs; pass them explicitly to reproduce it.
 DEFAULTS = {
-    "scene": None, "courses": None, "method": "data_alpha", "roster": ["Maverick"],
+    "scene": None, "courses": None, "method": "data_beta_wide", "roster": ["Maverick_cn"],
     "expert": "Viper", "frame": "carl", "nro_ds": 50, "use_compress": False, "subsample": 1.0,
-    "hist_epochs": 200, "comm_epochs": 300, "lr": 1e-4, "batch_size": 64, "lim_sv": 50,
+    "hist_epochs": 200, "comm_epochs": 100, "lr": 1e-4, "batch_size": 64, "lim_sv": 50,
     "comm_eval": "eval_nominal", "deploy_course": None, "deploy_method": "eval_nominal",
 }
 LISTS = ("courses", "roster")
@@ -384,6 +387,8 @@ def step_preflight(c):
             dt_ro = method["duration"] or dur
             rate = method["rate"] or 1 / dt_ro
             nro = int(round((method["reps"] or 1) * int(round(rate * dur))))
+            for t_a, t_b, f in method.get("start_density") or []:   # svnet_patches: denser starts in a window
+                nro += int(round((f - 1) * (method["reps"] or 1))) * int(round(rate * max(0.0, min(t_b, dur) - t_a)))
             est_rollouts += nro
             est_samples += int(nro * dt_ro * hz)
         est = est_samples * per_sample * (0.5 if a.use_compress else 1.0)
@@ -816,15 +821,15 @@ def main():
     ap.add_argument("--project-root", default=None)
     ap.add_argument("--scene", help="trained splat to fly in (exactly one model)")
     ap.add_argument("--courses", help="comma-separated course names")
-    ap.add_argument("--method", help="rollout method: data_alpha | data_beta | data_gamma | ...")
-    ap.add_argument("--roster", help="comma-separated student pilots (default Maverick)")
+    ap.add_argument("--method", help="rollout method: data_beta_wide (default) | data_alpha | data_beta | data_gamma | ...")
+    ap.add_argument("--roster", help="comma-separated student pilots (default Maverick_cn)")
     ap.add_argument("--expert", help="expert pilot (default Viper)")
     ap.add_argument("--frame", help="drone frame (default carl)")
     ap.add_argument("--nro-ds", type=int, help="rollouts per saved file (default 50)")
     ap.add_argument("--use-compress", choices=["yes", "no"], help="upstream image compression (default no)")
     ap.add_argument("--subsample", type=float, help="observation subsample ratio (default 1.0)")
     ap.add_argument("--hist-epochs", type=int, help="histNet epochs (default 200)")
-    ap.add_argument("--comm-epochs", type=int, help="commNet epochs (default 300)")
+    ap.add_argument("--comm-epochs", type=int, help="commNet epochs (default 100)")
     ap.add_argument("--lr", type=float, help="learning rate (default 1e-4)")
     ap.add_argument("--batch-size", type=int, help="batch size (default 64)")
     ap.add_argument("--lim-sv", type=int, help="save (and evaluate) every N epochs (default 50)")

@@ -14,7 +14,13 @@ thrust_label = "nf_c" (pilot config key, e.g. Maverick_cn.json)
       [C_MIN, C_MAX]), so everything downstream of the policy (the pilot's state, the simulator, the
       in-loop evaluation during training) sees a physical nf.
 
-Call install() once, before any SousVide pilot is built. Pilots without the key are untouched.
+start_density = [[t_from, t_to, factor], ...] (method config key, e.g. data_beta_wide_early.json)
+    Upstream spreads rollout start times evenly over the course (rate x reps per second, jittered by
+    +-1/rate). With this key the start density in [t0 + t_from, t0 + t_to) is multiplied by factor:
+    (factor - 1) x reps x rate extra starts per second there, on the same jittered grid. Added for the
+    8 m hop, whose students lag in the acceleration phase (GALLEY_UI.md §6, 18 Dec).
+
+Call install() once, before any SousVide pilot is built. Pilots and methods without the keys are untouched.
 """
 from __future__ import annotations
 
@@ -100,4 +106,61 @@ def install() -> None:
         return ynn, pch, cls, Xpd
 
     Policy.forward = forward
+
+    import sousvide.synthesize.rollout_generator as rg
+    import sousvide.synthesize.synthesize_helper as sh
+    orig_gen, orig_tsp = rg.generate_rollout_data, sh.compute_Tsp_batches
+
+    def generate_rollout_data(cohort_name, course_names, gsplat_name, method_name, *args, **kw):
+        global _density
+        _density = start_density(method_name)
+        try:
+            return orig_gen(cohort_name, course_names, gsplat_name, method_name, *args, **kw)
+        finally:
+            _density = None
+
+    def compute_Tsp_batches(t0, tf, dt_ro, rate, reps, Nro_ds=None, shuffle=True):
+        if not _density:
+            return orig_tsp(t0, tf, dt_ro, rate, reps, Nro_ds, shuffle)
+        import numpy as np
+        Tsp = np.concatenate(orig_tsp(t0, tf, dt_ro, rate, reps, None, False))
+        Tsp = np.concatenate([Tsp, extra_starts(t0, tf, rate, reps, _density)])
+        if shuffle:
+            np.random.shuffle(Tsp)
+        if Nro_ds is None:
+            return [Tsp]
+        return np.split(Tsp, np.arange(Nro_ds, len(Tsp), Nro_ds))
+
+    rg.generate_rollout_data = generate_rollout_data
+    sh.compute_Tsp_batches = compute_Tsp_batches
     _installed = True
+
+
+_density = None
+
+
+def start_density(method_name: str) -> list | None:
+    """The method config's "start_density" ([[t_from, t_to, factor], ...]), or None."""
+    import sousvide.control.pilot as sp
+    cfg = Path(sp.__file__).resolve().parents[3] / "configs" / "methods" / f"{method_name}.json"
+    try:
+        d = json.loads(cfg.read_text()).get("start_density")
+    except Exception:
+        return None
+    return [list(map(float, w)) for w in d] if d else None
+
+
+def extra_starts(t0: float, tf: float, rate: float, reps: int, density: list):
+    """Extra start times: (factor - 1) x reps x rate per second in each window, on upstream's jittered grid."""
+    import numpy as np
+    out = []
+    for a, b, f in density:
+        lo, hi = t0 + a, min(t0 + b, tf)
+        n_tp = int(round(rate * (hi - lo)))
+        n_rep = int(round((f - 1) * reps))
+        if hi <= lo or n_tp < 1 or n_rep < 1:
+            continue
+        T = np.tile(np.linspace(lo, hi, n_tp + 1)[:-1], n_rep)
+        T = T + np.random.uniform(-1 / rate, 1 / rate, T.size)
+        out.append(np.clip(T, lo, hi))
+    return np.concatenate(out) if out else np.zeros(0)

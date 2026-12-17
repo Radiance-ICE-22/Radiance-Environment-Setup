@@ -1,0 +1,38 @@
+{
+    "duration": 2.0,
+    "reps": 10,
+    "rate": 10,
+    "tol_select": 0.05,
+    "start_density": [
+        [
+            0.0,
+            3.0,
+            2.0
+        ]
+    ],
+    "randomization": {
+        "parameters": [
+            0.5,
+            2.1
+        ],
+        "initial": [
+            0.6,
+            0.6,
+            0.4,
+            0.6,
+            0.6,
+            0.4,
+            0.15,
+            0.15,
+            0.15,
+            0.15
+        ]
+    },
+    "rollout": {
+        "frequency": 100,
+        "noise": {
+            "model": null,
+            "sensor": null
+        }
+    }
+}
