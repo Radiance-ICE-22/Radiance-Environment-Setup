@@ -1,6 +1,6 @@
 # Galley — web console for the pipeline: status and handoff
 
-*Last updated 2026-12-17: **`student_hist` pipeline step** (§6): the `Maverick_cnd` recipe runs from `svnet_pipeline.py` for pilots with a `student_hist` key. 2026-12-16 (late night): **`Maverick_cnd` on circuit** (§6): the 0.4 m stop offset is gone (median end 0.10–0.18 m vs 0.39–0.47 m), 42/43 vs 43/43 over seeds 0 and 1; the one failure is timing lag under 3 m position noise, recovered by the goal. 2026-12-16 (night): **histNet on student-flown histories, pilot `Maverick_cnd`** (§6): the in-flight ĉ underestimate is mostly gone (ĉ/c 1.00 vs 0.98 on held-out student histories); on `sem_cart` more accurate everywhere (end 0.14–0.19 m vs 0.23–0.26 m, height offset halved) and level on success (38/41 vs 37/41); its failures are timing lag under 3 m position noise. `figs/svnet_dagger.py`. 2026-12-16 (evening): **calibrated ĉ scale not adopted** (§6): on held-out seeds ĉ × 1.06 removes the height offset but the drone lags in turns (38/42 vs 41/42 at ×1); `Maverick_cn` stays at 1.0; next is histNet on student-flown histories. 2026-12-16 (later): **stop offset diagnosed** (§6): histNet underestimates `c` by ~5 % in closed loop (unbiased offline), so `Maverick_cn` holds 0.2–0.4 m high; flying with ĉ × 1.06 removes it (circuit end 0.27 m, sem_cart 0.13 m, 10/10 both). 2026-12-16: **`Maverick_cn` on circuit** (§6, relabelled `p4_beta_wide` observations, `figs/svnet_relabel.py`): 10/10 `eval_nominal`, 10/10 `eval_challenged`, 1/1 `eval_extreme` (Maverick 9/10, 8/10, 1/1); worst 0.53 m, but it ends ~0.4 m from the goal on every frame (Maverick 0.1 m). 2026-12-15 (night): **thrust × c, pilot `Maverick_cn`** (§6): commNet predicts nf·c/g and the deploy divides by histNet's ĉ (`figs/svnet_patches.py`); on `sem_cart` 9/10 `eval_nominal` and 8/10 `eval_challenged` (vs 2/10 and 2/10), 0.155 m on a clean flight, no frame climbs away. 2026-12-15 (later): **histNet fix `Maverick_c`** (§6): histNet predicting `c = 4kt/m` learns it (R² 0.91 vs ≈ 0 for m/kt), clean flight 0.27 m vs 0.39 m, but still 2/10 nominal: high-`c` frames need nf ≈ −g/c, which commNet doesn't learn. 2026-12-15: **Phase 6 first student `p6_sem_cart`** (§6): on the semantic course `sem_cart` 0.39 m per-point on a clean flight, 2/10 under `eval_nominal` (overpowered frames climb away; the rest end 0.2–0.8 m off); the host rebooted mid-commNet, epoch 50 flown. 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
+*Last updated 2026-12-17 (morning): **Phase 6, a student per semantic course** (§6): `Maverick_cn` and `Maverick_cnd` fly `sem_whiteboard` (33/43, 36/43), `sem_tool_box` (40/43, 39/43) and `sem_gate_red_tool_chest_6s` (28/43, 21/43; failures are schedule lag in the 8 m dash, ends within 0.35 m); the two short courses use `Viper_fixed` (expert keeps course times). 2026-12-17: **`student_hist` pipeline step** (§6): the `Maverick_cnd` recipe runs from `svnet_pipeline.py` for pilots with a `student_hist` key. 2026-12-16 (late night): **`Maverick_cnd` on circuit** (§6): the 0.4 m stop offset is gone (median end 0.10–0.18 m vs 0.39–0.47 m), 42/43 vs 43/43 over seeds 0 and 1; the one failure is timing lag under 3 m position noise, recovered by the goal. 2026-12-16 (night): **histNet on student-flown histories, pilot `Maverick_cnd`** (§6): the in-flight ĉ underestimate is mostly gone (ĉ/c 1.00 vs 0.98 on held-out student histories); on `sem_cart` more accurate everywhere (end 0.14–0.19 m vs 0.23–0.26 m, height offset halved) and level on success (38/41 vs 37/41); its failures are timing lag under 3 m position noise. `figs/svnet_dagger.py`. 2026-12-16 (evening): **calibrated ĉ scale not adopted** (§6): on held-out seeds ĉ × 1.06 removes the height offset but the drone lags in turns (38/42 vs 41/42 at ×1); `Maverick_cn` stays at 1.0; next is histNet on student-flown histories. 2026-12-16 (later): **stop offset diagnosed** (§6): histNet underestimates `c` by ~5 % in closed loop (unbiased offline), so `Maverick_cn` holds 0.2–0.4 m high; flying with ĉ × 1.06 removes it (circuit end 0.27 m, sem_cart 0.13 m, 10/10 both). 2026-12-16: **`Maverick_cn` on circuit** (§6, relabelled `p4_beta_wide` observations, `figs/svnet_relabel.py`): 10/10 `eval_nominal`, 10/10 `eval_challenged`, 1/1 `eval_extreme` (Maverick 9/10, 8/10, 1/1); worst 0.53 m, but it ends ~0.4 m from the goal on every frame (Maverick 0.1 m). 2026-12-15 (night): **thrust × c, pilot `Maverick_cn`** (§6): commNet predicts nf·c/g and the deploy divides by histNet's ĉ (`figs/svnet_patches.py`); on `sem_cart` 9/10 `eval_nominal` and 8/10 `eval_challenged` (vs 2/10 and 2/10), 0.155 m on a clean flight, no frame climbs away. 2026-12-15 (later): **histNet fix `Maverick_c`** (§6): histNet predicting `c = 4kt/m` learns it (R² 0.91 vs ≈ 0 for m/kt), clean flight 0.27 m vs 0.39 m, but still 2/10 nominal: high-`c` frames need nf ≈ −g/c, which commNet doesn't learn. 2026-12-15: **Phase 6 first student `p6_sem_cart`** (§6): on the semantic course `sem_cart` 0.39 m per-point on a clean flight, 2/10 under `eval_nominal` (overpowered frames climb away; the rest end 0.2–0.8 m off); the host rebooted mid-commNet, epoch 50 flown. 2026-12-14: **robustness of `p4_beta_wide`** (§6, `figs/svnet_eval.py`): on circuit 9/10 flights under `eval_nominal`, 8/10 under `eval_challenged` (the expert 0/10), 1/1 `eval_extreme`; failures are overpowered frames (histNet learns no m/kt); no other course works (no goal input). 2026-12-12: **cohort `p4_beta_wide` (data_beta density + wide starts) tracks the whole circuit: mean 0.09 m, max 0.19 m, stops 0.13 m from the goal** (§6, Phase 4). 2026-12-11: p4_smoke diagnosed (§6, Phase 4): no observation mismatch; the student drifts out of the narrow band its training data covers (`figs/svnet_diagnose.py`). The coverage pilot `p4_wide` (wider start perturbations) flies the circuit: mean 0.89 m vs 9.43 m, lost only at the final stop. 2026-10-04: videos upload from the browser (§6, "Video upload"). 2026-10-01 (night): Phase 4's pipeline gate passed on intellisense08 (the
 whole SV-Net chain runs through Galley in 49 min), but the trained student does not fly the
 course yet (§6). intellisense08 is brought up and is now the SV-Net host. `./run_ui.sh`
 starts Galley on any host (§2). The team's airframe is drawn in the course editor and the
@@ -748,6 +748,53 @@ no rollouts), commNet 100 epochs (train 0.0053, test 0.0145 vs 0.0055 / 0.014). 
   noise and catches up (ends 0.09 m from the goal, per-point max 0.31 m): the timing lag again, not height.
 - Offline, ĉ/c on held-out circuit student histories is 1.03 mean, 0.99 median (`Maverick_cn` 1.00 / 0.98); the 20–30
   band, where most frames lie, goes 0.96 → 1.00. The closed-loop gain is larger than the offline numbers suggest.
+
+**Phase 6: a student per semantic course (17 Dec, intellisense08, commit after `f901e38`).** One cohort per course,
+each with the full recipe: `svnet_pipeline.py --cohort p6_<course> --courses <course> --method data_beta_wide
+--roster Maverick_cn --hist-epochs 200 --comm-epochs 100`, then `--roster Maverick_cnd --from student_hist`. Then
+`svnet_eval.py --pilots Maverick_cn,Maverick_cnd` on seeds 0 and 1 (`eval_single`, `eval_nominal`, `eval_challenged`,
+`eval_extreme`). Scripts: `~/Radiance/p6_per_course.sh`, `~/Radiance/p6_short.sh`.
+
+- **Expert re-timing breaks short hops.** `Viper` re-times each course (`MinTimeSnap`, `kT` = 10). That makes
+  `sem_gate_red_tool_chest` (8.1 m) a 1.05 s dash at 7.4 m/s (peak 11.75 m/s); the MPC fails and 0 segments are kept.
+  It makes `sem_tool_box` (2.2 m) 1.75 s long, shorter than the 2 s training segments, so only 61/180 are kept.
+  Upstream observe then crashes on the empty batch files (fixed in `f901e38`).
+- **Fix (Suhan, 17 Dec): the expert keeps course times.** Pilot `Viper_fixed` (= `Viper` with `kT` null), used only
+  for these two cohorts (`--expert Viper_fixed`). `sem_tool_box` flies its authored 3 s (0.79 m/s mean, 1.20 peak).
+  The gate uses the copy `sem_gate_red_tool_chest_6s` (goal t 3 → 6 s, 1.35 m/s mean, 2.04 peak, close to `sem_cart`'s
+  1.32). The original course files are unchanged. `sem_whiteboard` keeps `Viper` (re-timed to 3.5 s, 2.3 m/s mean).
+- **Data kept:** `sem_whiteboard` 327 rollouts (15 GB), `sem_tool_box` 300 (14 GB), gate 600 (30 GB). Each course took
+  1 h 30 – 3 h 30 for both pilots and the evals.
+
+Success over 43 flights (single 1, nominal 10 + 10, challenged 10 + 10, extreme 1 + 1). The expert (`Viper` or
+`Viper_fixed`) is 10/10 nominal and 0/10 challenged on every course:
+
+| course | `Maverick_cn`: ok · median end · end height | `Maverick_cnd`: same | clean flight per-point (cn / cnd) |
+| --- | --- | --- | --- |
+| `sem_whiteboard` | 33/43 · 0.17–0.61 · −0.08…−0.19 | **36/43** · 0.20–0.38 · −0.08…−0.29 | 0.108 / **0.076** m |
+| `sem_tool_box` | **40/43** · 0.09–0.21 · −0.17…+0.02 | 39/43 · 0.16–0.27 · −0.12…−0.21 | **0.096** / 0.161 m |
+| `sem_gate_red_tool_chest_6s` | **28/43** · 0.13–0.29 · −0.08…−0.23 | 21/43 · **0.05–0.34** (med. ≈ 0.16) · +0.01…−0.23 | **0.127** / 0.246 m |
+| (`sem_cart`, 16 Dec) | 37/41 | 38/41 | 0.155 / 0.070 m |
+| (circuit, 16 Dec) | 43/43 | 42/43 | 0.178 / 0.100 m |
+
+- **Every course flies:** median end distances are 0.05–0.38 m. The worst flights are under 3 m position noise
+  (challenged): they end 0.8 m off on `sem_whiteboard` and 1.1–1.6 m off on `sem_tool_box`. No flight climbs away or
+  falls.
+- **`Maverick_cnd` doesn't help on the new courses.** It is better on `sem_whiteboard` (+3) and level on
+  `sem_tool_box` (−1). On those two it holds 0.2–0.3 m *low* at the stop, while `Maverick_cn` holds 0.1–0.2 m low. So
+  the student-history histNet adds a low bias there, the opposite of circuit, where it removed a high one.
+- **Gate failures are timing, not accuracy.** `Maverick_cnd` ends closer to the goal (nominal median 0.05 m, most
+  flights 0.01–0.2 m) and has lower per-point error under nominal and challenged (0.12–0.14 m vs 0.17–0.21 m). But 8/10
+  nominal seed 0 and 7/10 seed 1 fail the time-aligned criterion: 1.0–1.4 m behind the schedule between 1.6 and 2.6 s,
+  in the acceleration phase of the 8 m dash, before catching up. `Maverick_cn` fails the same way, less often (4/10 and
+  3/10). With a 1.5 m time-aligned limit the gate counts are 39/43 (`Maverick_cn`) and 40/43 (`Maverick_cnd`); the 1 m limit
+  is strict for an 8 m hop.
+- **Disk:** `/home` 107 GB free (93 %) after the three cohorts (~120 GB of rollouts and commNet observations).
+
+Next (ask Suhan): whether `Maverick_cnd` stays the default recipe (it wins on circuit, `sem_cart` and `sem_whiteboard`
+but loses on the two `Viper_fixed` courses); the schedule lag on long hops (time-aligned limit, or more acceleration-
+phase data); the per-course low stop bias of the student-history histNet (check ĉ/c on these courses); a
+goal-conditioned student instead of one per course.
 
 Next, in order:
 

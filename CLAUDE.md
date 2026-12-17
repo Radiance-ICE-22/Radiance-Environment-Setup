@@ -77,6 +77,11 @@ failures are timing lag under 3 m noise. **On circuit** the 0.4 m stop offset is
 `student_hist`; train the base `Maverick_cn` first, then `--roster Maverick_cnd --from student_hist`). Disk freed
 (Suhan): 100 GB of regenerable commNet observations + 92 GB of FMGS folders deleted, `/home` 217 GB free (86 %).
 
+**17 Dec, morning: Phase 6, a student per course** (GALLEY_UI.md §6): `Maverick_cn` / `Maverick_cnd` over 43 flights:
+`sem_whiteboard` 33 / 36, `sem_tool_box` 40 / 39, `sem_gate_red_tool_chest_6s` 28 / 21. Gate failures are schedule lag
+(ends within 0.35 m). The short courses use `Viper_fixed` (expert keeps course times; re-timing made the gate
+7.4 m/s). `/home` 107 GB free. Next (ask Suhan): keep the cnd recipe?, the lag on long hops, a goal-conditioned student.
+
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
 and disk cleanup). Everything is pushed (`main` = `origin/main` at `645ac52`); only the portfolio splat-view data files
