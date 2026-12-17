@@ -82,6 +82,11 @@ failures are timing lag under 3 m noise. **On circuit** the 0.4 m stop offset is
 (ends within 0.35 m). The short courses use `Viper_fixed` (expert keeps course times; re-timing made the gate
 7.4 m/s). `/home` 107 GB free. Next (ask Suhan): keep the cnd recipe?, the lag on long hops, a goal-conditioned student.
 
+**18 Dec: `Maverick_cn` is the default student** (svnet_pipeline.py defaults: Maverick_cn, data_beta_wide, 100 epochs)
+**and Fly to runs Phase 6 end to end** (`figs/fly_to.py`, Galley ▸ SV-Net ▸ Fly to; GALLEY_UI.md §6): rule-based parse →
+semantic goal → course (via point searched for clearance) → Maverick_cn with Viper_fixed → 43 flights; checked to the
+course stage. 8 m hop retrained with denser early starts (`p6_gate_early`). Disk is tight (~65 GB free): a run needs ~50 GB.
+
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
 and disk cleanup). Everything is pushed (`main` = `origin/main` at `645ac52`); only the portfolio splat-view data files

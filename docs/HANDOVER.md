@@ -102,6 +102,12 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    course times; Suhan, 17 Dec): re-timed, the gate is a 7.4 m/s dash with 0 segments kept. The gate course is the 6 s
    copy `sem_gate_red_tool_chest_6s`. `Maverick_cnd` stops 0.2–0.3 m high on whiteboard and tool box (course-frame z points down).
    Next (ask Suhan): keep `Maverick_cnd` as the recipe?; the schedule lag on long hops; a goal-conditioned student.
+3k. **18 Dec (Suhan): `Maverick_cn` is the default** (svnet_pipeline.py: roster Maverick_cn, data_beta_wide, 100
+   commNet epochs; `Maverick_cnd` stays opt-in). **Fly to** built (GALLEY_UI.md §6): `figs/fly_to.py "<instruction>"` or
+   Galley ▸ SV-Net ▸ Fly to: rule-based parse → semantic goal → course (via point searched for clearance) → Maverick_cn
+   with Viper_fixed → 43 flights. Checked up to the course stage (`fly_shop_vacuum` is ready to train); a full run needs
+   2–3.5 h of GPU and ~45–60 GB. **8 m hop**: cohort `p6_gate_early` (start density ×2 in the first 3 s, method
+   `data_beta_wide_early`) retrained, results in GALLEY_UI.md §6.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.
@@ -122,9 +128,13 @@ tmux new -d -s p4b 'source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance
 #   1) train the base:  --cohort C --roster Maverick_cn       2) then:  --cohort C --roster Maverick_cnd --from student_hist
 #   student_hist flies the base on the cohort's data method (seed 7, ~25 min a course) and builds Maverick_cnd's histNet
 #   data; train_comm regenerates commNet observations from the rollouts (no rollouts: svnet_relabel.py --part comm first)
+# Fly to (Phase 6 end to end; GPU from the train stage on; also Galley ▸ SV-Net ▸ Fly to)
+python figs/fly_to.py --scene backroom "fly to the shop vacuum" --stop-after course   # CPU: goal + course only
+python figs/fly_to.py --scene backroom "fly to the shop vacuum"                       # resumes: train + 43 flights
+python figs/fly_to.py --list
 # the Phase 4 gate (tests + preflight + p4_smoke through Galley's queue)
 tmux new -d -s p4 'bash ui/deploy/phase4_gate.sh > ~/Radiance/phase4_gate.log 2>&1'
-(cd ui/backend && .venv/bin/python -m pytest -q)                   # Galley backend tests (117 + 1 skipped on 8 Dec)
+(cd ui/backend && .venv/bin/python -m pytest -q)                   # Galley backend tests (128 + 1 skipped on 18 Dec)
 ```
 
 Upstream traps that bite SV-Net (GALLEY_UI.md §7):
@@ -143,7 +153,7 @@ Upstream traps that bite SV-Net (GALLEY_UI.md §7):
 | Tried and not adopted (9–11 Dec, all on dev) | view selection §22; vocabulary and acceptance rules §23; H1–H3 §25–27; SigLIP §28; prompt ensembling and group pooling §29; enclosing OWLv2 boxes §30–31 (option `enclose=`, off); SAM-grown boxes §33 (`scripts/sam_grow.py`); finer teacher crops §34 (GPU pilot); crop-scale rules §35 |
 | What would move it | new information, not tuning: a 2D teacher that sees thin and compositional objects whole (floor lamp, drone gate), or a detector that tells look-alikes apart (umbrella → softbox, rugby ball → beach ball); then a new held-out set |
 | Portfolio | **SV-Net page bundle (14 Dec):** `docs/portfolio/svnet_student/` (BRIEF.md, videos, flights, training data) for a new page next to `/open-vocabulary-detection`; built on Suhan's laptop. Team site radiance-ice-22.github.io: December results, pushed. Personal page sansikawaduge.dev/open-vocabulary-detection: **not updated yet**. The bundle `docs/portfolio/semantic_architecture/` has the held-out data and BRIEF.md §6 on how to apply it; this must be done from a session on Suhan's laptop (`D:\Projects\Portfolio\Portfolio`). Uncommitted on the host: the splat-view data files only (`data/backroom.splat`, `backroom_relevancy.bin`, `backroom_splat.json`) |
-| Tests | semantics 110 (CPU, kitchen); Galley 117 + 1 skipped; frontend 22 |
+| Tests | semantics 110 (CPU, kitchen); Galley 128 + 1 skipped; frontend 22 |
 
 ## 5. Decisions waiting for Suhan
 
