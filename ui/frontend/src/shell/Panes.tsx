@@ -92,7 +92,8 @@ export function Explorer({ activeHref, defaultScene, onClose }: { activeHref: st
       ...d.cohorts.map((c) => ({ id: `cohort:${c.cohort}`, label: c.cohort, icon: "cohort", href: `#/svnet/${c.cohort}`,
         meta: c.done.includes("deploy") ? "deployed" : `${c.done.length}/5`,
         kids: (c.roster ?? []).map((p) => ({ id: `cohort:${c.cohort}:${p}`, label: p, icon: "network", meta: c.students[p] !== undefined ? `${c.students[p]} m` : "student", href: `#/svnet/${c.cohort}` })) })),
-      { id: "svnew", label: "New cohort…", icon: "cohort", href: "#/svnet" }] },
+      { id: "svnew", label: "New cohort…", icon: "cohort", href: "#/svnet" },
+      { id: "flyto", label: "Fly to…", icon: "semantic", href: "#/flyto" }] },
     { id: "configs", label: "Configs", icon: "folder", kids: FAMILIES.map((f) => ({ id: `cfg:${f}`, label: f, icon: { captures: "camera", courses: "route", pilots: "network", frames: "drone", methods: "steps", nnio: "json" }[f], href: `#/configs/${f}`,
       kids: lazy[`cfg:${f}`] ?? [], load: () => api.configs(f as Family).then((l) => l.map((c) => ({ id: `cfg:${f}:${c.name}`, label: c.name, icon: "json", meta: c.kind, href: `#/configs/${f}/${c.name}` }))) })) },
     { id: "jobs", label: "Jobs", icon: "folder", meta: String(d.jobs.length), kids: [

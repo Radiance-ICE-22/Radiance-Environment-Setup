@@ -132,7 +132,8 @@ export const TABS: Tab[] = [
         S("sem.annquery", "Query all", "validate", "Run every placed annotation as a query and score the top candidate with the gates' rule (box + 0.3 m, or centroid within 0.75 m).")]] },
   ] },
   { name: "SV-Net", groups: [
-    { name: "Cohort", items: [L("sv.new", "New cohort", "cohort", "Scene, courses, rollout method, students, epochs and evaluation, with a disk estimate before anything flies.", "svnet_pipeline.py --cohort <name> …"),
+    { name: "Cohort", items: [L("sv.flyto", "Fly to", "semantic", "Phase 6 end to end: an instruction (\u201cfly to the red tool chest\u201d) → semantic goal → course → a trained Maverick_cn → 43 evaluation flights.", "fly_to.py --scene <scene> \"<instruction>\""),
+      L("sv.new", "New cohort", "cohort", "Scene, courses, rollout method, students, epochs and evaluation, with a disk estimate before anything flies.", "svnet_pipeline.py --cohort <name> …"),
       [F("sv.open", "Open", "select", "Open an existing cohort."), S("sv.duplicate", "Duplicate", "copy", "A new cohort with this one's settings (e.g. p4_smoke → p4_beta with data_beta)."),
         S("sv.preflight", "Preflight", "preflight", "Imports, configs, one model in the scene, integer course cells, data size against free disk. Flies nothing.", "svnet_pipeline.py --only preflight")]] },
     { name: "Data", when: WHEN.cohortList, items: [[F("sv.method", "Method", "select", "Rollout dataset size: data_alpha ~6 GB · data_beta ~88 GB · data_gamma ~265 GB per course."),
@@ -155,7 +156,7 @@ export const TABS: Tab[] = [
       L("job.rerun", "Re-run", "rerun", "Queue the focused job again with the same parameters."),
       [S("queue.pause", "Pause queue", "pause", "Start nothing new after the running job."), S("queue.up", "Move up", "chevron", "Run this queued job earlier."),
         S("queue.clear", "Hide finished", "delete", "Hide finished jobs in the queue lists.")]] },
-    { name: "Filter", items: [[F("jobs.kind", "Kind", "select", "figs · svnet · semantics · selftest"), F("jobs.scene", "Scene", "select", "Only jobs for one scene."),
+    { name: "Filter", items: [[F("jobs.kind", "Kind", "select", "figs · svnet · flyto · semantics · selftest"), F("jobs.scene", "Scene", "select", "Only jobs for one scene."),
       F("jobs.status", "Status", "select", "queued · running · succeeded · failed · cancelled · interrupted")]] },
     { name: "Log", items: [L("log.follow", "Follow", "follow", "Keep logs scrolled to the newest line."),
       [S("log.wrap", "Wrap lines", "density", "Wrap long lines instead of scrolling sideways."), S("log.save", "Save log", "save", "Download the focused job's log."),

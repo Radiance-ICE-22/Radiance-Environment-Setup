@@ -24,7 +24,7 @@ const STEP_HELP: Record<SvStep, string> = {
   train_comm: "regenerate observations, then commNet: image + state → command",
   deploy: "fly expert and students in FiGS; metrics and videos",
 };
-const GB: Record<string, string> = { data_alpha: "~6 GB", data_beta: "~88 GB", data_gamma: "~265 GB" };
+const GB: Record<string, string> = { data_beta_wide: "~15–60 GB", data_alpha: "~6 GB", data_beta: "~88 GB", data_gamma: "~265 GB" };
 
 function useSubmitSv() {
   const show = useShowJob();
@@ -55,7 +55,7 @@ function NewCohort() {
   const def = d.machine?.defaults ?? {};
   const [r, setR] = useState<SvnetRun>(() => {
     try { const dup = sessionStorage.getItem(DUP_KEY); if (dup) { sessionStorage.removeItem(DUP_KEY); return JSON.parse(dup); } } catch { /* */ }
-    return { cohort: "", courses: [], roster: ["Maverick"], method: "data_alpha" };
+    return { cohort: "", courses: [], roster: ["Maverick_cn"], method: "data_beta_wide" };
   });
   const [touchedEval, setTouchedEval] = useState(!!r.comm_eval);
   const set = (p: Partial<SvnetRun>) => setR((x) => ({ ...x, ...p }));
@@ -147,7 +147,7 @@ function NewCohort() {
         <Tile title="Training and evaluation" icon="chart">
           <div className="fields">
             <NumField label="histNet epochs" value={r.hist_epochs} placeholder="200" min={1} onChange={(v) => set({ hist_epochs: v })} />
-            <NumField label="commNet epochs" value={r.comm_epochs} placeholder="300" min={1} onChange={(v) => set({ comm_epochs: v })} />
+            <NumField label="commNet epochs" value={r.comm_epochs} placeholder="100" min={1} onChange={(v) => set({ comm_epochs: v })} />
             <NumField label="Save every (epochs)" value={r.lim_sv} placeholder="50" min={1} onChange={(v) => set({ lim_sv: v })} />
             <Select label="commNet in-loop evaluation" value={r.comm_eval} options={["none", ...evalMethods]}
               onChange={(v) => { setTouchedEval(true); set({ comm_eval: v }); }} hint="eval_nominal: 10 flights per save" />
@@ -170,7 +170,7 @@ function NewCohort() {
           <Prop k="Compress">{r.use_compress ? "yes" : "default"}</Prop><Prop k="Subsample">{r.subsample ?? "default"}</Prop>
         </PropSection>
         <PropSection title="Training">
-          <Prop k="Roster">{r.roster?.join(", ") || "—"}</Prop><Prop k="histNet epochs">{r.hist_epochs ?? "200"}</Prop><Prop k="commNet epochs">{r.comm_epochs ?? "300"}</Prop>
+          <Prop k="Roster">{r.roster?.join(", ") || "—"}</Prop><Prop k="histNet epochs">{r.hist_epochs ?? "200"}</Prop><Prop k="commNet epochs">{r.comm_epochs ?? "100"}</Prop>
           <Prop k="Batch">{r.batch_size ?? "default"}</Prop><Prop k="LR">{r.lr ?? "default"}</Prop>
           <Prop k="In-loop eval">{r.comm_eval ?? "default"}</Prop><Prop k="Final eval">{r.deploy_method ?? "eval_nominal"}</Prop>
         </PropSection>

@@ -26,6 +26,7 @@ import NewCapture from "./pages/NewCapture";
 import { addFiles, isVideoFile, pickFiles } from "./uploads";
 import { startDriveFlow } from "./drive";
 import SvNetPage from "./pages/SvNet";
+import FlyToPage from "./pages/FlyTo";
 
 // three.js and the editor load only when the course editor is opened.
 // If the server was updated after this page loaded, the old chunk is gone (404): say so instead
@@ -70,6 +71,8 @@ function describe(r: string[]): DocDesc {
   if (top === "new") return { key: "new", href, title: "New capture", icon: "camera", route: r };
   if (top === "splat" && a) return { key: `splat:${a}`, href, title: `${a} · semantics`, icon: "semantic", route: r };
   if (top === "course") return { key: "course", href, title: a ? `${a} / ${b ?? "new course"}` : "Course editor", icon: "route", route: r };
+  if (top === "flyto" && a) return { key: `flyto:${a}`, href, title: a, icon: "semantic", route: r };
+  if (top === "flyto") return { key: "flyto", href, title: "Fly to", icon: "semantic", route: r };
   if (top === "svnet" && a) return { key: `svnet:${a}`, href, title: a, icon: "cohort", route: r };
   if (top === "svnet") return { key: "svnet", href, title: "SV-Net", icon: "network", route: r };
   if (top === "jobs" && a) return { key: `job:${a}`, href, title: `Job #${a}`, icon: "job", route: r };
@@ -77,7 +80,7 @@ function describe(r: string[]): DocDesc {
   if (top === "configs") return { key: "configs", href, title: b ? `${b}.json` : a ? `Configs · ${a}` : "Configs", icon: "config", route: r };
   return { key: "home", href: "#/", title: "Home", icon: "home", route: [] };
 }
-const TAB_FOR: [RegExp, string][] = [[/^home$/, "Home"], [/^(scene:|new$)/, "Capture & Splat"], [/^course$/, "Course"], [/^splat:/, "Semantics"], [/^svnet/, "SV-Net"], [/^(jobs$|job:)/, "Jobs"], [/^configs$/, "Configs"]];
+const TAB_FOR: [RegExp, string][] = [[/^home$/, "Home"], [/^(scene:|new$)/, "Capture & Splat"], [/^course$/, "Course"], [/^splat:/, "Semantics"], [/^(svnet|flyto)/, "SV-Net"], [/^(jobs$|job:)/, "Jobs"], [/^configs$/, "Configs"]];
 const MAX_DOCS = 14;
 
 function useHash() {
@@ -217,9 +220,10 @@ function Window() {
     "splat.viewer": { disabled: NO_BACKEND("Launching ns-viewer as a job") },
     "splat.export": { disabled: NO_BACKEND("ns-export") },
     "sv.new": { run: () => go("#/svnet") },
+    "sv.flyto": { run: () => go("#/flyto") },
     "sv.open": { value: ctxCohort ?? "", options: d.cohorts.map((c) => c.cohort), set: (v) => v && go(`#/svnet/${v}`) },
     "sv.compare": { disabled: NO_BACKEND("Comparing cohorts") },
-    "jobs.kind": { value: ui.jobKind, options: [["all", "all"], "figs", "svnet", "semantics", "selftest"], set: (v) => setUi({ jobKind: v }) },
+    "jobs.kind": { value: ui.jobKind, options: [["all", "all"], "figs", "svnet", "flyto", "semantics", "selftest"], set: (v) => setUi({ jobKind: v }) },
     "jobs.scene": { value: ui.jobScene, options: [["all", "all"], ...d.scenes.map((s) => s.scene), ...d.cohorts.map((c) => [c.cohort, `${c.cohort} (cohort)`] as [string, string])], set: (v) => setUi({ jobScene: v }) },
     "jobs.status": { value: ui.jobStatus, options: [["all", "all"], "queued", "running", "succeeded", "failed", "cancelled", "interrupted"], set: (v) => setUi({ jobStatus: v }) },
     "log.follow": { checked: ui.follow, run: () => setUi({ follow: !ui.follow }) },
@@ -349,6 +353,7 @@ function DocView({ doc }: { doc: DocDesc }) {
     case "course": return <Suspense fallback={<p className="muted pad">Loading the 3D editor…</p>}><CoursePage scene={r[1]} name={r[2]} /></Suspense>;
     case "splat": return <Suspense fallback={<p className="muted pad">Loading the splat editor…</p>}><SplatEditor scene={r[1]} q={r[2]} /></Suspense>;
     case "svnet": return <SvNetPage cohort={r[1]} />;
+    case "flyto": return <FlyToPage name={r[1]} />;
     case "jobs": return r[1] ? <JobPage id={Number(r[1])} /> : <Monitor />;
     case "configs": return <Configs family={(r[1] as Family) ?? "courses"} name={r[2]} />;
     default: return <Home />;
@@ -358,7 +363,7 @@ function DocView({ doc }: { doc: DocDesc }) {
 // ── application menu and dialogs ────────────────────────────────────────────
 function AppMenu({ open, closeOthers }: { open: (d: DialogState) => void; closeOthers: () => void }) {
   const items: [string, string, string, () => void][] = [
-    ["camera", "New capture…", "", () => (location.hash = "#/new")], ["cohort", "New cohort…", "", () => (location.hash = "#/svnet")],
+    ["camera", "New capture…", "", () => (location.hash = "#/new")], ["cohort", "New cohort…", "", () => (location.hash = "#/svnet")], ["semantic", "Fly to…", "", () => (location.hash = "#/flyto")],
     ["route", "Course editor", "", () => (location.hash = "#/course")], ["gauge", "Monitor", "", () => (location.hash = "#/jobs")],
     ["close", "Close other documents", "", closeOthers], ["token", "Access token…", "", () => open("token")],
     ["docs", "Keyboard shortcuts", "", () => open("keys")], ["help", "Help", "F1", () => open("help")], ["info", "About Galley", "", () => open("about")],

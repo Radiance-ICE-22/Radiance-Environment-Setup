@@ -15,6 +15,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request, WebSocket, 
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
+from . import flyto as ft
 from . import pipeline as pl
 from . import semantics as sem
 from . import svnet as sv
@@ -282,6 +283,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404, "no such deployment video")
         return FileResponse(p, media_type="video/mp4")
 
+    # ── Fly to (Phase 6 end to end, figs/fly_to.py) ───────────────────────────
+    @app.get("/api/flyto", dependencies=[api])
+    def flyto_runs():
+        return ft.list_runs(s)
+
+    @app.get("/api/flyto/parse", dependencies=[api])
+    def flyto_parse(text: str = Query(..., min_length=1, max_length=200)):
+        if not ft.script(s).exists():
+            raise HTTPException(400, f"{ft.script(s)} not found (it ships next to figs_pipeline.py)")
+        return ft.parse(s, text)
+
+    @app.get("/api/flyto/{name}", dependencies=[api])
+    def flyto_run(name: str):
+        r = _val(lambda: ft.get_run(s, name))
+        if r is None:
+            raise HTTPException(404, "no such fly-to run")
+        return r
+
     @app.get("/api/runs", dependencies=[api])
     def runs(scene: str | None = None):
         return pl.list_runs(s, scene)
@@ -388,6 +407,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         steps = req.only or f"{req.from_step or 'start'}..{req.stop_after or 'end'}"
         # the scene column makes Archive/Promote refuse while the cohort flies in that splat
         return {"id": runner.submit("svnet", f"svnet {req.cohort} [{steps}]", argv, req.model_dump(), scene)}
+
+    @app.post("/api/jobs/flyto", dependencies=[api], status_code=201)
+    def submit_flyto(req: ft.FlyToRun):
+        if not ft.script(s).exists():
+            raise HTTPException(400, f"{ft.script(s)} not found (it ships next to figs_pipeline.py)")
+        p = ft.parse(s, req.instruction)
+        if not p["phrase"]:
+            raise HTTPException(400, f"no object in {req.instruction!r}: say what to fly to")
+        name = req.name or p["name"]
+        if not sv.NAME_RE.match(name or ""):
+            raise HTTPException(400, f"invalid run name {name!r}: pass a name")
+        argv = ft.build_argv(s, req)
+        stage = req.stop_after or "eval"
+        # the scene column makes Archive/Promote wait while the student flies in that splat
+        return {"id": runner.submit("flyto", f"fly to \u201c{p['phrase']}\u201d [{stage}]", argv,
+                                    {**req.model_dump(), "name": name}, req.scene), "name": name, "phrase": p["phrase"]}
 
     @app.post("/api/jobs/semantics", dependencies=[api], status_code=201)
     def submit_semantics(req: sem.SemanticRun):

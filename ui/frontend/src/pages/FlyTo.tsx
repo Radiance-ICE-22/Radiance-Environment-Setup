@@ -1,0 +1,240 @@
+// Fly to (Phase 6 end to end): an instruction in words → semantic goal → course → SV-Net student → flights,
+// through figs/fly_to.py. The "Fly to" document is the form with every run; each run is its own document.
+import { useEffect, useState } from "react";
+import { active, ApiError, cohortVideoUrl, FLY_STAGES, FlyStage, flyApi, FlyToRun, FlyToStatus } from "../api";
+import { Select, usePoll, useShowJob } from "../components";
+import { Problem, ToProblems, ToProperties } from "../shell/core";
+import { useAppData } from "../shell/data";
+import { Icon } from "../shell/icons";
+import { Pill, Prop, PropSection, StepStrip, Tile } from "../shell/Panes";
+
+const STAGE_HELP: Record<FlyStage, string> = {
+  parse: "rule-based: drop the command words (“fly to the”, “go near”, “please”) and keep the object phrase",
+  query: "the default semantic query on the CPU (CLIP pyramid lift + OWLv2 goal check); a rejected goal ends the run",
+  course: "capture start (or the farthest capture position if that is under 2 m away) → approach point; a via point is searched when the straight line passes closer than 0.15 m to the scenery",
+  train: "svnet_pipeline.py: Maverick_cn on data_beta_wide, 100 commNet epochs, expert Viper_fixed (GPU, ~2–3.5 h, 15–60 GB)",
+  eval: "svnet_eval.py: 43 flights (clean; nominal, challenged, extreme on seeds 0 and 1)",
+};
+const STATE: Record<string, [string, string]> = {
+  running: ["running", "running"], done: ["succeeded", "done"], stopped: ["queued", "stopped"], failed: ["failed", "failed"],
+  not_found: ["warning", "not in the scene"], blocked: ["warning", "no clear route"],
+};
+const fmt = (v?: number[] | null) => (v ? `(${v.map((x) => x.toFixed(2)).join(", ")})` : "—");
+
+function useSubmitFly() {
+  const show = useShowJob();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const submit = async (r: FlyToRun) => {
+    setBusy(true); setErr(null);
+    try { const out = await flyApi.submit(r); show(out.id); return out; }
+    catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); return null; } finally { setBusy(false); }
+  };
+  return { busy, err, submit };
+}
+
+function StatePill({ r }: { r: FlyToStatus }) {
+  const [s, label] = STATE[r.state ?? ""] ?? ["queued", r.state ?? "—"];
+  return <Pill s={s} label={`${r.stage ?? "?"}: ${label}`} />;
+}
+
+function score(r: FlyToStatus) {
+  const s = r.scores?.Maverick_cn;
+  return s ? `${s.ok}/${s.n}` : "—";
+}
+
+export default function FlyToPage({ name }: { name?: string }) {
+  return name ? <RunPage name={name} /> : <NewRun />;
+}
+
+// ── the form and every run ────────────────────────────────────────────────────
+function NewRun() {
+  const d = useAppData();
+  const runs = usePoll(() => flyApi.runs(), 5000);
+  const loadable = d.scenes.filter((s) => s.loadable).map((s) => s.scene);
+  const [text, setText] = useState("");
+  const [scene, setScene] = useState<string | undefined>(undefined);
+  const [start, setStart] = useState<"auto" | "capture" | "far">("auto");
+  const [parsed, setParsed] = useState<{ phrase: string; name: string | null } | null>(null);
+  const { busy, err, submit } = useSubmitFly();
+  const sc = scene ?? (loadable.includes("backroom") ? "backroom" : loadable[0]);
+
+  useEffect(() => {
+    if (!text.trim()) { setParsed(null); return; }
+    const t = setTimeout(() => { flyApi.parse(text).then(setParsed).catch(() => setParsed(null)); }, 250);
+    return () => clearTimeout(t);
+  }, [text]);
+
+  const existing = (runs.data ?? []).find((r) => r.name === parsed?.name);
+  const ready = !!parsed?.phrase && !!sc;
+  const go = async (stop?: FlyStage) => {
+    const out = await submit({ instruction: text.trim(), scene: sc!, start, ...(stop ? { stop_after: stop } : {}) });
+    if (out) setTimeout(() => (location.hash = `#/flyto/${out.name}`), 300);
+  };
+  const probs: Problem[] = [
+    ...(text.trim() && parsed && !parsed.phrase ? [{ severity: "error" as const, where: "instruction", message: "No object left after dropping the command words: say what to fly to." }] : []),
+    ...(existing ? [{ severity: "info" as const, where: "run", message: `${existing.name} exists (${existing.stage}: ${existing.state}); queuing again continues it.` }] : []),
+    ...(d.machine?.disk ? [{ severity: "info" as const, where: "disk", message: `Training needs 15–60 GB; ${d.machine.disk.free_gb} GB free.` }] : []),
+  ];
+
+  return (
+    <>
+      <div className="tiles cols-2">
+        <Tile title="Fly to" icon="semantic" meta="instruction → goal → course → student → flights">
+          <div className="fields">
+            <label className="f">Instruction
+              <input value={text} placeholder="fly to the red tool chest" maxLength={200} onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter" && ready && !busy) go("course"); }} />
+              <span className={`hint ${text.trim() && parsed && !parsed.phrase ? "bad" : ""}`}>
+                {!text.trim() ? "say what to fly to" : !parsed ? "…" : parsed.phrase ? <>object <b>“{parsed.phrase}”</b> · run <span className="mono">{parsed.name}</span></> : "no object found"}
+              </span></label>
+            <Select label="Scene (one trained model)" value={sc} options={loadable} allowDefault={false} onChange={(v) => setScene(v)} />
+            <Select label="Course start" value={start} options={["auto", "capture", "far"] as const} allowDefault={false}
+              onChange={(v) => setStart((v ?? "auto") as "auto" | "capture" | "far")}
+              hint="auto: the capture start, or the farthest capture position if the goal is under 2 m from it" />
+          </div>
+          {err && <p className="err">{err}</p>}
+          <div className="row" style={{ marginTop: 8 }}>
+            <button disabled={busy || !ready} onClick={() => go("course")}>Find the goal and course (CPU, ~1 min)</button>
+            <button className="primary" disabled={busy || !ready} onClick={() => go()}>Train and fly (GPU, ~3–4 h)</button>
+          </div>
+          <p className="muted small" style={{ marginTop: 6 }}>The object phrase goes to the default semantic query; if the goal check rejects it the run stops
+            there. Otherwise a course is written from the course start to the approach point (1 m from the object), a student
+            (Maverick_cn) is trained on it, and it flies the 43 evaluation flights. Each run is a queued job; re-queuing an
+            instruction continues its run.</p>
+        </Tile>
+        <Tile title="How it works" icon="steps">
+          <StepStrip steps={FLY_STAGES.map((s) => ({ name: s, tip: STAGE_HELP[s] }))} />
+          <ul className="small" style={{ marginTop: 8 }}>
+            {FLY_STAGES.map((s) => <li key={s}><b>{s}</b>: {STAGE_HELP[s]}</li>)}
+          </ul>
+        </Tile>
+      </div>
+
+      <Tile title="Runs" icon="route" meta=".fly_to/<run>/status.json · click to open" className="flush">
+        <table>
+          <thead><tr><th>run</th><th>instruction</th><th>object</th><th>stage</th><th>goal check</th><th>course</th><th>student flights</th><th>updated</th></tr></thead>
+          <tbody>
+            {(runs.data ?? []).map((r) => (
+              <tr key={r.name} className="click" onClick={() => (location.hash = `#/flyto/${r.name}`)}>
+                <td><b>{r.name}</b></td><td>{r.instruction ?? "—"}</td><td>{r.phrase ?? "—"}</td><td><StatePill r={r} /></td>
+                <td className="mono">{r.goal?.accept_score ?? "—"}{r.accepted === false && <span className="bad"> rejected</span>}</td>
+                <td className="mono">{r.course_summary ? `${r.course_summary.length_m} m · ${r.course_summary.duration_s} s` : "—"}</td>
+                <td className="mono">{score(r)}</td><td className="muted small">{r.updated?.replace("T", " ") ?? "—"}</td>
+              </tr>))}
+            {runs.data && runs.data.length === 0 && <tr><td colSpan={8} className="muted">None yet.</td></tr>}
+          </tbody>
+        </table>
+      </Tile>
+      <ToProperties>
+        <div className="props-title"><Icon name="semantic" size={16} />Fly to</div>
+        <PropSection title="Request">
+          <Prop k="Instruction">{text || "—"}</Prop><Prop k="Object">{parsed?.phrase || "—"}</Prop>
+          <Prop k="Run" mono>{parsed?.name ?? "—"}</Prop><Prop k="Scene">{sc ?? "—"}</Prop><Prop k="Start">{start}</Prop>
+        </PropSection>
+        <PropSection title="Recipe">
+          <Prop k="Student">Maverick_cn</Prop><Prop k="Expert">Viper_fixed</Prop><Prop k="Data">data_beta_wide</Prop>
+          <Prop k="commNet">100 epochs</Prop><Prop k="Evaluation">43 flights</Prop>
+        </PropSection>
+      </ToProperties>
+      <ToProblems items={probs} />
+    </>
+  );
+}
+
+// ── one run ─────────────────────────────────────────────────────────────────
+function RunPage({ name }: { name: string }) {
+  const d = useAppData();
+  const run = usePoll(() => flyApi.run(name), 5000, [name]);
+  const { busy, err, submit } = useSubmitFly();
+  const r = run.data;
+  const job = d.jobs.find((j) => j.kind === "flyto" && j.params?.name === name && active(j.status));
+  if (run.err) return <p className="err pad">{run.err}</p>;
+  if (!r) return <p className="muted pad">Loading…</p>;
+
+  const cur = FLY_STAGES.indexOf(r.stage ?? "parse");
+  const bad = r.state === "failed" || r.state === "not_found" || r.state === "blocked";
+  const steps = FLY_STAGES.map((s, i) => ({
+    name: s, tip: STAGE_HELP[s],
+    state: (i < cur || (i === cur && (r.state === "done" || r.state === "stopped")) ? "done"
+      : i === cur && bad ? "bad" : i === cur && job ? "run" : "") as "done" | "bad" | "run" | "",
+    sub: s === "train" && r.train_steps ? `${r.train_steps.length}/7 steps` : s === "eval" && r.scores?.Maverick_cn ? `${r.scores.Maverick_cn.n}/43` : undefined,
+  }));
+  const again = (extra: Partial<FlyToRun> = {}) =>
+    submit({ instruction: r.instruction!, scene: r.scene!, name: r.name, ...extra });
+  const videos = r.videos ?? [];
+  const vid = (pilot: string) => videos.find((v) => v.endsWith(`_${pilot}_rgb.mp4`));
+
+  return (
+    <>
+      <Tile title={<>“{r.instruction}”</>} icon="semantic" meta={<>{r.scene} · <span className="mono">{r.name}</span>{job && <> · <Pill s="running" label={`#${job.id}`} /></>}</>}>
+        <StepStrip steps={steps} />
+        {r.error && <p className="err" style={{ marginTop: 6 }}>{r.error}</p>}
+        {r.state === "not_found" && <p className="muted" style={{ marginTop: 6 }}>“{r.phrase}” is not in {r.scene}: the goal check rejected every candidate, so there is nothing to fly to.</p>}
+        {err && <p className="err">{err}</p>}
+        <div className="row" style={{ marginTop: 8 }}>
+          {!job && r.state !== "done" && r.state !== "not_found" && <button className="primary" disabled={busy} onClick={() => again()}>Continue (train and fly)</button>}
+          {!job && r.state === "blocked" && <button disabled={busy} onClick={() => again({ force: true })}>Fly anyway</button>}
+          {!job && <button disabled={busy} onClick={() => again({ redo: "course", stop_after: "course" })}>Redo the course</button>}
+          {!job && <button disabled={busy} onClick={() => again({ redo: "query", stop_after: "course" })}>Ask again</button>}
+          {r.course && r.course_summary && <a className="push" href={`#/course/${r.scene}/${r.course}`}>Open the course</a>}
+          {r.phrase && <a className="push" href={`#/splat/${r.scene}/${encodeURIComponent(r.phrase)}`}>Show the goal in the splat</a>}
+          {r.train_steps && r.train_steps.length > 0 && <a className="push" href={`#/svnet/${r.cohort}`}>Open the cohort</a>}
+        </div>
+      </Tile>
+
+      <div className="tiles cols-2">
+        <Tile title="Goal" icon="goal">
+          {r.goal ? <table><tbody>
+            <tr><td>Object</td><td><b>{r.phrase}</b> {r.accepted ? <Pill s="succeeded" label="accepted" /> : <Pill s="failed" label="rejected" />}</td></tr>
+            <tr><td>Position</td><td className="mono">{fmt(r.goal.position)}</td></tr>
+            <tr><td>Approach</td><td className="mono">{fmt(r.goal.approach)} · gap {r.goal.gap ?? "—"} m</td></tr>
+            <tr><td>Goal check</td><td className="mono">{r.goal.accept_score ?? "—"} (accept ≥ 0.072) · OWLv2 {r.goal.owl ?? "—"}</td></tr>
+            <tr><td>Candidates</td><td>{r.goal.n_candidates}{r.goal.ambiguous ? " · ambiguous" : ""} · query {r.query_s ?? "—"} s</td></tr>
+          </tbody></table> : <p className="muted">{r.stage === "parse" ? "Not queried yet." : "No candidate."}</p>}
+        </Tile>
+        <Tile title="Course" icon="route">
+          {r.course_summary ? <table><tbody>
+            <tr><td>Name</td><td className="mono">{r.course}</td></tr>
+            <tr><td>Length · duration</td><td className="mono">{r.course_summary.length_m} m · {r.course_summary.duration_s} s (top speed {r.course_summary.v_max} m/s)</td></tr>
+            <tr><td>Closest pass</td><td className="mono">{r.course_summary.min_gap_m ?? "—"} m from the scenery (drone sphere 0.19 m)</td></tr>
+            {r.course_summary.problems.map((p) => <tr key={p}><td className="bad">Problem</td><td>{p}</td></tr>)}
+          </tbody></table> : <p className="muted">No course yet.</p>}
+        </Tile>
+      </div>
+
+      {r.scores && Object.keys(r.scores).length > 0 && (
+        <Tile title="Evaluation flights" icon="chart" meta="success: within 1 m of the expert's schedule, stops within 0.5 m of the goal" className="flush">
+          <table>
+            <thead><tr><th>pilot</th><th>all</th><th>median end</th>{Object.keys(Object.values(r.scores)[0].by_eval).map((k) => <th key={k}>{k}</th>)}</tr></thead>
+            <tbody>
+              {Object.entries(r.scores).map(([p, s]) => (
+                <tr key={p}><td><b>{p}</b>{p.startsWith("Viper") && <span className="muted small"> (expert)</span>}</td><td className="mono">{s.ok}/{s.n}</td>
+                  <td className="mono">{s.median_end_m ?? "—"} m</td>{Object.values(s.by_eval).map((v, i) => <td key={i} className="mono">{v}</td>)}</tr>))}
+            </tbody>
+          </table>
+          <p className="muted small" style={{ padding: "4px 8px" }}>The expert steers by position, so it fails every flight with 3 m position noise (challenged, extreme) by design.</p>
+        </Tile>)}
+
+      {videos.length > 0 && (
+        <Tile title="Clean flight" icon="video" meta="onboard camera, FiGS">
+          <div className="tiles cols-2">
+            {["Maverick_cn", "expert"].map((p) => vid(p) && (
+              <figure key={p}><video controls src={cohortVideoUrl(r.cohort!, vid(p)!)} /><figcaption>{p === "expert" ? "Expert (MPC)" : `Student ${p}`}</figcaption></figure>))}
+          </div>
+        </Tile>)}
+
+      <ToProperties>
+        <div className="props-title"><Icon name="semantic" size={16} />{r.name}</div>
+        <PropSection title="Run">
+          <Prop k="Instruction">{r.instruction}</Prop><Prop k="Object">{r.phrase}</Prop><Prop k="Scene">{r.scene}</Prop>
+          <Prop k="Stage">{r.stage}</Prop><Prop k="State" tone={bad ? "bad" : r.state === "done" ? "ok" : undefined}>{r.state}</Prop>
+          <Prop k="Started">{r.started?.replace("T", " ")}</Prop><Prop k="Updated">{r.updated?.replace("T", " ")}</Prop>
+        </PropSection>
+        <PropSection title="Training">
+          <Prop k="Cohort" mono>{r.cohort}</Prop><Prop k="Steps done">{r.train_steps?.join(", ") || "—"}</Prop>
+        </PropSection>
+      </ToProperties>
+    </>
+  );
+}

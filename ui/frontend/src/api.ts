@@ -337,6 +337,31 @@ export const svApi = {
   submit: (r: SvnetRun) => req<{ id: number }>("POST", "/jobs/svnet", r),
   jobs: (c: string) => req<Job[]>("GET", `/jobs?cohort=${encodeURIComponent(c)}`),
 };
+// ── Fly to (Phase 6 end to end, figs/fly_to.py) ──────────────────────────────
+export const FLY_STAGES = ["parse", "query", "course", "train", "eval"] as const;
+export type FlyStage = (typeof FLY_STAGES)[number];
+export interface FlyToRun {
+  instruction: string; scene: string; name?: string; start?: string; standoff?: number;
+  stop_after?: FlyStage; redo?: "query" | "course"; force?: boolean;
+}
+export interface FlyScore { ok: number; n: number; by_eval: Record<string, string>; median_end_m: number | null }
+export interface FlyToStatus {
+  name: string; instruction?: string; phrase?: string; scene?: string; cohort?: string; course?: string;
+  stage?: FlyStage; state?: "running" | "stopped" | "done" | "failed" | "not_found" | "blocked"; error?: string | null;
+  started?: string; updated?: string; accepted?: boolean; query_s?: number;
+  goal?: { position: number[]; approach: number[]; score: number; accept_score: number | null; owl: number | null;
+           gap: number | null; n_candidates: number; ambiguous: boolean | null } | null;
+  course_summary?: { length_m: number; duration_s: number; v_max: number; min_gap_m: number | null; problems: string[] };
+  scores?: Record<string, FlyScore>; video?: string; expert_video?: string;
+  train_steps?: string[]; videos?: string[];
+}
+export const flyApi = {
+  runs: () => req<FlyToStatus[]>("GET", "/flyto"),
+  run: (n: string) => req<FlyToStatus>("GET", `/flyto/${encodeURIComponent(n)}`),
+  parse: (t: string) => req<{ instruction: string; phrase: string; name: string | null }>("GET", `/flyto/parse?text=${encodeURIComponent(t)}`),
+  submit: (r: FlyToRun) => req<{ id: number; name: string; phrase: string }>("POST", "/jobs/flyto", r),
+};
+
 export function cohortVideoUrl(cohort: string, file: string) {
   const tok = getToken();
   return `/api/cohorts/${encodeURIComponent(cohort)}/video/${encodeURIComponent(file)}${tok ? `?token=${encodeURIComponent(tok)}` : ""}`;
@@ -383,6 +408,7 @@ export function rerun(j: Job): Promise<{ id: number }> {
   const p = Object.fromEntries(Object.entries(j.params ?? {}).filter(([, v]) => v !== null && v !== undefined));
   if (j.kind === "figs") return api.submitFigs(p as unknown as FigsRun);
   if (j.kind === "svnet") return svApi.submit(p as unknown as SvnetRun);
+  if (j.kind === "flyto") return flyApi.submit(p as unknown as FlyToRun);
   if (j.kind === "selftest") return api.submitSelftest(Number(p.seconds ?? 20));
   if (j.kind === "semantics") return semApi.submit(p as unknown as SemanticRun);
   return Promise.reject(new Error(`cannot re-run a ${j.kind} job`));
