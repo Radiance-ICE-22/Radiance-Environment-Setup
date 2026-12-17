@@ -34,5 +34,165 @@
   "poster": "video/p4_beta_wide_depth.jpg",
   "bytes": 4464143,
   "from": "cohorts/p4_beta_wide/deployment_data/sim_circuit_Maverick_dpt.mp4"
+ },
+ "u_circuit_expert": {
+  "src": "video/u_circuit_expert.mp4",
+  "poster": "video/u_circuit_expert.jpg",
+  "bytes": 1063147,
+  "frames": 247,
+  "seconds": 12.35,
+  "from": "cohorts/p4_beta_wide/deployment_data/evals/circuit__eval_single/expert_rgb.mp4"
+ },
+ "u_circuit_Maverick_cn": {
+  "src": "video/u_circuit_Maverick_cn.mp4",
+  "poster": "video/u_circuit_Maverick_cn.jpg",
+  "bytes": 1100134,
+  "frames": 247,
+  "seconds": 12.35,
+  "from": "cohorts/p4_beta_wide/deployment_data/evals/circuit__eval_single/Maverick_cn_rgb.mp4"
+ },
+ "u_circuit_Maverick_cnd": {
+  "src": "video/u_circuit_Maverick_cnd.mp4",
+  "poster": "video/u_circuit_Maverick_cnd.jpg",
+  "bytes": 1084681,
+  "frames": 247,
+  "seconds": 12.35,
+  "from": "cohorts/p4_beta_wide/deployment_data/evals/circuit__eval_single/Maverick_cnd_rgb.mp4"
+ },
+ "u_sem_cart_expert": {
+  "src": "video/u_sem_cart_expert.mp4",
+  "poster": "video/u_sem_cart_expert.jpg",
+  "bytes": 917218,
+  "frames": 194,
+  "seconds": 9.7,
+  "from": "cohorts/p6_sem_cart/deployment_data/evals/sem_cart__eval_single/expert_rgb.mp4"
+ },
+ "u_sem_cart_Maverick_cn": {
+  "src": "video/u_sem_cart_Maverick_cn.mp4",
+  "poster": "video/u_sem_cart_Maverick_cn.jpg",
+  "bytes": 928415,
+  "frames": 194,
+  "seconds": 9.7,
+  "from": "cohorts/p6_sem_cart/deployment_data/evals/sem_cart__eval_single/Maverick_cn_rgb.mp4"
+ },
+ "u_sem_cart_Maverick_cnd": {
+  "src": "video/u_sem_cart_Maverick_cnd.mp4",
+  "poster": "video/u_sem_cart_Maverick_cnd.jpg",
+  "bytes": 928663,
+  "frames": 194,
+  "seconds": 9.7,
+  "from": "cohorts/p6_sem_cart/deployment_data/evals/sem_cart__eval_single/Maverick_cnd_rgb.mp4"
+ },
+ "u_sem_whiteboard_expert": {
+  "src": "video/u_sem_whiteboard_expert.mp4",
+  "poster": "video/u_sem_whiteboard_expert.jpg",
+  "bytes": 323277,
+  "frames": 70,
+  "seconds": 3.5,
+  "from": "cohorts/p6_sem_whiteboard/deployment_data/evals/sem_whiteboard__eval_single/expert_rgb.mp4"
+ },
+ "u_sem_whiteboard_Maverick_cn": {
+  "src": "video/u_sem_whiteboard_Maverick_cn.mp4",
+  "poster": "video/u_sem_whiteboard_Maverick_cn.jpg",
+  "bytes": 323730,
+  "frames": 70,
+  "seconds": 3.5,
+  "from": "cohorts/p6_sem_whiteboard/deployment_data/evals/sem_whiteboard__eval_single/Maverick_cn_rgb.mp4"
+ },
+ "u_sem_whiteboard_Maverick_cnd": {
+  "src": "video/u_sem_whiteboard_Maverick_cnd.mp4",
+  "poster": "video/u_sem_whiteboard_Maverick_cnd.jpg",
+  "bytes": 315790,
+  "frames": 70,
+  "seconds": 3.5,
+  "from": "cohorts/p6_sem_whiteboard/deployment_data/evals/sem_whiteboard__eval_single/Maverick_cnd_rgb.mp4"
+ },
+ "u_sem_tool_box_expert": {
+  "src": "video/u_sem_tool_box_expert.mp4",
+  "poster": "video/u_sem_tool_box_expert.jpg",
+  "bytes": 185933,
+  "frames": 60,
+  "seconds": 3.0,
+  "from": "cohorts/p6_sem_tool_box/deployment_data/evals/sem_tool_box__eval_single/expert_rgb.mp4"
+ },
+ "u_sem_tool_box_Maverick_cn": {
+  "src": "video/u_sem_tool_box_Maverick_cn.mp4",
+  "poster": "video/u_sem_tool_box_Maverick_cn.jpg",
+  "bytes": 184488,
+  "frames": 60,
+  "seconds": 3.0,
+  "from": "cohorts/p6_sem_tool_box/deployment_data/evals/sem_tool_box__eval_single/Maverick_cn_rgb.mp4"
+ },
+ "u_sem_tool_box_Maverick_cnd": {
+  "src": "video/u_sem_tool_box_Maverick_cnd.mp4",
+  "poster": "video/u_sem_tool_box_Maverick_cnd.jpg",
+  "bytes": 185651,
+  "frames": 60,
+  "seconds": 3.0,
+  "from": "cohorts/p6_sem_tool_box/deployment_data/evals/sem_tool_box__eval_single/Maverick_cnd_rgb.mp4"
+ },
+ "u_sem_gate_red_tool_chest_6s_expert": {
+  "src": "video/u_sem_gate_red_tool_chest_6s_expert.mp4",
+  "poster": "video/u_sem_gate_red_tool_chest_6s_expert.jpg",
+  "bytes": 425211,
+  "frames": 120,
+  "seconds": 6.0,
+  "from": "cohorts/p6_sem_gate_red_tool_chest_6s/deployment_data/evals/sem_gate_red_tool_chest_6s__eval_single/expert_rgb.mp4"
+ },
+ "u_sem_gate_red_tool_chest_6s_Maverick_cn": {
+  "src": "video/u_sem_gate_red_tool_chest_6s_Maverick_cn.mp4",
+  "poster": "video/u_sem_gate_red_tool_chest_6s_Maverick_cn.jpg",
+  "bytes": 422438,
+  "frames": 120,
+  "seconds": 6.0,
+  "from": "cohorts/p6_sem_gate_red_tool_chest_6s/deployment_data/evals/sem_gate_red_tool_chest_6s__eval_single/Maverick_cn_rgb.mp4"
+ },
+ "u_sem_gate_red_tool_chest_6s_Maverick_cnd": {
+  "src": "video/u_sem_gate_red_tool_chest_6s_Maverick_cnd.mp4",
+  "poster": "video/u_sem_gate_red_tool_chest_6s_Maverick_cnd.jpg",
+  "bytes": 413984,
+  "frames": 120,
+  "seconds": 6.0,
+  "from": "cohorts/p6_sem_gate_red_tool_chest_6s/deployment_data/evals/sem_gate_red_tool_chest_6s__eval_single/Maverick_cnd_rgb.mp4"
+ },
+ "u_frame_maverick": {
+  "src": "video/u_frame_maverick.mp4",
+  "poster": "video/u_frame_maverick.jpg",
+  "bytes": 843316,
+  "frames": 194,
+  "seconds": 9.7,
+  "from": "cohorts/p6_sem_cart/deployment_data/evals/sem_cart__eval_nominal/Maverick_rgb.mp4"
+ },
+ "u_frame_maverick_c": {
+  "src": "video/u_frame_maverick_c.mp4",
+  "poster": "video/u_frame_maverick_c.jpg",
+  "bytes": 626689,
+  "frames": 194,
+  "seconds": 9.7,
+  "from": "cohorts/p6_sem_cart/deployment_data/evals/sem_cart__eval_nominal/Maverick_c_rgb.mp4"
+ },
+ "u_frame_maverick_cn": {
+  "src": "video/u_frame_maverick_cn.mp4",
+  "poster": "video/u_frame_maverick_cn.jpg",
+  "bytes": 950330,
+  "frames": 194,
+  "seconds": 9.7,
+  "from": "cohorts/p6_sem_cart/deployment_data/evals/sem_cart__eval_nominal/Maverick_cn_rgb.mp4"
+ },
+ "u_noise_expert": {
+  "src": "video/u_noise_expert.mp4",
+  "poster": "video/u_noise_expert.jpg",
+  "bytes": 135923,
+  "frames": 247,
+  "seconds": 12.35,
+  "from": "cohorts/p4_beta_wide/deployment_data/evals/circuit__eval_challenged/expert_rgb.mp4"
+ },
+ "u_noise_student": {
+  "src": "video/u_noise_student.mp4",
+  "poster": "video/u_noise_student.jpg",
+  "bytes": 1089193,
+  "frames": 247,
+  "seconds": 12.35,
+  "from": "cohorts/p4_beta_wide/deployment_data/evals/circuit__eval_challenged/Maverick_cnd_rgb.mp4"
  }
 }

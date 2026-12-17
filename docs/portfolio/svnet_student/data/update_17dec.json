@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-17",
+  "intro": {
+    "subtitle": "A small network watches an expert fly through a photoreal 3D Gaussian splat of a real room, then flies from its camera alone. The first student got lost; better data made it fly; a physics-shaped output made it fly any drone frame; now it flies to objects named in words.",
+    "headline_numbers": [
+      {"k": "mean distance from the path, circuit", "v": "0.09 m", "was": "9.43 m"},
+      {"k": "from the goal when it stops", "v": "0.13 m", "was": "85 m"},
+      {"k": "circuit flights with random frames and 3 m position noise", "v": "20 / 20", "vs": "expert 0 / 20"},
+      {"k": "courses flown, four of them to an object named in words", "v": "5", "was": "1"}
+    ],
+    "honesty": "Simulation only, one student trained per course (it has no goal input). Five courses, 43 evaluation flights each; the counts below are exactly what flew."
+  },
+  "chapters": [
+    {
+      "id": "robust",
+      "after": "compare",
+      "kicker": "Is it robust?",
+      "title": "Ten flights, random drones, noisy sensors",
+      "summary": "One clean flight shows it can fly. Upstream's harder tests fly it ten times from disturbed starts, each time in a drone of random mass and motor strength, then again with 3 m of noise on its x/y position.",
+      "detail": [
+        "Each flight draws a new frame: mass and motor thrust coefficient at random, so the thrust gain per kilogram, c = 4·kt/m, ranges from about 14 to 50 (the nominal drone is about 26).",
+        "Under 3 m position noise the expert MPC diverges on every flight (0 / 10 on each seed; it ends hundreds of metres away, through the floor). It steers by the position it is told.",
+        "The student uses no x/y position at all, only the image, height, velocity and attitude, so the noise barely touches it: the 12 Dec student passed 9 / 10 nominal, 8 / 10 challenged and 1 / 1 extreme.",
+        "Its three failures were the lightest, most overpowered frames: it climbed 0.4–1 m above the course. That is the next chapter.",
+        "Off its course it does nothing useful: on three other courses it fails every time (0 / 3). It has no goal input; it has learned one course."
+      ],
+      "numbers": [
+        {"k": "12 Dec student, nominal / challenged / extreme", "v": "9/10 · 8/10 · 1/1"},
+        {"k": "expert under 3 m position noise", "v": "0 / 20"},
+        {"k": "on other courses", "v": "0 / 3"}
+      ],
+      "videos": ["u_noise_expert", "u_noise_student"],
+      "video_caption": "Circuit, challenged flight 0, same start, same frame, same noise. Left: the expert, steering by noisy position, drops through the floor within a few seconds and leaves the scanned room (grey). Right: the final student (v4) flies the circuit.",
+      "chart": "robustness.json#courses.circuit",
+      "table": "robustness.json#off_course"
+    },
+    {
+      "id": "frame",
+      "after": "robust",
+      "kicker": "Any drone, not just one",
+      "title": "Why light drones climbed away, and the fix",
+      "summary": "On the cart course the student failed 8 of 10 flights. In each failure the drone was light and overpowered, and it climbed away above the course. Two changes fixed it, both from the physics.",
+      "detail": [
+        "The memory network, histNet, was asked for mass and motor thrust coefficient. With body-rate commands the motion depends only on their ratio c = 4·kt/m, so mass and thrust apart can't be read from the last five steps (test R²: mass 0.43, thrust 0.19).",
+        "Fix 1, v2: predict c itself. histNet now gets it right (R² 0.91). But the flights didn't improve (2 / 10): the light drones climbed even higher.",
+        "Why: the expert's thrust command is about −g / c, so a drone with c = 50 needs half the command of one with c = 25. commNet would have to learn a division, and its layers only add and multiply by fixed weights.",
+        "Fix 2, v3: put the division where it belongs. commNet learns thrust × c (the same number for every drone), and in flight the command is divided by histNet's estimate of c.",
+        "Same training data, same flights: 2 / 10 → 9 / 10, every flight within 0.47 m of the path. No frame climbs away; the one failure is the c = 50 frame, 1.05 m behind the schedule at one point and ending 0.60 m from the goal."
+      ],
+      "equations": [
+        {"tex": "c = \\frac{4\\,k_t}{m}, \\qquad n_f \\approx -\\frac{g}{c} \\;\\Rightarrow\\; \\text{commNet learns } a = \\frac{n_f\\,c}{g} \\approx -1, \\quad n_f = a\\,\\frac{g}{\\hat c}",
+         "explain": "c is the drone's thrust gain per kilogram; n_f the normalised thrust command; ĉ histNet's estimate of c."}
+      ],
+      "numbers": [
+        {"k": "histNet R², mass / thrust → c", "v": "0.43 / 0.19 → 0.91"},
+        {"k": "cart course, nominal, v1 → v2 → v3", "v": "2/10 → 2/10 → 9/10"},
+        {"k": "highest climb, v1 / v2 / v3 (course top 1.66 m)", "v": "7.4 / 11.5 / 1.9 m"}
+      ],
+      "chart": "frame.json",
+      "chart_caption": "Height over time of the 10 nominal flights on the cart course, coloured by c. v1 and v2: the overpowered frames (c 39 and 50) climb away. v3: all ten follow the course's height (dashed).",
+      "videos": ["u_frame_maverick", "u_frame_maverick_c", "u_frame_maverick_cn"],
+      "video_caption": "Flight 0 (c = 31.6) through each student's camera: v1 climbs into the ceiling, v2 through it and out of the scanned room (the splat ends there: floating fragments on grey), v3 holds the course."
+    },
+    {
+      "id": "dagger",
+      "after": "frame",
+      "kicker": "Learning from its own flights",
+      "title": "A 0.4 m offset, traced to the memory network",
+      "summary": "v3 flew every frame on the circuit (43 / 43), but it stopped about 0.4 m above the goal. The cause was histNet: it was trained only on the expert's flying, and in the student's own flights it estimated c 2–7 % low.",
+      "detail": [
+        "Offline, on held-out expert data, histNet's estimate was unbiased. But replayed along the student's own flights it read c 2–7 % low, so the student settled where its thrust balanced: a little high.",
+        "A one-number correction (ĉ × 1.06) removed the offset but made the drone lag in turns on new seeds (38 / 42 vs 41 / 42). Not adopted.",
+        "The real fix, in the spirit of DAgger: let v3 fly the training segments itself, record those histories with the true c (the simulator knows it), and retrain histNet on both. That is v4.",
+        "On held-out student histories the estimate is now right (ĉ / c 1.00, was 0.98). On the circuit the stop moves from 0.39–0.47 m to 0.10–0.18 m from the goal, still 42 / 43."
+      ],
+      "numbers": [
+        {"k": "ĉ / c on the student's own histories, v3 → v4", "v": "0.98 → 1.00"},
+        {"k": "median stop distance, circuit, v3 → v4", "v": "0.39–0.47 → 0.10–0.18 m"},
+        {"k": "circuit success, v3 / v4", "v": "43/43 · 42/43"}
+      ],
+      "chart": "robustness.json#courses.circuit",
+      "chart_caption": "End distance to the goal per flight on the circuit, v3 vs v4 (all seven evaluations)."
+    },
+    {
+      "id": "courses",
+      "after": "dagger",
+      "kicker": "Phase 6: fly to a named object",
+      "title": "A student per course, four of them chosen in words",
+      "summary": "Each semantic course starts as a phrase in the open-vocabulary system: “cart”, “whiteboard”, “tool box”, “red tool chest”. The phrase resolves to a 3D goal in the splat, the goal becomes waypoints, and a student is trained on that course with the same recipe.",
+      "detail": [
+        "Same recipe on every course: wide-start expert demonstrations (300–1,237 kept per course), v3 trained, v3 flies its own segments, v4 trained, then the 43 evaluation flights for both.",
+        "The expert normally re-times a course to its own best speed. On the two short hops that broke it: the 8 m hop became a 1.05 s dash at 7.4 m/s that the MPC couldn't fly, and the 2.4 m hop was shorter than the 2 s training segments. For those two the expert keeps the course's own times (3 s and 6 s).",
+        "Every course flies: no student flight strays more than 0.8 m from the path (per-point), none climbs away or falls, and the median stop distance of each evaluation is 0.05–0.61 m.",
+        "The 8 m hop is the hard one. All but one of those failures end within 0.45 m of the goal; they fall 1.0–1.4 m behind the schedule while speeding up, which breaks the 1 m time-aligned rule. With a 1.5 m rule it would be 39 / 43 and 40 / 43.",
+        "v4 is not uniformly better than v3. It wins on the circuit's stop, the cart and the whiteboard; it loses on the two short hops, where it stops 0.2–0.3 m low."
+      ],
+      "table": "robustness.json#courses.*.totals",
+      "table_columns": ["Course", "Phrase", "Length · duration", "Expert", "v3", "v4"],
+      "chart3d": "courses.json",
+      "videos_by_course": "courses.json#courses[].videos",
+      "image": "img/courses_sheet.jpg",
+      "image_caption": "Six onboard frames from each course's clean flight by v4, start to stop."
+    }
+  ],
+  "replace": {
+    "honesty_bullets": [
+      "Simulation only: the images come from the splat, the dynamics from the simulator's model. No real drone has flown these students.",
+      "Each student is trained for one course; it has no goal input. Off its course it fails (0 / 3).",
+      "Success = never more than 1 m from where the expert's path is at that moment, and stops within 0.5 m of the goal. Counts are over 43 flights per course: 1 clean, 10 + 10 nominal, 10 + 10 challenged, 1 + 1 extreme (seeds 0 and 1).",
+      "Two error measures: per-point (distance to the nearest point of the path) and time-aligned (distance to where the expert is at that moment, stricter). Each number says which.",
+      "FiGS has no collisions: the first student's 85 m is a drone falling through the floor, not a crash.",
+      "The losses are upstream's logged values with dropout on; the headline numbers come from flights."
+    ],
+    "removed_honesty_bullet": "histNet still does not predict mass and thrust (R² ≈ 0 where measured). — fixed: it now predicts c (R² 0.91), the quantity the motion depends on.",
+    "limits": [
+      "Simulation only. No real drone has flown these students.",
+      "One student per course: the goal is baked into the training data, not given as an input. A goal-conditioned student is the next architecture step.",
+      "On the 8 m hop the students reach the goal but fall behind the schedule while accelerating; 28 / 43 and 21 / 43 under the strict 1 m rule.",
+      "The student-history histNet (v4) helps on three courses and costs a little on two; which one to keep is still open.",
+      "Courses come from a phrase chosen by hand and resolved offline; an instruction parser and dynamic or multi-goal courses are later steps."
+    ],
+    "cost": {
+      "summary": "Still one 8 GB RTX 2080. A new course, both students and all 86 evaluation flights: 1 h 40 min to 3 h 30 min.",
+      "rows": [
+        {"course": "whiteboard", "rollouts_kept": 327, "rollout_gb": 15.29, "both_students_and_evals": "1 h 51 min"},
+        {"course": "tool box (2.4 m)", "rollouts_kept": 300, "rollout_gb": 14.07, "both_students_and_evals": "1 h 39 min"},
+        {"course": "red tool chest (8 m)", "rollouts_kept": 600, "rollout_gb": 30.05, "both_students_and_evals": "3 h 31 min"}
+      ],
+      "note": "Wall clock from the run log (17 Dec), commNet 100 epochs per student (the 12 Dec student kept epoch 50 of 300). Earlier courses were trained across several sessions, so they have no single figure."
+    },
+    "provenance": "Measured on intellisense08 (RTX 2080 8 GB), 1 Oct – 17 Dec 2026; cohorts p4_smoke, p4_wide, p4_beta_wide, p6_sem_cart, p6_sem_whiteboard, p6_sem_tool_box, p6_sem_gate_red_tool_chest_6s; repo docs/GALLEY_UI.md §6. Built by docs/portfolio/svnet_student/build_bundle.py and build_update.py.",
+    "papers_role_update": {"dagger": "Why the first student couldn't recover (it never saw its own mistakes), and the idea behind v4: train on the states the student itself visits."}
+  },
+  "names": {
+    "note": "The page names students by version, not by their code names. Map: v1 = Maverick (12 Dec), v2 = Maverick_c, v3 = Maverick_cn, v4 = Maverick_cnd. The earlier chapters' 'Wide starts + 11× data' student is v1.",
+    "v1": "Maverick", "v2": "Maverick_c", "v3": "Maverick_cn", "v4": "Maverick_cnd"
+  }
+}

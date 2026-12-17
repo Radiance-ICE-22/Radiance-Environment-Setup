@@ -166,3 +166,77 @@ source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance-Environment-Setup
 CUDA_VISIBLE_DEVICES= python docs/portfolio/svnet_student/build_bundle.py      # CPU, under a minute; reads the cohorts
 python3 docs/portfolio/svnet_student/build_content.py                          # text only, from data/metrics.json
 ```
+
+## 7. Update of 17 Dec 2026: robustness, any drone frame, and five courses (apply to the live page)
+
+The page at `/visuomotor-drone-policy` was built from the 14 Dec bundle. Its chapters 1–8 (setup → compare) stay as
+they are: they tell the first half of the story (data coverage), and their numbers have not changed. Since then the
+student was stress-tested, fixed twice from the physics, and trained on the semantic courses. Pull the repo and use:
+
+| New file | What | Used by |
+| --- | --- | --- |
+| `data/update_17dec.json` | the text: new hero numbers and subtitle; four new chapters (`robust`, `frame`, `dagger`, `courses`, each with `after`, kicker, title, summary, detail[], numbers[], equations, video and chart references, captions); `replace.*` for the honesty bullets, limits, cost and provenance; `names` (v1–v4) | the page's text |
+| `data/robustness.json` | `courses.<course>.evals[]`: method, seed, and per pilot (`expert`, `Maverick`, `Maverick_c`, `Maverick_cn`, `Maverick_cnd`) ok / n, medians, worst, and `flights[]` (frame `c`, ok, per-point max, time-aligned max, end distance, max height); `courses.<course>.totals`; `off_course`; `methods` (what each evaluation is); `success_rule`; `notes` | `robust`, `dagger`, `courses` |
+| `data/frame.json` | the cart course, 10 nominal flights: `frames[]` (c, mass, thrust coefficient), `desired_height_m`, `t`, and per pilot `height_m[10][n]`, `ok[10]`, `summary`; `histnet_r2`, `c_hat_over_c` (quoted), `why` | `frame` |
+| `data/courses.json` | five courses: label, `query` (the phrase; null for circuit), `object` (position, extent and approach point), duration, length, speeds, `t`, `desired_three`, `waypoints`, and clean flights of `expert`, `Maverick_cn`, `Maverick_cnd` (`three`, `err_m`, `height_m`, `speed_mps`), `videos` | `courses` 3D view |
+| `video/u_*.mp4` + `.jpg` | 20 onboard videos, 640 × 360, 20 fps, H.264, faststart, no audio, 12.4 MB in all: `u_noise_expert`, `u_noise_student`; `u_frame_maverick`, `u_frame_maverick_c`, `u_frame_maverick_cn`; `u_<course>_{expert,Maverick_cn,Maverick_cnd}` for the five courses. Lengths in `videos.json` (`frames`, `seconds`) | the new chapters |
+| `img/courses_sheet.jpg` | six frames of each course's clean flight by v4, one labelled row per course | static fallback of the courses view, social preview |
+
+**Names.** The page calls the students **v1–v4**, never by code name: v1 = the 12 Dec student ("Wide starts + 11× data",
+`Maverick`), v2 = predicts c (`Maverick_c`), v3 = thrust × c (`Maverick_cn`), v4 = + its own flights (`Maverick_cnd`).
+Add a small "v1" tag to the existing chapter-7 and compare-chapter labels so the reader can connect them.
+
+### What to change
+
+1. **Hero** (`update_17dec.json → intro`): new subtitle and four numbers. Two keep their "was"; the third has a `vs`
+   (expert 0 / 20), render it as a comparison, not a strikethrough; the fourth is 5 courses (was 1). New honesty line.
+   Background video unchanged.
+2. **Caveat block** ("Read the numbers with these in mind"): replace the bullets with `replace.honesty_bullets`. The
+   histNet bullet goes: it is fixed now, and the `frame` chapter says how.
+3. **Four new chapters after `compare`**, in order `robust`, `frame`, `dagger`, `courses`, then `cost`, `limits`,
+   papers. Each with a deep link.
+   - **`robust`**: the two videos side by side on one clock (expert diverging, student flying, same start, frame and
+     noise). Under them a compact **evaluation strip** for the circuit: one row per pilot (expert, v1, v3, v4), one
+     cell per evaluation (single, nominal s0/s1, challenged s0/s1, extreme s0/s1) showing ok / n, coloured from red
+     (0) to the accent (all). v1 only has seed 0: grey "not run" cells. Then a one-line table `off_course` (three
+     courses, the expert 1 / 1 each, v1 0 / 1 each).
+   - **`frame`**: the key chart: **height over time**, three small multiples (v1, v2, v3), each with the 10 flights of
+     `frame.json` coloured by `c` (a sequential scale, legend 14 → 50) and the course's height dashed. v1/v2's c 39 and
+     c 50 lines leave the top of the chart: clip at 4 m and mark "↑ 7.4 m" / "↑ 11.5 m". The KaTeX equation with its
+     `explain`. The three videos as a picker (one plays at a time). Numbers as stat cards.
+   - **`dagger`**: a dot plot of stop distance per flight on the circuit, v3 vs v4, all 43 flights each
+     (`robustness.json → courses.circuit.evals[].pilots.{Maverick_cn,Maverick_cnd}.flights[].end_m`), with the 0.5 m
+     success line. v3's dots cluster at ~0.4 m, v4's at ~0.15 m. That is the whole chapter in one picture.
+   - **`courses`** (the new centrepiece): a course picker (five chips with the phrase in quotes) driving
+     - a 3D view over the backroom point cloud (reuse the compare chapter's renderer): the object's extent as a
+       translucent box with its phrase as a label, the approach point (goal), the expert's path white, v3 and v4 as
+       moving dots with trails on one clock;
+     - the onboard video of the selected pilot next to it (expert / v3 / v4 picker), synced to the clock (videos are
+       3–12.35 s long, each the course's own duration);
+     - a table of all five courses: phrase, length · duration, expert, v3, v4 ok / 43 (from `totals`; the cart has
+       42 for v3: one run wasn't made), best of v3/v4 in bold. Footnote the expert's 20–21 / 43: it passes every
+       nominal flight and fails every noisy one.
+     - The 8 m hop gets a short note with the 1.5 m-rule counts (39 / 43, 40 / 43) so the low numbers read correctly.
+4. **Cost** (`replace.cost`): add the three Phase 6 rows under the existing table, or as a second small table "A new
+   course".
+5. **Limits** (`replace.limits`): replace the bullets. The old "next: courses whose goal is named in words" is done.
+6. **Papers**: DAgger's `role` changes (`replace.papers_role_update`). No new papers.
+7. **Provenance line**: `replace.provenance`.
+8. **The open-vocabulary page's forward card** stays; optionally change its line to "…and the drone flies there".
+
+### Honesty notes for the new chapters
+
+- Every count is out of what flew; don't add percentages that hide the n (43 per course, 10 per evaluation).
+- The expert's low totals are the noise evaluations, by design: say so wherever the expert's total appears.
+- v4 is not better everywhere (it loses on the two short hops). Don't present it as the winner; present the recipe.
+- The 8 m hop's failures are timing, not accuracy: most end within 0.35 m of the goal.
+- The two short courses use an expert that keeps the course's times (the default expert re-times them into flights it
+  can't fly); the course files themselves were not changed except the 8 m hop's duration (3 s → 6 s copy).
+- Simulation only; one student per course; no goal input.
+
+### Regenerating
+
+```bash
+source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance-Environment-Setup/docs/portfolio/svnet_student
+CUDA_VISIBLE_DEVICES= python build_update.py        # CPU, ~1 min; reads the evals of the five cohorts
+```
