@@ -92,7 +92,7 @@
         "The expert normally re-times a course to its own best speed. On the two short hops that broke it: the 8 m hop became a 1.05 s dash at 7.4 m/s that the MPC couldn't fly, and the 2.4 m hop was shorter than the 2 s training segments. For those two the expert keeps the course's own times (3 s and 6 s).",
         "Every course flies: no student flight strays more than 0.8 m from the path (per-point), none climbs away or falls, and the median stop distance of each evaluation is 0.05–0.61 m.",
         "The 8 m hop is the hard one. All but one of those failures end within 0.45 m of the goal; they fall 1.0–1.4 m behind the schedule while speeding up, which breaks the 1 m time-aligned rule. With a 1.5 m rule it would be 39 / 43 and 40 / 43.",
-        "v4 is not uniformly better than v3. It wins on the circuit's stop, the cart and the whiteboard; it loses on the two short hops, where it stops 0.2–0.3 m low."
+        "v4 is not uniformly better than v3. It wins on the circuit's stop, the cart and the whiteboard; it loses on the two short hops: on the tool box it stops about 0.2 m high (median 0.27 m from the goal vs 0.10 m), and on the 8 m hop it stops closer (0.10 m vs 0.25 m) but falls behind schedule more often."
       ],
       "table": "robustness.json#courses.*.totals",
       "table_columns": ["Course", "Phrase", "Length · duration", "Expert", "v3", "v4"],

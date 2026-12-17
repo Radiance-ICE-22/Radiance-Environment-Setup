@@ -781,8 +781,9 @@ Success over 43 flights (single 1, nominal 10 + 10, challenged 10 + 10, extreme 
   (challenged): they end 0.8 m off on `sem_whiteboard` and 1.1–1.6 m off on `sem_tool_box`. No flight climbs away or
   falls.
 - **`Maverick_cnd` doesn't help on the new courses.** It is better on `sem_whiteboard` (+3) and level on
-  `sem_tool_box` (−1). On those two it holds 0.2–0.3 m *low* at the stop, while `Maverick_cn` holds 0.1–0.2 m low. So
-  the student-history histNet adds a low bias there, the opposite of circuit, where it removed a high one.
+  `sem_tool_box` (−1). On those two it holds 0.2–0.3 m *high* at the stop, while `Maverick_cn` holds 0.0–0.2 m high. So
+  the student-history histNet adds a high bias there, the bias it removed on circuit. (Corrected 17 Dec, evening: this
+  line first said *low*; the offsets in the table are course-frame z, which points down, so negative is high.)
 - **Gate failures are timing, not accuracy.** `Maverick_cnd` ends closer to the goal (nominal median 0.05 m, most
   flights 0.01–0.2 m) and has lower per-point error under nominal and challenged (0.12–0.14 m vs 0.17–0.21 m). But 8/10
   nominal seed 0 and 7/10 seed 1 fail the time-aligned criterion: 1.0–1.4 m behind the schedule between 1.6 and 2.6 s,

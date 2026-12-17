@@ -100,7 +100,7 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    whiteboard 33 / 36, tool box 40 / 39, gate 28 / 21. Gate failures are schedule lag in the 8 m dash; the flights end
    within 0.35 m (39 / 40 with a 1.5 m time-aligned limit). The two short courses use `Viper_fixed` (the expert keeps
    course times; Suhan, 17 Dec): re-timed, the gate is a 7.4 m/s dash with 0 segments kept. The gate course is the 6 s
-   copy `sem_gate_red_tool_chest_6s`. `Maverick_cnd` stops 0.2–0.3 m low on whiteboard and tool box.
+   copy `sem_gate_red_tool_chest_6s`. `Maverick_cnd` stops 0.2–0.3 m high on whiteboard and tool box (course-frame z points down).
    Next (ask Suhan): keep `Maverick_cnd` as the recipe?; the schedule lag on long hops; a goal-conditioned student.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
