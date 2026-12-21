@@ -289,10 +289,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return ft.list_runs(s)
 
     @app.get("/api/flyto/parse", dependencies=[api])
-    def flyto_parse(text: str = Query(..., min_length=1, max_length=200)):
+    def flyto_parse(text: str = Query(..., min_length=1, max_length=200), return_to_start: bool = False):
         if not ft.script(s).exists():
             raise HTTPException(400, f"{ft.script(s)} not found (it ships next to figs_pipeline.py)")
-        return ft.parse(s, text)
+        return ft.parse(s, text, return_to_start)
 
     @app.get("/api/flyto/{name}", dependencies=[api])
     def flyto_run(name: str):
@@ -412,12 +412,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def submit_flyto(req: ft.FlyToRun):
         if not ft.script(s).exists():
             raise HTTPException(400, f"{ft.script(s)} not found (it ships next to figs_pipeline.py)")
-        p = ft.parse(s, req.instruction)
+        p = ft.parse(s, req.instruction, req.return_to_start)
         if not p["phrase"]:
             raise HTTPException(400, f"no object in {req.instruction!r}: say what to fly to")
         name = req.name or p["name"]
         if not sv.NAME_RE.match(name or ""):
             raise HTTPException(400, f"invalid run name {name!r}: pass a name")
+        if req.stop not in (None, "all", "none") and any(int(i) < 1 or int(i) > len(p["goals"])
+                                                          for i in req.stop.split(",")):
+            raise HTTPException(400, f"stop: goals are numbered 1..{len(p['goals'])}")
         argv = ft.build_argv(s, req)
         stage = req.stop_after or "eval"
         # the scene column makes Archive/Promote wait while the student flies in that splat

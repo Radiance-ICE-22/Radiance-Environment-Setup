@@ -75,7 +75,7 @@ NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]{0,63}$")
 # and 300 epochs; pass them explicitly to reproduce it.
 DEFAULTS = {
     "scene": None, "courses": None, "method": "data_beta_wide", "roster": ["Maverick_cn"],
-    "expert": "Viper", "frame": "carl", "nro_ds": 50, "use_compress": False, "subsample": 1.0,
+    "expert": "Viper", "frame": "carl", "nro_ds": 50, "use_compress": True, "subsample": 1.0,
     "hist_epochs": 200, "comm_epochs": 100, "lr": 1e-4, "batch_size": 64, "lim_sv": 50,
     "comm_eval": "eval_nominal", "deploy_course": None, "deploy_method": "eval_nominal",
 }
@@ -372,7 +372,7 @@ def step_preflight(c):
         expert = json.loads((cfg / "pilots" / f"{a.expert}.json").read_text())
         hz = expert["track"]["hz"]
         h, w = frame["camera"]["height"], frame["camera"]["width"]
-        per_sample = h * w * 3 * 2                 # rgb + depth, uint8, as upstream stores them
+        per_sample = h * w * 3                     # rgb, uint8 (svnet_patches drops upstream's depth renders)
         est_samples = est_rollouts = 0
         for course in a.courses:
             wp = json.loads((cfg / "courses" / f"{course}.json").read_text())["waypoints"]
@@ -391,7 +391,7 @@ def step_preflight(c):
                 nro += int(round((f - 1) * (method["reps"] or 1))) * int(round(rate * max(0.0, min(t_b, dur) - t_a)))
             est_rollouts += nro
             est_samples += int(nro * dt_ro * hz)
-        est = est_samples * per_sample * (0.5 if a.use_compress else 1.0)
+        est = est_samples * per_sample * (1 / 2.8 if a.use_compress else 1.0)   # lossless PNG: 2.8x on backroom renders
         free = shutil.disk_usage(c.repo).free
         c.results["estimate"] = {"rollouts": est_rollouts, "samples": est_samples,
                                  "rollout_gb": _gb(est), "free_gb": _gb(free)}
@@ -826,7 +826,7 @@ def main():
     ap.add_argument("--expert", help="expert pilot (default Viper)")
     ap.add_argument("--frame", help="drone frame (default carl)")
     ap.add_argument("--nro-ds", type=int, help="rollouts per saved file (default 50)")
-    ap.add_argument("--use-compress", choices=["yes", "no"], help="upstream image compression (default no)")
+    ap.add_argument("--use-compress", choices=["yes", "no"], help="upstream lossless PNG compression of rollout images (default yes since 21 Dec: 2.8x smaller)")
     ap.add_argument("--subsample", type=float, help="observation subsample ratio (default 1.0)")
     ap.add_argument("--hist-epochs", type=int, help="histNet epochs (default 200)")
     ap.add_argument("--comm-epochs", type=int, help="commNet epochs (default 100)")

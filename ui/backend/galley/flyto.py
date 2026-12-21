@@ -30,6 +30,19 @@ class FlyToRun(BaseModel):
     stop_after: Optional[Literal["parse", "query", "course", "train", "eval"]] = None
     redo: Optional[Literal["query", "course"]] = None
     force: bool = False
+    stop: Optional[str] = None                  # several goals: all | none | 1,3 (overrides the words)
+    pause: Optional[float] = Field(None, ge=0, le=10)
+    return_to_start: bool = False
+
+    @field_validator("stop")
+    @classmethod
+    def _stop(cls, v):
+        if v is None:
+            return v
+        v = v.replace(" ", "").lower()
+        if v in ("all", "none") or re.fullmatch(r"\d{1,2}(,\d{1,2})*", v):
+            return v
+        raise ValueError("stop is all, none or goal numbers like 1,3")
 
     @field_validator("instruction")
     @classmethod
@@ -78,21 +91,34 @@ def _module(path: str, mtime: float):
     return mod
 
 
-def parse(s: Settings, instruction: str) -> dict:
+def parse(s: Settings, instruction: str, return_to_start: bool = False) -> dict:
+    """The script's own parser: the goals in order (each fly past / stop), whether the course returns to its start,
+    the run name and a one-line phrase ("a → b → start")."""
     p = script(s)
     mod = _module(str(p), p.stat().st_mtime)
-    phrase = mod.parse(instruction)
-    return {"instruction": instruction, "phrase": phrase, "name": f"fly_{mod.slug(phrase)}" if phrase else None}
+    if not hasattr(mod, "parse_plan"):           # an older fly_to.py: one goal
+        phrase = mod.parse(instruction)
+        return {"instruction": instruction, "phrase": phrase, "goals": [{"phrase": phrase, "stop": False}] if phrase
+                else [], "return": False, "name": f"fly_{mod.slug(phrase)}" if phrase else None}
+    plan = mod.parse_plan(instruction)
+    goals, ret = plan["goals"], plan["return"] or return_to_start
+    multi = len(goals) > 1 or ret
+    phrase = (" → ".join(g["phrase"] for g in goals) + (" → start" if ret else "")) if multi else \
+        (goals[0]["phrase"] if goals else "")
+    return {"instruction": instruction, "phrase": phrase, "goals": goals, "return": ret,
+            "name": mod.run_name(goals, ret) if goals else None}
 
 
 def build_argv(s: Settings, r: FlyToRun) -> list[str]:
     argv = [s.python, str(script(s)), "--project-root", str(s.project_root), "--scene", r.scene]
     for k, v in (("--name", r.name), ("--start", r.start), ("--standoff", r.standoff),
-                 ("--stop-after", r.stop_after), ("--redo", r.redo)):
+                 ("--stop-after", r.stop_after), ("--redo", r.redo), ("--stop", r.stop), ("--pause", r.pause)):
         if v is not None:
             argv += [k, str(v)]
     if r.force:
         argv.append("--force")
+    if r.return_to_start:
+        argv.append("--return")
     return argv + ["--", r.instruction]
 
 

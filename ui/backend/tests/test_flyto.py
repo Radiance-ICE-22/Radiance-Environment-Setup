@@ -100,9 +100,25 @@ def test_job_and_readers(client, fake):
 
 def test_parse_endpoint_and_empty(client, fake):
     assert client.get("/api/flyto/parse", params={"text": "go near a whiteboard"}).json() == \
-        {"instruction": "go near a whiteboard", "phrase": "whiteboard", "name": "fly_whiteboard"}
+        {"instruction": "go near a whiteboard", "phrase": "whiteboard", "goals": [{"phrase": "whiteboard", "stop": False}],
+         "return": False, "name": "fly_whiteboard"}
     r = client.post("/api/jobs/flyto", json={"instruction": "fly to the", "scene": "backroom"})
     assert r.status_code == 400
+
+
+def test_stop_out_of_range(client, fake):
+    r = client.post("/api/jobs/flyto", json={"instruction": "fly to the cart", "scene": "backroom", "stop": "2"})
+    assert r.status_code == 400 and "1..1" in r.json()["detail"]
+
+
+def test_argv_several_goals(settings):
+    r = ft.FlyToRun(instruction="fly past the cart, then the bin", scene="backroom", stop="1, 2", pause=2,
+                    return_to_start=True)
+    a = ft.build_argv(settings, r)
+    assert a[a.index("--stop") + 1] == "1,2" and a[a.index("--pause") + 1] == "2.0" and "--return" in a
+    for bad in ({"stop": "first"}, {"pause": -1}, {"pause": 11}):
+        with pytest.raises(ValueError):
+            ft.FlyToRun(**{"instruction": "fly to the cart", "scene": "backroom", **bad})
 
 
 def test_missing_script(client):
@@ -122,3 +138,54 @@ def test_real_parser(tmp_path):
     assert {k: mod.parse(k) for k in cases} == cases
     assert mod.slug("red tool-chest!") == "red_tool_chest"
     json.dumps(cases)
+
+
+@pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
+def test_real_plan_parser(tmp_path):
+    for f in ("fly_to.py", "figs_pipeline.py"):
+        shutil.copy(FIGS / f, tmp_path / f)
+    mod = ft._module(str(tmp_path / "fly_to.py"), 1.0)
+    P = lambda *gs, r=False: {"goals": [{"phrase": p, "stop": st} for p, st in gs], "return": r}  # noqa: E731
+    cases = {
+        "fly to the red tool chest": P(("red tool chest", False)),
+        "fly past the tool box, stop at the whiteboard, then the red tool chest and come back":
+            P(("tool box", False), ("whiteboard", True), ("red tool chest", False), r=True),
+        "please fly over to the shop vacuum and stop there": P(("shop vacuum", True)),
+        "fly to the whiteboard, then stop": P(("whiteboard", True)),
+        "fly to the black and white chair then the bin": P(("black and white chair", False), ("bin", False)),
+        "go to the cart and the tool box and come back home": P(("cart", False), ("tool box", False), r=True),
+        "visit the bin and wait, then the shop vacuum": P(("bin", True), ("shop vacuum", False)),
+        "fly to the drone gate, then back to start": P(("drone gate", False), r=True),
+        "fly to the": P(),
+    }
+    assert {k: mod.parse_plan(k) for k in cases} == cases
+    assert mod.run_name([{"phrase": "cart"}], False) == "fly_cart"
+    assert mod.run_name([{"phrase": "cart"}, {"phrase": "red tool chest"}], True) == "fly_cart_red_tool_chest_loop"
+    gs = [{"phrase": "a", "stop": False}, {"phrase": "b", "stop": True}]
+    mod.apply_stop_flag(gs, "1")
+    assert [g["stop"] for g in gs] == [True, False]
+    mod.apply_stop_flag(gs, "all")
+    assert all(g["stop"] for g in gs)
+    with pytest.raises(ValueError):
+        mod.apply_stop_flag(gs, "3")
+
+
+@pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
+def test_real_loop_course(tmp_path):
+    for f in ("fly_to.py", "figs_pipeline.py"):
+        shutil.copy(FIGS / f, tmp_path / f)
+    mod = ft._module(str(tmp_path / "fly_to.py"), 2.0)
+    goals = [{"phrase": "a", "stop": False, "goal": {"approach": [2.0, 0.0, -1.0], "position": [3.0, 0.0, -1.0]}},
+             {"phrase": "b", "stop": True, "goal": {"approach": [2.0, 2.0, -1.0], "position": [2.0, 3.0, -1.0]}}]
+    pts, hops = mod.plan_points([0.0, 0.0, -1.0], goals, True, 1.5, None, lambda c: 1.0)
+    assert [p["name"] for p in pts] == ["start", "goal1", "goal2", "end"] and len(hops) == 3
+    course, length, t = mod.loop_course(pts)
+    kf = course["waypoints"]["keyframes"]
+    assert list(kf) == ["start", "goal1", "goal2", "goal2_hold", "end"]
+    assert kf["goal1"]["fo"][0][1] is None and kf["goal2"]["fo"][0][1] == 0.0           # fly past / at rest
+    assert kf["goal2_hold"]["t"] - kf["goal2"]["t"] == pytest.approx(1.5)
+    assert kf["end"]["fo"][0][0] == 0.0 and length == pytest.approx(2 + 2 + 8 ** 0.5)
+    ts = [k["t"] for k in kf.values()]
+    assert ts == sorted(ts) and t == ts[-1]
+    # facing: goal1 looks at its object (+x), goal2 at its object (+y)
+    assert kf["goal1"]["fo"][3][0] == pytest.approx(0.0) and kf["goal2"]["fo"][3][0] == pytest.approx(1.5708, abs=1e-3)

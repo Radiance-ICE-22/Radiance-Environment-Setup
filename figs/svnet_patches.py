@@ -20,6 +20,9 @@ start_density = [[t_from, t_to, factor], ...] (method config key, e.g. data_beta
     (factor - 1) x reps x rate extra starts per second there, on the same jittered grid. Added for the
     8 m hop, whose students lag in the acceleration phase (GALLEY_UI.md §6, 18 Dec).
 
+Depth renders (always, 21 Dec): save_rollouts drops the rollout images' "depth" array before saving. Only
+    rgb is read downstream (observation_generator), so this only saves disk (a quarter of rollout data).
+
 Call install() once, before any SousVide pilot is built. Pilots and methods without the keys are untouched.
 """
 from __future__ import annotations
@@ -131,7 +134,16 @@ def install() -> None:
             return [Tsp]
         return np.split(Tsp, np.arange(Nro_ds, len(Tsp), Nro_ds))
 
+    orig_save = rg.save_rollouts
+
+    def save_rollouts(cohort_name, course_name, Trajectories, Images, *args, **kw):
+        # nothing downstream reads the depth renders (observations use rgb only): drop them (-25 % of rollout data)
+        for im in Images:
+            im.pop("depth", None)
+        return orig_save(cohort_name, course_name, Trajectories, Images, *args, **kw)
+
     rg.generate_rollout_data = generate_rollout_data
+    rg.save_rollouts = save_rollouts
     sh.compute_Tsp_batches = compute_Tsp_batches
     _installed = True
 

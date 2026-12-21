@@ -343,22 +343,35 @@ export type FlyStage = (typeof FLY_STAGES)[number];
 export interface FlyToRun {
   instruction: string; scene: string; name?: string; start?: string; standoff?: number;
   stop_after?: FlyStage; redo?: "query" | "course"; force?: boolean;
+  stop?: string; pause?: number; return_to_start?: boolean;   // several goals: "all" | "none" | "1,3"
 }
+export interface FlyGoalRef { phrase: string; stop: boolean }
+export interface FlyParse { instruction: string; phrase: string; goals: FlyGoalRef[]; return: boolean; name: string | null }
+export interface FlyGoal {
+  position: number[]; approach: number[]; score: number; accept_score: number | null; owl: number | null;
+  gap: number | null; n_candidates: number; ambiguous: boolean | null;
+}
+export interface FlyGoalPass { phrase: string; stop: boolean; n: number; within: number; near_m: number; median_m: number | null }
 export interface FlyScore { ok: number; n: number; by_eval: Record<string, string>; median_end_m: number | null }
 export interface FlyToStatus {
   name: string; instruction?: string; phrase?: string; scene?: string; cohort?: string; course?: string;
   stage?: FlyStage; state?: "running" | "stopped" | "done" | "failed" | "not_found" | "blocked"; error?: string | null;
   started?: string; updated?: string; accepted?: boolean; query_s?: number;
-  goal?: { position: number[]; approach: number[]; score: number; accept_score: number | null; owl: number | null;
-           gap: number | null; n_candidates: number; ambiguous: boolean | null } | null;
-  course_summary?: { length_m: number; duration_s: number; v_max: number; min_gap_m: number | null; problems: string[] };
+  goal?: FlyGoal | null;
+  multi?: boolean; return_to_start?: boolean; pause_s?: number;
+  goals?: (FlyGoalRef & { goal?: FlyGoal | null; accepted?: boolean; goal_checked?: boolean; query_s?: number })[];
+  goal_passes?: FlyGoalPass[] | null;
+  course_summary?: { length_m: number; duration_s: number; v_max: number; min_gap_m: number | null; problems: string[];
+                     hops?: { to: string; via: number[] | null; min_gap_m: number | null; checked: number }[];
+                     keyframes?: { name: string; t: number; p: number[]; rest: boolean }[] };
   scores?: Record<string, FlyScore>; video?: string; expert_video?: string;
   train_steps?: string[]; videos?: string[];
 }
 export const flyApi = {
   runs: () => req<FlyToStatus[]>("GET", "/flyto"),
   run: (n: string) => req<FlyToStatus>("GET", `/flyto/${encodeURIComponent(n)}`),
-  parse: (t: string) => req<{ instruction: string; phrase: string; name: string | null }>("GET", `/flyto/parse?text=${encodeURIComponent(t)}`),
+  parse: (t: string, ret = false) =>
+    req<FlyParse>("GET", `/flyto/parse?text=${encodeURIComponent(t)}${ret ? "&return_to_start=true" : ""}`),
   submit: (r: FlyToRun) => req<{ id: number; name: string; phrase: string }>("POST", "/jobs/flyto", r),
 };
 

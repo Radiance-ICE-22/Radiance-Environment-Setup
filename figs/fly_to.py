@@ -7,6 +7,13 @@ student → its evaluation flights.
     ./fly_to.py --scene backroom "fly to the red tool chest"
     ./fly_to.py --scene backroom "go to the whiteboard" --stop-after course     # CPU only: goal + course
     ./fly_to.py --list                                                         # every run and its stage
+    ./fly_to.py "fly past the tool box, stop at the whiteboard, then the red tool chest and come back"
+
+Several goals (21 Dec): the instruction is split at "then", commas, "and <verb/article>" and "after that" into
+goals visited in the order spoken. Each goal is flown past at the approach distance, or the drone stops there
+for --pause s when its part says so ("stop at the ...", "... and wait") or --stop names it (all, none, 1,3).
+"... and come back" / "return to the start" (or --return) ends the course where it started; otherwise it ends
+at rest at the last goal.
 
 Stages (each resumes: re-running the same instruction picks up where it stopped):
 
@@ -14,11 +21,14 @@ Stages (each resumes: re-running the same instruction picks up where it stopped)
           phrase ("fly to the red tool chest" → "red tool chest"). Rule-based by choice (Suhan, 18 Dec).
   query   semantic_query.py with the default query (per-query-scale CLIP lift + OWLv2 goal check, on the CPU).
           A rejected goal ends the run: the object is not in the scene, so there is nothing to fly to.
-  course  two keyframes at rest, as Galley's splat editor writes them (Send to course → New course): from
+  course  one goal: two keyframes at rest, as Galley's splat editor writes them (Send to course → New course): from
           where the capture started (inside the waypoint box) to the approach point, facing the object,
           duration max(3 s, distance / 0.8 m/s). semantic_goal is stored in the course. Checked with
           course_tools.py preview (input limits, clearance). Written to SousVide/configs/courses/ and
           mirrored into figs/sousvide_overlay/.
+          Several goals: start (at rest) → each goal's approach point (pass-through keyframe facing the object,
+          or two keyframes at rest --pause s apart) → the start again (--return) or at rest at the last goal;
+          each hop gets the same via-point search; legs are timed at --speed, at least MIN_LEG s.
   train   svnet_pipeline.py with the default student recipe (Maverick_cn on data_beta_wide, 100 commNet
           epochs) and the expert Viper_fixed (it keeps the course's times; Viper's re-timing broke short
           hops, GALLEY_UI.md §6, 17 Dec). Cohort fly_<phrase>. GPU, ~2-3.5 h, 15-60 GB.
@@ -58,9 +68,9 @@ EVALS = [(0, "eval_single"), (0, "eval_nominal"), (0, "eval_challenged"), (0, "e
 
 # ── parse ────────────────────────────────────────────────────────────────────────
 _POLITE = r"(?:please|kindly|now|then|ok|okay|hey drone)"
-_VERB = (r"(?:fly|go|move|head|navigate|travel|steer|take (?:me|us|it)|get|bring (?:me|us|it|the drone)|"
+_VERB = (r"(?:fly|go|pass|move|head|navigate|travel|steer|take (?:me|us|it)|get|bring (?:me|us|it|the drone)|"
          r"approach|find|reach|visit|land|hover|stop|show me|look at|face)")
-_PREP = (r"(?:over to|up to|down to|across to|on to|onto|into|to|towards|toward|near|nearby|next to|beside|by|"
+_PREP = (r"(?:past|around|over to|up to|down to|across to|on to|onto|into|to|towards|toward|near|nearby|next to|beside|by|"
          r"close to|in front of|in the direction of|at|for|over|up|down)")
 _DET = r"(?:the|a|an|that|this|those|these|some|my|our)"
 _TAIL = (r"(?:please|now|and (?:stop|land|hover|wait|stay)(?: there)?|and stay there|then stop|"
@@ -83,6 +93,60 @@ def parse(instruction: str) -> str:
         if s == before:
             break
     return s
+
+
+_SPLIT = re.compile(r"\s*(?:,|;|\bthen\b|\bafter that\b|\band then\b|\bnext\b|"
+                    rf"\band\b(?=\s+(?:{_VERB}|{_PREP}|{_DET}|come|return|back)\b))\s*")
+_RETURN = re.compile(r"^(?:and\s+)?(?:please\s+)?(?:(?:come|fly|go|head|get|move|turn)\s+)?(?:back|return|home)\b"
+                     r"(?:\s+(?:to\s+)?(?:the\s+)?(?:start|starting point|beginning|home|base|where (?:you|it|we) started))?"
+                     r"(?:\s+(?:please|now))?$|^return(?:\s+.*)?$|^(?:back )?to (?:the )?(?:start|starting point)$")
+_STOP = re.compile(r"\b(?:stop|pause|wait|hover|halt|stay)\b")
+
+
+def parse_plan(instruction: str) -> dict:
+    """Split an instruction into goals in the order spoken: {"goals": [{"phrase", "stop"}], "return": bool}.
+    A part asks to stop when it has stop / pause / wait / hover / halt / stay ("stop at the whiteboard",
+    "the bin and wait"); a part like "come back" / "return to the start" closes the loop."""
+    s = re.sub(r"[\"“”‘’'`]", "", instruction.lower().strip())
+    s = re.sub(r"[.!?:]+", " ", s)
+    parts = [p.strip() for p in _SPLIT.split(s) if p and p.strip()]
+    goals, ret = [], False
+    for part in parts:
+        if _RETURN.match(part):
+            ret = True
+            continue
+        phrase = parse(part)
+        if goals and (not phrase or _STOP.fullmatch(phrase)) and _STOP.search(part):
+            goals[-1]["stop"] = True                   # "..., then stop" / "... and stop there": the goal before
+            continue
+        if not phrase:
+            continue
+        goals.append({"phrase": phrase, "stop": bool(_STOP.search(part))})
+    return {"goals": goals, "return": ret}
+
+
+def run_name(goals: list, ret: bool) -> str:
+    """Default run / course / cohort name: fly_<phrase>, or fly_<phrase>_<phrase>... (40 chars) + _loop."""
+    if len(goals) == 1 and not ret:
+        return f"fly_{slug(goals[0]['phrase'])}"
+    base = "_".join(slug(g["phrase"]) for g in goals)
+    return f"fly_{base}"[:40].rstrip("_") + ("_loop" if ret else "")
+
+
+def apply_stop_flag(goals: list, flag: str | None) -> None:
+    """--stop all | none | 1,3 (1-based): overrides what the words said."""
+    if not flag:
+        return
+    f = flag.strip().lower()
+    if f in ("all", "none"):
+        for g in goals:
+            g["stop"] = f == "all"
+        return
+    idx = {int(x) for x in f.split(",") if x.strip()}
+    if any(i < 1 or i > len(goals) for i in idx):
+        raise ValueError(f"--stop {flag}: goals are numbered 1..{len(goals)}")
+    for i, g in enumerate(goals, 1):
+        g["stop"] = i in idx
 
 
 def slug(phrase: str) -> str:
@@ -117,7 +181,7 @@ def clamp(p, wbox):
             for a, v in enumerate(p)]
 
 
-def pick_start(mode: str, geo: dict, approach, min_hop: float = MIN_HOP):
+def pick_start(mode: str, geo: dict, approach, min_hop: float = MIN_HOP, compact: bool = False):
     """The course start: the capture start, the capture-path point farthest from the approach point, or x,y,z.
     Points are clamped into the waypoint box (as course_to_goal does)."""
     wbox, path = geo.get("waypoint_box"), geo["camera_path"]
@@ -129,6 +193,14 @@ def pick_start(mode: str, geo: dict, approach, min_hop: float = MIN_HOP):
         return xyz, "given"
     if mode == "capture" or (mode == "auto" and math.dist(cap, approach) >= min_hop):
         return cap, f"capture start, {math.dist(cap, approach):.2f} m from the approach point"
+    if compact and mode == "auto":                # several goals: stay near the capture start (a short loop)
+        pts = [clamp(p, wbox) for p in path]
+        far_enough = [p for p in pts if math.dist(p, approach) >= min_hop]
+        if far_enough:
+            near = min(far_enough, key=lambda p: math.dist(p, cap))
+            return near, (f"capture-path point nearest the capture start that is at least {min_hop} m from the first "
+                          f"goal ({math.dist(near, approach):.2f} m; the capture start is only "
+                          f"{math.dist(cap, approach):.2f} m away)")
     far = max((clamp(p, wbox) for p in path), key=lambda p: math.dist(p, approach))
     return far, (f"capture-path point farthest from the approach point ({math.dist(far, approach):.2f} m"
                  + (f"; the capture start is only {math.dist(cap, approach):.2f} m away)" if mode == "auto" else ")"))
@@ -175,6 +247,118 @@ def route(start, approach, centroid, wbox, check, speed=SPEED):
                 if g is not None and (best_gap is None or g > best_gap + 1e-3):
                     best, best_gap = c, g
     return (*best, best_gap, tried)
+
+
+MIN_LEG = 1.5      # s: shortest leg between two keyframes of a several-goal course
+PAUSE = 1.0        # s: default stop at a goal
+
+
+def _yaw_to(p, q):
+    return math.atan2(q[1] - p[1], q[0] - p[0])
+
+
+def loop_course(points, speed=SPEED, min_leg=MIN_LEG):
+    """points: [{"name", "p": xyz, "kind": "rest" | "pass" | "via", "face": xyz or None, "pause": s}] in order.
+    rest = at rest (zero derivatives), held "pause" s with a second keyframe; pass = position and yaw fixed,
+    derivatives free (Galley's pass-through); via = like pass. Yaw faces "face" when given, else the next
+    point; unwrapped so it never jumps by 2π. Legs are timed by length at speed, at least min_leg s."""
+    kf, t, yaw = {}, 0.0, None
+    wrap = lambda a: math.atan2(math.sin(a), math.cos(a))               # noqa: E731
+    for i, pt in enumerate(points):
+        p = pt["p"]
+        if i:
+            t += max(min_leg, math.dist(points[i - 1]["p"], p) / speed)
+        if pt.get("face") is not None:
+            y = _yaw_to(p, pt["face"])
+        elif i + 1 < len(points) and math.dist(p, points[i + 1]["p"]) > 1e-6:
+            y = _yaw_to(p, points[i + 1]["p"])
+        else:
+            y = yaw if yaw is not None else 0.0
+        yaw = y if yaw is None else yaw + wrap(y - yaw)
+        if pt["kind"] == "rest":
+            fo = [[_r(p[0]), 0.0], [_r(p[1]), 0.0], [_r(p[2]), 0.0], [_r(yaw), 0.0]]
+            kf[pt["name"]] = {"t": round(t, 2), "fo": fo}
+            if pt.get("pause"):
+                t += pt["pause"]
+                kf[pt["name"] + "_hold"] = {"t": round(t, 2), "fo": [r[:] for r in fo]}
+        else:
+            kf[pt["name"]] = {"t": round(t, 2), "fo": [[_r(p[0]), None, None, None], [_r(p[1]), None, None, None],
+                                                       [_r(p[2]), None, None, None], [_r(yaw), None, None, None]]}
+    length = sum(math.dist(points[i]["p"], points[i + 1]["p"]) for i in range(len(points) - 1))
+    return {"waypoints": {"Nco": 6, "keyframes": kf}, "forces": None}, length, round(t, 2)
+
+
+def hop_via(a, b, face, wbox, check, speed=SPEED):
+    """The via point (or None) that route() picks for one hop a → b, checked as its own rest-to-rest course."""
+    course, *_rest, g, tried = route(a, b, face or b, wbox, check, speed)
+    v = course["waypoints"]["keyframes"].get("via")
+    return ([v["fo"][i][0] for i in range(3)] if v else None), g, tried
+
+
+def via_candidates(a, b, wbox):
+    """route()'s via points for a hop a → b: on the segment at 1/2, 1/3, 2/3, moved sideways and to four heights."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dy) or 1.0
+    side = (-dy / n, dx / n)
+    for f in (0.5, 1 / 3, 2 / 3):
+        mid = [a[i] + f * (b[i] - a[i]) for i in range(3)]
+        for off in (0.0, -0.5, 0.5, -1.0, 1.0):
+            for z in VIA_Z:
+                yield clamp([mid[0] + off * side[0], mid[1] + off * side[1], z], wbox)
+
+
+def refine_points(pts, check_full, wbox, speed=SPEED, rounds=4):
+    """Whole-course pass: pass-through goals bend the legs next to them, so a hop that clears the scenery on its
+    own can touch it in the full course. While the full course's min gap is below GOOD_GAP, take the hop where it
+    happens and search its via point again (none, or route()'s candidates) on the full course. check_full(course)
+    -> (min gap, at_t). Returns (pts, min gap, courses checked)."""
+    pts = [dict(p) for p in pts]
+    gap, at_t = check_full(loop_course(pts, speed)[0])
+    n = 1
+    for _ in range(rounds):
+        if gap is None or gap >= GOOD_GAP or at_t is None:
+            break
+        kf = loop_course(pts, speed)[0]["waypoints"]["keyframes"]
+        times = [kf[p["name"]]["t"] for p in pts]
+        j = next((i for i, t in enumerate(times) if t >= at_t and pts[i]["kind"] != "via"), len(pts) - 1)
+        i = j - 1
+        while i > 0 and pts[i]["kind"] == "via":
+            i -= 1
+        base = pts[:i + 1] + pts[j:]                 # the hop without its via point(s)
+        best = (gap, at_t, pts)
+        trials = [base] + [base[:i + 1] + [{"name": f"via{j}", "p": v, "kind": "via"}] + base[i + 1:]
+                           for v in via_candidates(pts[i]["p"], pts[j]["p"], wbox)]
+        for cand in trials:
+            g, t = check_full(loop_course(cand, speed)[0])
+            n += 1
+            if g is not None and g > best[0] + 1e-3:
+                best = (g, t, cand)
+        if best[2] is pts:
+            break
+        gap, at_t, pts = best
+    return pts, gap, n
+
+
+def plan_points(start, goals, ret, pause, wbox, check, speed=SPEED):
+    """The keyframe points of a several-goal course: start → (via) → goal 1 → ... → (start | last goal at rest)."""
+    pts = [{"name": "start", "p": start, "kind": "rest"}]
+    hops, cur = [], start
+    stops = goals + ([{"phrase": "start", "goal": {"approach": start, "position": None}, "end": True}] if ret else [])
+    for i, g in enumerate(stops):
+        tgt, face = g["goal"]["approach"], g["goal"].get("position")
+        via, gap, tried = hop_via(cur, tgt, face, wbox, check, speed)
+        hops.append({"to": g["phrase"], "via": via, "min_gap_m": gap, "checked": tried})
+        if via:
+            pts.append({"name": f"via{i + 1}", "p": via, "kind": "via"})
+        last = i == len(stops) - 1
+        if g.get("end"):
+            pts.append({"name": "end", "p": tgt, "kind": "rest"})
+        else:
+            rest = g.get("stop") or last
+            pts.append({"name": f"goal{i + 1}", "p": tgt, "face": face, "kind": "rest" if rest else "pass",
+                        "pause": pause if (g.get("stop") and not last) else 0.0})
+        cur = tgt
+    return pts, hops
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────────
@@ -242,10 +426,34 @@ def summarise(root: Path, cohort: str, course: str) -> dict:
     return pilots
 
 
+def goal_passes(root: Path, cohort: str, course: str, goals: list, pilot=PILOT, near=0.5) -> list:
+    """For each goal: in how many of the pilot's evaluation flights the drone came within `near` m of its approach
+    point, and the median closest distance (several-goal runs; needs torch, i.e. the kitchen env)."""
+    import numpy as np
+    import torch
+    d = root / "SousVide" / "cohorts" / cohort / "deployment_data" / "evals"
+    closest = [[] for _ in goals]
+    for seed, m in EVALS:
+        f = d / eval_tag(course, seed, m) / f"{pilot}.pt"
+        if not f.exists():
+            continue
+        for tr in torch.load(f, weights_only=False):
+            P = np.asarray(tr["Xro"])[:, 0:3]
+            for i, g in enumerate(goals):
+                closest[i].append(float(np.linalg.norm(P - np.asarray(g["goal"]["approach"]), axis=1).min()))
+    out = []
+    for g, c in zip(goals, closest):
+        c = sorted(c)
+        out.append({"phrase": g["phrase"], "stop": g.get("stop", False), "n": len(c),
+                    "within": sum(x < near for x in c), "near_m": near,
+                    "median_m": round(c[len(c) // 2], 3) if c else None})
+    return out
+
+
 # ── stages ───────────────────────────────────────────────────────────────────────
-def run_query(a, run: Run, root: Path):
+def run_query(a, phrase: str, root: Path):
     out = subprocess.run([sys.executable, str(HERE / "semantic_query.py"), "--scene", a.scene, "--project-root",
-                          str(root), "--json", "--standoff", str(a.standoff), run.st["phrase"]],
+                          str(root), "--json", "--standoff", str(a.standoff), phrase],
                          capture_output=True, text=True)
     sys.stdout.write("\n".join(x for x in out.stdout.splitlines() if not x.startswith(MARK))[-4000:] + "\n")
     if out.returncode:
@@ -257,7 +465,7 @@ def run_query(a, run: Run, root: Path):
     top = cands[0] if cands else None
     goal = None
     if top:
-        goal = {"label": run.st["phrase"], "query": run.st["phrase"], "backend": "lift",
+        goal = {"label": phrase, "query": phrase, "backend": "lift",
                 "position": top["centroid"], "score": top["score"], "approach": top["approach"],
                 "extent": {"lo": top["box"]["lo"], "hi": top["box"]["hi"]}, "gap": top.get("gap"),
                 "gap_ok": top.get("gap_ok"), "owl": top.get("owl"),
@@ -303,6 +511,11 @@ def main(argv=None):
                          "the approach point when the capture start is closer than --min-hop), capture, far, or x,y,z "
                          "(course frame)")
     ap.add_argument("--min-hop", type=float, default=MIN_HOP, help="auto start: shortest hop from the capture start (m)")
+    ap.add_argument("--stop", help="several goals: stop at these goals for --pause s: all, none or 1,3 (1-based); "
+                                   "default: where the words say so (\"stop at the ...\", \"... and wait\")")
+    ap.add_argument("--pause", type=float, default=PAUSE, help="several goals: seconds at rest at a stop")
+    ap.add_argument("--return", dest="return_", action="store_true",
+                    help="end the course where it started (also from words: \"... and come back\")")
     ap.add_argument("--stop-after", choices=STAGES)
     ap.add_argument("--redo", choices=["query", "course"], help="re-run this stage (and the course) even if done")
     ap.add_argument("--force", action="store_true", help="fly even if the preview finds the path too close to "
@@ -319,11 +532,20 @@ def main(argv=None):
     if not a.instruction:
         ap.error("give an instruction, or --list")
 
-    phrase = parse(a.instruction)
-    if not phrase:
+    plan = parse_plan(a.instruction)
+    goals_in = plan["goals"]
+    if not goals_in:
         fail(f"no object in {a.instruction!r}: say what to fly to, e.g. \"fly to the whiteboard\"")
         return 2
-    name = a.name or f"fly_{slug(phrase)}"
+    try:
+        apply_stop_flag(goals_in, a.stop)
+    except ValueError as e:
+        fail(str(e))
+        return 2
+    ret = plan["return"] or a.return_
+    multi = len(goals_in) > 1 or ret
+    phrase = goals_in[0]["phrase"] if not multi else " → ".join(g["phrase"] for g in goals_in) + (" → start" if ret else "")
+    name = a.name or run_name(goals_in, ret)
     if not re.match(r"^[A-Za-z0-9][A-Za-z0-9_\-]{0,63}$", name):
         fail(f"invalid name {name!r}")
         return 2
@@ -333,21 +555,52 @@ def main(argv=None):
         return 2
     stop = STAGES.index(a.stop_after) if a.stop_after else len(STAGES) - 1
     section(f"Fly to — {a.instruction!r} in {a.scene}")
+    extra = {}
+    if multi:
+        old = {g["phrase"]: g for g in run.st.get("goals") or []}
+        goals = [{**old.get(g["phrase"], {}), **g} for g in goals_in]
+        if [(g["phrase"], g["stop"]) for g in goals] != [(g["phrase"], g.get("stop")) for g in run.st.get("goals") or []] \
+                or run.st.get("return_to_start") not in (None, ret) or run.st.get("pause_s") not in (None, a.pause):
+            run.st["course_file"] = None               # the plan changed: the course is rebuilt
+        extra = {"goals": goals, "return_to_start": ret, "pause_s": a.pause}
     run.save(instruction=a.instruction, phrase=phrase, scene=a.scene, name=name, cohort=name, course=name,
-             stage="parse", state="running", error=None, started=run.st.get("started") or
-             datetime.now().isoformat(timespec="seconds"))
-    ok(f"parse: {a.instruction!r} → object {phrase!r}  (run {name})")
+             stage="parse", state="running", error=None, multi=multi, **extra,
+             started=run.st.get("started") or datetime.now().isoformat(timespec="seconds"))
+    if multi:
+        ok(f"parse: {a.instruction!r} → " + ", then ".join(
+            f"{g['phrase']!r} ({'stop' if g['stop'] else 'fly past'})" for g in goals)
+           + (", then back to the start" if ret else "") + f"  (run {name})")
+    else:
+        ok(f"parse: {a.instruction!r} → object {phrase!r}  (run {name})")
     if stop == 0:
         run.save(state="stopped")
         return 0
 
     try:
         # query ------------------------------------------------------------------------------------------
-        if a.redo == "query" or not run.st.get("goal_checked"):
+        if multi:
+            section(f"query: {len(goals)} goals, the default semantic query each (CPU)")
+            run.save(stage="query")
+            for g in goals:
+                if a.redo == "query" or not g.get("goal_checked"):
+                    t0 = time.time()
+                    accepted, goal, _res = run_query(a, g["phrase"], root)
+                    g.update(goal=goal, accepted=accepted, goal_checked=True, query_s=round(time.time() - t0, 1))
+                    run.save(goals=goals, course_file=None)
+                if not g.get("accepted"):
+                    why = "no candidate" if not g.get("goal") else (
+                        f"the goal check rejected the top candidate (score {g['goal'].get('accept_score')} < 0.072)")
+                    warn(f"{g['phrase']!r} is not in {a.scene}: {why}. Nothing to fly to.")
+                    run.save(state="not_found", error=f"{g['phrase']!r} not found ({why})")
+                    return 3
+                ok(f"goal {g['phrase']!r} at {g['goal']['position']}, approach {g['goal']['approach']} "
+                   f"(goal check {g['goal'].get('accept_score')})")
+            run.save(goal=goals[0]["goal"], accepted=True, goal_checked=True)
+        elif a.redo == "query" or not run.st.get("goal_checked"):
             section("query: the default semantic query (CPU)")
             run.save(stage="query")
             t0 = time.time()
-            accepted, goal, res = run_query(a, run, root)
+            accepted, goal, res = run_query(a, phrase, root)
             run.save(goal=goal, accepted=accepted, goal_checked=True, query_s=round(time.time() - t0, 1),
                      course_file=None)
             if not accepted:
@@ -367,18 +620,36 @@ def main(argv=None):
 
         # course -----------------------------------------------------------------------------------------
         if a.redo or not run.st.get("course_file"):
-            section("course: capture start → approach point")
+            section("course: capture start → " + ("the goals in order" if multi else "approach point"))
             run.save(stage="course")
             geo = scene_geometry(root, a.scene)
             goal = run.st["goal"]
-            start, why = pick_start(a.start, geo, goal["approach"], a.min_hop)
+            start, why = pick_start(a.start, geo, goal["approach"], a.min_hop, compact=multi)
             info(f"start {start}: {why}")
             def gap(c):
                 return (preview(root, c, a.scene).get("clearance") or {}).get("min")
-            course, dist, t, g, tried = route(start, goal["approach"], goal["position"], geo.get("waypoint_box"),
-                                              gap, a.speed)
-            info(f"route: {'straight' if 'via' not in course['waypoints']['keyframes'] else 'one via point'}, "
-                 f"min gap {g} m ({tried} course(s) checked)")
+            hops = None
+            if multi:
+                pts, hops = plan_points(start, goals, ret, a.pause, geo.get("waypoint_box"), gap, a.speed)
+                for h in hops:
+                    info(f"hop to {h['to']!r}: {'one via point' if h['via'] else 'straight'}, min gap "
+                         f"{h['min_gap_m']} m ({h['checked']} checked)")
+
+                def gap_full(c):
+                    clr = preview(root, c, a.scene).get("clearance") or {}
+                    return clr.get("min"), clr.get("at_t")
+                pts, g_full, n_full = refine_points(pts, gap_full, geo.get("waypoint_box"), a.speed)
+                info(f"whole course: min gap {g_full} m after {n_full} full-course check(s)")
+                course, dist, t = loop_course(pts, a.speed)
+                course["semantic_goals"] = [{**{k: g["goal"][k] for k in ("label", "position", "query", "backend",
+                                                                          "score", "extent", "approach")},
+                                             "stop": g["stop"]} for g in goals]
+                course["return_to_start"] = ret
+            else:
+                course, dist, t, g, tried = route(start, goal["approach"], goal["position"],
+                                                  geo.get("waypoint_box"), gap, a.speed)
+                info(f"route: {'straight' if 'via' not in course['waypoints']['keyframes'] else 'one via point'}, "
+                     f"min gap {g} m ({tried} course(s) checked)")
             course["semantic_goal"] = {k: goal[k] for k in ("label", "position", "query", "backend", "score",
                                                              "extent", "approach")}
             course["semantic_goal"]["instruction"] = a.instruction
@@ -395,10 +666,15 @@ def main(argv=None):
                      f"(the query's limit is {GOOD_GAP} m; sem_whiteboard flew at 0.11 m)")
             info(f"course {name}: {dist:.2f} m in {t} s, v max {pv['stats']['v_max']} m/s, "
                  f"min gap {clr.get('min')} m")
+            kfs = course["waypoints"]["keyframes"]
+            last = list(kfs.values())[-1]
             run.save(course_summary={"length_m": round(dist, 2), "duration_s": t, "v_max": pv["stats"]["v_max"],
                                      "min_gap_m": clr.get("min"), "problems": problems,
-                                     "start": course["waypoints"]["keyframes"]["start"]["fo"],
-                                     "goal": course["waypoints"]["keyframes"]["goal"]["fo"]})
+                                     "start": kfs["start"]["fo"], "goal": last["fo"],
+                                     **({"hops": hops, "keyframes": [
+                                         {"name": n, "t": k["t"], "p": [r[0] for r in k["fo"][:3]],
+                                          "rest": k["fo"][0][1] is not None} for n, k in kfs.items()]}
+                                        if multi else {})})
             for p in problems:
                 warn(p)
             if problems and not a.force:
@@ -440,9 +716,14 @@ def main(argv=None):
                   + (["--tag-suffix", "__seed1_s1", "--no-video"] if seed == 1 else []))
             run.save(scores=summarise(root, name, name))
         sc = summarise(root, name, name)
-        run.save(scores=sc, state="done")
+        passes = goal_passes(root, name, name, run.st["goals"]) if multi else None
+        run.save(scores=sc, goal_passes=passes, state="done")
         for p, d in sc.items():
-            ok(f"{p}: {d['ok']}/{d['n']} flights succeed, median end {d['median_end_m']} m from the goal")
+            ok(f"{p}: {d['ok']}/{d['n']} flights succeed, median end {d['median_end_m']} m from the "
+               + ("end" if multi else "goal"))
+        for g in passes or []:
+            ok(f"  {g['phrase']!r} ({'stop' if g['stop'] else 'fly past'}): within {g['near_m']} m in "
+               f"{g['within']}/{g['n']} flights, median closest {g['median_m']} m")
         return 0
     except Exception as e:                  # noqa: BLE001 — recorded for Galley, then re-raised as exit 1
         run.save(state="failed", error=str(e))
