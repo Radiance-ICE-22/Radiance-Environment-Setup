@@ -78,6 +78,22 @@ def aggregate(rows):
     return out
 
 
+def offset_perturbations(upstream, dist):
+    """Wrap upstream's generate_perturbations: keep the method's velocity and attitude perturbations,
+    but put the start position exactly `dist` metres from the desired start, in a random horizontal
+    direction (height unchanged, so the drone is not started in the floor or the ceiling)."""
+    import numpy as np
+
+    def perturb(Tsps, tXUd, initial_bounds, rng_seed=None):
+        out = upstream(Tsps, tXUd, initial_bounds, rng_seed)
+        for p in out:
+            idx = np.where(tXUd[:, 0] <= p["t0"])[0][-1]
+            ang = np.random.uniform(0.0, 2.0 * np.pi)
+            p["x0"][0:3] = tXUd[idx, 1:4] + dist * np.array([np.cos(ang), np.sin(ang), 0.0])
+        return out
+    return perturb
+
+
 def run(a, root, repo, cohort_dir):
     import numpy as np
     import torch
@@ -103,6 +119,9 @@ def run(a, root, repo, cohort_dir):
 
     upstream_save = df.save_deployments
     df.save_deployments = save_here
+    upstream_perturb = df.sh.generate_perturbations
+    if a.start_offset is not None:
+        df.sh.generate_perturbations = offset_perturbations(upstream_perturb, a.start_offset)
     np.random.seed(a.seed)
     t0 = time.time()
     try:
@@ -110,9 +129,11 @@ def run(a, root, repo, cohort_dir):
                          bframe_name=a.frame, mode="visualize", show_table=True)
     finally:
         df.save_deployments = upstream_save
+        df.sh.generate_perturbations = upstream_perturb
     wall = time.time() - t0
 
     entry = {"course": a.course, "method": a.method, "scene": a.scene, "seed": a.seed,
+             **({} if a.start_offset is None else {"start_offset_m": a.start_offset}),
              "ok_m": a.ok_m, "goal_m": a.goal_m, "wallclock_s": round(wall, 1),
              "finished": datetime.now().isoformat(timespec="seconds"), "dir": str(out_dir.relative_to(repo)),
              "pilots": {}}
@@ -163,6 +184,9 @@ def main():
     ap.add_argument("--tag-suffix", default="", help="appended to <course>__<method> (diagnostic variants)")
     ap.add_argument("--ok-m", type=float, default=1.0, help="success: time-aligned error stays below this")
     ap.add_argument("--goal-m", type=float, default=0.5, help="success: ends this close to the goal")
+    ap.add_argument("--start-offset", type=float, metavar="M",
+                    help="start every flight exactly M metres from the desired start, in a random horizontal "
+                         "direction (the method's other perturbations kept); use with --tag-suffix")
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--pilots", help="comma-separated pilots to fly (default: the cohort's roster)")
     ap.add_argument("--summary", action="store_true", help="print the table of evals so far and exit")

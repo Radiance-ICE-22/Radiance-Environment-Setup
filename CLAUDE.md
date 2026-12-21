@@ -87,6 +87,8 @@ failures are timing lag under 3 m noise. **On circuit** the 0.4 m stop offset is
 semantic goal → course (via point searched for clearance) → Maverick_cn with Viper_fixed → 43 flights; checked to the
 course stage. 8 m hop retrained with denser early starts (`p6_gate_early`): 33/43 vs 28/43, failures still lag. Old gate cohort's
 rollouts/observations deleted: ~99 GB free, enough for one Fly to run (~50 GB).
+**21 Dec: start offsets** (`svnet_eval.py --start-offset`): Maverick_cn reaches the goal from 1 m off the training
+start 48/50, 1.5 m 32/50, 2 m 27/50 (GALLEY_UI.md §6): beyond ~1 m a new start needs its own student.
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch

@@ -107,7 +107,8 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    Galley ▸ SV-Net ▸ Fly to: rule-based parse → semantic goal → course (via point searched for clearance) → Maverick_cn
    with Viper_fixed → 43 flights. Checked up to the course stage (`fly_shop_vacuum` is ready to train); a full run needs
    2–3.5 h of GPU and ~45–60 GB. **8 m hop**: cohort `p6_gate_early` (start density ×2 in the first 3 s, method
-   `data_beta_wide_early`) retrained: 33/43 vs 28/43, failures still schedule lag (GALLEY_UI.md §6).
+   `data_beta_wide_early`) retrained: 33/43 vs 28/43, failures still schedule lag (GALLEY_UI.md §6). **Start offsets** (21 Dec,
+   `svnet_eval.py --start-offset`): reaches the goal from 1 m off the training start 48/50, from 1.5 m 32/50, from 2 m 27/50.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.
