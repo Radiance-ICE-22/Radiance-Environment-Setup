@@ -1,0 +1,327 @@
+{
+    "waypoints": {
+        "Nco": 6,
+        "keyframes": {
+            "start": {
+                "t": 0.0,
+                "fo": [
+                    [
+                        -0.503,
+                        0.0
+                    ],
+                    [
+                        1.035,
+                        0.0
+                    ],
+                    [
+                        -0.973,
+                        0.0
+                    ],
+                    [
+                        -0.735,
+                        0.0
+                    ]
+                ]
+            },
+            "via1": {
+                "t": 2.95,
+                "fo": [
+                    [
+                        1.22,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -0.524,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -1.401,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -1.367,
+                        null,
+                        null,
+                        null
+                    ]
+                ]
+            },
+            "goal1": {
+                "t": 4.56,
+                "fo": [
+                    [
+                        1.471,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -1.738,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -1.068,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        0.207,
+                        null,
+                        null,
+                        null
+                    ]
+                ]
+            },
+            "via4": {
+                "t": 7.83,
+                "fo": [
+                    [
+                        -0.617,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -3.277,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -1.401,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -1.938,
+                        null,
+                        null,
+                        null
+                    ]
+                ]
+            },
+            "goal2": {
+                "t": 9.62,
+                "fo": [
+                    [
+                        -1.108,
+                        0.0
+                    ],
+                    [
+                        -4.553,
+                        0.0
+                    ],
+                    [
+                        -0.973,
+                        0.0
+                    ],
+                    [
+                        -3.41,
+                        0.0
+                    ]
+                ]
+            },
+            "goal2_hold": {
+                "t": 10.62,
+                "fo": [
+                    [
+                        -1.108,
+                        0.0
+                    ],
+                    [
+                        -4.553,
+                        0.0
+                    ],
+                    [
+                        -0.973,
+                        0.0
+                    ],
+                    [
+                        -3.41,
+                        0.0
+                    ]
+                ]
+            },
+            "via3": {
+                "t": 15.42,
+                "fo": [
+                    [
+                        -1.108,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -0.735,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -1.401,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -4.965,
+                        null,
+                        null,
+                        null
+                    ]
+                ]
+            },
+            "goal3": {
+                "t": 17.84,
+                "fo": [
+                    [
+                        -0.631,
+                        0.0
+                    ],
+                    [
+                        1.111,
+                        0.0
+                    ],
+                    [
+                        -1.081,
+                        0.0
+                    ],
+                    [
+                        -4.731,
+                        0.0
+                    ]
+                ]
+            }
+        }
+    },
+    "forces": null,
+    "semantic_goals": [
+        {
+            "label": "toy helicopter",
+            "position": [
+                2.539,
+                -1.514,
+                -1.068
+            ],
+            "query": "toy helicopter",
+            "backend": "lift",
+            "score": 165.1905,
+            "extent": {
+                "lo": [
+                    2.35,
+                    -2.066,
+                    -1.156
+                ],
+                "hi": [
+                    3.096,
+                    -0.722,
+                    -0.917
+                ]
+            },
+            "approach": [
+                1.471,
+                -1.738,
+                -1.068
+            ],
+            "stop": false
+        },
+        {
+            "label": "garden cart",
+            "position": [
+                -2.34,
+                -4.214,
+                -0.298
+            ],
+            "query": "garden cart",
+            "backend": "lift",
+            "score": 23.5616,
+            "extent": {
+                "lo": [
+                    -2.715,
+                    -4.922,
+                    -0.631
+                ],
+                "hi": [
+                    -1.996,
+                    -3.518,
+                    -0.037
+                ]
+            },
+            "approach": [
+                -1.108,
+                -4.553,
+                -0.973
+            ],
+            "stop": true
+        },
+        {
+            "label": "red tool chest",
+            "position": [
+                -0.6,
+                2.794,
+                -1.081
+            ],
+            "query": "red tool chest",
+            "backend": "lift",
+            "score": 402.6523,
+            "extent": {
+                "lo": [
+                    -1.281,
+                    2.516,
+                    -1.589
+                ],
+                "hi": [
+                    0.132,
+                    3.288,
+                    -0.588
+                ]
+            },
+            "approach": [
+                -0.631,
+                1.111,
+                -1.081
+            ],
+            "stop": false
+        }
+    ],
+    "return_to_start": false,
+    "semantic_goal": {
+        "label": "toy helicopter",
+        "position": [
+            2.539,
+            -1.514,
+            -1.068
+        ],
+        "query": "toy helicopter",
+        "backend": "lift",
+        "score": 165.1905,
+        "extent": {
+            "lo": [
+                2.35,
+                -2.066,
+                -1.156
+            ],
+            "hi": [
+                3.096,
+                -0.722,
+                -0.917
+            ]
+        },
+        "approach": [
+            1.471,
+            -1.738,
+            -1.068
+        ],
+        "instruction": "fly past the toy helicopter, stop at the garden cart, then fly to the red tool chest"
+    }
+}

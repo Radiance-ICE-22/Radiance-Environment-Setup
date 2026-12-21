@@ -89,6 +89,10 @@ course stage. 8 m hop retrained with denser early starts (`p6_gate_early`): 33/4
 rollouts/observations deleted: ~99 GB free, enough for one Fly to run (~50 GB).
 **21 Dec: start offsets** (`svnet_eval.py --start-offset`): Maverick_cn reaches the goal from 1 m off the training
 start 48/50, 1.5 m 32/50, 2 m 27/50 (GALLEY_UI.md §6): beyond ~1 m a new start needs its own student.
+**21 Dec, night: several goals** (`fly_to.py` / Galley, goals in spoken order, fly past or stop; run `fly_loop3`, 13.5 m loop
+helicopter → cart (stop) → red tool chest): Maverick_cn passes within 0.5 m of every goal 43/43, ends at the last 41/43,
+0/43 by the usual pass (up to ~2 m schedule lag on the return leg). Depth dropped + PNG rgb: rollouts ~3.7× smaller.
+`/home` 38 GB free (fly_loop3 holds 62 GB of regenerable data).
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch
