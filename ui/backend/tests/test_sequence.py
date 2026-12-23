@@ -93,3 +93,28 @@ def test_scoring_restarts_the_clock_at_the_handover():
     assert not sq.score_sequence({**good, "handovers": []}, refs, 1.0, 0.5)["ok"]         # never left the stop
     off = {**good, "Xro": X + np.r_[0, 0.7, np.zeros(8)]}
     assert not sq.score_sequence(off, refs, 1.0, 0.5)["ok"]                               # 0.7 m from the stop
+
+
+def test_each_pilot_sees_the_attitude_in_its_training_sign():
+    class Seen(Fake):
+        def reset_memory(self, x0, *a, **kw):
+            super().reset_memory(x0)
+            self.q = [x0[6:10].copy()]
+
+        def control(self, t, x, *a):
+            self.q.append(x[6:10].copy())
+            return super().control(t, x)
+
+    q = np.array([0.0, 0.0, 0.6, 0.8])
+    for timeout in (False, True):
+        ps = [Seen(0), Seen(1), Seen(2)]
+        seq = sq.Sequencer(ps, [5.0, 5.0, 5.0], pause=1.0, q0=[q, -q, q])
+        x = np.r_[np.zeros(6), q]
+        x[3] = 1.0 if timeout else 0.0
+        seq.reset_memory(x)
+        for i in range(int(20 * 20)):
+            seq.control(i / 20, x, None, None, None, None)
+        assert seq.k == 2
+        for p, want in zip(ps, (q, -q, q)):
+            assert np.allclose(p.q, want)
+        assert np.allclose(x[6:10], q)                    # the simulator's own state is untouched

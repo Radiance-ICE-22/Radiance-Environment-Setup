@@ -13,6 +13,9 @@ its own student, trained on a course that ends at rest, and a sequencer decides 
     so its history is real. If the drone never settles, the handover happens --patience s after the planned end of
     the pause and the flight is marked as a timeout.
 
+q and -q are the same attitude, and the simulator keeps the sign continuous through a flight, so a leg can begin with
+the opposite sign to the one its student was trained on. Each student gets the attitude in its own training sign.
+
 The rule uses only what the students already get (velocity and time since the handover), no position or goal.
 
 Same frames and starts as svnet_eval.py on the same course, method and seed (the sensor noise differs). Scores go to
@@ -44,11 +47,14 @@ MIN_FRAC = 0.6      # of a leg's planned flying time before a rest can count
 
 class Sequencer:
     """Controller with the Pilot interface that flies pilots[0], pilots[1], ... in turn. move_s: planned flying time
-    of each leg (without its hold)."""
+    of each leg (without its hold). q0: attitude quaternion at the start of each leg's training course; each pilot
+    sees the attitude with the sign that matches it when its memory is reset."""
 
-    def __init__(self, pilots, move_s, pause, patience=3.0, slow=SLOW):
+    def __init__(self, pilots, move_s, pause, patience=3.0, slow=SLOW, q0=None):
         assert len(pilots) == len(move_s) and pilots
         self.pilots, self.move_s, self.pause, self.patience, self.slow = pilots, move_s, pause, patience, slow
+        assert q0 is None or len(q0) == len(pilots)
+        self.q0 = q0
         self.hz, self.name = pilots[0].hz, "sequence"
         self._start()
 
@@ -56,10 +62,24 @@ class Sequencer:
         self.k, self.t_leg, self.t_rest, self.handovers = 0, None, None, []
         self.v = deque(maxlen=max(1, round(WINDOW_S * self.hz)))
         self.listening = False
+        self.sign = [1.0] * len(self.pilots)
+
+    def _seen(self, k, x):
+        """State x as pilot k is given it."""
+        if self.sign[k] > 0:
+            return x
+        x = x.copy()
+        x[6:10] = -x[6:10]
+        return x
+
+    def _reset(self, k, x, *a, **kw):
+        if self.q0 is not None:
+            self.sign[k] = -1.0 if sum(float(p) * float(q) for p, q in zip(x[6:10], self.q0[k])) < 0 else 1.0
+        self.pilots[k].reset_memory(self._seen(k, x), *a, **kw)
 
     def reset_memory(self, x0, *a, **kw):
         self._start()
-        self.pilots[0].reset_memory(x0, *a, **kw)
+        self._reset(0, x0, *a, **kw)
 
     def update_frame(self, frame):
         for p in self.pilots:
@@ -86,16 +106,16 @@ class Sequencer:
             nxt = self.pilots[self.k + 1]
             if held or late:
                 if not self.listening:
-                    nxt.reset_memory(x)
+                    self._reset(self.k + 1, x)
                 self.handovers.append({"t": float(t), "timeout": not held,
                                        "rest_s": 0.0 if self.t_rest is None else round(float(t - self.t_rest), 3)})
                 self.k, self.t_leg, self.t_rest, self.listening = self.k + 1, t, None, False
             elif self.t_rest is not None or self.listening:
                 if not self.listening:
-                    nxt.reset_memory(x)
+                    self._reset(self.k + 1, x)
                     self.listening = True
-                nxt.control(t, x, u, rgb, dpt, fts)              # builds its history; the command is not used
-        return self.pilots[self.k].control(t, x, u, rgb, dpt, fts)
+                nxt.control(t, self._seen(self.k + 1, x), u, rgb, dpt, fts)    # builds its history; the command is not used
+        return self.pilots[self.k].control(t, self._seen(self.k, x), u, rgb, dpt, fts)
 
 
 def leg_segments(T, handovers):
@@ -185,7 +205,7 @@ def run(a, root, repo):
         p = Pilot(n, a.pilot)
         p.set_mode("deploy")
         pilots.append(p)
-    seq = Sequencer(pilots, move, a.pause, a.patience)
+    seq = Sequencer(pilots, move, a.pause, a.patience, q0=[ref[0, 7:11] for _, ref in legs])
     trs, rows, rgb = [], [], None
     for i, (fr, pert) in enumerate(zip(frames, perts)):
         sim.update_frame(fr)
