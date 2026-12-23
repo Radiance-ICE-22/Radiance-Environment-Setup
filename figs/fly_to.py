@@ -32,7 +32,11 @@ Stages (each resumes: re-running the same instruction picks up where it stopped)
   train   svnet_pipeline.py with the default student recipe (Maverick_cn on data_beta_wide, 100 commNet
           epochs) and the expert Viper_fixed (it keeps the course's times; Viper's re-timing broke short
           hops, GALLEY_UI.md §6, 17 Dec). Cohort fly_<phrase>. GPU, ~2-3.5 h, 15-60 GB.
+          With a stop: one student per leg between stops (cohorts <name>_leg1, _leg2, ...; the course is split at
+          the stops, each leg ends with a 2 s hover), because a student has no clock and cannot time a stop
+          (GALLEY_UI.md §6, 23 Dec).
   eval    svnet_eval.py: the 43 flights of Phase 6 (clean; nominal, challenged, extreme on seeds 0 and 1).
+          With a stop: svnet_sequence.py flies the legs' students in turn and holds each pause.
 
 State: <project root>/.fly_to/<name>/status.json (Galley's Fly to page reads it).
 """
@@ -251,6 +255,7 @@ def route(start, approach, centroid, wbox, check, speed=SPEED):
 
 MIN_LEG = 1.5      # s: shortest leg between two keyframes of a several-goal course
 PAUSE = 1.0        # s: default stop at a goal
+LEG_HOLD = 2.0     # s: hover at the end of each leg's training course (runs with a stop)
 
 
 def _yaw_to(p, q):
@@ -286,6 +291,30 @@ def loop_course(points, speed=SPEED, min_leg=MIN_LEG):
                                                        [_r(p[2]), None, None, None], [_r(yaw), None, None, None]]}
     length = sum(math.dist(points[i]["p"], points[i + 1]["p"]) for i in range(len(points) - 1))
     return {"waypoints": {"Nco": 6, "keyframes": kf}, "forces": None}, length, round(t, 2)
+
+
+def split_legs(course, hold=LEG_HOLD):
+    """One course per leg of a several-goal course, split at its stops (the "<name>_hold" keyframes). Every leg starts
+    at t = 0 and ends at rest with a "<name>_hold" keyframe `hold` s later, so its student also learns to hover
+    there; yaw is shifted by whole turns to start in (-π, π]. A course without stops gives one leg."""
+    legs, cur, t0 = [], {}, 0.0
+
+    def close():
+        name, k = list(cur.items())[-1]
+        cur[name + "_hold"] = {"t": round(k["t"] + hold, 2), "fo": [r[:] for r in k["fo"]]}
+        y0 = next(iter(cur.values()))["fo"][3][0]
+        turn = 2 * math.pi * round(y0 / (2 * math.pi))
+        for q in cur.values():
+            q["fo"][3][0] = _r(q["fo"][3][0] - turn)
+        legs.append({"waypoints": {"Nco": course["waypoints"]["Nco"], "keyframes": dict(cur)}, "forces": None})
+
+    for name, k in course["waypoints"]["keyframes"].items():
+        if name.endswith("_hold"):
+            close()
+            cur, t0, name = {}, k["t"], "start"
+        cur[name] = {"t": round(k["t"] - t0, 2), "fo": [r[:] for r in k["fo"]]}
+    close()
+    return legs
 
 
 def hop_via(a, b, face, wbox, check, speed=SPEED):
@@ -428,7 +457,8 @@ def summarise(root: Path, cohort: str, course: str) -> dict:
 
 def goal_passes(root: Path, cohort: str, course: str, goals: list, pilot=PILOT, near=0.5) -> list:
     """For each goal: in how many of the pilot's evaluation flights the drone came within `near` m of its approach
-    point, and the median closest distance (several-goal runs; needs torch, i.e. the kitchen env)."""
+    point, and the median closest distance (several-goal runs; needs torch, i.e. the kitchen env). Goals count in
+    order: only what follows the closest pass of the goal before (a loop starts next to its last goal)."""
     import numpy as np
     import torch
     d = root / "SousVide" / "cohorts" / cohort / "deployment_data" / "evals"
@@ -439,8 +469,11 @@ def goal_passes(root: Path, cohort: str, course: str, goals: list, pilot=PILOT, 
             continue
         for tr in torch.load(f, weights_only=False):
             P = np.asarray(tr["Xro"])[:, 0:3]
+            k = 0
             for i, g in enumerate(goals):
-                closest[i].append(float(np.linalg.norm(P - np.asarray(g["goal"]["approach"]), axis=1).min()))
+                d_i = np.linalg.norm(P[k:] - np.asarray(g["goal"]["approach"]), axis=1)
+                closest[i].append(float(d_i.min()))
+                k += int(d_i.argmin())
     out = []
     for g, c in zip(goals, closest):
         c = sorted(c)
@@ -684,21 +717,35 @@ def main(argv=None):
                 write_course(root, HERE / "sousvide_overlay", name, course)
                 return 4
             write_course(root, HERE / "sousvide_overlay", name, course)
-            run.save(course_file=f"configs/courses/{name}.json")
+            legs = []
+            if multi and any(k.endswith("_hold") for k in kfs):
+                for i, leg in enumerate(split_legs(course), 1):
+                    lp = preview(root, leg, a.scene)
+                    lgap = (lp.get("clearance") or {}).get("min")
+                    lt = list(leg["waypoints"]["keyframes"].values())[-1]["t"]
+                    if lp.get("inputs", {}).get("violations") or (lgap is not None and lgap < 0 and not a.force):
+                        raise RuntimeError(f"leg {i} does not clear on its own: gap {lgap} m, "
+                                           f"{lp.get('inputs', {}).get('violations')}")
+                    write_course(root, HERE / "sousvide_overlay", f"{name}_leg{i}", leg)
+                    legs.append({"name": f"{name}_leg{i}", "duration_s": lt, "min_gap_m": lgap})
+                    info(f"leg {i}: {name}_leg{i}, {lt} s with a {LEG_HOLD} s hold, min gap {lgap} m")
+            run.save(course_file=f"configs/courses/{name}.json", legs=legs)
             ok(f"wrote SousVide/configs/courses/{name}.json (and the overlay copy)")
         if stop == 2:
             run.save(state="stopped")
             return 0
 
         # train ------------------------------------------------------------------------------------------
-        section(f"train: {PILOT} on {name} (expert {EXPERT}; GPU, hours)")
+        legs = [g["name"] for g in run.st.get("legs") or []]
+        section(f"train: {PILOT} on {', '.join(legs) or name} (expert {EXPERT}; GPU, hours)")
         run.save(stage="train")
         free = shutil.disk_usage(root).free / 1e9
         if free < 70:
             warn(f"{free:.0f} GB free: a cohort takes 15-60 GB")
-        _call([sys.executable, HERE / "svnet_pipeline.py", "--project-root", root, "--cohort", name,
-               "--scene", a.scene, "--courses", name, "--expert", EXPERT, "--roster", PILOT,
-               "--comm-eval", "eval_single", "--deploy-method", "eval_single"])
+        for c in legs or [name]:                        # with stops: one student per leg
+            _call([sys.executable, HERE / "svnet_pipeline.py", "--project-root", root, "--cohort", c,
+                   "--scene", a.scene, "--courses", c, "--expert", EXPERT, "--roster", PILOT,
+                   "--comm-eval", "eval_single", "--deploy-method", "eval_single"])
         run.save(video=f"sim_{name}_{PILOT}_rgb.mp4", expert_video=f"sim_{name}_expert_rgb.mp4")
         if stop == 3:
             run.save(state="stopped")
@@ -711,8 +758,10 @@ def main(argv=None):
             if PILOT in _evals(root, name).get(eval_tag(name, seed, m), {}).get("pilots", {}):
                 info(f"{m} seed {seed}: done")
                 continue
-            _call([sys.executable, HERE / "svnet_eval.py", "--project-root", root, "--cohort", name,
-                   "--course", name, "--method", m, "--seed", seed, "--pilots", PILOT]
+            how = (["svnet_sequence.py", "--legs", ",".join(legs), "--scene", a.scene, "--pause", a.pause,
+                    "--expert", EXPERT, "--pilot", PILOT] if legs else ["svnet_eval.py", "--pilots", PILOT])
+            _call([sys.executable, HERE / how[0], *how[1:], "--project-root", root, "--cohort", name,
+                   "--course", name, "--method", m, "--seed", seed]
                   + (["--tag-suffix", "__seed1_s1", "--no-video"] if seed == 1 else []))
             run.save(scores=summarise(root, name, name))
         sc = summarise(root, name, name)

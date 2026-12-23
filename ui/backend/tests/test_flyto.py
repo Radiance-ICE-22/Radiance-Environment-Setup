@@ -189,3 +189,41 @@ def test_real_loop_course(tmp_path):
     assert ts == sorted(ts) and t == ts[-1]
     # facing: goal1 looks at its object (+x), goal2 at its object (+y)
     assert kf["goal1"]["fo"][3][0] == pytest.approx(0.0) and kf["goal2"]["fo"][3][0] == pytest.approx(1.5708, abs=1e-3)
+
+
+@pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
+def test_real_split_legs(tmp_path):
+    for f in ("fly_to.py", "figs_pipeline.py"):
+        shutil.copy(FIGS / f, tmp_path / f)
+    mod = ft._module(str(tmp_path / "fly_to.py"), 3.0)
+    pts = [{"name": "start", "p": [0.0, 0.0, -1.0], "kind": "rest"},
+           {"name": "goal1", "p": [2.0, 0.0, -1.0], "kind": "rest", "face": [-9.0, -0.1, -1.0], "pause": 1.0},
+           {"name": "via2", "p": [3.0, 2.0, -1.0], "kind": "via"},
+           {"name": "goal2", "p": [0.0, 2.0, -1.0], "kind": "rest"}]
+    course = mod.loop_course(pts)[0]
+    before = json.dumps(course)
+    a, b = (leg["waypoints"]["keyframes"] for leg in mod.split_legs(course, 2.0))
+    assert json.dumps(course) == before                                     # the whole course is not changed
+    assert list(a) == ["start", "goal1", "goal1_hold"] and list(b) == ["start", "via2", "goal2", "goal2_hold"]
+    assert a["goal1_hold"]["t"] - a["goal1"]["t"] == pytest.approx(2.0)
+    full = course["waypoints"]["keyframes"]
+    assert b["start"]["t"] == 0.0 and b["start"]["fo"][0] == a["goal1"]["fo"][0]
+    assert b["goal2"]["t"] == pytest.approx(full["goal2"]["t"] - full["goal1_hold"]["t"])
+    turn = (b["start"]["fo"][3][0] - full["goal1"]["fo"][3][0]) / 6.283185
+    assert turn == pytest.approx(round(turn), abs=1e-3) and abs(b["start"]["fo"][3][0]) <= 3.1417
+    del full["goal1_hold"]                                                  # no stop: one leg
+    assert len(mod.split_legs(course)) == 1
+
+
+def test_run_with_legs(client, fake, settings):
+    d = fake / ".fly_to" / "fly_ab"
+    d.mkdir(parents=True)
+    (d / "status.json").write_text(json.dumps({"name": "fly_ab", "cohort": "fly_ab", "state": "running",
+                                               "legs": [{"name": "fly_ab_leg1"}, {"name": "fly_ab_leg2"}]}))
+    for n, steps in (("fly_ab_leg1", ("rollout", "observe")), ("fly_ab_leg2", ("rollout",))):
+        st = fake / ".svnet_pipeline_state" / n
+        st.mkdir(parents=True)
+        for x in steps:
+            (st / f"{x}.done").write_text("x\n2026-12-23T09:00:00\n")
+    r = client.get("/api/flyto/fly_ab").json()
+    assert r["train_steps"] == ["leg 1 rollout", "leg 1 observe", "leg 2 rollout"]

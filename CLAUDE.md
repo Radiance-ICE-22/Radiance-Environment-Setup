@@ -92,8 +92,9 @@ start 48/50, 1.5 m 32/50, 2 m 27/50 (GALLEY_UI.md §6): beyond ~1 m a new start 
 **21 Dec, night: several goals** (`fly_to.py` / Galley, goals in spoken order, fly past or stop; run `fly_loop3`, 13.5 m loop
 helicopter → cart (stop) → red tool chest): Maverick_cn passes within 0.5 m of every goal 43/43, ends at the last 41/43,
 0/43 by the usual pass: it cuts the cart stop short (0.25 s vs 1.9 s) and flies on ~1.75 s early (corrected 23 Dec, not lag).
-Next (ask Suhan): one student per leg + a sequencer for the pause, or fly past every goal. Depth dropped + PNG rgb: rollouts ~3.7× smaller.
-`/home` 38 GB free (fly_loop3 holds 62 GB of regenerable data).
+**23 Dec (Suhan): one student per leg**
++ a sequencer that holds the pause (`figs/svnet_sequence.py`, automatic for runs with a stop); `fly_loop3_legs` is training. Depth dropped + PNG rgb: rollouts ~3.7× smaller.
+fly_loop3's regenerable data deleted (Suhan, 23 Dec): `/home` 99 GB free before `fly_loop3_legs` (~70 GB).
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
 misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next test pool, portfolio data files, branch

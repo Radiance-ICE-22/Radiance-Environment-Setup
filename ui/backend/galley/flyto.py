@@ -134,6 +134,10 @@ def _with_cohort(s: Settings, st: dict) -> dict:
     if c and NAME_RE.match(c):
         steps = sv._steps(sv.state_dir(s) / c)
         st["train_steps"] = [x["step"] for x in steps if x["done"]]
+        legs = [g.get("name", "") for g in st.get("legs") or [] if isinstance(g, dict)]
+        if legs:                                 # a run with stops: one student (cohort) per leg
+            st["train_steps"] = [f"leg {i} {x['step']}" for i, n in enumerate(legs, 1) if NAME_RE.match(n)
+                                 for x in sv._steps(sv.state_dir(s) / n) if x["done"]]
         data = sv.cohorts_dir(s) / c / "deployment_data"
         st["videos"] = sorted(p.name for p in data.glob("sim_*_rgb.mp4")) if data.is_dir() else []
     return st

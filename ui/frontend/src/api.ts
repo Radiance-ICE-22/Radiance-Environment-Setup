@@ -365,6 +365,7 @@ export interface FlyToStatus {
                      hops?: { to: string; via: number[] | null; min_gap_m: number | null; checked: number }[];
                      keyframes?: { name: string; t: number; p: number[]; rest: boolean }[] };
   scores?: Record<string, FlyScore>; video?: string; expert_video?: string;
+  legs?: { name: string; duration_s: number; min_gap_m: number | null }[];      // with stops: one student per leg
   train_steps?: string[]; videos?: string[];
 }
 export const flyApi = {

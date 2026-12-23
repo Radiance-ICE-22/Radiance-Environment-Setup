@@ -111,8 +111,9 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    `svnet_eval.py --start-offset`): reaches the goal from 1 m off the training start 48/50, from 1.5 m 32/50, from 2 m 27/50.
    **Several goals** (21 Dec, night, `fly_loop3`: helicopter → stop at cart → red tool chest, 13.5 m loop): flies past
    every goal 43/43, ends at the last 41/43, but 0/43 by the usual pass, because it cuts the 1 s stop short
-   (slow for 0.25 s vs 1.9 s) and flies on ~1.75 s early (corrected 23 Dec; first reported as lag). Next (ask Suhan): one
-   student per leg with a sequencer holding the pause, or fly past every goal.
+   (slow for 0.25 s vs 1.9 s) and flies on ~1.75 s early (corrected 23 Dec; first reported as lag). Now (Suhan,
+   23 Dec) one student per leg with a sequencer holding the pause (`figs/svnet_sequence.py`); run `fly_loop3_legs` is training
+   (tmux `fly_loop3_legs`, log `~/Radiance/fly_loop3_legs.log`).
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

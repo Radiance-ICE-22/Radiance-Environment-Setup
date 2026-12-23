@@ -184,7 +184,7 @@ function RunPage({ name }: { name: string }) {
     name: s, tip: STAGE_HELP[s],
     state: (i < cur || (i === cur && (r.state === "done" || r.state === "stopped")) ? "done"
       : i === cur && bad ? "bad" : i === cur && job ? "run" : "") as "done" | "bad" | "run" | "",
-    sub: s === "train" && r.train_steps ? `${r.train_steps.length}/7 steps` : s === "eval" && r.scores?.Maverick_cn ? `${r.scores.Maverick_cn.n}/43` : undefined,
+    sub: s === "train" && r.train_steps ? `${r.train_steps.length}/${7 * (r.legs?.length || 1)} steps` : s === "eval" && r.scores?.Maverick_cn ? `${r.scores.Maverick_cn.n}/43` : undefined,
   }));
   // several goals: re-send the plan as it was run (stops, pause, return), so continuing never rebuilds the course
   const keep: Partial<FlyToRun> = r.multi && r.goals ? {
@@ -212,7 +212,9 @@ function RunPage({ name }: { name: string }) {
           {!job && r.state !== "running" && <button disabled={busy} onClick={() => again({ redo: "query", stop_after: "course" })}>Ask again</button>}
           {r.course && r.course_summary && <a className="push" href={`#/course/${r.scene}/${r.course}`}>Open the course</a>}
           {r.phrase && !r.multi && <a className="push" href={`#/splat/${r.scene}/${encodeURIComponent(r.phrase)}`}>Show the goal in the splat</a>}
-          {r.train_steps && r.train_steps.length > 0 && <a className="push" href={`#/svnet/${r.cohort}`}>Open the cohort</a>}
+          {r.train_steps && r.train_steps.length > 0 && (r.legs?.length
+            ? r.legs.map((g, i) => <a key={g.name} className="push" href={`#/svnet/${g.name}`}>Leg {i + 1} cohort</a>)
+            : <a className="push" href={`#/svnet/${r.cohort}`}>Open the cohort</a>)}
         </div>
       </Tile>
 
@@ -240,13 +242,14 @@ function RunPage({ name }: { name: string }) {
             <tr><td>Length · duration</td><td className="mono">{r.course_summary.length_m} m · {r.course_summary.duration_s} s (top speed {r.course_summary.v_max} m/s)</td></tr>
             <tr><td>Closest pass</td><td className="mono">{r.course_summary.min_gap_m ?? "—"} m from the scenery (drone sphere 0.19 m)</td></tr>
             {r.course_summary.hops?.map((h, i) => <tr key={`h${i}`}><td>Hop {i + 1}</td><td>to <b>{h.to}</b>: {h.via ? `via ${fmt(h.via)}` : "straight"} · gap {h.min_gap_m ?? "—"} m</td></tr>)}
+            {r.legs?.map((g, i) => <tr key={g.name}><td>Leg {i + 1}</td><td><span className="mono">{g.name}</span> · {g.duration_s} s with the hold · own student · gap {g.min_gap_m ?? "—"} m</td></tr>)}
             {r.course_summary.problems.map((p) => <tr key={p}><td className="bad">Problem</td><td>{p}</td></tr>)}
           </tbody></table> : <p className="muted">No course yet.</p>}
         </Tile>
       </div>
 
       {r.scores && Object.keys(r.scores).length > 0 && (
-        <Tile title="Evaluation flights" icon="chart" meta="success: within 1 m of the expert's schedule, stops within 0.5 m of the goal" className="flush">
+        <Tile title="Evaluation flights" icon="chart" meta={r.legs?.length ? "success: every leg within 1 m of its own schedule, every stop held, ends within 0.5 m of the goal" : "success: within 1 m of the expert's schedule, stops within 0.5 m of the goal"} className="flush">
           <table>
             <thead><tr><th>pilot</th><th>all</th><th>median end</th>{Object.keys(Object.values(r.scores)[0].by_eval).map((k) => <th key={k}>{k}</th>)}</tr></thead>
             <tbody>
@@ -255,7 +258,7 @@ function RunPage({ name }: { name: string }) {
                   <td className="mono">{s.median_end_m ?? "—"} m</td>{Object.values(s.by_eval).map((v, i) => <td key={i} className="mono">{v}</td>)}</tr>))}
             </tbody>
           </table>
-          <p className="muted small" style={{ padding: "4px 8px" }}>The expert steers by position, so it fails every flight with 3 m position noise (challenged, extreme) by design.</p>
+          {!r.legs?.length && <p className="muted small" style={{ padding: "4px 8px" }}>The expert steers by position, so it fails every flight with 3 m position noise (challenged, extreme) by design.</p>}
         </Tile>)}
 
       {r.goal_passes && r.goal_passes.length > 0 && (
