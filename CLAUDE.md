@@ -78,20 +78,21 @@ failures are timing lag under 3 m noise. **On circuit** the 0.4 m stop offset is
 (Suhan): 100 GB of regenerable commNet observations + 92 GB of FMGS folders deleted, `/home` 217 GB free (86 %).
 
 **17 Dec, morning: Phase 6, a student per course** (GALLEY_UI.md §6): `Maverick_cn` / `Maverick_cnd` over 43 flights:
-`sem_whiteboard` 33 / 36, `sem_tool_box` 40 / 39, `sem_gate_red_tool_chest_6s` 28 / 21. Gate failures are schedule lag
+`sem_whiteboard` 33 / 36, `sem_tool_box` 40 / 39, `sem_gate_red_tool_chest_6s` 28 / 21. Gate failures are timing, early and late
 (ends within 0.35 m). The short courses use `Viper_fixed` (expert keeps course times; re-timing made the gate
-7.4 m/s). `/home` 107 GB free. Next (ask Suhan): keep the cnd recipe?, the lag on long hops, a goal-conditioned student.
+7.4 m/s). `/home` 107 GB free. Next (ask Suhan): keep the cnd recipe?, timing on long hops, a goal-conditioned student.
 
 **18 Dec: `Maverick_cn` is the default student** (svnet_pipeline.py defaults: Maverick_cn, data_beta_wide, 100 epochs)
 **and Fly to runs Phase 6 end to end** (`figs/fly_to.py`, Galley ▸ SV-Net ▸ Fly to; GALLEY_UI.md §6): rule-based parse →
 semantic goal → course (via point searched for clearance) → Maverick_cn with Viper_fixed → 43 flights; checked to the
-course stage. 8 m hop retrained with denser early starts (`p6_gate_early`): 33/43 vs 28/43, failures still lag. Old gate cohort's
+course stage. 8 m hop retrained with denser early starts (`p6_gate_early`): 33/43 vs 28/43, failures are timing (8 early, 2 late). Old gate cohort's
 rollouts/observations deleted: ~99 GB free, enough for one Fly to run (~50 GB).
 **21 Dec: start offsets** (`svnet_eval.py --start-offset`): Maverick_cn reaches the goal from 1 m off the training
 start 48/50, 1.5 m 32/50, 2 m 27/50 (GALLEY_UI.md §6): beyond ~1 m a new start needs its own student.
 **21 Dec, night: several goals** (`fly_to.py` / Galley, goals in spoken order, fly past or stop; run `fly_loop3`, 13.5 m loop
 helicopter → cart (stop) → red tool chest): Maverick_cn passes within 0.5 m of every goal 43/43, ends at the last 41/43,
-0/43 by the usual pass (up to ~2 m schedule lag on the return leg). Depth dropped + PNG rgb: rollouts ~3.7× smaller.
+0/43 by the usual pass: it cuts the cart stop short (0.25 s vs 1.9 s) and flies on ~1.75 s early (corrected 23 Dec, not lag).
+Next (ask Suhan): one student per leg + a sequencer for the pause, or fly past every goal. Depth dropped + PNG rgb: rollouts ~3.7× smaller.
 `/home` 38 GB free (fly_loop3 holds 62 GB of regenerable data).
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the

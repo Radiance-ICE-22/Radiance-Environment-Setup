@@ -97,20 +97,22 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    lag under position noise. **17 Dec: adopted** as pipeline step `student_hist` (§3 commands); disk freed to 217 GB.
 3j. **Phase 6, a student per semantic course** (17 Dec, GALLEY_UI.md §6): cohorts `p6_sem_whiteboard`, `p6_sem_tool_box`,
    `p6_sem_gate_red_tool_chest_6s`, each `Maverick_cn` then `Maverick_cnd`. Success over 43 flights (cn / cnd):
-   whiteboard 33 / 36, tool box 40 / 39, gate 28 / 21. Gate failures are schedule lag in the 8 m dash; the flights end
+   whiteboard 33 / 36, tool box 40 / 39, gate 28 / 21. Gate failures are timing in the 8 m dash (early and late, corrected 23 Dec); the flights end
    within 0.35 m (39 / 40 with a 1.5 m time-aligned limit). The two short courses use `Viper_fixed` (the expert keeps
    course times; Suhan, 17 Dec): re-timed, the gate is a 7.4 m/s dash with 0 segments kept. The gate course is the 6 s
    copy `sem_gate_red_tool_chest_6s`. `Maverick_cnd` stops 0.2–0.3 m high on whiteboard and tool box (course-frame z points down).
-   Next (ask Suhan): keep `Maverick_cnd` as the recipe?; the schedule lag on long hops; a goal-conditioned student.
+   Next (ask Suhan): keep `Maverick_cnd` as the recipe?; the timing errors on long hops; a goal-conditioned student.
 3k. **18 Dec (Suhan): `Maverick_cn` is the default** (svnet_pipeline.py: roster Maverick_cn, data_beta_wide, 100
    commNet epochs; `Maverick_cnd` stays opt-in). **Fly to** built (GALLEY_UI.md §6): `figs/fly_to.py "<instruction>"` or
    Galley ▸ SV-Net ▸ Fly to: rule-based parse → semantic goal → course (via point searched for clearance) → Maverick_cn
    with Viper_fixed → 43 flights. Checked up to the course stage (`fly_shop_vacuum` is ready to train); a full run needs
    2–3.5 h of GPU and ~45–60 GB. **8 m hop**: cohort `p6_gate_early` (start density ×2 in the first 3 s, method
-   `data_beta_wide_early`) retrained: 33/43 vs 28/43, failures still schedule lag (GALLEY_UI.md §6). **Start offsets** (21 Dec,
+   `data_beta_wide_early`) retrained: 33/43 vs 28/43, failures are timing (8 early, 2 late; GALLEY_UI.md §6). **Start offsets** (21 Dec,
    `svnet_eval.py --start-offset`): reaches the goal from 1 m off the training start 48/50, from 1.5 m 32/50, from 2 m 27/50.
    **Several goals** (21 Dec, night, `fly_loop3`: helicopter → stop at cart → red tool chest, 13.5 m loop): flies past
-   every goal 43/43, ends at the last 41/43, but 0/43 by the usual pass (schedule lag up to ~2 m on the return leg).
+   every goal 43/43, ends at the last 41/43, but 0/43 by the usual pass, because it cuts the 1 s stop short
+   (slow for 0.25 s vs 1.9 s) and flies on ~1.75 s early (corrected 23 Dec; first reported as lag). Next (ask Suhan): one
+   student per leg with a sequencer holding the pause, or fly past every goal.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.
