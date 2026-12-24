@@ -14,6 +14,14 @@ thrust_label = "nf_c" (pilot config key, e.g. Maverick_cn.json)
       [C_MIN, C_MAX]), so everything downstream of the policy (the pilot's state, the simulator, the
       in-loop evaluation during training) sees a physical nf.
 
+c estimate from velocity (C_EST = "velocity", or SVNET_C_EST=velocity; flight time only, 24 Dec)
+    histNet's c_hat reads ~9 % low on overpowered frames in a hover, so the drone climbs and sinks at a stop. c can be
+    measured instead: d(vz)/dt = g + c nf R33 (z down), so over a window c = (dvz - g dt) / sum(nf R33 dt), from the
+    velocity, attitude and command the pilot already gets. With 0.03 m/s velocity noise that is within ~1 % after
+    0.5 s. VelocityC does this over the last 2 s and is averaged with c_hat by inverse variance, so histNet decides
+    only at the start. Assumes vertical forces other than thrust and gravity are small (true in these sims; on a real
+    drone drag and battery sag are absorbed into c). commNet still gets histNet's feature vector.
+
 start_density = [[t_from, t_to, factor], ...] (method config key, e.g. data_beta_wide_early.json)
     Upstream spreads rollout start times evenly over the course (rate x reps per second, jittered by
     +-1/rate). With this key the start density in [t0 + t_from, t0 + t_to) is multiplied by factor:
@@ -47,6 +55,61 @@ def c_hat_scale(pilot_name: str) -> float:
         return float(json.loads(_pilot_cfg(pilot_name).read_text()).get("c_hat_scale", 1.0))
     except Exception:
         return 1.0
+
+C_EST = "histnet"          # or "velocity"; SVNET_C_EST overrides
+SIGMA_HIST = 0.05          # relative error of histNet's c_hat
+SIGMA_VZ = 0.03            # m/s, velocity noise (eval_challenged)
+SIGMA_FLOOR = 0.005        # relative error the velocity estimate never goes below
+
+
+def c_est() -> str:
+    return os.environ.get("SVNET_C_EST") or C_EST
+
+
+class VelocityC:
+    """Thrust gain c from the vertical speed's response to the commanded thrust, over the last window_s."""
+
+    def __init__(self, window_s=2.0):
+        self.window_s = window_s
+        self.reset()
+
+    def reset(self):
+        self.h = []                                    # (t, vz, running sum of nf R33 dt)
+        self.r33 = None
+
+    def update(self, t, x, u):
+        """t, state x (p, v, q xyzw) now and the command u flown since the last call."""
+        q = [float(v) for v in x[6:10]]
+        n2 = sum(v * v for v in q) or 1.0
+        r33 = 1 - 2 * (q[0] ** 2 + q[1] ** 2) / n2
+        t, s = float(t), 0.0
+        if self.h:
+            t0, _, s = self.h[-1]
+            s += float(u[0]) * 0.5 * (r33 + self.r33) * (t - t0)
+        self.h.append((t, float(x[5]), s))
+        self.r33 = r33
+        while len(self.h) > 2 and t - self.h[1][0] >= self.window_s - 1e-6:
+            self.h.pop(0)
+
+    def estimate(self):
+        """(c, relative sigma), or None before there is anything to measure."""
+        if len(self.h) < 2:
+            return None
+        (t0, v0, s0), (t1, v1, s1) = self.h[0], self.h[-1]
+        a, y = s1 - s0, v1 - v0 - G * (t1 - t0)
+        if a > -1e-3 or y > -0.1:                      # (almost) no thrust in the window
+            return None
+        return y / a, SIGMA_FLOOR + SIGMA_VZ * 2 ** 0.5 / -y
+
+
+def fuse(c_hat, meas):
+    """histNet's c_hat (tensor or float) and VelocityC.estimate(), averaged by inverse variance."""
+    if meas is None:
+        return c_hat
+    c, sig = meas
+    w = SIGMA_HIST ** 2 / (SIGMA_HIST ** 2 + sig ** 2)
+    return c_hat + w * (c - c_hat)
+
 
 _installed = False
 
@@ -105,10 +168,33 @@ def install() -> None:
                 self._c_scale = c_hat_scale(self.network_type)
             c_hat = hist(nh.extract_io(Xnn, hist.io_idxs["xdp"]))["parameters"][..., self._c_idx]
             ynn = ynn.clone()
-            ynn[..., 0] = ynn[..., 0] * G / (c_hat * self._c_scale).clamp(C_MIN, C_MAX)
+            c_hat = fuse(c_hat * self._c_scale, getattr(self, "_c_meas", None))
+            ynn[..., 0] = ynn[..., 0] * G / c_hat.clamp(C_MIN, C_MAX)
         return ynn, pch, cls, Xpd
 
     Policy.forward = forward
+
+    from sousvide.control.pilot import Pilot
+    orig_control, orig_reset = Pilot.control, Pilot.reset_memory
+
+    def control(self, t_cr, x_cr, u_pr, *args, **kw):
+        if c_est() != "velocity" or thrust_label(self.name) != "nf_c":
+            return orig_control(self, t_cr, x_cr, u_pr, *args, **kw)
+        if not hasattr(self, "_vel_c"):
+            self._vel_c = VelocityC()
+        self._vel_c.update(t_cr, x_cr, u_pr)
+        self.policy._c_meas = self._vel_c.estimate()
+        try:
+            return orig_control(self, t_cr, x_cr, u_pr, *args, **kw)
+        finally:
+            self.policy._c_meas = None
+
+    def reset_memory(self, *args, **kw):
+        if hasattr(self, "_vel_c"):
+            self._vel_c.reset()
+        return orig_reset(self, *args, **kw)
+
+    Pilot.control, Pilot.reset_memory = control, reset_memory
 
     import sousvide.synthesize.rollout_generator as rg
     import sousvide.synthesize.synthesize_helper as sh

@@ -93,8 +93,9 @@ start 48/50, 1.5 m 32/50, 2 m 27/50 (GALLEY_UI.md §6): beyond ~1 m a new start 
 helicopter → cart (stop) → red tool chest): Maverick_cn passes within 0.5 m of every goal 43/43, ends at the last 41/43,
 0/43 by the usual pass: it cuts the cart stop short (0.25 s vs 1.9 s) and flies on ~1.75 s early (corrected 23 Dec, not lag).
 **23 Dec (Suhan): one student per leg**
-+ a sequencer that holds the pause (`figs/svnet_sequence.py`, automatic for runs with a stop); `fly_loop3_legs` (24 Dec): all goals reached, ends ≤ 0.35 m on 43/43,
-but settles at the stop on only 19/43 (hover drifts at ~0.3 m/s); 10/43 by the full mark. Next (ask Suhan): a steadier hover. Attitude sign (q vs −q) must match each leg's training. Depth dropped + PNG rgb: rollouts ~3.7× smaller.
++ a sequencer that holds the pause (`figs/svnet_sequence.py`, automatic for runs with a stop); `fly_loop3_legs` (24 Dec): 35/43, all goals reached, ends ≤ 0.19 m,
+with the thrust gain `c` measured in flight from the vertical speed (`svnet_patches.VelocityC`, default in the sequencer; 10/43 with
+histNet's ĉ, which drifts at the stop). Next (ask Suhan): use it for single-course students (`SVNET_C_EST=velocity`). Attitude sign (q vs −q) must match each leg's training. Depth dropped + PNG rgb: rollouts ~3.7× smaller.
 fly_loop3's regenerable data deleted (Suhan, 23 Dec): `/home` 99 GB free before `fly_loop3_legs` (~70 GB).
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the

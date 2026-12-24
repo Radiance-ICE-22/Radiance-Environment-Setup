@@ -113,8 +113,8 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    every goal 43/43, ends at the last 41/43, but 0/43 by the usual pass, because it cuts the 1 s stop short
    (slow for 0.25 s vs 1.9 s) and flies on ~1.75 s early (corrected 23 Dec; first reported as lag). Now (Suhan,
    23 Dec) one student per leg with a sequencer holding the pause (`figs/svnet_sequence.py`); run `fly_loop3_legs` (24 Dec):
-   every goal reached and ends within 0.35 m on 43/43 flights, but it settles at the stop on only 19/43 (drifts at ~0.3 m/s),
-   10/43 by the full mark. Next: a steadier hover (GALLEY_UI.md §6).
+   35/43 by the full mark, every goal reached, ends within 0.19 m, after the thrust gain is measured in flight
+   (`svnet_patches.VelocityC`; 10/43 with histNet's estimate). Next: try it on the single-course students (GALLEY_UI.md §6).
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

@@ -169,6 +169,7 @@ def run(a, root, repo):
     from sousvide.control.pilot import Pilot
     import svnet_patches
     from svnet_eval import aggregate
+    svnet_patches.C_EST = a.c_est
     svnet_patches.install()
 
     expert, frame0 = ch.get_config(a.expert, "pilots"), ch.get_config(a.frame, "frames")
@@ -240,7 +241,7 @@ def run(a, root, repo):
     clean = lambda v: round(v, 4) if isinstance(v, float) else (     # noqa: E731
         [clean(q) for q in v] if isinstance(v, list) else {k: clean(q) for k, q in v.items()} if isinstance(v, dict) else v)
     entry = {"course": a.course, "method": a.method, "scene": a.scene, "seed": a.seed, "sequence": a.legs,
-             "pause_s": a.pause, "ok_m": a.ok_m, "goal_m": a.goal_m, "wallclock_s": round(wall, 1),
+             "pause_s": a.pause, "c_est": svnet_patches.c_est(), "ok_m": a.ok_m, "goal_m": a.goal_m, "wallclock_s": round(wall, 1),
              "finished": datetime.now().isoformat(timespec="seconds"), "dir": str(out.relative_to(repo)),
              "pilots": {a.pilot: {"role": "student", "summary": aggregate(rows), "rollouts": clean(rows)}}}
     f = root / ".svnet_pipeline_state" / a.cohort / "evals.json"
@@ -268,6 +269,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--pause", type=float, default=1.0, help="seconds at rest at each stop")
     ap.add_argument("--patience", type=float, default=3.0, help="hand over this long after the planned end of the pause")
+    ap.add_argument("--c-est", choices=["velocity", "histnet"], default="velocity",
+                    help="thrust gain at flight time: measured from the velocity (steady hover) or histNet's alone")
     ap.add_argument("--tag-suffix", default="")
     ap.add_argument("--ok-m", type=float, default=1.0)
     ap.add_argument("--goal-m", type=float, default=0.5)
