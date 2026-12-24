@@ -119,6 +119,21 @@ def lift_views(g, views, maps_for, feat_width=960, backend="gsplat", chunk=GRAD_
     return feats, w, stats
 
 
+def accumulator_device(dev, need_gb, copy_gb, budget_gb=None, free_gb=None):
+    """Where the lift keeps its [N, C] sums: on the GPU when they fit, because on the CPU every 32-channel pass also
+    waits for a download and an addition there (backroom: 1,064 s vs 383 s). budget_gb None = fits in the free VRAM, with
+    copy_gb for the largest teacher's normalised copy and 1 GB for rendering; a number = that fixed cap on need_gb."""
+    import torch
+    dev = torch.device(dev)
+    if dev.type == "cpu":
+        return dev
+    if budget_gb is not None:
+        return dev if need_gb <= budget_gb else torch.device("cpu")
+    if free_gb is None:                      # what PyTorch holds but doesn't use counts as free
+        free_gb = (torch.cuda.mem_get_info(dev)[0] + torch.cuda.memory_reserved(dev) - torch.cuda.memory_allocated(dev)) / 2 ** 30
+    return dev if need_gb + copy_gb + 1.0 <= free_gb else torch.device("cpu")
+
+
 LANGSPLAT_LEVELS = (1, 2, 3)          # LangSplat seg-map rows s, m, l (row 0 'default' is not lifted, as in Occam's LGS)
 
 
@@ -274,7 +289,7 @@ def lift_segments_run(run, teacher_dir, uncovered="skip", fill_dir=None, feat_wi
         return np.load(Path(fill_dir) / "clip" / f"{stem}.npy").astype(np.float32)
 
     need_gb = len(g) * (len(LANGSPLAT_LEVELS) * 512 + 384 + 4) * 4 / 2 ** 30
-    acc_device = dev if (dev.type == "cpu" or need_gb <= acc_budget_gb) else torch.device("cpu")
+    acc_device = accumulator_device(dev, need_gb, len(g) * 512 * 4 / 2 ** 30, acc_budget_gb)
     log(f"  {len(g):,} Gaussians, {len(views)} training views, LangSplat levels s/m/l, uncovered pixels: {uncovered}, "
         f"render {feat_width} px wide, accumulators {need_gb:.2f} GB on {acc_device}")
     feats, w, stats = lift_segment_views(g, views, segs_for, feat_width, backend, uncovered,
@@ -352,7 +367,7 @@ def gaussians_from_model(model):
                          torch.exp(model.scales.detach()).float(), torch.sigmoid(model.opacities.detach()).reshape(-1).float())
 
 
-def lift_run(run, teacher_dir, feat_width=960, backend="gsplat", log=print, acc_budget_gb=2.5, limit=None):
+def lift_run(run, teacher_dir, feat_width=960, backend="gsplat", log=print, acc_budget_gb=None, limit=None):
     """Load the trained run (refined poses) and lift every training view's teacher maps.
     Returns (feats {teacher: [N_total, C]}, weight [N_total], stats); rows are in checkpoint order."""
     from pathlib import Path
@@ -377,7 +392,7 @@ def lift_run(run, teacher_dir, feat_width=960, backend="gsplat", log=print, acc_
         if p is not None:
             total_c += int(np.load(p, mmap_mode="r").shape[-1])
     need_gb = len(g) * (total_c + 1) * 4 / 2 ** 30
-    acc_device = dev if (dev.type == "cpu" or need_gb <= acc_budget_gb) else torch.device("cpu")
+    acc_device = accumulator_device(dev, need_gb, len(g) * 512 * 4 / 2 ** 30, acc_budget_gb)
     log(f"  {len(g):,} Gaussians, {len(views)} training views, render {feat_width} px wide, "
         f"accumulators {need_gb:.2f} GB on {acc_device}")
     def maps_for(stem):
