@@ -16,9 +16,10 @@ import numpy as np
 WS = Path.home() / "Radiance/figs/SousVide/gsplats/workspace"
 
 
-def records(set_name, file="L-C"):
+def records(set_name, file="L-C", root=None):
     out = []
-    for f in sorted(glob.glob(str(WS / f"*/semantics/*/eval/{set_name}/{file}.json"))):
+    pat = Path(root) / f"*/{set_name}/{file}.json" if root else WS / f"*/semantics/*/eval/{set_name}/{file}.json"
+    for f in sorted(glob.glob(str(pat))):
         d = json.loads(Path(f).read_text())
         for r in d["records"]:
             out.append(dict(r, scene=d["scene"]))
@@ -42,8 +43,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--test", help="also report this (already seen) set at each threshold")
     ap.add_argument("--file", default="L-C", help="eval file stem, e.g. L-C.samgrow (scripts/eval_config.py)")
+    ap.add_argument("--root", help="read DIR/<scene>/<set>/ (evaluate --out DIR) instead of the runs' eval folders")
     a = ap.parse_args(argv)
-    dev = records("folded", a.file) + [r for r in records("absent2", a.file)]
+    dev = records("folded", a.file, a.root) + records("absent2", a.file, a.root)
     neg = np.sort([score(r) for r in dev if r["negative"]])[::-1]
     print(f"dev: {sum(not r['negative'] for r in dev)} present, {len(neg)} absents "
           f"({int((neg >= 0).sum())} with a candidate)")
@@ -53,7 +55,7 @@ def main(argv=None):
     for fa in (0.0, 0.01, 0.02, 0.05):
         k = int(np.floor(fa * len(neg)))            # absents allowed above the threshold
         cands[f"<= {fa:.0%} absents"] = float(neg[k]) + 1e-4 if neg[k] >= 0 else 0.0
-    test = records(a.test, a.file) if a.test else None
+    test = records(a.test, a.file, a.root) if a.test else None
     for name, t in cands.items():
         m = at(dev, t)
         line = (f"{name:16s} t={t:.4f}  dev: right {m['right']}/{m['n_pos']}, wrong {m['wrong']}, "

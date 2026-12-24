@@ -252,3 +252,31 @@ def test_fused_relevancy_is_the_row_mean_and_drives_run_query():
     assert res["candidates"] and res["peak"] == round(float(np.sort(rel[rel > 0])[-100:].mean()), 4)
     with pytest.raises(ValueError):
         Q.fused_relevancy([tab, Tab(tab.clip[:10], tab.weight[:10], tab.geom[:10])], "x", [enc, enc], s)
+
+
+def test_negative_similarity_is_cached_and_scale_rows_match_the_plain_relevancy():
+    """The per-table negative cache changes nothing: the chosen group's rows equal relevancy() on that group, a second
+    query reuses the cache, and other negatives get their own entry."""
+    from types import SimpleNamespace
+    rng = np.random.default_rng(3)
+    cs = rng.normal(size=(500, 3, 16)).astype(np.float32)
+    cs = (cs / np.linalg.norm(cs, axis=2, keepdims=True)).astype(np.float16)
+    geom = np.concatenate([rng.normal(size=(500, 3)), np.ones((500, 2))], 1).astype(np.float32)
+    w = np.ones(500, np.float32)
+    w[:5] = 0
+    t = SimpleNamespace(clip=cs[:, 0], clip_scales=cs, weight=w, geom=geom)
+
+    class Enc16:
+        def encode(self, texts):
+            e = np.stack([np.random.default_rng(sum(map(ord, x))).normal(size=16) for x in texts]).astype(np.float32)
+            return e / np.linalg.norm(e, axis=1, keepdims=True)
+    enc, s = Enc16(), Q.Settings()
+    for text in ("cart", "vacuum"):
+        rel, g, peaks = Q.table_relevancy(t, text, enc, s)
+        E = enc.encode([text] + s.negatives)
+        ref = [Q.relevancy(cs[:, k], w, E[0], E[1:]) for k in range(3)]
+        assert np.allclose(rel, ref[g], atol=1e-6) and (rel[:5] == 0).all()
+        assert g == int(np.argmax(peaks))
+        assert len(t._neg_sim) == 1
+    Q.table_relevancy(t, "cart", enc, Q.Settings(negatives=["object"]))
+    assert len(t._neg_sim) == 2

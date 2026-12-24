@@ -283,7 +283,8 @@ def evaluate(table, scene, queries, encoder, settings=None, log=print, verifier=
     return recs
 
 
-def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print, split=None, verify=True, verifier=None):
+def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print, split=None, verify=True, verifier=None,
+                 out=None):
     from .annotations import load, path_for
     from .paths import find_scene_run
     from .query import TextEncoder
@@ -295,7 +296,8 @@ def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print,
         raise SystemExit(f"no annotated '{set_name}' queries in {path_for(run)}")
     sc = load_scene(run.scene_dir)
     enc = TextEncoder()
-    outdir = eval_dir(run, set_name if not split else f"{set_name}_{split}")
+    sub = set_name if not split else f"{set_name}_{split}"
+    outdir = eval_dir(run, sub) if out is None else Path(out) / scene / sub
     outdir.mkdir(parents=True, exist_ok=True)
     tmeta = None
     tdirs = sorted((run.semantics_dir / "teachers").glob("*/meta.json"), key=lambda p: p.stat().st_mtime)
@@ -441,6 +443,8 @@ def main(argv=None):
                          "'folded' = phase5 + the pool, the folded dev set)")
     ap.add_argument("--no-verify", action="store_true",
                     help="score relevancy alone, without the OWLv2 goal check (re-rank + acceptance)")
+    ap.add_argument("--out", metavar="DIR", help="write DIR/<scene>/<set>/<variant>.json instead of the run's eval folder "
+                                                 "(an experiment then leaves the default's records alone)")
     ap.add_argument("--report", metavar="DIR", help="write variants.csv and variants.tex from the eval files")
     ap.add_argument("--sweep", metavar="VARIANT", choices=list(VARIANTS),
                     help="sensitivity of VARIANT to threshold / rel_alpha / voxel (with --scene)")
@@ -450,7 +454,7 @@ def main(argv=None):
     if a.scene and a.sweep:
         sweep(root, a.scene, a.sweep, a.set)
     elif a.scene:
-        run_variants(root, a.scene, a.variants, a.set, split=a.split, verify=not a.no_verify)
+        run_variants(root, a.scene, a.variants, a.set, split=a.split, verify=not a.no_verify, out=a.out)
     if a.report:
         rows = report_rows(root, a.scenes or ([a.scene] if a.scene else []), a.variants, a.set)
         out = Path(a.report)
