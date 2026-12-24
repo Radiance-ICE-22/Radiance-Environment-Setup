@@ -1,0 +1,2042 @@
+{
+  "version": 1,
+  "frame": "course (x, -y, -z), z down",
+  "queries": [
+    {
+      "text": "fiducial marker",
+      "set": "pool4",
+      "group": "fiducial marker",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        0.035,
+        0.055,
+        -0.014
+      ],
+      "instances": [
+        [
+          0.035,
+          0.055,
+          -0.014
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.288,
+            -0.332,
+            -0.05
+          ],
+          "hi": [
+            0.341,
+            0.433,
+            0.016
+          ]
+        }
+      ],
+      "note": "printed ArUco marker on the floor",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "black and white marker on the floor",
+      "set": "pool4",
+      "group": "fiducial marker",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        0.035,
+        0.055,
+        -0.014
+      ],
+      "instances": [
+        [
+          0.035,
+          0.055,
+          -0.014
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.288,
+            -0.332,
+            -0.05
+          ],
+          "hi": [
+            0.341,
+            0.433,
+            0.016
+          ]
+        }
+      ],
+      "note": "printed ArUco marker on the floor",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "blue sofa",
+      "set": "pool4",
+      "group": "blue sofa",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        -2.843,
+        -1.117,
+        -0.236
+      ],
+      "instances": [
+        [
+          -2.843,
+          -1.117,
+          -0.236
+        ],
+        [
+          2.29,
+          2.5,
+          -0.394
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -3.709,
+            -2.121,
+            -0.738
+          ],
+          "hi": [
+            -2.155,
+            -0.439,
+            0.028
+          ]
+        },
+        {
+          "lo": [
+            2.129,
+            2.179,
+            -0.735
+          ],
+          "hi": [
+            3.002,
+            3.136,
+            0.034
+          ]
+        }
+      ],
+      "note": "two-seat blue sofa behind the tables; the matching single seat by the glass doors counts too",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "blue couch",
+      "set": "pool4",
+      "group": "blue sofa",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        -2.843,
+        -1.117,
+        -0.236
+      ],
+      "instances": [
+        [
+          -2.843,
+          -1.117,
+          -0.236
+        ],
+        [
+          2.29,
+          2.5,
+          -0.394
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -3.709,
+            -2.121,
+            -0.738
+          ],
+          "hi": [
+            -2.155,
+            -0.439,
+            0.028
+          ]
+        },
+        {
+          "lo": [
+            2.129,
+            2.179,
+            -0.735
+          ],
+          "hi": [
+            3.002,
+            3.136,
+            0.034
+          ]
+        }
+      ],
+      "note": "two-seat blue sofa behind the tables; the matching single seat by the glass doors counts too",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "orange robot",
+      "set": "pool4",
+      "group": "orange robot",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        -2.871,
+        1.841,
+        -0.636
+      ],
+      "instances": [
+        [
+          -2.871,
+          1.841,
+          -0.636
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -3.538,
+            0.871,
+            -0.921
+          ],
+          "hi": [
+            -2.316,
+            2.165,
+            0.005
+          ]
+        }
+      ],
+      "note": "orange wheeled machine by the cardboard boxes",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "orange machine on wheels",
+      "set": "pool4",
+      "group": "orange robot",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        -2.871,
+        1.841,
+        -0.636
+      ],
+      "instances": [
+        [
+          -2.871,
+          1.841,
+          -0.636
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -3.538,
+            0.871,
+            -0.921
+          ],
+          "hi": [
+            -2.316,
+            2.165,
+            0.005
+          ]
+        }
+      ],
+      "note": "orange wheeled machine by the cardboard boxes",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "television",
+      "set": "pool4",
+      "group": "television",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        2.706,
+        -8.909,
+        -1.392
+      ],
+      "instances": [
+        [
+          2.706,
+          -8.909,
+          -1.392
+        ],
+        [
+          2.628,
+          -2.369,
+          -1.446
+        ],
+        [
+          2.483,
+          3.734,
+          -1.427
+        ],
+        [
+          -3.363,
+          11.762,
+          -1.585
+        ],
+        [
+          -4.852,
+          -10.88,
+          -1.386
+        ],
+        [
+          -4.52,
+          -13.784,
+          -1.357
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            2.604,
+            -9.533,
+            -1.777
+          ],
+          "hi": [
+            3.066,
+            -8.208,
+            -0.979
+          ]
+        },
+        {
+          "lo": [
+            2.473,
+            -3.146,
+            -1.815
+          ],
+          "hi": [
+            2.883,
+            -1.797,
+            -0.998
+          ]
+        },
+        {
+          "lo": [
+            2.161,
+            3.223,
+            -1.777
+          ],
+          "hi": [
+            2.882,
+            4.488,
+            -1.024
+          ]
+        },
+        {
+          "lo": [
+            -3.49,
+            10.836,
+            -2.194
+          ],
+          "hi": [
+            -3.217,
+            12.739,
+            -0.963
+          ]
+        },
+        {
+          "lo": [
+            -5.607,
+            -11.36,
+            -1.662
+          ],
+          "hi": [
+            -4.292,
+            -10.238,
+            -0.949
+          ]
+        },
+        {
+          "lo": [
+            -5.172,
+            -14.314,
+            -1.638
+          ],
+          "hi": [
+            -4.018,
+            -13.351,
+            -1.03
+          ]
+        }
+      ],
+      "note": "every large TV; computer monitors on desks are not instances",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "flat screen TV",
+      "set": "pool4",
+      "group": "television",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        2.706,
+        -8.909,
+        -1.392
+      ],
+      "instances": [
+        [
+          2.706,
+          -8.909,
+          -1.392
+        ],
+        [
+          2.628,
+          -2.369,
+          -1.446
+        ],
+        [
+          2.483,
+          3.734,
+          -1.427
+        ],
+        [
+          -3.363,
+          11.762,
+          -1.585
+        ],
+        [
+          -4.852,
+          -10.88,
+          -1.386
+        ],
+        [
+          -4.52,
+          -13.784,
+          -1.357
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            2.604,
+            -9.533,
+            -1.777
+          ],
+          "hi": [
+            3.066,
+            -8.208,
+            -0.979
+          ]
+        },
+        {
+          "lo": [
+            2.473,
+            -3.146,
+            -1.815
+          ],
+          "hi": [
+            2.883,
+            -1.797,
+            -0.998
+          ]
+        },
+        {
+          "lo": [
+            2.161,
+            3.223,
+            -1.777
+          ],
+          "hi": [
+            2.882,
+            4.488,
+            -1.024
+          ]
+        },
+        {
+          "lo": [
+            -3.49,
+            10.836,
+            -2.194
+          ],
+          "hi": [
+            -3.217,
+            12.739,
+            -0.963
+          ]
+        },
+        {
+          "lo": [
+            -5.607,
+            -11.36,
+            -1.662
+          ],
+          "hi": [
+            -4.292,
+            -10.238,
+            -0.949
+          ]
+        },
+        {
+          "lo": [
+            -5.172,
+            -14.314,
+            -1.638
+          ],
+          "hi": [
+            -4.018,
+            -13.351,
+            -1.03
+          ]
+        }
+      ],
+      "note": "every large TV; computer monitors on desks are not instances",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "TV on the wall",
+      "set": "pool4",
+      "group": "television",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        2.706,
+        -8.909,
+        -1.392
+      ],
+      "instances": [
+        [
+          2.706,
+          -8.909,
+          -1.392
+        ],
+        [
+          2.628,
+          -2.369,
+          -1.446
+        ],
+        [
+          2.483,
+          3.734,
+          -1.427
+        ],
+        [
+          -3.363,
+          11.762,
+          -1.585
+        ],
+        [
+          -4.852,
+          -10.88,
+          -1.386
+        ],
+        [
+          -4.52,
+          -13.784,
+          -1.357
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            2.604,
+            -9.533,
+            -1.777
+          ],
+          "hi": [
+            3.066,
+            -8.208,
+            -0.979
+          ]
+        },
+        {
+          "lo": [
+            2.473,
+            -3.146,
+            -1.815
+          ],
+          "hi": [
+            2.883,
+            -1.797,
+            -0.998
+          ]
+        },
+        {
+          "lo": [
+            2.161,
+            3.223,
+            -1.777
+          ],
+          "hi": [
+            2.882,
+            4.488,
+            -1.024
+          ]
+        },
+        {
+          "lo": [
+            -3.49,
+            10.836,
+            -2.194
+          ],
+          "hi": [
+            -3.217,
+            12.739,
+            -0.963
+          ]
+        },
+        {
+          "lo": [
+            -5.607,
+            -11.36,
+            -1.662
+          ],
+          "hi": [
+            -4.292,
+            -10.238,
+            -0.949
+          ]
+        },
+        {
+          "lo": [
+            -5.172,
+            -14.314,
+            -1.638
+          ],
+          "hi": [
+            -4.018,
+            -13.351,
+            -1.03
+          ]
+        }
+      ],
+      "note": "every large TV; computer monitors on desks are not instances",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "white standing desk",
+      "set": "pool4",
+      "group": "white standing desk",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        -0.592,
+        -10.459,
+        -1.107
+      ],
+      "instances": [
+        [
+          -0.592,
+          -10.459,
+          -1.107
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.948,
+            -10.692,
+            -1.109
+          ],
+          "hi": [
+            -0.271,
+            -9.912,
+            0.096
+          ]
+        }
+      ],
+      "note": "white pedestal table on casters",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "tall white table",
+      "set": "pool4",
+      "group": "white standing desk",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        -0.592,
+        -10.459,
+        -1.107
+      ],
+      "instances": [
+        [
+          -0.592,
+          -10.459,
+          -1.107
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.948,
+            -10.692,
+            -1.109
+          ],
+          "hi": [
+            -0.271,
+            -9.912,
+            0.096
+          ]
+        }
+      ],
+      "note": "white pedestal table on casters",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "blue cloth",
+      "set": "pool4",
+      "group": "blue cloth",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        1.804,
+        -3.554,
+        -1.315
+      ],
+      "instances": [
+        [
+          1.804,
+          -3.554,
+          -1.315
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            1.715,
+            -3.941,
+            -1.833
+          ],
+          "hi": [
+            2.496,
+            -3.184,
+            -0.954
+          ]
+        }
+      ],
+      "note": "blue cloth draped over equipment on a desk",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "blue fabric cover",
+      "set": "pool4",
+      "group": "blue cloth",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        1.804,
+        -3.554,
+        -1.315
+      ],
+      "instances": [
+        [
+          1.804,
+          -3.554,
+          -1.315
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            1.715,
+            -3.941,
+            -1.833
+          ],
+          "hi": [
+            2.496,
+            -3.184,
+            -0.954
+          ]
+        }
+      ],
+      "note": "blue cloth draped over equipment on a desk",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "recycling bin",
+      "set": "pool4",
+      "group": "recycling bin",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        3.261,
+        -4.05,
+        -0.345
+      ],
+      "instances": [
+        [
+          3.261,
+          -4.05,
+          -0.345
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            3.137,
+            -4.586,
+            -0.768
+          ],
+          "hi": [
+            3.665,
+            -3.76,
+            -0.008
+          ]
+        }
+      ],
+      "note": "two blue recycling bins side by side behind the glass wall",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "blue recycle bin",
+      "set": "pool4",
+      "group": "recycling bin",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        3.261,
+        -4.05,
+        -0.345
+      ],
+      "instances": [
+        [
+          3.261,
+          -4.05,
+          -0.345
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            3.137,
+            -4.586,
+            -0.768
+          ],
+          "hi": [
+            3.665,
+            -3.76,
+            -0.008
+          ]
+        }
+      ],
+      "note": "two blue recycling bins side by side behind the glass wall",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "lockers",
+      "set": "pool4",
+      "group": "lockers",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        -6.017,
+        -8.755,
+        -0.884
+      ],
+      "instances": [
+        [
+          -6.017,
+          -8.755,
+          -0.884
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -7.214,
+            -9.275,
+            -2.135
+          ],
+          "hi": [
+            -4.393,
+            -8.031,
+            -0.059
+          ]
+        }
+      ],
+      "note": "bank of grey lockers in the side corridor",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "grey metal lockers",
+      "set": "pool4",
+      "group": "lockers",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        -6.017,
+        -8.755,
+        -0.884
+      ],
+      "instances": [
+        [
+          -6.017,
+          -8.755,
+          -0.884
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -7.214,
+            -9.275,
+            -2.135
+          ],
+          "hi": [
+            -4.393,
+            -8.031,
+            -0.059
+          ]
+        }
+      ],
+      "note": "bank of grey lockers in the side corridor",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "whiteboard",
+      "set": "pool4",
+      "group": "whiteboard",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        -3.329,
+        1.016,
+        -1.446
+      ],
+      "instances": [
+        [
+          -3.329,
+          1.016,
+          -1.446
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -3.546,
+            0.545,
+            -2.084
+          ],
+          "hi": [
+            -3.135,
+            2.627,
+            -0.882
+          ]
+        }
+      ],
+      "note": "whiteboard on the wall behind the orange machine",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "large dry erase board",
+      "set": "pool4",
+      "group": "whiteboard",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        -3.329,
+        1.016,
+        -1.446
+      ],
+      "instances": [
+        [
+          -3.329,
+          1.016,
+          -1.446
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -3.546,
+            0.545,
+            -2.084
+          ],
+          "hi": [
+            -3.135,
+            2.627,
+            -0.882
+          ]
+        }
+      ],
+      "note": "whiteboard on the wall behind the orange machine",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "skylight",
+      "set": "pool4",
+      "group": "skylight",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        -0.513,
+        -14.275,
+        -3.564
+      ],
+      "instances": [
+        [
+          -0.513,
+          -14.275,
+          -3.564
+        ],
+        [
+          -0.184,
+          -0.744,
+          -3.778
+        ],
+        [
+          -0.538,
+          12.785,
+          -3.64
+        ],
+        [
+          -0.846,
+          19.083,
+          -2.803
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -1.48,
+            -15.213,
+            -3.635
+          ],
+          "hi": [
+            1.581,
+            -12.749,
+            -3.215
+          ]
+        },
+        {
+          "lo": [
+            -1.717,
+            -2.43,
+            -3.862
+          ],
+          "hi": [
+            1.203,
+            1.031,
+            -3.358
+          ]
+        },
+        {
+          "lo": [
+            -1.934,
+            11.085,
+            -3.852
+          ],
+          "hi": [
+            0.858,
+            13.427,
+            -3.401
+          ]
+        },
+        {
+          "lo": [
+            -2.084,
+            18.412,
+            -3.087
+          ],
+          "hi": [
+            0.594,
+            21.485,
+            -2.57
+          ]
+        }
+      ],
+      "note": "lit sky panels in the ceiling",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "ceiling window with blue sky",
+      "set": "pool4",
+      "group": "skylight",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        -0.513,
+        -14.275,
+        -3.564
+      ],
+      "instances": [
+        [
+          -0.513,
+          -14.275,
+          -3.564
+        ],
+        [
+          -0.184,
+          -0.744,
+          -3.778
+        ],
+        [
+          -0.538,
+          12.785,
+          -3.64
+        ],
+        [
+          -0.846,
+          19.083,
+          -2.803
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -1.48,
+            -15.213,
+            -3.635
+          ],
+          "hi": [
+            1.581,
+            -12.749,
+            -3.215
+          ]
+        },
+        {
+          "lo": [
+            -1.717,
+            -2.43,
+            -3.862
+          ],
+          "hi": [
+            1.203,
+            1.031,
+            -3.358
+          ]
+        },
+        {
+          "lo": [
+            -1.934,
+            11.085,
+            -3.852
+          ],
+          "hi": [
+            0.858,
+            13.427,
+            -3.401
+          ]
+        },
+        {
+          "lo": [
+            -2.084,
+            18.412,
+            -3.087
+          ],
+          "hi": [
+            0.594,
+            21.485,
+            -2.57
+          ]
+        }
+      ],
+      "note": "lit sky panels in the ceiling",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "desktop computer tower",
+      "set": "pool4",
+      "group": "desktop computer tower",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        2.001,
+        -2.655,
+        -0.297
+      ],
+      "instances": [
+        [
+          2.001,
+          -2.655,
+          -0.297
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            1.917,
+            -2.806,
+            -0.554
+          ],
+          "hi": [
+            2.464,
+            -2.355,
+            0.003
+          ]
+        }
+      ],
+      "note": "black computer tower(s) on the floor under the desk",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "black PC case",
+      "set": "pool4",
+      "group": "desktop computer tower",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        2.001,
+        -2.655,
+        -0.297
+      ],
+      "instances": [
+        [
+          2.001,
+          -2.655,
+          -0.297
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            1.917,
+            -2.806,
+            -0.554
+          ],
+          "hi": [
+            2.464,
+            -2.355,
+            0.003
+          ]
+        }
+      ],
+      "note": "black computer tower(s) on the floor under the desk",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "black partition wall",
+      "set": "pool4",
+      "group": "black partition wall",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        -0.198,
+        -14.32,
+        -1.099
+      ],
+      "instances": [
+        [
+          -0.198,
+          -14.32,
+          -1.099
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -1.882,
+            -16.064,
+            -2.529
+          ],
+          "hi": [
+            1.81,
+            -13.675,
+            -0.032
+          ]
+        }
+      ],
+      "note": "black partition across the end of the space",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "black backdrop",
+      "set": "pool4",
+      "group": "black partition wall",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        -0.198,
+        -14.32,
+        -1.099
+      ],
+      "instances": [
+        [
+          -0.198,
+          -14.32,
+          -1.099
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -1.882,
+            -16.064,
+            -2.529
+          ],
+          "hi": [
+            1.81,
+            -13.675,
+            -0.032
+          ]
+        }
+      ],
+      "note": "black partition across the end of the space",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "backpack",
+      "set": "pool4",
+      "group": "backpack",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        1.85,
+        -8.073,
+        -0.148
+      ],
+      "instances": [
+        [
+          1.85,
+          -8.073,
+          -0.148
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            1.477,
+            -8.279,
+            -0.341
+          ],
+          "hi": [
+            2.152,
+            -7.774,
+            0.022
+          ]
+        }
+      ],
+      "note": "dark backpack under the small round table",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "rucksack",
+      "set": "pool4",
+      "group": "backpack",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        1.85,
+        -8.073,
+        -0.148
+      ],
+      "instances": [
+        [
+          1.85,
+          -8.073,
+          -0.148
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            1.477,
+            -8.279,
+            -0.341
+          ],
+          "hi": [
+            2.152,
+            -7.774,
+            0.022
+          ]
+        }
+      ],
+      "note": "dark backpack under the small round table",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "paper notice on the door",
+      "set": "pool4",
+      "group": "paper notice on the door",
+      "kind": "object",
+      "tier": "new_object",
+      "position": [
+        -2.992,
+        -10.018,
+        -1.453
+      ],
+      "instances": [
+        [
+          -2.992,
+          -10.018,
+          -1.453
+        ],
+        [
+          -3.05,
+          -14.155,
+          -1.462
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -3.198,
+            -10.145,
+            -1.589
+          ],
+          "hi": [
+            -2.982,
+            -9.918,
+            -1.316
+          ]
+        },
+        {
+          "lo": [
+            -3.252,
+            -14.351,
+            -1.602
+          ],
+          "hi": [
+            -2.873,
+            -13.98,
+            -1.316
+          ]
+        }
+      ],
+      "note": "notices taped to two glass doors",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "sign taped to a glass door",
+      "set": "pool4",
+      "group": "paper notice on the door",
+      "kind": "synonym",
+      "tier": "new_object",
+      "position": [
+        -2.992,
+        -10.018,
+        -1.453
+      ],
+      "instances": [
+        [
+          -2.992,
+          -10.018,
+          -1.453
+        ],
+        [
+          -3.05,
+          -14.155,
+          -1.462
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -3.198,
+            -10.145,
+            -1.589
+          ],
+          "hi": [
+            -2.982,
+            -9.918,
+            -1.316
+          ]
+        },
+        {
+          "lo": [
+            -3.252,
+            -14.351,
+            -1.602
+          ],
+          "hi": [
+            -2.873,
+            -13.98,
+            -1.316
+          ]
+        }
+      ],
+      "note": "notices taped to two glass doors",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (photo picks, splat depth, annot_tools box + check)",
+      "split": "test"
+    },
+    {
+      "text": "bagel",
+      "set": "pool4",
+      "group": "bagel",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "balloon",
+      "set": "pool4",
+      "group": "balloon",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "fishing casting reel",
+      "set": "pool4",
+      "group": "fishing casting reel",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "shopping cart",
+      "set": "pool4",
+      "group": "shopping cart",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "abacus",
+      "set": "pool4",
+      "group": "abacus",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "dog sled",
+      "set": "pool4",
+      "group": "dog sled",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "carved pumpkin",
+      "set": "pool4",
+      "group": "carved pumpkin",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "punching bag",
+      "set": "pool4",
+      "group": "punching bag",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "cabbage",
+      "set": "pool4",
+      "group": "cabbage",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "pan flute",
+      "set": "pool4",
+      "group": "pan flute",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "lawn mower",
+      "set": "pool4",
+      "group": "lawn mower",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "banjo",
+      "set": "pool4",
+      "group": "banjo",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "tricycle",
+      "set": "pool4",
+      "group": "tricycle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "trifle",
+      "set": "pool4",
+      "group": "trifle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "cauldron",
+      "set": "pool4",
+      "group": "cauldron",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "hunting bow",
+      "set": "pool4",
+      "group": "hunting bow",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "oxygen mask",
+      "set": "pool4",
+      "group": "oxygen mask",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "revolver",
+      "set": "pool4",
+      "group": "revolver",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "consomme",
+      "set": "pool4",
+      "group": "consomme",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "soccer ball",
+      "set": "pool4",
+      "group": "soccer ball",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "potter's wheel",
+      "set": "pool4",
+      "group": "potter's wheel",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "Dutch oven",
+      "set": "pool4",
+      "group": "Dutch oven",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "chainsaw",
+      "set": "pool4",
+      "group": "chainsaw",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "spaghetti squash",
+      "set": "pool4",
+      "group": "spaghetti squash",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "trombone",
+      "set": "pool4",
+      "group": "trombone",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "carbonara",
+      "set": "pool4",
+      "group": "carbonara",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "fig",
+      "set": "pool4",
+      "group": "fig",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "scoreboard",
+      "set": "pool4",
+      "group": "scoreboard",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "eggnog",
+      "set": "pool4",
+      "group": "eggnog",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "stretcher",
+      "set": "pool4",
+      "group": "stretcher",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "croquet ball",
+      "set": "pool4",
+      "group": "croquet ball",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "crutch",
+      "set": "pool4",
+      "group": "crutch",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "guacamole",
+      "set": "pool4",
+      "group": "guacamole",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "farm plow",
+      "set": "pool4",
+      "group": "farm plow",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "wok",
+      "set": "pool4",
+      "group": "wok",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "cardoon",
+      "set": "pool4",
+      "group": "cardoon",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "waffle iron",
+      "set": "pool4",
+      "group": "waffle iron",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "cheeseburger",
+      "set": "pool4",
+      "group": "cheeseburger",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "rifle",
+      "set": "pool4",
+      "group": "rifle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "ice cream",
+      "set": "pool4",
+      "group": "ice cream",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "scabbard",
+      "set": "pool4",
+      "group": "scabbard",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    }
+  ],
+  "pool4": {
+    "status": "frozen 2026-12-24, before any method was run on it",
+    "role": "Build the held-out test set \"pool4\" (24 Dec 2026), frozen before any method was run on it. Its job: decide between the\ndefault goal check (accept score >= 0.072) and the default x VLM judge (accept score x P(yes) >= 0.03725, SEMANTIC_EXPERIMENTS.md \u00a74y).\n\nTiers, all test, reported apart:\n  new_object    src_open_fixed (14 objects) and the floor marker in backroom. src_open_fixed is src_open with its camera poses\n                repaired (the shipped poses put 60 % of the photos one bay, 6.7 m, along the corridor) and a splat trained on them;\n                no query had been run on either. Left out: folding chairs (more instances than placed), a boulder (box missed it)\n  new_phrasing  one new wording per annotated object of backroom, flightroom and mid_gate (annotation copied; the object is seen)\n  absent        a fixed random sample (seed 20261224) of 140 ImageNet-1k artifact/food names, not COCO-80, not queries of any\n                scene, not left out in pool3; then names left out by rule (EXCLUDED). The same names in all four scenes",
+    "decision_rule": "Decision rule, fixed here before scoring. Each query scores +1 (right goal accepted), 0 (nothing accepted) or -1 (wrong goal or an\nabsent accepted), under both checks, thresholds as above, no re-fit. Over all tiers:\n  confirmed      the judge accepts at least as many right goals and no more false goals (wrong + absent), and it is better on\n                 significantly more queries than it is worse on (one-sided sign test, p <= 0.05)\n  not confirmed  the same two counts hold but p > 0.05: the default stays, the gain is unproven\n  refuted        it accepts fewer right goals or more false goals\nReported beside it: every tier and scene, AUROC. Read once."
+  }
+}
