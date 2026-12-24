@@ -170,3 +170,11 @@ def test_pose_mode_reads_the_environment(monkeypatch):
     monkeypatch.setenv("RADIANCE_POSES", "bogus")
     with pytest.raises(ValueError):
         pose_mode()
+
+
+def test_accumulators_go_to_the_gpu_only_when_they_fit():
+    from radiance_semantics.lift import accumulator_device
+    at = lambda **k: accumulator_device("cuda", 3.8, 1.0, **k).type       # noqa: E731  (backroom's sizes)
+    assert at(free_gb=7.4) == "cuda" and at(free_gb=5.7) == "cpu"
+    assert at(budget_gb=2.5) == "cpu" and at(budget_gb=4) == "cuda"       # the old fixed cap still works
+    assert accumulator_device("cpu", 0.1, 0.1).type == "cpu"
