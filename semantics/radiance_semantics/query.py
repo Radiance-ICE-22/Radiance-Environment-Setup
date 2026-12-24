@@ -170,8 +170,12 @@ class Settings:
     # re-rank the candidates by (cluster score ratio) ** rerank_beta × OWLv2 and accept the goal only if
     # peak × OWLv2 × sigmoid(contrast) ≥ accept_threshold. run_query itself never verifies.
     # (11 Dec 2026: enclosing boxes with a threshold of 0.0815 gained on dev but not on the held-out pool3; not adopted)
+    # Then the VLM judge (judge.py, default since 24 Dec 2026, confirmed on the held-out pool4): accept if that score ×
+    # P(yes) ≥ judge_threshold; accept_threshold decides only without the judge (off, not installed, or failed).
     verify: bool = True
     accept_threshold: float = 0.072
+    judge: bool = True
+    judge_threshold: float = 0.03725
     rerank_beta: float = 0.5
 
 

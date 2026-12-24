@@ -1339,7 +1339,7 @@ SEMANTIC_EXPERIMENTS.md §4w. **The default query, lift and threshold are unchan
 | Goals proposed by OWLv2's boxes over all photos | `sem/detector-proposals` | 56 · 3 · 2 (with CLIP) and 28 · 2 · 2 (alone) vs 60 · 1 · 2 at ≤ 2 % absents | refuted |
 | OWLv2-large in the goal check | `sem/owlv2-large` | 59 · 1 · 2 vs 60 · 1 · 2 on dev; pools 82 · 1 · 3 vs 86 · 2 · 6 (SEMANTIC_EXPERIMENTS.md §4x) | not adopted |
 | Phrases over OWLv2's 16 tokens (~11 words) crashed the default query; now cut there | `sem/long-phrases` | shorter phrases unchanged | **merged** |
-| VLM yes/no judge (Qwen3-VL-2B) × the accept score | `sem/vlm-judge` | 62 · 1 · 2 vs 60 · 1 · 2 on dev; pools 88 · 3 · 5 vs 86 · 2 · 6 (SEMANTIC_EXPERIMENTS.md §4y); ~15 s per query on the CPU | **confirmed on held-out pool4** (72 · 2 · 7 vs 69 · 3 · 16, §38); Suhan decides on adopting it |
+| VLM yes/no judge (Qwen3-VL-2B) × the accept score | `sem/vlm-judge` | 62 · 1 · 2 vs 60 · 1 · 2 on dev; pools 88 · 3 · 5 vs 86 · 2 · 6 (SEMANTIC_EXPERIMENTS.md §4y); ~15 s per query on the CPU | **confirmed on held-out pool4** (72 · 2 · 7 vs 69 · 3 · 16, §38); **adopted as the default, 24 Dec** (§39) |
 | SAM 3 | — | not run: gated licence, new environment | waits for Suhan |
 
 - New for experiments: `evaluate --out DIR` and `absent_threshold.py --root DIR` keep a variant's records out of the run's `eval/`
@@ -1365,5 +1365,24 @@ jumps of that kind.
 **pool4** (`docs/phase5_queries/build_pool4.py`, frozen `f1a4877`): 92 present, 164 absent, decision rule frozen with it. Left out: folding chairs (more
 instances than were placed) and a boulder (box missed it). **Result: the VLM judge is confirmed**, 72 · 2 · 7 vs 69 · 3 · 16 (SEMANTIC_EXPERIMENTS.md §4z).
 
-**To adopt it (Suhan's decision):** the judge needs a transformers newer than kitchen's, so it runs as a separate process in `vlm_venv` (4 GB of weights). It adds
-~15 s per query on the CPU or ~0.4 s on the GPU (4 GB of VRAM), and only for queries whose accept score reaches 0.0373 (99 of 256 on pool4).
+**Adopted as the default on 24 Dec (Suhan): §39.**
+
+## 39. The VLM judge is part of the default goal check (24 Dec 2026, intellisense08, Suhan's decision)
+
+**Rule.** OWLv2 re-ranks the top 5 as before. If peak × OWLv2 × σ(contrast) is under 0.0373 the goal is rejected at once. Otherwise Qwen3-VL-2B sees the goal's
+crops from the same photos, and the goal is accepted if that score × mean P(yes) of the best two views ≥ 0.0373 (`Settings.judge`, `judge_threshold`).
+In the result, `verify.accept_score` and `threshold` are the ones that decided; `owl_score` is the score without the judge; `judge` has P(yes) per view.
+
+**How it runs.** `radiance_semantics/judge.py` (kitchen) makes the crops and starts `semantics/baselines/vlm_server.py` in
+`~/Radiance/third_party/vlm_venv` as a child process: CPU only, ~8 GB of RAM, ends with the CLI or Galley's worker. Used by `figs/semantic_query.py`, `evaluate`,
+Galley's worker and so by Fly to. The kitchen env is unchanged.
+
+**If it isn't there** (another machine) or fails, the old check decides at 0.072 and the result says so (`judge.available: false`, a warning in the CLI and Galley);
+after a failure it is retried after 5 min. Install: `semantics/scripts/setup_vlm_env.sh` (needs the `owlv2` env; 4 GB of weights).
+
+**Switching it off:** `semantic_query.py --no-judge`, `evaluate --no-judge`, Galley ▸ Semantics ▸ Query ▸ VLM judge. An explicit `--accept-threshold` also means without
+the judge.
+
+**Checked:** the integrated code reproduces the pool4 experiment exactly (72 · 2 · 7, 0 of 256 decisions differ, 99 asked). CPU time: ~12 s for a goal it is
+asked about, 0 s otherwise, plus ~10 s to load once. `evaluate` over many queries: `RADIANCE_JUDGE_DEVICE=cuda` (~0.4 s per query, 4 GB; one GPU job at a time).
+"Query all" in Galley takes ~12 s per accepted goal with it on.

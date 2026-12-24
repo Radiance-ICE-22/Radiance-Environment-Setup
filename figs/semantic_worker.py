@@ -12,7 +12,7 @@ Protocol (stdin → stdout, UTF-8, one JSON object per line; every reply echoes 
     ← {"id": 1, "ok": true, "pid": 1234, "loaded": [...]}
     → {"id": 2, "op": "query", "scene": "backroom", "backend": "lift", "text": "red tool chest",
        "settings": {"threshold": 0.50, "rel_alpha": 0.5, "standoff": 1.0, "verify": true, ...}, "relevancy": true}
-    ← {"id": 2, "ok": true, "result": {...run_query output + "verify" / "accepted" (OWLv2 goal check)...},
+    ← {"id": 2, "ok": true, "result": {...run_query output + "verify" / "accepted" (goal check: OWLv2, then the VLM judge)...},
        "table": {"key": ..., "n": ...},
        "stale": false, "relevancy_b64": "<n bytes, round(rel·255), .splat order>"}
     → {"id": 3, "op": "labels", "scene": "backroom", "backend": "lift", "index": 1234,
@@ -40,7 +40,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 FIELDS = ("threshold", "rel_alpha", "peak_k", "min_opacity", "voxel", "min_gaussians", "top", "standoff",
-          "margin", "body_radius", "min_gap", "clearance_k", "ambiguous_margin", "negatives", "verify", "accept_threshold")
+          "margin", "body_radius", "min_gap", "clearance_k", "ambiguous_margin", "negatives", "verify", "accept_threshold",
+          "judge", "judge_threshold")
 
 
 class BadRequest(ValueError):
@@ -74,7 +75,8 @@ class Worker:
 
     @property
     def verifier(self):
-        """OWLv2 goal check (radiance_semantics.verify.QueryVerifier); its text tower loads on first use (~10 s)."""
+        """OWLv2 goal check (radiance_semantics.verify.QueryVerifier); its text tower loads on first use (~10 s).
+        The VLM judge is a child process of this one (CPU, ~8 GB of RAM), started by the first query that needs it."""
         if self._verifier is None:
             from radiance_semantics.verify import QueryVerifier
             self._verifier = QueryVerifier()
@@ -140,7 +142,10 @@ class Worker:
             raise BadRequest("text: 1–200 characters")
         t, run = self.table(req.get("scene", ""), req.get("backend", "lift"))
         s = Settings()
-        for k, v in (req.get("settings") or {}).items():
+        given = req.get("settings") or {}
+        if given.get("accept_threshold") is not None and given.get("judge") is None:
+            s.judge = False                           # that threshold is for the check without the judge
+        for k, v in given.items():
             if k not in FIELDS:
                 raise BadRequest(f"unknown setting {k!r}")
             if v is not None:

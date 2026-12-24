@@ -10,7 +10,7 @@ import { Pill, Prop, PropSection, StepStrip, Tile } from "../shell/Panes";
 
 const STAGE_HELP: Record<FlyStage, string> = {
   parse: "rule-based: split at “then”, commas and “and <verb>” into goals in the order spoken, drop the command words and keep each object phrase; “stop at …” / “… and wait” stops there, “come back” returns to the start",
-  query: "the default semantic query on the CPU (CLIP pyramid lift + OWLv2 goal check); a rejected goal ends the run",
+  query: "the default semantic query on the CPU (CLIP pyramid lift + OWLv2 and VLM goal check); a rejected goal ends the run",
   course: "capture start → each goal's approach point in order (fly past, or at rest for the pause) → the start again or the last goal; a via point is searched per hop, then again on the whole course, when the path passes closer than 0.15 m to the scenery",
   train: "svnet_pipeline.py: Maverick_cn on data_beta_wide, 100 commNet epochs, expert Viper_fixed (GPU, ~2–3.5 h, 15–60 GB)",
   eval: "svnet_eval.py: 43 flights (clean; nominal, challenged, extreme on seeds 0 and 1)",
@@ -232,7 +232,7 @@ function RunPage({ name }: { name: string }) {
             <tr><td>Object</td><td><b>{r.phrase}</b> {r.accepted ? <Pill s="succeeded" label="accepted" /> : <Pill s="failed" label="rejected" />}</td></tr>
             <tr><td>Position</td><td className="mono">{fmt(r.goal.position)}</td></tr>
             <tr><td>Approach</td><td className="mono">{fmt(r.goal.approach)} · gap {r.goal.gap ?? "—"} m</td></tr>
-            <tr><td>Goal check</td><td className="mono">{r.goal.accept_score ?? "—"} (accept ≥ 0.072) · OWLv2 {r.goal.owl ?? "—"}</td></tr>
+            <tr><td>Goal check</td><td className="mono">{r.goal.accept_score ?? "—"} (accept ≥ {r.goal.accept_threshold ?? 0.072}) · OWLv2 {r.goal.owl ?? "—"}</td></tr>
             <tr><td>Candidates</td><td>{r.goal.n_candidates}{r.goal.ambiguous ? " · ambiguous" : ""} · query {r.query_s ?? "—"} s</td></tr>
           </tbody></table> : <p className="muted">{r.stage === "parse" ? "Not queried yet." : "No candidate."}</p>}
         </Tile>

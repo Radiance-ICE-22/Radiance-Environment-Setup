@@ -52,7 +52,7 @@ def main(argv=None):
             for i, r in enumerate(json.loads((Path(a.root) / scene / s / "L-C.json").read_text())["records"]):
                 t = r.get("top")
                 rec = dict(scene=scene, set=s, text=r["text"], negative=bool(r["negative"]), hit_box=bool(r.get("hit_box")),
-                           accept_score=r.get("accept_score"), peak=r.get("peak"), views=[], tier=r.get("tier") or a.tiers.get((scene, r["text"])))
+                           accept_score=r.get("owl_score", r.get("accept_score")), peak=r.get("peak"), views=[], tier=r.get("tier") or a.tiers.get((scene, r["text"])))
                 for k, (stem, b) in enumerate(v.views_for(t["centroid"], t["box"]["lo"], t["box"]["hi"]) if t else []):
                     im = Image.open(paths[stem]).convert("RGB")
                     sx, sy = im.size[0] / v.cams[stem][5], im.size[1] / v.cams[stem][6]

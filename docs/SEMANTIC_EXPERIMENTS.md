@@ -979,7 +979,7 @@ scenes. Thresholds unchanged: default 0.072, default × judge 0.0373. Scored onc
 - **Remaining misses are mostly localisation** (14 of 92): whiteboard on a white wall, black partition, paper plate, drone gate. The judge can't fix those: it
   only sees the goal already chosen.
 - All sets together (266 present / 491 absent, dev and seen sets included): default 215 · 6 · 25, judge 222 · 6 · 15.
-- **pool4 is now seen.** Script: `semantics/scripts/vlm_decide.py` on `sem/vlm-judge`. Adopting the judge changes the default query, so Suhan decides.
+- **pool4 is now seen.** Script: `semantics/scripts/vlm_decide.py` on `sem/vlm-judge`. **Adopted as the default on 24 Dec (Suhan)**; the integrated code gives the same 256 decisions (SEMANTICS.md §39).
 
 ## 5. Other sweeps
 

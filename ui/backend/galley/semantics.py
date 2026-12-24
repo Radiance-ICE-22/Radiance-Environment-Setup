@@ -286,11 +286,13 @@ class QueryReq(BaseModel):
     top: Optional[int] = Field(None, ge=1, le=20)
     verify: Optional[bool] = None                     # OWLv2 goal check (worker default: on)
     accept_threshold: Optional[float] = Field(None, ge=0, le=1)
+    judge: Optional[bool] = None                      # VLM judge in the goal check (worker default: on)
+    judge_threshold: Optional[float] = Field(None, ge=0, le=1)
     relevancy: bool = True
 
     def settings(self) -> dict:
         return {k: getattr(self, k) for k in ("negatives", "threshold", "rel_alpha", "standoff", "margin", "top",
-                                              "verify", "accept_threshold")
+                                              "verify", "accept_threshold", "judge", "judge_threshold")
                 if getattr(self, k) is not None}
 
 

@@ -41,7 +41,7 @@ def main(argv=None):
         run = find_scene_run(PROJECT, scene)
         out = E.eval_dir(run, a.set) / f"{a.variant}.json"
         keep = out.read_bytes() if out.exists() else None                 # the default's file, if any, is restored
-        E.run_variants(PROJECT, scene, [a.variant], a.set, verifier=QueryVerifier(enclose=c["enclose"]))
+        E.run_variants(PROJECT, scene, [a.variant], a.set, verifier=QueryVerifier(enclose=c["enclose"]), judge=False)
         shutil.move(out, out.with_name(f"{a.variant}.{a.config}.json"))
         if keep is not None:
             out.write_bytes(keep)

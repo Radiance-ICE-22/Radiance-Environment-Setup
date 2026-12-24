@@ -105,7 +105,7 @@ misses**, portfolio, SV-Net) and Suhan's open decisions (§4: default lift, next
 and disk cleanup). Everything is pushed (`main` = `origin/main` at `645ac52`); only the portfolio splat-view data files
 are uncommitted on the host (`docs/portfolio/semantic_architecture/data/`).
 
-**Default query (since 7 Dec, Suhan):** per-query-scale CLIP pyramid lift, floor 0.50, struct+ negatives, then the OWLv2
+**Default query (since 7 Dec, Suhan; the VLM judge added 24 Dec, SEMANTICS.md §39):** per-query-scale CLIP pyramid lift, floor 0.50, struct+ negatives, then the OWLv2
 goal check (`verify.QueryVerifier`: re-rank the top 5, accept if peak × OWLv2 × σ(contrast) ≥ 0.072), in the CLI
 (`--no-verify` to skip) and Galley's worker. Folded dev (67 present / 31 absent, **all in-sample**): 65/67 right goals,
 60 accepted, 1 wrong, 0/31 absents (SEMANTIC_EXPERIMENTS.md §4h).
@@ -173,8 +173,8 @@ model per photo (Depth Anything V2) isn't worth adding.
 lift's sums kept on the GPU when they fit (both merged). Refuted or not adopted on dev: goals proposed by OWLv2's boxes over all
 photos (56/3 vs 60/1 at 2 %), PCA-compacted CLIP features. OWLv2-large in the goal check: no gain (59/1 vs 60/1 on dev, 82/1/3 vs 86/2/6 on the
 seen pools). **VLM yes/no judge** (Qwen3-VL-2B × the accept score ≥ 0.0373, `sem/vlm-judge`, §4y–4z):
-**confirmed on the held-out pool4** (§38: 72/2/7 vs 69/3/16 of 92 present / 164 absent, p = 0.0005); not yet the default (~15 s per query on the CPU, separate
-`vlm_venv`; Suhan decides). pool4 is now seen. **The shipped `src_open` splat is broken** (60 % of its poses are one bay off): use `src_open_fixed`. Untried: SAM 3. Phrases over ~11 words no longer crash the query. Experiments: `evaluate --out DIR` leaves the default's records alone.
+**confirmed on the held-out pool4** (§38: 72/2/7 vs 69/3/16 of 92 present / 164 absent, p = 0.0005); **in the default goal check since 24 Dec (Suhan)**, SEMANTICS.md §39: `radiance_semantics/judge.py`, own process in
+`vlm_venv`, ~12 s per accepted goal on the CPU, falls back to 0.072 without it, `--no-judge` / Galley's VLM judge box turn it off. pool4 is now seen. **The shipped `src_open` splat is broken** (60 % of its poses are one bay off): use `src_open_fixed`. Untried: SAM 3. Phrases over ~11 words no longer crash the query. Experiments: `evaluate --out DIR` leaves the default's records alone.
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
@@ -304,8 +304,8 @@ Suhan views Galley from the laptop with a tunnel (Windows reserves 8800, and VS 
   crop-scale groups, tables carry `clip_scales`, the query picks the group whose relevancy peaks highest. FMGS keeps
   the scale-averaged pyramid. Variants B/B2 (SAM, `sem/variant-b-sam`) and C/C2 (ViT-L/14, `sem/variant-c-clipl`) are unmerged; B2 21/29 and C2 19/29 vs A 22/29 at the default floor, but a floor sweep shows A's lead is a floor effect (max over scale groups raises all peaks); at equal false positives B2 flat is best (SEMANTICS.md §16, `docs/report/semantic_embedding_report.pdf`).
 - **Query** (defaults since 7 Dec): LERF relevancy against LERF's negatives + "ceiling, wall, floor, ceiling light,
-  window"; relative threshold τ = 0.50 + 0.5·(peak − 0.50); then the OWLv2 goal check (re-rank + acceptance 0.072,
-  `radiance_semantics/verify.py`; text tower from kitchen's transformers, weights in `~/Radiance/third_party/hf_cache`);
+  window"; relative threshold τ = 0.50 + 0.5·(peak − 0.50); then the goal check (OWLv2 re-rank, `radiance_semantics/verify.py`; score × VLM judge ≥ 0.0373,
+  `judge.py`; 0.072 without the judge; text tower from kitchen's transformers, weights in `~/Radiance/third_party/hf_cache`);
   voxel connected components (0.1 m); approach point at a configurable standoff (default 1.0 m); clearance =
   k-th nearest sparse point minus body radius 0.19 m, min gap 0.15 m.
 - **The five backroom queries are a development set** (they shaped the threshold). Phase 5 needs a separate

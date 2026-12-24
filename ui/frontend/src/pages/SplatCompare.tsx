@@ -12,7 +12,7 @@ import SplatScene, { CamLink } from "../splat/SplatScene";
 const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e));
 const size = (c: Candidate) => [0, 1, 2].map((a) => (c.box.hi[a] - c.box.lo[a]).toFixed(2)).join(" × ");
 
-export interface CompareQuery { text: string; nonce: number; standoff: number; top: number; threshold?: number; rel_alpha?: number; negatives?: string[] }
+export interface CompareQuery { text: string; nonce: number; standoff: number; top: number; threshold?: number; rel_alpha?: number; negatives?: string[]; judge?: boolean }
 
 export default function SplatCompare({ scene, data, geo, backend, q, mode, link, bodyR, onSend }: {
   scene: string; data: SplatData | null; geo: Geometry | null; backend: SemBackend; q: CompareQuery | null; mode: ColorMode;
@@ -36,7 +36,7 @@ export default function SplatCompare({ scene, data, geo, backend, q, mode, link,
     (async () => {
       try {
         const r = await semApi.query(scene, { text: q.text, backend, standoff: q.standoff, top: q.top, threshold: q.threshold,
-          rel_alpha: q.rel_alpha, negatives: q.negatives?.length ? q.negatives : undefined, relevancy: true });
+          rel_alpha: q.rel_alpha, negatives: q.negatives?.length ? q.negatives : undefined, relevancy: true, judge: q.judge === false ? false : undefined });
         const b = r.relevancy_id ? await semApi.relevancy(scene, r.relevancy_id) : null;
         if (!alive) return;
         setReply(r); setRel(b); setSel(r.result.candidates.length ? 0 : null); setPicked(null);

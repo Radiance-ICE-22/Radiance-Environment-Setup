@@ -64,7 +64,7 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
   // ── query ──────────────────────────────────────────────────────────────────
   const [text, setText] = useState(q ?? "");
   const [backend, setBackend] = useState<SemBackend>("lift");
-  const [qs, setQs] = useState<{ standoff: number; top: number; threshold?: number; rel_alpha?: number; negatives: string }>({ standoff: 1.0, top: 5, negatives: "" });
+  const [qs, setQs] = useState<{ standoff: number; top: number; threshold?: number; rel_alpha?: number; negatives: string; judge: boolean }>({ standoff: 1.0, top: 5, negatives: "", judge: true });
   const [reply, setReply] = useState<QueryReply | null>(null);
   const [rel, setRel] = useState<Uint8Array | null>(null);
   const [busy, setBusy] = useState(false);
@@ -93,12 +93,12 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
     try {
       const negatives = qs.negatives.split(",").map((s) => s.trim()).filter(Boolean);
       const r = await semApi.query(scene, { text: t, backend, standoff: qs.standoff, top: qs.top, threshold: qs.threshold, rel_alpha: qs.rel_alpha,
-        negatives: negatives.length ? negatives : undefined, relevancy: true });
+        negatives: negatives.length ? negatives : undefined, relevancy: true, judge: qs.judge ? undefined : false });
       if (my !== seq.current) return;
       const bytes = r.relevancy_id ? await semApi.relevancy(scene, r.relevancy_id) : null;
       if (my !== seq.current) return;
       setReply(r); setRel(bytes); setTook(performance.now() - start);
-      setCmpQ({ text: t, nonce: my, standoff: qs.standoff, top: qs.top, threshold: qs.threshold, rel_alpha: qs.rel_alpha, negatives });
+      setCmpQ({ text: t, nonce: my, standoff: qs.standoff, top: qs.top, threshold: qs.threshold, rel_alpha: qs.rel_alpha, negatives, judge: qs.judge });
       setSelC(r.result.candidates.length ? 0 : null); setHover(null); setPicked(null);
       setFloor(r2(Math.min(0.95, Math.max(0.3, r.result.tau))));
       if (bytes) setMode("relevancy");
@@ -204,7 +204,7 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
       const t0 = performance.now();
       const base = { text: a.text, set: a.set ?? "extra", negative: !!a.negative };
       try {
-        const r = await semApi.query(scene, { text: a.text, backend, standoff: qs.standoff, top: qs.top, relevancy: false });
+        const r = await semApi.query(scene, { text: a.text, backend, standoff: qs.standoff, top: qs.top, relevancy: false, judge: qs.judge ? undefined : false });
         const c = r.result.candidates;
         const accepted = r.result.accepted ?? c.length > 0;
         const ps = annPositions(a) as Vec3[], bs = annBoxes(a);
@@ -269,6 +269,7 @@ export default function SplatEditor({ scene, q }: { scene: string; q?: string })
     "sem.threshold": { value: qs.threshold ?? "", set: (v) => setQs({ ...qs, threshold: num(v) === undefined ? undefined : Math.min(1, Math.max(0, num(v)!)) }) },
     "sem.relalpha": { value: qs.rel_alpha ?? "", set: (v) => setQs({ ...qs, rel_alpha: num(v) === undefined ? undefined : Math.min(1, Math.max(0, num(v)!)) }) },
     "sem.negatives": { value: qs.negatives, set: (v) => setQs({ ...qs, negatives: v }) },
+    "sem.judge": { checked: qs.judge, set: (v) => setQs({ ...qs, judge: v === "true" }) },
     "sem.v.rgb": { checked: mode === "rgb", run: () => setMode("rgb") },
     "sem.v.rel": { checked: mode === "relevancy", run: () => setMode("relevancy"), disabled: !rel && "Run a query first: its relevancy colours the splat." },
     "sem.v.pca": { checked: mode === "pca", run: () => { setPcaErr(null); setMode("pca"); }, disabled: !table(backend) && `No ${backend} table.` },
@@ -649,13 +650,14 @@ export function goalCheckText(v: VerifyInfo): string {
   if (!v.available) return `unverified: ${v.reason ?? "no OWLv2 features"}`;
   if (v.accept_score === null || v.accept_score === undefined) return `no goal: ${v.reason ?? "no candidate"}`;
   return `${v.accepted ? "accepted" : "rejected"}: ${v.accept_score.toFixed(3)} vs ${v.threshold}` +
+    (v.judge?.asked ? ` (VLM ${v.judge.p?.toFixed(2)})` : v.judge && !v.judge.available ? " (without the VLM judge)" : "") +
     ((v.chosen_relevancy_rank ?? 1) > 1 ? ` (re-ranked from relevancy #${v.chosen_relevancy_rank})` : "");
 }
 
 function GoalCheck({ v }: { v?: VerifyInfo }) {
   if (!v) return null;
   const tone = !v.available ? "warn" : v.accepted ? "ok" : "bad";
-  const title = !v.available ? "Goal not verified" : v.accepted ? "Goal found" : "Not found: the top candidate failed the OWLv2 check";
-  return <p className={`small ${tone}`} style={{ padding: "3px 8px", margin: 0 }} title="peak relevancy × OWLv2 × σ(contrast) against the acceptance threshold">
+  const title = !v.available ? "Goal not verified" : v.accepted ? "Goal found" : "Not found: the top candidate failed the goal check";
+  return <p className={`small ${tone}`} style={{ padding: "3px 8px", margin: 0 }} title={v.judge && !v.judge.available ? `VLM judge not used: ${v.judge.reason}` : "peak relevancy × OWLv2 × σ(contrast) × P(yes) of the VLM judge, against the acceptance threshold"}>
     <b>{title}</b> · {goalCheckText(v)}</p>;
 }

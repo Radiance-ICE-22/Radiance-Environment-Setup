@@ -230,10 +230,11 @@ export interface Candidate {
   approach: V3; cameras: number; gap: number | null; gap_ok: boolean | null; centroid_splat: V3;
   owl?: number; contrast?: number | null; owl_views?: number; relevancy_rank?: number;   // OWLv2 goal check
 }
-/** OWLv2 goal check (radiance_semantics.verify): re-rank, then accept the top goal or not. */
+/** Goal check: OWLv2 re-ranks (radiance_semantics.verify), then the VLM judge (judge.py) helps accept the top goal or not. */
 export interface VerifyInfo {
   available: boolean; accepted?: boolean; accept_score?: number | null; threshold?: number;
-  chosen_relevancy_rank?: number | null; reason?: string; ms?: number;
+  chosen_relevancy_rank?: number | null; reason?: string; ms?: number; owl_score?: number | null;
+  judge?: { available: boolean; asked?: boolean; p?: number; views?: number[]; reason?: string; ms?: number };   // VLM judge
 }
 export interface QueryResult {
   text: string; negatives: string[]; threshold: number; tau: number; peak: number; rel_alpha: number;
@@ -246,6 +247,7 @@ export interface QueryReply { result: QueryResult; table: TableInfo; stale: bool
 export interface QueryReq {
   text: string; backend?: SemBackend; negatives?: string[]; threshold?: number; rel_alpha?: number; standoff?: number;
   margin?: number; top?: number; relevancy?: boolean; verify?: boolean; accept_threshold?: number;
+  judge?: boolean; judge_threshold?: number;
 }
 export interface LabelsReply { scores: [string, number][]; seen: boolean; position_splat: V3; table: TableInfo; stale: boolean }
 export interface Annotation {
@@ -348,7 +350,7 @@ export interface FlyToRun {
 export interface FlyGoalRef { phrase: string; stop: boolean }
 export interface FlyParse { instruction: string; phrase: string; goals: FlyGoalRef[]; return: boolean; name: string | null }
 export interface FlyGoal {
-  position: number[]; approach: number[]; score: number; accept_score: number | null; owl: number | null;
+  position: number[]; approach: number[]; score: number; accept_score: number | null; accept_threshold?: number | null; owl: number | null;
   gap: number | null; n_candidates: number; ambiguous: boolean | null;
 }
 export interface FlyGoalPass { phrase: string; stop: boolean; n: number; within: number; near_m: number; median_m: number | null }

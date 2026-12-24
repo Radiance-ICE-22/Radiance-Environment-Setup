@@ -21,6 +21,8 @@ carries accepted / accept_score / verified; the metrics add the default system's
 ("verified": accepted right goals, accepted wrong goals, absent objects accepted) and the acceptance curve over the
 accept score. A scene without OWLv2 frame features (semantic_pipeline.py's owl step) is scored unverified: every
 candidate is accepted, as the query does. --no-verify scores relevancy alone (the pre-7 Dec numbers).
+The VLM judge (judge.py, default since 24 Dec) is part of it: accept_score includes it, owl_score is the score without it; --no-judge
+turns it off.
 
     python -m radiance_semantics.evaluate --scene backroom                    # all four variants, set phase5
     python -m radiance_semantics.evaluate --report out/ --scenes backroom GTN_lab_v1   # CSV + LaTeX table
@@ -263,7 +265,8 @@ def evaluate(table, scene, queries, encoder, settings=None, log=print, verifier=
                "top": top and {k: top[k] for k in ("centroid", "box", "approach", "gap", "gap_ok", "n", "score")},
                "gap_ok": top and top["gap_ok"], "ms": ms,
                "verified": bool(v.get("available")), "accepted": bool(res.get("accepted", top is not None)),
-               "accept_score": v.get("accept_score"), "relevancy_rank": v.get("chosen_relevancy_rank")}
+               "accept_score": v.get("accept_score"), "owl_score": v.get("owl_score", v.get("accept_score")),
+               "judge": v.get("judge"), "relevancy_rank": v.get("chosen_relevancy_rank")}
         if top is not None and "owl" in top:
             rec["top"].update(owl=top["owl"], contrast=top.get("contrast"))
         rec.update({k: q[k] for k in ("split", "kind", "group") if k in q})         # enlarged pool (pool_freeze.py)
@@ -284,7 +287,7 @@ def evaluate(table, scene, queries, encoder, settings=None, log=print, verifier=
 
 
 def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print, split=None, verify=True, verifier=None,
-                 out=None):
+                 out=None, judge=True):
     from .annotations import load, path_for
     from .paths import find_scene_run
     from .query import TextEncoder
@@ -320,8 +323,8 @@ def run_variants(project_root, scene, variants, set_name=DEFAULT_SET, log=print,
         if table.index.get("key") != run.key:
             log(f"  {v}: the {backend} table is for another checkpoint — skipped (rebuild it)")
             continue
-        s = replace(Settings(), verify=bool(verify), **over)
-        log(f"  {v} ({backend}{', DINO at query time' if over else ''}{', OWLv2 goal check' if verify else ''}): "
+        s = replace(Settings(), verify=bool(verify), judge=bool(judge), **over)
+        log(f"  {v} ({backend}{', DINO at query time' if over else ''}{', OWLv2 goal check' if verify else ''}{' + VLM judge' if verify and judge else ''}): "
             f"{len(queries)} queries")
         c = table.index.get("clip") or {}
         key = (c.get("model"), c.get("pretrained"))
@@ -443,6 +446,9 @@ def main(argv=None):
                          "'folded' = phase5 + the pool, the folded dev set)")
     ap.add_argument("--no-verify", action="store_true",
                     help="score relevancy alone, without the OWLv2 goal check (re-rank + acceptance)")
+    ap.add_argument("--no-judge", action="store_true",
+                    help="goal check without the VLM judge (the 7–24 Dec default, threshold 0.072); with the judge a query takes "
+                         "up to ~15 s on the CPU, RADIANCE_JUDGE_DEVICE=cuda ~0.4 s and 4 GB of GPU memory")
     ap.add_argument("--out", metavar="DIR", help="write DIR/<scene>/<set>/<variant>.json instead of the run's eval folder "
                                                  "(an experiment then leaves the default's records alone)")
     ap.add_argument("--report", metavar="DIR", help="write variants.csv and variants.tex from the eval files")
@@ -454,7 +460,7 @@ def main(argv=None):
     if a.scene and a.sweep:
         sweep(root, a.scene, a.sweep, a.set)
     elif a.scene:
-        run_variants(root, a.scene, a.variants, a.set, split=a.split, verify=not a.no_verify, out=a.out)
+        run_variants(root, a.scene, a.variants, a.set, split=a.split, verify=not a.no_verify, out=a.out, judge=not a.no_judge)
     if a.report:
         rows = report_rows(root, a.scenes or ([a.scene] if a.scene else []), a.variants, a.set)
         out = Path(a.report)

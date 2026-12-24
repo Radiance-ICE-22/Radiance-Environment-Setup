@@ -310,9 +310,11 @@ def verify_result(res, verifier, q_emb, s):
 
 class QueryVerifier:
     """One OWLv2 text encoder and one OwlVerifier per scene directory, for the query worker and the CLI.
+    With s.judge the VLM judge (judge.py) then decides on the chosen goal.
     A scene without OWLv2 frame features (semantics/owlv2/frames) is answered unverified, with the reason."""
 
-    def __init__(self, text_encoder=None, vocab_file=VOCAB_FILE, enclose=None):
+    def __init__(self, text_encoder=None, vocab_file=VOCAB_FILE, enclose=None, judge=None):
+        self._judge = judge
         self.text = text_encoder or OwlTextEncoder()
         self.enclose = enclose
         self.vocab_file = Path(vocab_file)
@@ -345,4 +347,10 @@ class QueryVerifier:
                                                              " (semantics/baselines/owl_features.py --scene, owlv2 env, GPU)"}
             res["accepted"] = bool(res["candidates"])
             return res
-        return verify_result(res, v, self.text.encode([text])[0], s)
+        verify_result(res, v, self.text.encode([text])[0], s)
+        if getattr(s, "judge", False):
+            from .judge import VlmJudge, judge_result
+            if self._judge is None:
+                self._judge = VlmJudge()
+            judge_result(res, v, self._judge, text, s)
+        return res

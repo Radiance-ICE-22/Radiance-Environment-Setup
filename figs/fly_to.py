@@ -19,7 +19,7 @@ Stages (each resumes: re-running the same instruction picks up where it stopped)
 
   parse   rule-based: drop the command words ("fly to the", "go near", "please", ...) and keep the object
           phrase ("fly to the red tool chest" → "red tool chest"). Rule-based by choice (Suhan, 18 Dec).
-  query   semantic_query.py with the default query (per-query-scale CLIP lift + OWLv2 goal check, on the CPU).
+  query   semantic_query.py with the default query (per-query-scale CLIP lift + goal check: OWLv2, VLM judge; on the CPU).
           A rejected goal ends the run: the object is not in the scene, so there is nothing to fly to.
   course  one goal: two keyframes at rest, as Galley's splat editor writes them (Send to course → New course): from
           where the capture started (inside the waypoint box) to the approach point, facing the object,
@@ -503,6 +503,7 @@ def run_query(a, phrase: str, root: Path):
                 "extent": {"lo": top["box"]["lo"], "hi": top["box"]["hi"]}, "gap": top.get("gap"),
                 "gap_ok": top.get("gap_ok"), "owl": top.get("owl"),
                 "accept_score": (res.get("verify") or {}).get("accept_score"),
+                "accept_threshold": (res.get("verify") or {}).get("threshold"),
                 "n_candidates": len(cands), "ambiguous": res.get("ambiguous")}
     return accepted, goal, res
 
@@ -622,7 +623,7 @@ def main(argv=None):
                     run.save(goals=goals, course_file=None)
                 if not g.get("accepted"):
                     why = "no candidate" if not g.get("goal") else (
-                        f"the goal check rejected the top candidate (score {g['goal'].get('accept_score')} < 0.072)")
+                        f"the goal check rejected the top candidate (score {g['goal'].get('accept_score')} < {g['goal'].get('accept_threshold', 0.072)})")
                     warn(f"{g['phrase']!r} is not in {a.scene}: {why}. Nothing to fly to.")
                     run.save(state="not_found", error=f"{g['phrase']!r} not found ({why})")
                     return 3
@@ -638,7 +639,7 @@ def main(argv=None):
                      course_file=None)
             if not accepted:
                 why = "no candidate" if not goal else (f"the goal check rejected the top candidate "
-                                                       f"(score {goal.get('accept_score')} < 0.072)")
+                                                       f"(score {goal.get('accept_score')} < {goal.get('accept_threshold', 0.072)})")
                 warn(f"{phrase!r} is not in {a.scene}: {why}. Nothing to fly to.")
                 run.save(state="not_found")
                 return 3

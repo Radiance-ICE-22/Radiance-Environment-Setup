@@ -60,9 +60,13 @@ def show(res):
         info(f"#{d['rank']} score {d['score']:.3f}  n={d['n']:<6} centroid {d['centroid']}  "
              f"box {size.round(2).tolist()} m{' LARGE' if d.get('large') else ''}  approach {d['approach']}  gap {gap}{owl}")
     v = res.get("verify")
+    j = (v or {}).get("judge")
+    if j and not j["available"]:
+        warn(f"VLM judge not used ({j['reason']}): decided by the OWLv2 check alone")
+    vlm = f" × VLM {j['p']:.2f}" if j and j.get("asked") else ""
     if v and v.get("available"):
         (ok if v["accepted"] else warn)(
-            f"goal {'ACCEPTED' if v['accepted'] else 'REJECTED (not reported)'}: peak × OWLv2 × σ(contrast) = "
+            f"goal {'ACCEPTED' if v['accepted'] else 'REJECTED (not reported)'}: peak × OWLv2 × σ(contrast){vlm} = "
             f"{v['accept_score']} vs {v['threshold']}" + (f"; re-ranked from relevancy #{v['chosen_relevancy_rank']}"
                                                           if (v.get("chosen_relevancy_rank") or 1) > 1 else ""))
     elif v:
@@ -81,8 +85,10 @@ def main(argv=None):
     ap.add_argument("--margin", type=float, help="waypoint box inset from the camera box (m, default 0.5)")
     ap.add_argument("--negatives", help="comma-separated (default: object,things,stuff,texture,ceiling,wall,floor,"
                                         "ceiling light,window)")
-    ap.add_argument("--no-verify", action="store_true", help="skip the OWLv2 goal check (re-rank + acceptance)")
-    ap.add_argument("--accept-threshold", type=float, help="OWLv2 acceptance threshold (default 0.072)")
+    ap.add_argument("--no-verify", action="store_true", help="skip the goal check (OWLv2 re-rank + acceptance, VLM judge)")
+    ap.add_argument("--no-judge", action="store_true", help="goal check without the VLM judge (~15 s per query on the CPU)")
+    ap.add_argument("--accept-threshold", type=float, help="acceptance threshold without the judge (default 0.072); implies --no-judge")
+    ap.add_argument("--judge-threshold", type=float, help="acceptance threshold with the judge (default 0.0373)")
     ap.add_argument("--top", type=int)
     ap.add_argument("--eval", action="store_true", help="score the annotated queries in queries.json")
     ap.add_argument("--need", type=int, default=4, help="--eval passes with at least this many hits")
@@ -117,6 +123,9 @@ def main(argv=None):
     if a.negatives:
         s.negatives = [x.strip() for x in a.negatives.split(",") if x.strip()]
     s.verify = not a.no_verify
+    s.judge = not a.no_judge and (a.accept_threshold is None or a.judge_threshold is not None)
+    if a.judge_threshold is not None:
+        s.judge_threshold = a.judge_threshold
     if a.accept_threshold is not None:
         s.accept_threshold = a.accept_threshold
     scene = load_scene(root, a.scene)
