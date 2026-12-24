@@ -66,3 +66,16 @@ SigLIP-base, prompt ensembles, crop scales, SAM-ViT-H boxes, occlusion / depth (
 - **Primary:** the synonym cosine is matched to base's 0.8 on neutral word pairs (`scripts/owl_syn_cos.py`), because a cosine doesn't carry
   over between text towers. Secondary, reported only: 0.8 unchanged. No other setting is tried on dev.
 - The threshold is re-fitted on dev (≤ 2 % absents); then the pools are read once at that threshold, under the accuracy rule above.
+
+### VLM judge (approved by Suhan, 24 Dec), fixed before any score
+
+- **Model:** `Qwen/Qwen3-VL-2B-Instruct` (revision `8964489`), zero-shot. It judges only the goal the default query already chose (the right one for 65 of
+  67 dev queries), in the same views as the goal check; candidates, re-ranking and lift are unchanged.
+- **Primary input ("box"):** a square crop, twice the projected box's longer side, with the projected box outlined in red; the question is
+  `Does the phrase "{phrase}" correctly describe the main object inside the red box? Answer yes or no.`
+  Score of a view: P(yes) / (P(yes) + P(no)) at the first answer token. Score of a goal: mean of its best two views.
+- **Primary rule:** accept score × VLM score, one threshold re-fitted on dev (≤ 2 % of the 139 absents).
+- **Secondary, reported only:** the VLM score alone; peak × VLM (VLM instead of OWLv2); and a plain 1.2 × crop without an outline
+  (`Does this image show an object that the phrase "{phrase}" correctly describes? Answer yes or no.`).
+- No other prompt, crop or combination is tried on dev. The pools are read once, at the dev threshold, under the accuracy rule above.
+- Before scoring: the GPU's fp16 must agree with fp32 on the CPU, and the free-running answer must be yes / no.
