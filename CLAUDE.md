@@ -97,7 +97,8 @@ helicopter → cart (stop) → red tool chest): Maverick_cn passes within 0.5 m 
 with the thrust gain `c` measured in flight from the vertical speed (`svnet_patches.VelocityC`, default in the sequencer; 10/43 with
 histNet's ĉ, which drifts at the stop). Single-course students (`svnet_eval.py --c-est velocity`):
 more accurate on 5 of 6, whiteboard worse (33 → 28), total 215 → 220 of 257; **the default everywhere since 24 Dec (Suhan)**.
-Next (ask Suhan): the whiteboard student arrives late (~0.4 m short at 3.5 s). Attitude sign (q vs −q) must match each leg's training. Depth dropped + PNG rgb: rollouts ~3.7× smaller.
+25 Dec: the whiteboard student is not late, it stops ~0.36 m short and drifts
+away (other students hold within 0.3 m). Next (ask Suhan): retrain it with `Viper_fixed` and a 2 s hover at the goal. Attitude sign (q vs −q) must match each leg's training. Depth dropped + PNG rgb: rollouts ~3.7× smaller.
 fly_loop3's regenerable data deleted (Suhan, 23 Dec): `/home` 99 GB free before `fly_loop3_legs` (~70 GB).
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the

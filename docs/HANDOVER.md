@@ -116,7 +116,8 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    35/43 by the full mark, every goal reached, ends within 0.19 m, after the thrust gain is measured in flight
    (`svnet_patches.VelocityC`; 10/43 with histNet's estimate). On the single-course students it is more
    accurate on 5 of 6 but worse on the whiteboard (33 → 28); total 215 → 220 of 257; the default everywhere since 24 Dec (Suhan).
-   Next: the whiteboard student's late arrival (GALLEY_UI.md §6).
+   The whiteboard student is not late: it stops ~0.36 m short and drifts away
+   (25 Dec). Next: retrain it with `Viper_fixed` and a 2 s hover (GALLEY_UI.md §6).
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

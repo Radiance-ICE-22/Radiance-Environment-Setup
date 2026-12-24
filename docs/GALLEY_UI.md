@@ -944,7 +944,23 @@ goal-conditioned student instead of one per course.
   **Adopted as the default (Suhan, 24 Dec)** (`svnet_patches.C_EST`): `svnet_eval.py`, the pipeline's deploy and in-loop
   flights, Fly to and the `student_hist` flights. Training labels and losses are unchanged. Scores without
   `c_est: velocity` in `evals.json`, i.e. every earlier table in this section, were flown with histNet's `ĉ`. Checked: 10 flights
-  without the option repeat the `_velc` ones exactly. Next: the whiteboard student's late arrival.
+  without the option repeat the `_velc` ones exactly.
+  **The whiteboard student stops short; it is not late (25 Dec, intellisense08).** Flights continued 2.5 s past the end of the
+  course, same frames and starts (the first 3.5 s repeat the recorded nominal ends within 0.12 m), `Maverick_cn`, distance from the goal, median:
+
+  | Student | Course end | +0.5 s | +1 s | +2 s | +2.5 s | worst at +2.5 s |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | `sem_whiteboard`, 43 flights | 0.48 m | 0.38 | 0.43 | 0.68 | **0.89 m** | 1.57 m |
+  | same, histNet's `ĉ` | 0.30 | 0.24 | 0.39 | 0.70 | 0.90 | 1.51 |
+  | `sem_tool_box`, 20 nominal | 0.06 | 0.08 | 0.16 | 0.22 | 0.20 | 0.26 |
+  | 8 m gate hop (`p6_gate_early`), 20 nominal | 0.11 | 0.14 | 0.17 | 0.22 | 0.22 | 0.29 |
+  | `fly_loop3_legs_leg2` (trained with a 2 s hover), 20 nominal | 0.17 | 0.18 | 0.16 | 0.14 | 0.13 | 0.25 |
+
+  It is on schedule for the first 75 % of the way (median within 0.1 s), stops ~0.36 m short and then drifts away with either `ĉ`. So more time does not
+  help: the student has to be retrained. The others stay within 0.3 m even without a hover in training, but only the leg
+  trained with one gets closer with time. The whiteboard is the only one of the four trained on `Viper`'s re-timed course (8.2 m in 3.5 s,
+  2.3 m/s; the file says 10.1 s), the likely cause (untested: the view there differs too). Next (ask Suhan): retrain it with
+  `Viper_fixed` and a 2 s hover at the goal.
   **Bug found on the first scoring (0/43, 1/43 at the tool chest):** `q` and `−q` are the same attitude; the simulator keeps
   the sign continuous, and leg 2 began with the opposite sign to its student's training on all 43 flights.
   The sequencer now gives each student the attitude in its own training sign (test in `test_sequence.py`); same students
