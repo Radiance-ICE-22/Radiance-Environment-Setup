@@ -171,8 +171,8 @@ model per photo (Depth Anything V2) isn't worth adding.
 
 **Architecture review** (§37, 24 Dec; `docs/SEMANTIC_ARCHITECTURE_REVIEW.md`): warm queries 5–6 × faster with the same answers and the
 lift's sums kept on the GPU when they fit (both merged). Refuted or not adopted on dev: goals proposed by OWLv2's boxes over all
-photos (56/3 vs 60/1 at 2 %), PCA-compacted CLIP features. Untried, waiting for Suhan's OK to download weights: OWLv2-large in the goal check,
-a VLM yes/no judge, SAM 3. Experiments: `evaluate --out DIR` leaves the default's records alone.
+photos (56/3 vs 60/1 at 2 %), PCA-compacted CLIP features. OWLv2-large in the goal check: no gain (59/1 vs 60/1 on dev, 82/1/3 vs 86/2/6 on the
+seen pools). Untried, waiting for Suhan's OK: a VLM yes/no judge, SAM 3. Phrases over ~11 words no longer crash the query. Experiments: `evaluate --out DIR` leaves the default's records alone.
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`

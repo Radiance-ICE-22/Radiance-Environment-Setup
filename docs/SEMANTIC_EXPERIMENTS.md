@@ -905,6 +905,26 @@ decision on ≥ 98 % (202) of the 206 dev queries.
 
 (backroom / flightroom / mid_gate, CPU, median of 7 phrases; the goal check adds 0.05–0.1 s.)
 
+### 4x. OWLv2-large in the goal check — no gain (24 Dec 2026, intellisense08, branch `sem/owlv2-large`)
+
+`google/owlv2-large-patch14-ensemble` instead of base, everything else unchanged; settings fixed before extraction
+(`SEMANTIC_ARCHITECTURE_REVIEW.md`, last section). Synonym cosine 0.738, matched to base's 0.8 on neutral word pairs. Extraction: 1.45 s
+per photo (base ~0.5 s), 7 GB of VRAM, 2.5 GB of features. The manual score equals the model's own logits.
+
+Right · wrong · absents accepted:
+
+| Detector | Dev right goals (67) | ≤ 0 % absents | ≤ 1 % | **≤ 2 % (threshold)** | ≤ 5 % | AUROC dev | Seen pools at that threshold (107 / 188) | AUROC pools |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **OWLv2-base (default)** | 65 | 36 · 0 · 0 | 58 · 1 · 1 | **60 · 1 · 2** (0.0733; default 0.072) | 62 · 1 · 6 | 0.990 | **86 · 2 · 6** (at 0.072) | 0.989 |
+| OWLv2-large | 65 | 42 · 0 · 0 | 50 · 0 · 1 | **59 · 1 · 2** (0.1115) | 62 · 1 · 6 | 0.987 | **82 · 1 · 3** | 0.993 |
+
+- **Not adopted:** it needed ≥ 62 on dev and ≥ 86 on the pools. With 0.8 as the synonym cosine the ≤ 2 % result is the same (59 · 1 · 2).
+- It picks the same number of right goals (65 on dev, 92 on the pools). On the pools it gives up 4 right goals for 1 wrong and 3 absents
+  fewer: a stricter operating point, not better separation.
+- **A bigger detector of the same family keeps the confusions that matter:** "umbrella" on the softbox (0.21) and "cat" on the
+  office chair (0.11, was 0.07) are still the top dev absents. It fixes baseball bat, toilet and ceiling fan, and adds surfboard (0.15) and
+  cradle (0.11). Box of Cheerios is now accepted; white bucket and black bag are not.
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

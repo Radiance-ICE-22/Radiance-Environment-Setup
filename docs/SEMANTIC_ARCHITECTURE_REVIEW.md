@@ -59,3 +59,10 @@ SigLIP-base, prompt ensembles, crop scales, SAM-ViT-H boxes, occlusion / depth (
 - **Parity rule** (structural changes): at 0.072 no fewer right goals and no more wrong or absent accepts on dev, and the same goal
   (within 0.1 m) and decision on ≥ 98 % of the 206 dev queries. "Behaviour-preserving" means 100 %.
 - Changes to the default query, default lift or threshold go to Suhan, whatever the numbers.
+
+### OWLv2-large (approved by Suhan, 24 Dec), fixed before extraction
+
+- Same goal check, same 1,500 boxes per photo, fp32, same views, prompt, COCO-80 contrast vocabulary and formula; only the weights change.
+- **Primary:** the synonym cosine is matched to base's 0.8 on neutral word pairs (`scripts/owl_syn_cos.py`), because a cosine doesn't carry
+  over between text towers. Secondary, reported only: 0.8 unchanged. No other setting is tried on dev.
+- The threshold is re-fitted on dev (≤ 2 % absents); then the pools are read once at that threshold, under the accuracy rule above.

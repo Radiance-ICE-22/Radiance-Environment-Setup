@@ -1337,10 +1337,14 @@ SEMANTIC_EXPERIMENTS.md §4w. **The default query, lift and threshold are unchan
 | GPU accumulators in the lift when they fit in the free VRAM (was a fixed 2.5 GB cap) | `sem/gpu-lift` | backroom 1,064 → 383 s (2.8 ×), same features up to float16 rounding | **merged** |
 | Compact CLIP features (PCA) | `sem/compact-features` | fails the parity rule at every k | not adopted |
 | Goals proposed by OWLv2's boxes over all photos | `sem/detector-proposals` | 56 · 3 · 2 (with CLIP) and 28 · 2 · 2 (alone) vs 60 · 1 · 2 at ≤ 2 % absents | refuted |
-| OWLv2-large in the goal check | — | not run: 1.8 GB weights | waits for Suhan |
+| OWLv2-large in the goal check | `sem/owlv2-large` | 59 · 1 · 2 vs 60 · 1 · 2 on dev; pools 82 · 1 · 3 vs 86 · 2 · 6 (SEMANTIC_EXPERIMENTS.md §4x) | not adopted |
+| Phrases over OWLv2's 16 tokens (~11 words) crashed the default query; now cut there | `sem/long-phrases` | shorter phrases unchanged | **merged** |
 | VLM yes/no judge (Qwen3-VL-2B) | — | not run: 4.3 GB weights + an environment (§27 asks for his OK) | waits for Suhan |
 | SAM 3 | — | not run: gated licence, new environment | waits for Suhan |
 
 - New for experiments: `evaluate --out DIR` and `absent_threshold.py --root DIR` keep a variant's records out of the run's `eval/`
   folder, so the default's records are never overwritten. All 206 dev queries take ~90 s with six processes.
 - The LangSplat segment lift keeps the 2.5 GB cap: GPU accumulators were not tested there.
+- **After OWLv2-large:** more detector capacity doesn't remove the look-alikes ("umbrella" on the softbox stays the top absent). What is left to
+  try is a model with different errors (the VLM judge, SAM 3), not a larger OWLv2. Its features (`semantics/owlv2_large/`, 2.5 GB) and weights
+  (1.7 GB) are kept for now; only the branch uses them.
