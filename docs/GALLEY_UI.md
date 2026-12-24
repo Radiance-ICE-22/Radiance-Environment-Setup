@@ -949,7 +949,7 @@ goal-conditioned student instead of one per course.
   the sign continuous, and leg 2 began with the opposite sign to its student's training on all 43 flights.
   The sequencer now gives each student the attitude in its own training sign (test in `test_sequence.py`); same students
   re-flown, no retraining (`~/Radiance/fly_loop3_legs_refly.sh`). A real drone's estimator needs the same convention.
-  Data: about 73 GB of regenerable rollouts and observations (leg 1 41 GB, leg 2 32 GB).
+  Its rollouts and observations (73 GB) and `p6_gate_early`'s (63 GB) were deleted (Suhan, 24 Dec); students, flights and scores are kept.
   **Storage** (23 Dec): depth renders dropped (`svnet_patches`) and lossless PNG rgb (`use_compress`, now default):
   rollouts 22 GB for 1,780 rollouts (12.4 MB each, ~3.7× smaller than before); commNet observations unchanged (40 GB).
 
