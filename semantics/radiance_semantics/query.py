@@ -77,19 +77,47 @@ class TextEncoder:
         return e.cpu().numpy()
 
 
-def relevancy(feats, weight, q, negs, temperature=TEMPERATURE, chunk=262_144):
-    """feats [n, D] (unit rows, any float dtype, may be a memmap), q [D], negs [k, D] → rel [n]."""
-    q = np.asarray(q, np.float32)
-    negs = np.atleast_2d(np.asarray(negs, np.float32))
-    P = np.concatenate([q[None], negs]).T                  # [D, 1 + k]
-    n = len(feats)
-    rel = np.empty(n, np.float32)
-    for a in range(0, n, chunk):
-        s = np.asarray(feats[a:a + chunk], dtype=np.float32) @ P
-        d = temperature * (s[:, :1] - s[:, 1:])            # [m, k]
-        rel[a:a + chunk] = (1.0 / (1.0 + np.exp(-d))).min(axis=1)
+def dots(feats, P, chunk=2048):
+    """feats [..., D] (any float dtype, may be a memmap) · P [D, k] → float32 [..., k]. The float16 → float32 conversion
+    is the cost of a query, and numpy does it one value at a time; torch does it with SIMD on every core. Small chunks
+    stay in cache (2,048 rows: 0.28 s for 532k × 3 × 512 on intellisense08; 65,536 rows: 0.52 s; numpy: 2.0 s)."""
+    import warnings
+
+    import torch
+    P = torch.from_numpy(np.ascontiguousarray(P, dtype=np.float32))
+    out = np.empty(feats.shape[:-1] + (P.shape[1],), np.float32)
+    with torch.no_grad(), warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message=".*not writable.*")        # a read-only memmap; never written to
+        for a in range(0, len(feats), chunk):
+            out[a:a + chunk] = (torch.from_numpy(np.asarray(feats[a:a + chunk])).float() @ P).numpy()
+    return out
+
+
+def _rel(s_q, s_neg, weight, temperature=TEMPERATURE):
+    """LERF relevancy from the query's similarity and the best negative's: the sigmoid is monotonic, so
+    min_j sigmoid(T (s_q − s_neg_j)) = sigmoid(T (s_q − max_j s_neg_j))."""
+    rel = 1.0 / (1.0 + np.exp(-temperature * (s_q - s_neg)))
     rel[np.asarray(weight) <= 0] = 0.0
     return rel
+
+
+def relevancy(feats, weight, q, negs, temperature=TEMPERATURE, chunk=2048):
+    """feats [n, D] (unit rows, any float dtype, may be a memmap), q [D], negs [k, D] → rel [n]."""
+    P = np.concatenate([np.asarray(q, np.float32)[None], np.atleast_2d(np.asarray(negs, np.float32))]).T    # [D, 1 + k]
+    s = dots(feats, P, chunk)
+    return _rel(s[:, 0], s[:, 1:].max(axis=1), weight, temperature)
+
+
+def negative_similarity(table, rows, negs):
+    """Per row of table.<rows> ("clip" or "clip_scales"), the similarity to the closest negative. It does not depend on
+    the query, so it is kept on the table object for the last few negative sets (4 bytes per row and scale group)."""
+    cache = table.__dict__.setdefault("_neg_sim", {})
+    key = (rows, np.asarray(negs, np.float32).tobytes())
+    if key not in cache:
+        while len(cache) >= 4:
+            cache.pop(next(iter(cache)))
+        cache[key] = dots(getattr(table, rows), np.asarray(negs, np.float32).T).max(axis=-1)
+    return cache[key]
 
 
 def voxel_labels(points, voxel=0.1, max_cells=20_000_000):
@@ -314,22 +342,26 @@ def table_relevancy(table, text, encoder, s=None):
     Returns (rel, scale_group, scale_peaks)."""
     s = s or Settings()
     E = encoder.encode([text] + list(s.negatives))
-    rel = relevancy(table.clip, table.weight, E[0], E[1:])
     scale_group, scale_peaks = None, None
-    cs = getattr(table, "clip_scales", None)
-    if cs is not None and s.scale_select:
-        opac0 = np.asarray(table.geom[:, 3], np.float32)
+    by_scale = getattr(table, "clip_scales", None) is not None and s.scale_select
+    rows = "clip_scales" if by_scale else "clip"
+    s_q = dots(getattr(table, rows), E[0][:, None])[..., 0]                     # [n, groups] or [n]
+    s_neg = negative_similarity(table, rows, E[1:])
+    if by_scale:
+        opaque = np.asarray(table.geom[:, 3], np.float32) >= s.min_opacity
         best = None
         scale_peaks = []
-        for g in range(cs.shape[1]):
-            rg = relevancy(cs[:, g, :], table.weight, E[0], E[1:])
-            v = rg[(opac0 >= s.min_opacity) & (rg > 0)]
+        for g in range(s_q.shape[1]):
+            rg = _rel(s_q[:, g], s_neg[:, g], table.weight)
+            v = rg[opaque & (rg > 0)]
             k = min(s.peak_k, len(v))
             pk = float(np.partition(v, len(v) - k)[len(v) - k:].mean()) if k else 0.0
             scale_peaks.append(round(pk, 4))
             if best is None or pk > best[0]:
                 best = (pk, g, rg)
         _, scale_group, rel = best
+    else:
+        rel = _rel(s_q, s_neg, table.weight)
     if s.dino_diffuse:
         idx, w = dino_graph(table, s.diffuse_k)
         rel = diffuse(rel, idx, w, s.diffuse_alpha, s.diffuse_iters)
