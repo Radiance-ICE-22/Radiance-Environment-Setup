@@ -1,0 +1,1107 @@
+{
+  "version": 1,
+  "frame": "course (x, -y, -z), z down",
+  "queries": [
+    {
+      "text": "padded armchair",
+      "set": "pool4",
+      "group": "armchair",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "armchair",
+      "position": [
+        3.073,
+        0.704,
+        -0.483
+      ],
+      "boxes": [
+        {
+          "lo": [
+            2.663,
+            0.17,
+            -0.822
+          ],
+          "hi": [
+            3.566,
+            1.253,
+            -0.016
+          ]
+        }
+      ],
+      "note": "new wording for 'armchair' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "big whiteboard",
+      "set": "pool4",
+      "group": "whiteboard",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "whiteboard",
+      "position": [
+        2.669,
+        0.023,
+        -0.904
+      ],
+      "boxes": [
+        {
+          "lo": [
+            2.615,
+            -0.386,
+            -1.415
+          ],
+          "hi": [
+            3.111,
+            0.503,
+            -0.022
+          ]
+        }
+      ],
+      "note": "new wording for 'whiteboard' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "desktop monitor",
+      "set": "pool4",
+      "group": "computer monitor",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "computer monitor",
+      "position": [
+        3.305,
+        -0.259,
+        -0.919
+      ],
+      "boxes": [
+        {
+          "lo": [
+            3.013,
+            -0.323,
+            -1.069
+          ],
+          "hi": [
+            3.492,
+            -0.135,
+            -0.77
+          ]
+        }
+      ],
+      "note": "new wording for 'computer monitor' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "computer typing keyboard",
+      "set": "pool4",
+      "group": "keyboard",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "keyboard",
+      "position": [
+        3.225,
+        -0.049,
+        -0.702
+      ],
+      "note": "new wording for 'keyboard' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "tall floor lamp",
+      "set": "pool4",
+      "group": "floor lamp",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "floor lamp",
+      "position": [
+        0.07,
+        -2.21,
+        -1.658
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.248,
+            -2.638,
+            -1.702
+          ],
+          "hi": [
+            0.335,
+            -1.924,
+            0.0
+          ]
+        }
+      ],
+      "note": "new wording for 'floor lamp' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "red solo cup",
+      "set": "pool4",
+      "group": "red cup",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "red cup",
+      "position": [
+        -0.176,
+        -1.541,
+        -0.793
+      ],
+      "note": "new wording for 'red cup' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "bottled water",
+      "set": "pool4",
+      "group": "water bottle",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "water bottle",
+      "position": [
+        -0.045,
+        -1.59,
+        -0.798
+      ],
+      "instances": [
+        [
+          -0.045,
+          -1.59,
+          -0.798
+        ],
+        [
+          0.32,
+          -2.032,
+          -0.302
+        ]
+      ],
+      "boxes": [
+        null,
+        {
+          "lo": [
+            -0.048,
+            -2.372,
+            -0.417
+          ],
+          "hi": [
+            0.44,
+            -1.993,
+            0.009
+          ]
+        }
+      ],
+      "note": "new wording for 'water bottle' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "five gallon water jug",
+      "set": "pool4",
+      "group": "water jug",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "water jug",
+      "position": [
+        0.32,
+        -2.032,
+        -0.302
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.048,
+            -2.372,
+            -0.417
+          ],
+          "hi": [
+            0.44,
+            -1.993,
+            0.009
+          ]
+        }
+      ],
+      "note": "new wording for 'water jug' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "table with a round top",
+      "set": "pool4",
+      "group": "round table",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "round table",
+      "position": [
+        3.141,
+        -0.175,
+        -0.671
+      ],
+      "instances": [
+        [
+          3.141,
+          -0.175,
+          -0.671
+        ],
+        [
+          -0.049,
+          -1.553,
+          -0.761
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            2.909,
+            -0.663,
+            -0.709
+          ],
+          "hi": [
+            3.547,
+            0.333,
+            0.0
+          ]
+        },
+        {
+          "lo": [
+            -0.671,
+            -2.237,
+            -0.829
+          ],
+          "hi": [
+            0.442,
+            -1.456,
+            -0.04
+          ]
+        }
+      ],
+      "note": "new wording for 'round table' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "drone racing gate",
+      "set": "pool4",
+      "group": "drone gate",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "drone gate",
+      "position": [
+        -5.072,
+        -0.486,
+        -0.017
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -6.067,
+            -1.123,
+            -1.75
+          ],
+          "hi": [
+            -4.413,
+            0.47,
+            0.119
+          ]
+        }
+      ],
+      "note": "new wording for 'drone gate' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "scientific poster",
+      "set": "pool4",
+      "group": "poster",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "poster",
+      "position": [
+        -5.028,
+        -2.74,
+        -0.975
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -5.634,
+            -3.002,
+            -1.445
+          ],
+          "hi": [
+            -4.601,
+            -2.674,
+            -0.286
+          ]
+        }
+      ],
+      "note": "new wording for 'poster' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "black garden wagon",
+      "set": "pool4",
+      "group": "garden cart",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "garden cart",
+      "position": [
+        -6.464,
+        -2.391,
+        -0.426
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -7.239,
+            -3.074,
+            -0.983
+          ],
+          "hi": [
+            -5.876,
+            -2.119,
+            -0.004
+          ]
+        }
+      ],
+      "note": "new wording for 'garden cart' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "tall brown box",
+      "set": "pool4",
+      "group": "cardboard box",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "cardboard box",
+      "position": [
+        -6.503,
+        -2.523,
+        -1.101
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -6.72,
+            -2.869,
+            -1.962
+          ],
+          "hi": [
+            -6.38,
+            -2.244,
+            -0.567
+          ]
+        }
+      ],
+      "note": "new wording for 'cardboard box' (phase5); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "small microwave oven",
+      "set": "pool4",
+      "group": "microwave",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "microwave",
+      "position": [
+        0.016,
+        -1.859,
+        -0.825
+      ],
+      "note": "new wording for 'microwave' (pool); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "paper dinner plate",
+      "set": "pool4",
+      "group": "paper plate",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "paper plate",
+      "position": [
+        -0.263,
+        -1.499,
+        -0.721
+      ],
+      "note": "new wording for 'paper plate' (pool); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "small drone with propellers",
+      "set": "pool4",
+      "group": "drone",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "drone",
+      "position": [
+        -7.049,
+        3.098,
+        -1.373
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -7.392,
+            2.897,
+            -1.458
+          ],
+          "hi": [
+            -6.852,
+            3.661,
+            -1.121
+          ]
+        }
+      ],
+      "note": "new wording for 'drone' (pool); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "soft black bag",
+      "set": "pool4",
+      "group": "black bag",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "black bag",
+      "position": [
+        -7.002,
+        3.422,
+        -0.211
+      ],
+      "note": "new wording for 'black bag' (pool); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "cut tree log",
+      "set": "pool4",
+      "group": "log stump",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "log stump",
+      "position": [
+        7.504,
+        -0.51,
+        -0.475
+      ],
+      "boxes": [
+        {
+          "lo": [
+            7.441,
+            -0.757,
+            -1.287
+          ],
+          "hi": [
+            8.004,
+            -0.466,
+            -0.165
+          ]
+        }
+      ],
+      "note": "new wording for 'log stump' (pool); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "open laptop computer",
+      "set": "pool4",
+      "group": "laptop",
+      "kind": "phrasing",
+      "tier": "new_phrasing",
+      "phrasing_of": "laptop",
+      "position": [
+        -0.162,
+        -1.778,
+        -0.052
+      ],
+      "instances": [
+        [
+          -0.162,
+          -1.778,
+          -0.052
+        ]
+      ],
+      "boxes": [
+        {
+          "lo": [
+            -0.415,
+            -2.032,
+            -0.207
+          ],
+          "hi": [
+            0.118,
+            -1.659,
+            0.074
+          ]
+        }
+      ],
+      "note": "new wording for 'laptop' (pool2); annotation copied 24 Dec 2026",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude (wording; annotation copied)",
+      "split": "test"
+    },
+    {
+      "text": "bagel",
+      "set": "pool4",
+      "group": "bagel",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "balloon",
+      "set": "pool4",
+      "group": "balloon",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "fishing casting reel",
+      "set": "pool4",
+      "group": "fishing casting reel",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "shopping cart",
+      "set": "pool4",
+      "group": "shopping cart",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "abacus",
+      "set": "pool4",
+      "group": "abacus",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "dog sled",
+      "set": "pool4",
+      "group": "dog sled",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "carved pumpkin",
+      "set": "pool4",
+      "group": "carved pumpkin",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "punching bag",
+      "set": "pool4",
+      "group": "punching bag",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "cabbage",
+      "set": "pool4",
+      "group": "cabbage",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "pan flute",
+      "set": "pool4",
+      "group": "pan flute",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "lawn mower",
+      "set": "pool4",
+      "group": "lawn mower",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "banjo",
+      "set": "pool4",
+      "group": "banjo",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "tricycle",
+      "set": "pool4",
+      "group": "tricycle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "trifle",
+      "set": "pool4",
+      "group": "trifle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "cauldron",
+      "set": "pool4",
+      "group": "cauldron",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "hunting bow",
+      "set": "pool4",
+      "group": "hunting bow",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "oxygen mask",
+      "set": "pool4",
+      "group": "oxygen mask",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "revolver",
+      "set": "pool4",
+      "group": "revolver",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "consomme",
+      "set": "pool4",
+      "group": "consomme",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "soccer ball",
+      "set": "pool4",
+      "group": "soccer ball",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "potter's wheel",
+      "set": "pool4",
+      "group": "potter's wheel",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "Dutch oven",
+      "set": "pool4",
+      "group": "Dutch oven",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "chainsaw",
+      "set": "pool4",
+      "group": "chainsaw",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "spaghetti squash",
+      "set": "pool4",
+      "group": "spaghetti squash",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "trombone",
+      "set": "pool4",
+      "group": "trombone",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "carbonara",
+      "set": "pool4",
+      "group": "carbonara",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "fig",
+      "set": "pool4",
+      "group": "fig",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "scoreboard",
+      "set": "pool4",
+      "group": "scoreboard",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "eggnog",
+      "set": "pool4",
+      "group": "eggnog",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "stretcher",
+      "set": "pool4",
+      "group": "stretcher",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "croquet ball",
+      "set": "pool4",
+      "group": "croquet ball",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "crutch",
+      "set": "pool4",
+      "group": "crutch",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "guacamole",
+      "set": "pool4",
+      "group": "guacamole",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "farm plow",
+      "set": "pool4",
+      "group": "farm plow",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "wok",
+      "set": "pool4",
+      "group": "wok",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "cardoon",
+      "set": "pool4",
+      "group": "cardoon",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "waffle iron",
+      "set": "pool4",
+      "group": "waffle iron",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "cheeseburger",
+      "set": "pool4",
+      "group": "cheeseburger",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "rifle",
+      "set": "pool4",
+      "group": "rifle",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "ice cream",
+      "set": "pool4",
+      "group": "ice cream",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    },
+    {
+      "text": "scabbard",
+      "set": "pool4",
+      "group": "scabbard",
+      "kind": "absent",
+      "tier": "absent",
+      "negative": true,
+      "position": null,
+      "note": "absent: ImageNet-1k name (fixed random sample), not seen on contact sheets (24 Dec 2026)",
+      "updated": "2026-12-24T17:10:00",
+      "author": "claude",
+      "split": "test"
+    }
+  ],
+  "pool4": {
+    "status": "frozen 2026-12-24, before any method was run on it",
+    "role": "Build the held-out test set \"pool4\" (24 Dec 2026), frozen before any method was run on it. Its job: decide between the\ndefault goal check (accept score >= 0.072) and the default x VLM judge (accept score x P(yes) >= 0.03725, SEMANTIC_EXPERIMENTS.md \u00a74y).\n\nTiers, all test, reported apart:\n  new_object    src_open_fixed (14 objects) and the floor marker in backroom. src_open_fixed is src_open with its camera poses\n                repaired (the shipped poses put 60 % of the photos one bay, 6.7 m, along the corridor) and a splat trained on them;\n                no query had been run on either. Left out: folding chairs (more instances than placed), a boulder (box missed it)\n  new_phrasing  one new wording per annotated object of backroom, flightroom and mid_gate (annotation copied; the object is seen)\n  absent        a fixed random sample (seed 20261224) of 140 ImageNet-1k artifact/food names, not COCO-80, not queries of any\n                scene, not left out in pool3; then names left out by rule (EXCLUDED). The same names in all four scenes",
+    "decision_rule": "Decision rule, fixed here before scoring. Each query scores +1 (right goal accepted), 0 (nothing accepted) or -1 (wrong goal or an\nabsent accepted), under both checks, thresholds as above, no re-fit. Over all tiers:\n  confirmed      the judge accepts at least as many right goals and no more false goals (wrong + absent), and it is better on\n                 significantly more queries than it is worse on (one-sided sign test, p <= 0.05)\n  not confirmed  the same two counts hold but p > 0.05: the default stays, the gain is unproven\n  refuted        it accepts fewer right goals or more false goals\nReported beside it: every tier and scene, AUROC. Read once."
+  }
+}

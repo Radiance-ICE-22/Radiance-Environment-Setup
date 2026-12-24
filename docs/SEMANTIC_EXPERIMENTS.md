@@ -909,7 +909,7 @@ decision on ≥ 98 % (202) of the 206 dev queries.
 
 `google/owlv2-large-patch14-ensemble` instead of base, everything else unchanged; settings fixed before extraction
 (`SEMANTIC_ARCHITECTURE_REVIEW.md`, last section). Synonym cosine 0.738, matched to base's 0.8 on neutral word pairs. Extraction: 1.45 s
-per photo (base ~0.5 s), 7 GB of VRAM, 2.5 GB of features. The manual score equals the model's own logits.
+per photo (base ~0.5 s), 7 GB of VRAM, 2.5 GB of features (deleted with the weights on 24 Dec, Suhan; re-extract to re-run). The manual score equals the model's own logits.
 
 Right · wrong · absents accepted:
 
@@ -922,8 +922,64 @@ Right · wrong · absents accepted:
 - It picks the same number of right goals (65 on dev, 92 on the pools). On the pools it gives up 4 right goals for 1 wrong and 3 absents
   fewer: a stricter operating point, not better separation.
 - **A bigger detector of the same family keeps the confusions that matter:** "umbrella" on the softbox (0.21) and "cat" on the
-  office chair (0.11, was 0.07) are still the top dev absents. It fixes baseball bat, toilet and ceiling fan, and adds surfboard (0.15) and
+  toy penguin (0.11, was 0.07) are still the top dev absents. It fixes baseball bat, toilet and ceiling fan, and adds surfboard (0.15) and
   cradle (0.11). Box of Cheerios is now accepted; white bucket and black bag are not.
+
+### 4y. VLM yes/no judge on the chosen goal — holds up, narrowly (24 Dec 2026, intellisense08, branch `sem/vlm-judge`)
+
+Qwen3-VL-2B-Instruct, zero-shot, is asked whether the phrase describes the object in the red box, on a crop of each view the goal check uses;
+accept score × mean P(yes) of the best two views. Candidates and re-ranking are the default's. Prompt, crop and rule were committed before any score
+(`d28d58b`, `SEMANTIC_ARCHITECTURE_REVIEW.md`). fp16 on the GPU equals fp32 on the CPU to 0.005; every answer is yes or no.
+
+Right · wrong · absents accepted (dev 67 present / 139 absent; seen pools 107 / 188):
+
+| Acceptance score | ≤ 0 % absents | ≤ 1 % | **≤ 2 % (threshold)** | ≤ 5 % | AUROC dev | Pools at that threshold | AUROC pools |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Default goal check** | 36 · 0 · 0 | 58 · 1 · 1 | **60 · 1 · 2** (0.0732; default 0.072) | 62 · 1 · 6 | 0.990 | **86 · 2 · 6** (at 0.072) | 0.989 |
+| **Default × VLM (primary)** | 36 · 0 · 0 | 61 · 1 · 1 | **62 · 1 · 2** (0.0373) | 63 · 1 · 6 | 0.994 | **88 · 3 · 5** | 0.998 |
+| VLM alone | 53 · 0 · 0 | 55 · 0 · 1 | 56 · 0 · 2 | 63 · 0 · 6 | 0.992 | 73 · 0 · 1 | |
+| Peak × VLM (VLM for OWLv2) | 47 · 0 · 0 | 54 · 0 · 1 | 57 · 0 · 2 | 64 · 1 · 6 | 0.992 | 77 · 3 · 1 | |
+| Default × VLM, plain crop without the red box | 36 · 0 · 0 | 61 · 1 · 1 | 62 · 1 · 2 | 62 · 1 · 6 | 0.991 | 89 · 4 · 5 | |
+
+- **Passes the rule at its edge:** 62 right (needed 62) and 8 false accepts on the pools (allowed 8). The dev gain is 3 gained, 1 lost. In a paired
+  bootstrap that refits the ≤ 2 % threshold, the judge is no better in 30 % of the dev resamples and 4 % of dev + pools (95 % interval 0 to +51 right,
+  wide because the default's own fit is unstable). Dev and the pools are all seen sets.
+- **Its errors do differ from OWLv2's:** it rejects baseball bat, toilet (backroom), assault rifle, binoculars and the wrong tripod stand, and
+  recovers upholstered chair, softbox light and box of Cheerios. It loses the water jug.
+- **It shares the worst one:** "umbrella" on the softbox gets P(yes) 0.98. It also says yes to "cat" on the toy penguin (0.70) and newly
+  accepts "sofa" twice and a wrong tripod stand and pail on the pools. So 0 % absents doesn't move (36).
+- **It can't replace OWLv2:** alone it gives fewer right goals at ≤ 2 % (56).
+- **Cost:** 4.0 GB of weights; 0.09 s per view on the GPU (4 GB of VRAM), 3.8 s on the CPU, so ~15 s per query there. Since P(yes) ≤ 1, only queries
+  whose accept score already reaches 0.0373 need it: 75 of 206 on dev, but nearly every query for a present object.
+- **Default unchanged.** Next step if Suhan wants it: a new frozen held-out set, default vs default × VLM at 0.0373, one read.
+
+### 4z. Held-out test pool4: the VLM judge is confirmed (24 Dec 2026, intellisense08)
+
+pool4 was frozen in `f1a4877` before any run on it, with its decision rule (`docs/phase5_queries/build_pool4.py`): 31 queries on 15 new objects
+(14 in `src_open_fixed`, SEMANTICS.md §38, and the backroom floor marker), 61 new wordings of known objects, and 41 ImageNet absents in each of 4
+scenes. Thresholds unchanged: default 0.072, default × judge 0.0373. Scored once. Right · wrong · absents accepted:
+
+| pool4 | Present / absent | Right goal chosen | Default | Default × VLM judge |
+| --- | --- | --- | --- | --- |
+| **All** | 92 / 164 | 78 | 69 · 3 · 16 | **72 · 2 · 7** |
+| New objects | 31 | 26 | 21 · 1 | 23 · 1 |
+| New wordings | 61 | 52 | 48 · 2 | 49 · 1 |
+| backroom | 21 / 41 | 19 | 15 · 0 · 5 | 17 · 0 · 2 |
+| flightroom | 19 / 41 | 14 | 13 · 1 · 5 | 13 · 0 · 3 |
+| mid_gate | 23 / 41 | 21 | 20 · 1 · 5 | 20 · 1 · 2 |
+| src_open_fixed | 29 / 41 | 24 | 21 · 1 · 1 | 22 · 1 · 0 |
+| AUROC, right goals vs absents | | | 0.961 | 0.989 |
+
+- **Confirmed by the frozen rule:** more right goals, fewer false ones; better on 14 queries, worse on 1 (one-sided sign test p = 0.0005). Checks made
+  after scoring: the absent names repeat across scenes, but counting each phrase once still gives 10 better, 0 worse (p = 0.001); and a stricter
+  threshold doesn't replace the judge: the default needs 0.149 to get to 9 false accepts and then keeps only 55 right goals (judge: 72).
+- **The default's 2 % false-accept rate doesn't hold here:** 16 of 164 absents (9.8 %; judge 7, 4.3 %). This sample has more look-alikes of the rooms' carts,
+  ladders and tripods: shopping cart, lawn mower, tricycle, stretcher, crutch, rifle.
+- **What the judge misses:** "shopping cart" on the garden cart (0.96 in mid_gate), croquet ball on the beach ball, stretcher and rifle in flightroom.
+- **Remaining misses are mostly localisation** (14 of 92): whiteboard on a white wall, black partition, paper plate, drone gate. The judge can't fix those: it
+  only sees the goal already chosen.
+- All sets together (266 present / 491 absent, dev and seen sets included): default 215 · 6 · 25, judge 222 · 6 · 15.
+- **pool4 is now seen.** Script: `semantics/scripts/vlm_decide.py` on `sem/vlm-judge`. Adopting the judge changes the default query, so Suhan decides.
 
 ## 5. Other sweeps
 
