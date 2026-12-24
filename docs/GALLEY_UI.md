@@ -918,8 +918,8 @@ goal-conditioned student instead of one per course.
   The students could already hover, so a longer hold in training was not needed. `svnet_patches.VelocityC` measures
   c = (Δvz − gΔt) / Σ(nf·R33·Δt) over the last 2 s from velocity, attitude and the flown command, and averages it with
   `ĉ` by inverse variance (at the stop within ~3 % of the true `c`, ~1 % for c > 15). It takes sim's lack of drag for granted; on a real
-  drone drag and battery sag go into the estimate. Default in `svnet_sequence.py` (`--c-est histnet` for the old
-  way); **off in `svnet_eval.py`** and everywhere else unless `SVNET_C_EST=velocity`.
+  drone drag and battery sag go into the estimate. Default for every `Maverick_cn` / `_cnd` flight since
+  24 Dec (below); `--c-est histnet` or `SVNET_C_EST=histnet` gives the old way.
   **The standard 43 flights again, same two students:** 35/43 (was 10/43): single 1/1, nominal 18/20, challenged 16/20,
   extreme 0/2. Stop settled 41/43 (was 19), ends 0.13 m median / 0.19 m worst (0.24 / 0.35), largest distance from the
   path 0.27 m median / 0.66 m worst (0.57 / 1.02), 97 % of points within 0.3 m (75 %). Failures: leg 1 beyond the 1 m
@@ -941,7 +941,10 @@ goal-conditioned student instead of one per course.
   More accurate on five of six, but the total pass count barely moves (16 gained, 11 lost: within chance). The whiteboard is
   worse although the estimate is right there (it recovers the true `c` from the logged states): its student is ~0.43 m short, still
   moving at ~0.4 m/s towards the goal when the 3.5 s course ends, and 0.16 m low. Presumably `ĉ`'s error partly hid this (untested).
-  So `svnet_eval.py` keeps histNet by default. Next (ask Suhan): make it the default anyway, or per student.
+  **Adopted as the default (Suhan, 24 Dec)** (`svnet_patches.C_EST`): `svnet_eval.py`, the pipeline's deploy and in-loop
+  flights, Fly to and the `student_hist` flights. Training labels and losses are unchanged. Scores without
+  `c_est: velocity` in `evals.json`, i.e. every earlier table in this section, were flown with histNet's `ĉ`. Checked: 10 flights
+  without the option repeat the `_velc` ones exactly. Next: the whiteboard student's late arrival.
   **Bug found on the first scoring (0/43, 1/43 at the tool chest):** `q` and `−q` are the same attitude; the simulator keeps
   the sign continuous, and leg 2 began with the opposite sign to its student's training on all 43 flights.
   The sequencer now gives each student the attitude in its own training sign (test in `test_sequence.py`); same students

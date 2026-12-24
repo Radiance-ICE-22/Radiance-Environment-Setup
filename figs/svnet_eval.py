@@ -183,9 +183,9 @@ def main():
     ap.add_argument("--course", help="course to fly (default: the cohort's deploy course)")
     ap.add_argument("--method", default="eval_nominal", help="upstream eval method (default eval_nominal)")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--c-est", choices=["histnet", "velocity"], default="histnet",
-                    help="thrust gain at flight time (Maverick_cn/_cnd): histNet's alone, or measured from the "
-                         "vertical speed (svnet_patches.VelocityC); use with --tag-suffix")
+    ap.add_argument("--c-est", choices=["velocity", "histnet"], default="velocity",
+                    help="thrust gain at flight time (Maverick_cn/_cnd): measured from the vertical speed "
+                         "(svnet_patches.VelocityC, default) or histNet's alone (scores before 24 Dec)")
     ap.add_argument("--tag-suffix", default="", help="appended to <course>__<method> (diagnostic variants)")
     ap.add_argument("--ok-m", type=float, default=1.0, help="success: time-aligned error stays below this")
     ap.add_argument("--goal-m", type=float, default=0.5, help="success: ends this close to the goal")

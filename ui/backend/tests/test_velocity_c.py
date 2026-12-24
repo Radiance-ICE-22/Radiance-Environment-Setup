@@ -61,3 +61,10 @@ def test_fuse():
     assert sp.fuse(20.0, None) == 20.0
     assert sp.fuse(20.0, (22.0, 0.005)) == pytest.approx(22.0, abs=0.03)       # a good measurement wins
     assert sp.fuse(20.0, (30.0, 0.5)) == pytest.approx(20.0, abs=0.15)         # a poor one does not
+
+
+def test_velocity_is_the_default_and_can_be_turned_off(monkeypatch):
+    monkeypatch.delenv("SVNET_C_EST", raising=False)
+    assert sp.c_est() == "velocity"
+    monkeypatch.setenv("SVNET_C_EST", "histnet")
+    assert sp.c_est() == "histnet"

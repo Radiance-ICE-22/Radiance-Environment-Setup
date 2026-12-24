@@ -14,7 +14,7 @@ thrust_label = "nf_c" (pilot config key, e.g. Maverick_cn.json)
       [C_MIN, C_MAX]), so everything downstream of the policy (the pilot's state, the simulator, the
       in-loop evaluation during training) sees a physical nf.
 
-c estimate from velocity (C_EST = "velocity", or SVNET_C_EST=velocity; flight time only, 24 Dec)
+c estimate from velocity (the default, C_EST; SVNET_C_EST=histnet turns it off; flight time only, 24 Dec)
     histNet's c_hat reads ~9 % low on overpowered frames in a hover, so the drone climbs and sinks at a stop. c can be
     measured instead: d(vz)/dt = g + c nf R33 (z down), so over a window c = (dvz - g dt) / sum(nf R33 dt), from the
     velocity, attitude and command the pilot already gets. With 0.03 m/s velocity noise that is within ~1 % after
@@ -56,7 +56,7 @@ def c_hat_scale(pilot_name: str) -> float:
     except Exception:
         return 1.0
 
-C_EST = "histnet"          # or "velocity"; SVNET_C_EST overrides
+C_EST = "velocity"         # default since 24 Dec (Suhan); or "histnet"; SVNET_C_EST overrides
 SIGMA_HIST = 0.05          # relative error of histNet's c_hat
 SIGMA_VZ = 0.03            # m/s, velocity noise (eval_challenged)
 SIGMA_FLOOR = 0.005        # relative error the velocity estimate never goes below
