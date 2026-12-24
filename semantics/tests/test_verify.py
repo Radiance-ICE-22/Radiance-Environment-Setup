@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from radiance_semantics.verify import ENCLOSE, OwlVerifier, iou_many, match_boxes  # noqa: E402
@@ -109,3 +110,23 @@ def test_verify_result_reranks_and_accepts():
     assert off["verify"]["available"] is False and off["accepted"] is True
     none = QueryVerifier().apply(res(0.6), "/nonexistent", "x", s)                   # no OWLv2 features: unverified
     assert none["verify"]["available"] is False and "owlv2" in none["verify"]["reason"]
+
+
+def test_a_phrase_longer_than_owlv2_reads_is_cut_not_an_error():
+    """Until 24 Dec 2026 a phrase over 16 tokens crashed the default query (CLI, Galley, Fly to)."""
+    torch = pytest.importorskip("torch")
+    from radiance_semantics import verify as V
+    seen = {}
+
+    class Tower:
+        def get_text_features(self, input_ids, attention_mask):
+            seen["shape"] = tuple(input_ids.shape)
+            return torch.ones(len(input_ids), 4)
+
+    def proc(text, return_tensors, padding, truncation, max_length):
+        ids = [t.split()[:max_length] for t in text]
+        n = max(map(len, ids))
+        return {k: torch.ones(len(ids), n, dtype=torch.long) for k in ("input_ids", "attention_mask")}
+    enc = V.OwlTextEncoder()
+    enc._m = (proc, type("M", (), {"owlv2": Tower()})())
+    assert enc.encode(["word " * 40]).shape == (1, 4) and seen["shape"][1] == V.MAX_TOKENS
