@@ -909,7 +909,7 @@ decision on ≥ 98 % (202) of the 206 dev queries.
 
 `google/owlv2-large-patch14-ensemble` instead of base, everything else unchanged; settings fixed before extraction
 (`SEMANTIC_ARCHITECTURE_REVIEW.md`, last section). Synonym cosine 0.738, matched to base's 0.8 on neutral word pairs. Extraction: 1.45 s
-per photo (base ~0.5 s), 7 GB of VRAM, 2.5 GB of features. The manual score equals the model's own logits.
+per photo (base ~0.5 s), 7 GB of VRAM, 2.5 GB of features (deleted with the weights on 24 Dec, Suhan; re-extract to re-run). The manual score equals the model's own logits.
 
 Right · wrong · absents accepted:
 
