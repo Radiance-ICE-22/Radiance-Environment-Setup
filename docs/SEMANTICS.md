@@ -1339,7 +1339,7 @@ SEMANTIC_EXPERIMENTS.md §4w. **The default query, lift and threshold are unchan
 | Goals proposed by OWLv2's boxes over all photos | `sem/detector-proposals` | 56 · 3 · 2 (with CLIP) and 28 · 2 · 2 (alone) vs 60 · 1 · 2 at ≤ 2 % absents | refuted |
 | OWLv2-large in the goal check | `sem/owlv2-large` | 59 · 1 · 2 vs 60 · 1 · 2 on dev; pools 82 · 1 · 3 vs 86 · 2 · 6 (SEMANTIC_EXPERIMENTS.md §4x) | not adopted |
 | Phrases over OWLv2's 16 tokens (~11 words) crashed the default query; now cut there | `sem/long-phrases` | shorter phrases unchanged | **merged** |
-| VLM yes/no judge (Qwen3-VL-2B) × the accept score | `sem/vlm-judge` | 62 · 1 · 2 vs 60 · 1 · 2 on dev; pools 88 · 3 · 5 vs 86 · 2 · 6 (SEMANTIC_EXPERIMENTS.md §4y); ~15 s per query on the CPU | holds up narrowly; needs a new held-out test, Suhan decides |
+| VLM yes/no judge (Qwen3-VL-2B) × the accept score | `sem/vlm-judge` | 62 · 1 · 2 vs 60 · 1 · 2 on dev; pools 88 · 3 · 5 vs 86 · 2 · 6 (SEMANTIC_EXPERIMENTS.md §4y); ~15 s per query on the CPU | **confirmed on held-out pool4** (72 · 2 · 7 vs 69 · 3 · 16, §38); Suhan decides on adopting it |
 | SAM 3 | — | not run: gated licence, new environment | waits for Suhan |
 
 - New for experiments: `evaluate --out DIR` and `absent_threshold.py --root DIR` keep a variant's records out of the run's `eval/`
@@ -1350,3 +1350,20 @@ SEMANTIC_EXPERIMENTS.md §4w. **The default query, lift and threshold are unchan
 - **After the VLM judge:** a model with different errors does help a little, the first accuracy change of this review to pass, but the gain is within
   noise on dev and "umbrella" on the softbox fools it too. Environment: `~/Radiance/third_party/vlm_venv` (136 MB, borrows torch from the
   `owlv2` env; `semantics/scripts/setup_vlm_env.sh` on the branch).
+
+## 38. Held-out test pool4, and src_open's broken poses (24 Dec 2026, intellisense08)
+
+**The shipped `src_open` splat is broken: don't use it.** Its office bays look alike, and COLMAP registered 164 of the 267 photos one bay (6.7 m) too far
+along the corridor, so the splat holds two overlaid copies of the room. Proof: the one ArUco marker on the floor is placed at (0.03, 0.00) by 47 photos
+and at (0.25, 6.70) by 18, each to ~3 cm, and the camera path jumps 6.0–6.8 m between consecutive video frames. backroom, flightroom and mid_gate have no
+jumps of that kind.
+
+**`src_open_fixed`** is a new scene with those photos moved back by the rigid transform measured from the marker (yaw 2.7°, corners agree to 1 cm; photo 0202 left out),
+`semantics/scripts/fix_src_open_poses.py`. Splat trained with the usual settings (run `2026-12-24_162025`, 504,755 Gaussians, 30 min): held-out photos 20.3 dB vs
+19.1 dB; picks of one object from different photos now agree to a few cm (were up to 7 m apart). Lifted, with OWLv2 features. `src_open` itself is unchanged.
+
+**pool4** (`docs/phase5_queries/build_pool4.py`, frozen `f1a4877`): 92 present, 164 absent, decision rule frozen with it. Left out: folding chairs (more
+instances than were placed) and a boulder (box missed it). **Result: the VLM judge is confirmed**, 72 · 2 · 7 vs 69 · 3 · 16 (SEMANTIC_EXPERIMENTS.md §4z).
+
+**To adopt it (Suhan's decision):** the judge needs a transformers newer than kitchen's, so it runs as a separate process in `vlm_venv` (4 GB of weights). It adds
+~15 s per query on the CPU or ~0.4 s on the GPU (4 GB of VRAM), and only for queries whose accept score reaches 0.0373 (99 of 256 on pool4).

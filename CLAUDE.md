@@ -172,9 +172,9 @@ model per photo (Depth Anything V2) isn't worth adding.
 **Architecture review** (§37, 24 Dec; `docs/SEMANTIC_ARCHITECTURE_REVIEW.md`): warm queries 5–6 × faster with the same answers and the
 lift's sums kept on the GPU when they fit (both merged). Refuted or not adopted on dev: goals proposed by OWLv2's boxes over all
 photos (56/3 vs 60/1 at 2 %), PCA-compacted CLIP features. OWLv2-large in the goal check: no gain (59/1 vs 60/1 on dev, 82/1/3 vs 86/2/6 on the
-seen pools). **VLM yes/no judge** (Qwen3-VL-2B × the accept score, `sem/vlm-judge`, §4y):
-holds up narrowly (62/1/2 vs 60/1/2 on dev, 88/3/5 vs 86/2/6 on the seen pools, ~15 s per query on the CPU); default unchanged until a new held-out
-test (Suhan decides). Untried: SAM 3. Phrases over ~11 words no longer crash the query. Experiments: `evaluate --out DIR` leaves the default's records alone.
+seen pools). **VLM yes/no judge** (Qwen3-VL-2B × the accept score ≥ 0.0373, `sem/vlm-judge`, §4y–4z):
+**confirmed on the held-out pool4** (§38: 72/2/7 vs 69/3/16 of 92 present / 164 absent, p = 0.0005); not yet the default (~15 s per query on the CPU, separate
+`vlm_venv`; Suhan decides). pool4 is now seen. **The shipped `src_open` splat is broken** (60 % of its poses are one bay off): use `src_open_fixed`. Untried: SAM 3. Phrases over ~11 words no longer crash the query. Experiments: `evaluate --out DIR` leaves the default's records alone.
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
