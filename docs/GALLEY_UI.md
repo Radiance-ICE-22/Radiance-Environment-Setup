@@ -925,7 +925,23 @@ goal-conditioned student instead of one per course.
   path 0.27 m median / 0.66 m worst (0.57 / 1.02), 97 % of points within 0.3 m (75 %). Failures: leg 1 beyond the 1 m
   schedule mark on 6 (1.05–1.60 m), and both extreme flights time out at the stop (no settling by the speed rule; they end
   within 0.2 m). histNet-only scores: `.svnet_pipeline_state/fly_loop3_legs/evals_histnet_c.json`.
-  Next (ask Suhan): the same estimate for single-course students (`Maverick_cn`'s known offset at the stop).
+  **The same estimate on the single-course students (24 Dec, `Maverick_cn`, no retraining, the same frames and starts;
+  `svnet_eval.py --c-est velocity`, tags `..._velc`):**
+
+  | Student (43 flights) | ok, histNet → velocity | turned ok / lost | median end | above the goal at the end (median) |
+  | --- | --- | --- | --- | --- |
+  | `sem_tool_box` | 40 → 40 | 1 / 1 | 0.12 → 0.08 m | 0.04 → −0.02 m |
+  | 8 m gate hop | 28 → 32 | 4 / 0 | 0.24 → 0.11 m | 0.18 → −0.04 m |
+  | 8 m gate hop, `p6_gate_early` | 33 → 38 | 5 / 0 | 0.21 → 0.10 m | 0.20 → −0.05 m |
+  | `sem_whiteboard` | **33 → 28** | 3 / 8 | **0.29 → 0.47 m** | 0.17 → −0.16 m |
+  | `sem_cart` (42: one old flight has no score) | 38 → 40 | 3 / 1 | 0.25 → 0.14 m | 0.23 → 0.05 m |
+  | circuit | 43 → 42 | 0 / 1 | 0.41 → 0.12 m | 0.40 → 0.03 m |
+  | all | 215 → 220 of 257 | 16 / 11 | | |
+
+  More accurate on five of six, but the total pass count barely moves (16 gained, 11 lost: within chance). The whiteboard is
+  worse although the estimate is right there (it recovers the true `c` from the logged states): its student is ~0.43 m short, still
+  moving at ~0.4 m/s towards the goal when the 3.5 s course ends, and 0.16 m low. Presumably `ĉ`'s error partly hid this (untested).
+  So `svnet_eval.py` keeps histNet by default. Next (ask Suhan): make it the default anyway, or per student.
   **Bug found on the first scoring (0/43, 1/43 at the tool chest):** `q` and `−q` are the same attitude; the simulator keeps
   the sign continuous, and leg 2 began with the opposite sign to its student's training on all 43 flights.
   The sequencer now gives each student the attitude in its own training sign (test in `test_sequence.py`); same students

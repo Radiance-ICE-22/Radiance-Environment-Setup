@@ -50,6 +50,13 @@ def test_noise_and_reset():
     assert est.estimate() is None
 
 
+def test_a_new_flight_starts_over():
+    est = sp.VelocityC()
+    fly(est, 20.0, 1.0)
+    fly(est, 30.0, 1.0)
+    assert est.estimate()[0] == pytest.approx(30.0, rel=0.005)
+
+
 def test_fuse():
     assert sp.fuse(20.0, None) == 20.0
     assert sp.fuse(20.0, (22.0, 0.005)) == pytest.approx(22.0, abs=0.03)       # a good measurement wins

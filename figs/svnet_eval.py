@@ -103,6 +103,7 @@ def run(a, root, repo, cohort_dir):
     from svnet_pipeline import _release_after_deploy
     _release_after_deploy()                            # free the splat after the call (as the pipeline does)
     import svnet_patches                               # our runtime patches (pilot-config opt-in)
+    svnet_patches.C_EST = a.c_est
     svnet_patches.install()
 
     tag = f"{a.course}__{a.method}{a.tag_suffix}"
@@ -142,7 +143,8 @@ def run(a, root, repo, cohort_dir):
         rows = [score_rollout(tr, a.ok_m, a.goal_m) for tr in trs]
         entry["pilots"][pilot] = {"role": "expert" if name == "expert" else "student",
                                   **({} if name == "expert" or svnet_patches.thrust_label(pilot) != "nf_c"
-                                     else {"c_hat_scale": svnet_patches.c_hat_scale(pilot)}),
+                                     else {"c_hat_scale": svnet_patches.c_hat_scale(pilot),
+                                           "c_est": svnet_patches.c_est()}),
                                   "summary": aggregate(rows),
                                   "rollouts": [{k: (round(v, 4) if isinstance(v, float) else v)
                                                 for k, v in r.items()} for r in rows]}
@@ -181,6 +183,9 @@ def main():
     ap.add_argument("--course", help="course to fly (default: the cohort's deploy course)")
     ap.add_argument("--method", default="eval_nominal", help="upstream eval method (default eval_nominal)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--c-est", choices=["histnet", "velocity"], default="histnet",
+                    help="thrust gain at flight time (Maverick_cn/_cnd): histNet's alone, or measured from the "
+                         "vertical speed (svnet_patches.VelocityC); use with --tag-suffix")
     ap.add_argument("--tag-suffix", default="", help="appended to <course>__<method> (diagnostic variants)")
     ap.add_argument("--ok-m", type=float, default=1.0, help="success: time-aligned error stays below this")
     ap.add_argument("--goal-m", type=float, default=0.5, help="success: ends this close to the goal")

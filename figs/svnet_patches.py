@@ -83,6 +83,8 @@ class VelocityC:
         n2 = sum(v * v for v in q) or 1.0
         r33 = 1 - 2 * (q[0] ** 2 + q[1] ** 2) / n2
         t, s = float(t), 0.0
+        if self.h and t <= self.h[-1][0]:              # the clock went back: a new flight
+            self.reset()
         if self.h:
             t0, _, s = self.h[-1]
             s += float(u[0]) * 0.5 * (r33 + self.r33) * (t - t0)
