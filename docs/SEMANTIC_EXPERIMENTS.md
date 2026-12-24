@@ -922,8 +922,36 @@ Right · wrong · absents accepted:
 - It picks the same number of right goals (65 on dev, 92 on the pools). On the pools it gives up 4 right goals for 1 wrong and 3 absents
   fewer: a stricter operating point, not better separation.
 - **A bigger detector of the same family keeps the confusions that matter:** "umbrella" on the softbox (0.21) and "cat" on the
-  office chair (0.11, was 0.07) are still the top dev absents. It fixes baseball bat, toilet and ceiling fan, and adds surfboard (0.15) and
+  toy penguin (0.11, was 0.07) are still the top dev absents. It fixes baseball bat, toilet and ceiling fan, and adds surfboard (0.15) and
   cradle (0.11). Box of Cheerios is now accepted; white bucket and black bag are not.
+
+### 4y. VLM yes/no judge on the chosen goal — holds up, narrowly (24 Dec 2026, intellisense08, branch `sem/vlm-judge`)
+
+Qwen3-VL-2B-Instruct, zero-shot, is asked whether the phrase describes the object in the red box, on a crop of each view the goal check uses;
+accept score × mean P(yes) of the best two views. Candidates and re-ranking are the default's. Prompt, crop and rule were committed before any score
+(`d28d58b`, `SEMANTIC_ARCHITECTURE_REVIEW.md`). fp16 on the GPU equals fp32 on the CPU to 0.005; every answer is yes or no.
+
+Right · wrong · absents accepted (dev 67 present / 139 absent; seen pools 107 / 188):
+
+| Acceptance score | ≤ 0 % absents | ≤ 1 % | **≤ 2 % (threshold)** | ≤ 5 % | AUROC dev | Pools at that threshold | AUROC pools |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Default goal check** | 36 · 0 · 0 | 58 · 1 · 1 | **60 · 1 · 2** (0.0732; default 0.072) | 62 · 1 · 6 | 0.990 | **86 · 2 · 6** (at 0.072) | 0.989 |
+| **Default × VLM (primary)** | 36 · 0 · 0 | 61 · 1 · 1 | **62 · 1 · 2** (0.0373) | 63 · 1 · 6 | 0.994 | **88 · 3 · 5** | 0.998 |
+| VLM alone | 53 · 0 · 0 | 55 · 0 · 1 | 56 · 0 · 2 | 63 · 0 · 6 | 0.992 | 73 · 0 · 1 | |
+| Peak × VLM (VLM for OWLv2) | 47 · 0 · 0 | 54 · 0 · 1 | 57 · 0 · 2 | 64 · 1 · 6 | 0.992 | 77 · 3 · 1 | |
+| Default × VLM, plain crop without the red box | 36 · 0 · 0 | 61 · 1 · 1 | 62 · 1 · 2 | 62 · 1 · 6 | 0.991 | 89 · 4 · 5 | |
+
+- **Passes the rule at its edge:** 62 right (needed 62) and 8 false accepts on the pools (allowed 8). The dev gain is 3 gained, 1 lost. In a paired
+  bootstrap that refits the ≤ 2 % threshold, the judge is no better in 30 % of the dev resamples and 4 % of dev + pools (95 % interval 0 to +51 right,
+  wide because the default's own fit is unstable). Dev and the pools are all seen sets.
+- **Its errors do differ from OWLv2's:** it rejects baseball bat, toilet (backroom), assault rifle, binoculars and the wrong tripod stand, and
+  recovers upholstered chair, softbox light and box of Cheerios. It loses the water jug.
+- **It shares the worst one:** "umbrella" on the softbox gets P(yes) 0.98. It also says yes to "cat" on the toy penguin (0.70) and newly
+  accepts "sofa" twice and a wrong tripod stand and pail on the pools. So 0 % absents doesn't move (36).
+- **It can't replace OWLv2:** alone it gives fewer right goals at ≤ 2 % (56).
+- **Cost:** 4.0 GB of weights; 0.09 s per view on the GPU (4 GB of VRAM), 3.8 s on the CPU, so ~15 s per query there. Since P(yes) ≤ 1, only queries
+  whose accept score already reaches 0.0373 need it: 75 of 206 on dev, but nearly every query for a present object.
+- **Default unchanged.** Next step if Suhan wants it: a new frozen held-out set, default vs default × VLM at 0.0373, one read.
 
 ## 5. Other sweeps
 
