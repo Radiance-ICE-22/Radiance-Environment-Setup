@@ -37,11 +37,14 @@ def main(argv=None):
     ap.add_argument("--root", required=True)
     ap.add_argument("--sets", nargs="+", default=["folded", "absent2"])
     ap.add_argument("--out", required=True)
+    ap.add_argument("--scenes", nargs="+", default=["backroom", "flightroom", "mid_gate"])
     a = ap.parse_args(argv)
     out = Path(a.out)
     (out / "crops").mkdir(parents=True, exist_ok=True)
     man = []
-    for scene in ("backroom", "flightroom", "mid_gate"):
+    a.tiers = {(c, q["text"]): q.get("tier") for c in a.scenes
+               for q in json.loads((WS / c / "semantics/queries.json").read_text())["queries"] if q.get("set") in a.sets}
+    for scene in a.scenes:
         v = OwlVerifier(WS / scene)
         tf = json.loads((WS / scene / "transforms.json").read_text())
         paths = {Path(fr["file_path"]).stem: WS / scene / fr["file_path"] for fr in tf["frames"]}
@@ -49,7 +52,7 @@ def main(argv=None):
             for i, r in enumerate(json.loads((Path(a.root) / scene / s / "L-C.json").read_text())["records"]):
                 t = r.get("top")
                 rec = dict(scene=scene, set=s, text=r["text"], negative=bool(r["negative"]), hit_box=bool(r.get("hit_box")),
-                           accept_score=r.get("accept_score"), peak=r.get("peak"), views=[])
+                           accept_score=r.get("accept_score"), peak=r.get("peak"), views=[], tier=r.get("tier") or a.tiers.get((scene, r["text"])))
                 for k, (stem, b) in enumerate(v.views_for(t["centroid"], t["box"]["lo"], t["box"]["hi"]) if t else []):
                     im = Image.open(paths[stem]).convert("RGB")
                     sx, sy = im.size[0] / v.cams[stem][5], im.size[1] / v.cams[stem][6]
