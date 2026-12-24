@@ -219,6 +219,7 @@ class OwlVerifier:
 # ──────────────────────────────────────────────────────────────── the default query path (7 Dec 2026)
 MODEL = "google/owlv2-base-patch16-ensemble"
 PROMPT = "a photo of a {}"
+MAX_TOKENS = 16
 VOCAB_FILE = Path(__file__).resolve().parents[1] / "baselines" / "vocab_coco80.txt"
 
 
@@ -256,7 +257,9 @@ class OwlTextEncoder:
         if new:
             import torch
             proc, model = self._load()
-            tok = proc(text=[self.prompt.format(t) for t in new], return_tensors="pt", padding=True)
+            # OWLv2 reads 16 tokens (~11 words after the prompt); a longer phrase is cut there instead of failing
+            tok = proc(text=[self.prompt.format(t) for t in new], return_tensors="pt", padding=True,
+                       truncation=True, max_length=MAX_TOKENS)
             with torch.no_grad():
                 q = model.owlv2.get_text_features(input_ids=tok["input_ids"].to(self.device),
                                                   attention_mask=tok["attention_mask"].to(self.device))
