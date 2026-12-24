@@ -859,6 +859,52 @@ at the threshold re-fitted to ≤ 1 / 2 / 5 % of the 139 dev absents.
 The floor lamp stays wrong (calib@0.45 picks the fine group, but the goal there is a fragment of the wrong instance, now
 accepted at 0.115). SEMANTICS.md §35.
 
+### 4w. Architecture experiments: faster query and lift, compact features, goals proposed by the detector (24 Dec 2026, intellisense08, from `5d6ae80`)
+
+Rules fixed first in `docs/SEMANTIC_ARCHITECTURE_REVIEW.md` §4 (`4817dd1`). The default was re-run before anything else and
+reproduces its record: folded 65 right goals, 60 accepted, 1 wrong, 0/31 absents; 3/139 dev absents at 0.072. Dev = folded
+(67 present) + absent2 (139 absents in all). Columns are right · wrong · absents accepted.
+
+**Accuracy**
+
+| Method (branch) | at 0.072 | ≤ 1 % absents | **≤ 2 % absents** | Verdict |
+| --- | --- | --- | --- | --- |
+| **Default (7 Dec)** | 60 · 1 · 3 | 58 · 1 · 1 | **60 · 1 · 2** | — |
+| CLIP top 5 + clusters of OWLv2 boxes (`sem/detector-proposals`) | 60 · 3 · 6 | 52 · 3 · 1 | **56 · 3 · 2** | refuted |
+| OWLv2 boxes alone, no CLIP (`sem/detector-proposals`) | 56 · 11 · 37 | 28 · 2 · 1 | **28 · 2 · 2** | refuted |
+
+- The detector's clusters come from its stored boxes in **every** photo (0.4–0.7 million per scene), back-projected with splat
+  depth. On its own the detector puts the goal right on 56 of 67. It finds the flightroom floor lamp, which CLIP misses, but
+  loses 10 others.
+- As extra candidates the clusters fix none of the 2 wrong goals and lose one right one (purple foam mat). The drone gate stays wrong
+  both ways. They also give absent phrases more look-alikes to land on (skateboard 0.135 and 0.104).
+- So CLIP's 50–75 min of teachers and lift per scene can't be dropped: its peak relevancy is what separates present from absent.
+- Neither variant passed on dev, so the pools were not read.
+
+**Compact CLIP features** (`sem/compact-features`, `scripts/compact_table.py`): the lifted rows projected on their top k principal
+directions. The lift is linear, so this equals lifting projected teachers. Parity rule: same goal within 0.1 m **and** same
+decision on ≥ 98 % (202) of the 206 dev queries.
+
+| Basis | k | Table (backroom) | at 0.072 | Same goal | Same decision |
+| --- | --- | --- | --- | --- | --- |
+| Full rows | 512 | 1,560 MB | 60 · 1 · 3 | 206 | 206 |
+| PCA | 64 / 128 / 256 | 195 / 390 / 780 MB | 53 · 2 · 3 / 58 · 2 · 1 / 61 · 1 · 3 | 119 / 153 / 186 | 192 / 201 / 203 |
+| PCA weighted by text spread | 64 / 128 / 192 | 195 / 390 / 585 MB | 56 · 3 · 2 / 59 · 1 · 1 / 60 · 1 · 3 | 128 / 158 / 184 | 197 / 203 / **206** |
+
+- **Every setting fails the rule; not adopted.** 128 directions keep 99.5 % of the energy, yet the 0.5 % that is dropped still
+  decides between phrases. The weighted basis (a second try, planned after plain PCA failed) uses ImageNet class names, not dev queries.
+- At k = 192 the changed goals are almost all rejected both times: only 3 accepted goals move by more than 0.1 m, and no decision changes. That is
+  2.7 × less table and 2.7 × fewer lift channels, but it is a reading made after the rule failed, so it needs its own test before use.
+
+**Speed, same answers**
+
+| Change (branch) | Before | After | Check |
+| --- | --- | --- | --- |
+| Warm query, relevancy + clusters (`sem/fast-query`) | 2.80 / 2.04 / 1.45 s | **0.46 / 0.39 / 0.31 s** | 501 of 501 queries (dev, pool2, pool3): same goal (≤ 1 mm), decision and accept score |
+| Lift on backroom (`sem/gpu-lift`) | 1,064 s | **383 s** (peak 5.2 GB) | against the stored lift: 0.01 % of the float16 values differ, by rounding; cosine > 0.999999 for every seen Gaussian |
+
+(backroom / flightroom / mid_gate, CPU, median of 7 phrases; the goal check adds 0.05–0.1 s.)
+
 ## 5. Other sweeps
 
 | Sweep | Method | Result |

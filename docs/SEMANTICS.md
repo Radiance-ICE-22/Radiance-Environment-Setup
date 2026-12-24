@@ -1325,3 +1325,22 @@ V2) would fix it. It wouldn't. Full numbers: SEMANTIC_EXPERIMENTS.md §4j, adden
   - Since even exact visibility on that depth gives no gain, it isn't worth adding.
 - **What would move it:** unchanged from §35. A detector that tells look-alikes apart, or a better 2D teacher, then a new
   held-out set.
+
+## 37. Architecture review and experiments (24 Dec 2026, intellisense08, from `5d6ae80`)
+
+Review, ranked shortlist and the rules fixed before the runs: `docs/SEMANTIC_ARCHITECTURE_REVIEW.md`. Numbers:
+SEMANTIC_EXPERIMENTS.md §4w. **The default query, lift and threshold are unchanged.**
+
+| Idea | Branch | Result | State |
+| --- | --- | --- | --- |
+| Fast query: torch converts the float16 rows, negatives scored once per table, unused averaged rows skipped | `sem/fast-query` | warm query 2.8 → 0.46 s on backroom; 501 of 501 queries give the same answer | **merged** |
+| GPU accumulators in the lift when they fit in the free VRAM (was a fixed 2.5 GB cap) | `sem/gpu-lift` | backroom 1,064 → 383 s (2.8 ×), same features up to float16 rounding | **merged** |
+| Compact CLIP features (PCA) | `sem/compact-features` | fails the parity rule at every k | not adopted |
+| Goals proposed by OWLv2's boxes over all photos | `sem/detector-proposals` | 56 · 3 · 2 (with CLIP) and 28 · 2 · 2 (alone) vs 60 · 1 · 2 at ≤ 2 % absents | refuted |
+| OWLv2-large in the goal check | — | not run: 1.8 GB weights | waits for Suhan |
+| VLM yes/no judge (Qwen3-VL-2B) | — | not run: 4.3 GB weights + an environment (§27 asks for his OK) | waits for Suhan |
+| SAM 3 | — | not run: gated licence, new environment | waits for Suhan |
+
+- New for experiments: `evaluate --out DIR` and `absent_threshold.py --root DIR` keep a variant's records out of the run's `eval/`
+  folder, so the default's records are never overwritten. All 206 dev queries take ~90 s with six processes.
+- The LangSplat segment lift keeps the 2.5 GB cap: GPU accumulators were not tested there.

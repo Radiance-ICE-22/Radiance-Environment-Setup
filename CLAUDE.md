@@ -169,6 +169,11 @@ the 7 Dec query is at the dev ceiling.
 the candidate's own Gaussians on splat depth doesn't beat the centroid-pixel test (at best 60/1 vs 60/0), so a depth
 model per photo (Depth Anything V2) isn't worth adding.
 
+**Architecture review** (§37, 24 Dec; `docs/SEMANTIC_ARCHITECTURE_REVIEW.md`): warm queries 5–6 × faster with the same answers and the
+lift's sums kept on the GPU when they fit (both merged). Refuted or not adopted on dev: goals proposed by OWLv2's boxes over all
+photos (56/3 vs 60/1 at 2 %), PCA-compacted CLIP features. Untried, waiting for Suhan's OK to download weights: OWLv2-large in the goal check,
+a VLM yes/no judge, SAM 3. Experiments: `evaluate --out DIR` leaves the default's records alone.
+
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).
