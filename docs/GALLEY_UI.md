@@ -959,8 +959,24 @@ goal-conditioned student instead of one per course.
   It is on schedule for the first 75 % of the way (median within 0.1 s), stops ~0.36 m short and then drifts away with either `ĉ`. So more time does not
   help: the student has to be retrained. The others stay within 0.3 m even without a hover in training, but only the leg
   trained with one gets closer with time. The whiteboard is the only one of the four trained on `Viper`'s re-timed course (8.2 m in 3.5 s,
-  2.3 m/s; the file says 10.1 s), the likely cause (untested: the view there differs too). Next (ask Suhan): retrain it with
-  `Viper_fixed` and a 2 s hover at the goal.
+  2.3 m/s; the file says 10.1 s), the likely cause (untested: the view there differs too).
+  **Retrained at the file's own speed with a 2 s hover: it stops at the goal and stays there (25 Dec, intellisense08).** Cohort
+  `p6_whiteboard_hold`, course `sem_whiteboard_hold` (`sem_whiteboard` + a `goal_hold` keyframe; 12.1 s, top speed 1.5 m/s), `Viper_fixed`,
+  `Maverick_cn`, 1,210 rollouts, 100 epochs; training 2.5 h, 41 GB. 43 flights each, velocity `ĉ`:
+
+  | | Old (`p6_sem_whiteboard`, 3.5 s) | New (`p6_whiteboard_hold`, 12.1 s) |
+  | --- | --- | --- |
+  | Ends within 0.5 m / 0.2 m of the goal | 29 / 3 of 43 | **43 / 43 of 43** |
+  | End distance, median / worst | 0.47 / 0.71 m | **0.04 / 0.15 m** |
+  | 2.5 s past the course end, 20 nominal flights, median / worst | 0.89 / 1.19 m | **0.03 / 0.06 m** |
+  | Largest distance from the path, median / worst (starts are up to 0.55 m off) | 0.32 / 0.73 m | 0.23 / 0.55 m |
+  | Usual pass (also within 1 m of the schedule) | 28/43 | 25/43 |
+
+  All 18 failures of the usual pass are the schedule mark alone: the student flies 0.7–1.3 s **ahead** halfway (worst at 4.3–4.8 s), then
+  stops at the goal. The two pass counts are on courses of different length and speed, so compare the ends. Speed and hover changed
+  together, so which one helped is unknown. The course passes 0.103 m from the scenery (target 0.15 m), and FiGS has no collisions,
+  so these flights don't show whether the off-path ones would clear it. Next (ask Suhan): end every single-goal Fly to course with the
+  2 s hover (today only the legs of runs with a stop get it).
   **Bug found on the first scoring (0/43, 1/43 at the tool chest):** `q` and `−q` are the same attitude; the simulator keeps
   the sign continuous, and leg 2 began with the opposite sign to its student's training on all 43 flights.
   The sequencer now gives each student the attitude in its own training sign (test in `test_sequence.py`); same students

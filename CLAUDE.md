@@ -98,7 +98,8 @@ with the thrust gain `c` measured in flight from the vertical speed (`svnet_patc
 histNet's ĉ, which drifts at the stop). Single-course students (`svnet_eval.py --c-est velocity`):
 more accurate on 5 of 6, whiteboard worse (33 → 28), total 215 → 220 of 257; **the default everywhere since 24 Dec (Suhan)**.
 25 Dec: the whiteboard student is not late, it stops ~0.36 m short and drifts
-away (other students hold within 0.3 m). Next (ask Suhan): retrain it with `Viper_fixed` and a 2 s hover at the goal. Attitude sign (q vs −q) must match each leg's training. Depth dropped + PNG rgb: rollouts ~3.7× smaller.
+away (other students hold within 0.3 m). Retrained with `Viper_fixed` and a 2 s hover (`p6_whiteboard_hold`): 43/43 end
+within 0.15 m and it stays; 25/43 by the usual pass (~1 s ahead of schedule). Next (ask Suhan): that hover for every single-goal Fly to course. Attitude sign (q vs −q) must match each leg's training. Depth dropped + PNG rgb: rollouts ~3.7× smaller.
 fly_loop3's regenerable data deleted (Suhan, 23 Dec): `/home` 99 GB free before `fly_loop3_legs` (~70 GB).
 
 **Handover (8 Dec):** `docs/HANDOVER.md` has the state, the ranked to-do (§3: **a new held-out test**, then **the
