@@ -227,3 +227,19 @@ def test_run_with_legs(client, fake, settings):
             (st / f"{x}.done").write_text("x\n2026-12-23T09:00:00\n")
     r = client.get("/api/flyto/fly_ab").json()
     assert r["train_steps"] == ["leg 1 rollout", "leg 1 observe", "leg 2 rollout"]
+
+
+@pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
+def test_real_single_goal_ends_with_a_hover(tmp_path):
+    for f in ("fly_to.py", "figs_pipeline.py"):
+        (tmp_path / f).write_text((FIGS / f).read_text())
+    mod = ft._module(str(tmp_path / "fly_to.py"), 4.0)
+    for clear, names in ((1.0, ["start", "goal", "goal_hold"]), (0.0, None)):      # straight; via points searched
+        course, _d, t, *_ = mod.route([0.0, 0.0, -1.0], [4.0, 0.0, -1.0], [5.0, 0.0, -1.0], None,
+                                      lambda c, g=clear: g + 0.1 * ("via" in c["waypoints"]["keyframes"]))
+        kf = course["waypoints"]["keyframes"]
+        mod.add_hold(kf)
+        assert list(kf) == (names or ["start", "via", "goal", "goal_hold"])
+        assert kf["goal"]["t"] == pytest.approx(t) and kf["goal_hold"]["t"] == pytest.approx(t + 2.0)
+        assert kf["goal_hold"]["fo"] == kf["goal"]["fo"] and kf["goal"]["fo"][0][1] == 0.0
+        assert kf["goal_hold"]["fo"] is not kf["goal"]["fo"]

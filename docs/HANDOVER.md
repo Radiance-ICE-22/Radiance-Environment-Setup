@@ -118,7 +118,7 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    accurate on 5 of 6 but worse on the whiteboard (33 → 28); total 215 → 220 of 257; the default everywhere since 24 Dec (Suhan).
    The whiteboard student is not late: it stops ~0.36 m short and drifts away
    (25 Dec). Retrained with `Viper_fixed` and a 2 s hover (`p6_whiteboard_hold`): 43/43 end within 0.15 m and it stays there; 25/43 by the
-   usual pass, because it runs ~1 s ahead of schedule (GALLEY_UI.md §6). Next (ask Suhan): the hover for every single-goal Fly to course.
+   usual pass, because it runs ~1 s ahead of schedule (GALLEY_UI.md §6). Every single-goal Fly to course now ends with that hover (Suhan, 25 Dec).
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

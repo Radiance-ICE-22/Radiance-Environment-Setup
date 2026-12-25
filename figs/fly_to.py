@@ -23,7 +23,8 @@ Stages (each resumes: re-running the same instruction picks up where it stopped)
           A rejected goal ends the run: the object is not in the scene, so there is nothing to fly to.
   course  one goal: two keyframes at rest, as Galley's splat editor writes them (Send to course → New course): from
           where the capture started (inside the waypoint box) to the approach point, facing the object,
-          duration max(3 s, distance / 0.8 m/s). semantic_goal is stored in the course. Checked with
+          duration max(3 s, distance / 0.8 m/s), then a 2 s hover there, so the student learns to stay at the
+          goal (GALLEY_UI.md §6, 25 Dec). semantic_goal is stored in the course. Checked with
           course_tools.py preview (input limits, clearance). Written to SousVide/configs/courses/ and
           mirrored into figs/sousvide_overlay/.
           Several goals: start (at rest) → each goal's approach point (pass-through keyframe facing the object,
@@ -255,7 +256,7 @@ def route(start, approach, centroid, wbox, check, speed=SPEED):
 
 MIN_LEG = 1.5      # s: shortest leg between two keyframes of a several-goal course
 PAUSE = 1.0        # s: default stop at a goal
-LEG_HOLD = 2.0     # s: hover at the end of each leg's training course (runs with a stop)
+END_HOLD = 2.0     # s: hover at the end of a single-goal course and of each leg's training course (runs with a stop)
 
 
 def _yaw_to(p, q):
@@ -293,15 +294,20 @@ def loop_course(points, speed=SPEED, min_leg=MIN_LEG):
     return {"waypoints": {"Nco": 6, "keyframes": kf}, "forces": None}, length, round(t, 2)
 
 
-def split_legs(course, hold=LEG_HOLD):
+def add_hold(keyframes, hold=END_HOLD):
+    """Repeat the last keyframe (at rest) `hold` s later as "<name>_hold": the course ends hovering there."""
+    name, k = list(keyframes.items())[-1]
+    keyframes[name + "_hold"] = {"t": round(k["t"] + hold, 2), "fo": [r[:] for r in k["fo"]]}
+
+
+def split_legs(course, hold=END_HOLD):
     """One course per leg of a several-goal course, split at its stops (the "<name>_hold" keyframes). Every leg starts
     at t = 0 and ends at rest with a "<name>_hold" keyframe `hold` s later, so its student also learns to hover
     there; yaw is shifted by whole turns to start in (-π, π]. A course without stops gives one leg."""
     legs, cur, t0 = [], {}, 0.0
 
     def close():
-        name, k = list(cur.items())[-1]
-        cur[name + "_hold"] = {"t": round(k["t"] + hold, 2), "fo": [r[:] for r in k["fo"]]}
+        add_hold(cur, hold)
         y0 = next(iter(cur.values()))["fo"][3][0]
         turn = 2 * math.pi * round(y0 / (2 * math.pi))
         for q in cur.values():
@@ -683,7 +689,9 @@ def main(argv=None):
                 course, dist, t, g, tried = route(start, goal["approach"], goal["position"],
                                                   geo.get("waypoint_box"), gap, a.speed)
                 info(f"route: {'straight' if 'via' not in course['waypoints']['keyframes'] else 'one via point'}, "
-                     f"min gap {g} m ({tried} course(s) checked)")
+                     f"min gap {g} m ({tried} course(s) checked); {END_HOLD} s hover at the goal")
+                add_hold(course["waypoints"]["keyframes"])
+                t = round(t + END_HOLD, 2)
             course["semantic_goal"] = {k: goal[k] for k in ("label", "position", "query", "backend", "score",
                                                              "extent", "approach")}
             course["semantic_goal"]["instruction"] = a.instruction
@@ -729,7 +737,7 @@ def main(argv=None):
                                            f"{lp.get('inputs', {}).get('violations')}")
                     write_course(root, HERE / "sousvide_overlay", f"{name}_leg{i}", leg)
                     legs.append({"name": f"{name}_leg{i}", "duration_s": lt, "min_gap_m": lgap})
-                    info(f"leg {i}: {name}_leg{i}, {lt} s with a {LEG_HOLD} s hold, min gap {lgap} m")
+                    info(f"leg {i}: {name}_leg{i}, {lt} s with a {END_HOLD} s hold, min gap {lgap} m")
             run.save(course_file=f"configs/courses/{name}.json", legs=legs)
             ok(f"wrote SousVide/configs/courses/{name}.json (and the overlay copy)")
         if stop == 2:

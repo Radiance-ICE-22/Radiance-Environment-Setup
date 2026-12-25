@@ -811,7 +811,7 @@ goal-conditioned student instead of one per course.
   2. *query*: the default semantic query and OWLv2 goal check on the CPU (~13–50 s); a rejected goal ends the run
      ("not in the scene").
   3. *course*: two keyframes at rest, as the splat editor's Send to course writes them: from the capture start (kept in
-     the waypoint box) to the approach point, facing the object, duration max(3 s, length / 0.8 m/s). If the capture start
+     the waypoint box) to the approach point, facing the object, duration max(3 s, length / 0.8 m/s), then a 2 s hover there (since 25 Dec). If the capture start
      is under 2 m from the approach point (red tool chest: 0.18 m) the farthest capture position is used instead
      (`--start auto|capture|far|x,y,z`). The course is checked with `course_tools.py preview` (`Viper_fixed`, drone sphere
      0.19 m): if the straight line passes closer than 0.15 m to the sparse points, 60 one-via-point courses (via at ⅓, ½,
@@ -975,8 +975,11 @@ goal-conditioned student instead of one per course.
   All 18 failures of the usual pass are the schedule mark alone: the student flies 0.7–1.3 s **ahead** halfway (worst at 4.3–4.8 s), then
   stops at the goal. The two pass counts are on courses of different length and speed, so compare the ends. Speed and hover changed
   together, so which one helped is unknown. The course passes 0.103 m from the scenery (target 0.15 m), and FiGS has no collisions,
-  so these flights don't show whether the off-path ones would clear it. Next (ask Suhan): end every single-goal Fly to course with the
-  2 s hover (today only the legs of runs with a stop get it).
+  so these flights don't show whether the off-path ones would clear it. 
+  **Every single-goal Fly to course now ends with a 2 s hover (Suhan, 25 Dec):** `fly_to.py` adds a `goal_hold` keyframe
+  (`add_hold`, `END_HOLD`), as the legs of runs with a stop already had. Checked on "go to the whiteboard" to the course stage: 8.15 m
+  in 10.19 s + 2 s, min gap 0.19 m, no input violations; no student trained on such a Fly to course yet. Runs whose course was
+  made before this (`fly_shop_vacuum`) keep it until `--redo course`. Several-goal runs without a stop still end on arrival.
   **Bug found on the first scoring (0/43, 1/43 at the tool chest):** `q` and `−q` are the same attitude; the simulator keeps
   the sign continuous, and leg 2 began with the opposite sign to its student's training on all 43 flights.
   The sequencer now gives each student the attitude in its own training sign (test in `test_sequence.py`); same students

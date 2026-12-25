@@ -11,7 +11,7 @@ import { Pill, Prop, PropSection, StepStrip, Tile } from "../shell/Panes";
 const STAGE_HELP: Record<FlyStage, string> = {
   parse: "rule-based: split at “then”, commas and “and <verb>” into goals in the order spoken, drop the command words and keep each object phrase; “stop at …” / “… and wait” stops there, “come back” returns to the start",
   query: "the default semantic query on the CPU (CLIP pyramid lift + OWLv2 and VLM goal check); a rejected goal ends the run",
-  course: "capture start → each goal's approach point in order (fly past, or at rest for the pause) → the start again or the last goal; a via point is searched per hop, then again on the whole course, when the path passes closer than 0.15 m to the scenery",
+  course: "capture start → each goal's approach point in order (fly past, or at rest for the pause) → the start again or the last goal; a single-goal course ends with a 2 s hover at the goal; a via point is searched per hop, then again on the whole course, when the path passes closer than 0.15 m to the scenery",
   train: "svnet_pipeline.py: Maverick_cn on data_beta_wide, 100 commNet epochs, expert Viper_fixed (GPU, ~2–3.5 h, 15–60 GB)",
   eval: "svnet_eval.py: 43 flights (clean; nominal, challenged, extreme on seeds 0 and 1)",
 };
