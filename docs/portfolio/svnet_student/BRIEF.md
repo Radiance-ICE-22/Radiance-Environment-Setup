@@ -260,7 +260,7 @@ rules of §1–5 and the page's look are unchanged.
 
 ### What to build
 
-1. **Hero**: `intro` (subtitle, four numbers, honesty line). "0.15 m, was 0.71 m" uses the page's old-to-new style.
+1. **Hero**: `intro` (subtitle, four numbers, honesty line). No "was" values: the user doesn't want them in the hero.
 2. **Honesty bullets and limits**: replace with `replace.honesty_bullets` and `replace.limits`.
 3. **`courses` chapter**: `replace.courses_chapter` corrects one line (the 8 m hop's failures are early *and* late) and
    appends one. **`dagger` chapter**: append `replace.dagger_chapter.last_detail_append`.
@@ -286,6 +286,7 @@ rules of §1–5 and the page's look are unchanged.
   pair is 10 → 35: same students, same flights, only the thrust estimate changed.
 - The whiteboard's pass count went from 28 to 25. Keep that line next to the better stops.
 - v3+ on single-goal courses is 215 → 220 of 257, within chance. Its gain is closer stops on five of six.
+- The expert's 38 / 50 from 1 m is lateness, not loss of control (the chapter explains it). Don't draw it as an upper bound.
 - The start-distance flights predate v3+ and the retrained whiteboard student.
 - No collisions in the simulator, and the route passes as close as 0.055 m to the scenery.
 - Simulation only; one student per route or leg; no goal input. A new sentence means a new training run.

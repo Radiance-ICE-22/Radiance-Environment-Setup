@@ -189,7 +189,7 @@ def offset():
         out.append(row)
         print(row)
     return {"rows": out, "reached": "ends within 0.5 m of the goal", "note": "five courses, 10 flights each per distance, random horizontal direction, random drone frames; flown 21 Dec with histNet's "
-            "thrust gain and the old whiteboard student. The training starts cover ±0.6 m."}
+            "thrust gain and the old whiteboard student. The training starts cover ±0.6 m. The expert's misses are lateness: it only tracks path points within 1 s of the clock."}
 
 
 def main():

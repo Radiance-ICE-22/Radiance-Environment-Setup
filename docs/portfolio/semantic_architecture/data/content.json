@@ -1,7 +1,7 @@
 {
  "intro": {
   "title": "Finding things for a drone, by name",
-  "subtitle": "The semantic layer of a language-guided visuomotor drone: a phrase in, a verified 3D goal out — on a frozen Gaussian splat, with no retraining.",
+  "subtitle": "The semantic layer of a language-guided visuomotor drone: a phrase in, a verified 3D goal out, on a frozen Gaussian splat, with no retraining.",
   "context": "Final-year project (team Radiance, CSE, University of Moratuwa), built on Stanford MSL's SOUS-VIDE / FiGS simulator and SV-Net policy.",
   "headline_numbers": [
    {
@@ -452,7 +452,7 @@
    "x": 4,
    "y": 1,
    "title": "Vocabulary contrast",
-   "kicker": "Is it this thing — or something it merely resembles?",
+   "kicker": "Is it this thing, or something it merely resembles?",
    "io": {
     "in": "the candidate's best OWLv2 box",
     "out": "contrast: the phrase's logit minus the best competing name's logit"
@@ -480,7 +480,7 @@
    "images": [
     {
      "src": "img/owl_toaster.jpg",
-     "caption": "“toaster” (not in the room) on the flightroom microwave: OWLv2 alone says 0.21–0.29 — the contrast against “microwave” is what rejects it."
+     "caption": "“toaster” (not in the room) on the flightroom microwave: OWLv2 alone says 0.21–0.29; the contrast against “microwave” is what rejects it."
     },
     {
      "src": "img/owl_basketball.jpg",
@@ -787,7 +787,7 @@
   {
    "id": "heldout",
    "title": "Held-out tests: does it transfer?",
-   "summary": "Three sets of phrases the system had never seen, each run once. About 80 % go to the right object every time and most of the rest end as “not found”. The false-accept rate held only partly: near 2 % on one set, 10 % on the hardest, and the judge added on 24 Dec cut that one to 4 %.",
+   "summary": "Three sets of phrases the system had never seen, each run once. Before the judge, 75 to 81 % of the phrases go to the right object and most of the rest end as “not found”. The false-accept rate held on one set (2.4 %) but was about 10 % on the other two. The judge, added on 24 Dec, cut the larger of those two from 9.8 to 4.3 %.",
    "chart": {
     "data": "data/charts.json#heldout",
     "kind": "stacked horizontal bars per set: right object / wrong object / not found (100 % = phrases in the set); pool4 has two rows, without and with the judge"
@@ -800,10 +800,10 @@
     "New objects (pool2): 8 of 10 right; the laptop is missed under both names and rejected, so the drone is not sent anywhere.",
     "New phrasings (pool2): 36 of 45 right, 2 wrong goals accepted (“photography light”, “tripod stand”, objects development already found only weakly). New wordings (pool3): 42 of 52 right, none wrong.",
     "Absent objects: 2.2 % on 139 development names, 10 % on pool2 (2 of 20, “toilet” just above the threshold) and 2.4 % on 168 held-out names.",
-    "pool4, the hardest: its absent names have more look-alikes of what is in these rooms (shopping cart, lawn mower, tricycle, stretcher, rifle). Without the judge 16 of 164 were accepted (9.8 %), well above the 2 % seen before.",
+    "pool4: its absent names have more look-alikes of what is in these rooms (shopping cart, lawn mower, tricycle, stretcher, rifle). Without the judge 16 of 164 were accepted (9.8 %), against 2.4 % on pool3.",
     "With the judge, on the same phrases: 72 right goals instead of 69 of 92, 2 wrong instead of 3, and 7 absents instead of 16. 14 phrases got better and 1 got worse (one-sided sign test p = 0.0005), so it is now part of the system.",
     "Raising the old threshold instead doesn't do this: to get down to 9 false accepts it would keep only 55 right goals.",
-    "About 80 % held out against 90 % on development is the gap to report. pool4 has now been seen too, so further tuning needs a new set."
+    "The gap to report: without the judge, 80 %, 81 % and 75 % on the three held-out sets against 90 % on development. With it, 78 % on pool4 against 93 %. pool4 has now been seen too, so further tuning needs a new set."
    ]
   },
   {

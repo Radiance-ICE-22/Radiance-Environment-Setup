@@ -127,7 +127,7 @@ BLOCKS = [
   "papers": ["owlv2", "owlvit"]},
 
  {"id": "contrast", "lane": "query", "x": 4, "y": 1, "title": "Vocabulary contrast",
-  "kicker": "Is it this thing — or something it merely resembles?",
+  "kicker": "Is it this thing, or something it merely resembles?",
   "io": {"in": "the candidate's best OWLv2 box", "out": "contrast: the phrase's logit minus the best competing name's logit"},
   "summary": "A look-alike scores well in absolute terms: OWLv2 gives “toaster” 0.27 on a microwave. But on the same box, the word “microwave” scores higher still. The contrast compares the phrase with COCO's 80 everyday object names on the very box it matched, ignoring names that mean nearly the same thing.",
   "detail": ["The vocabulary is COCO's published list of 80 class names, fixed and not tuned on our data.", "Synonyms and hypernyms are excluded automatically: any name whose OWLv2 text embedding has cosine ≥ 0.8 with the phrase (so “toaster” does not compete with itself, and “drone” not with “quadcopter”).", "Effect: “toaster” on the microwave gets contrast −2.0, “basketball” on the beach ball −1.5 (it loses to “sports ball”), while a real microwave gets +1.8."],
@@ -135,7 +135,7 @@ BLOCKS = [
                  "explain": "ℓ: OWLv2 logits on the candidate's best box; V: the 80 COCO names. c > 0: the phrase is the best description of that box; c < 0: some other everyday object fits better."}],
   "chart": {"data": "data/examples.json#contrast", "kind": "bar: the phrase's logit against the top vocabulary logits on the same box, for toaster / microwave / basketball / beach ball"},
   "chart2": {"data": "data/charts.json#contrast_strip", "kind": "strip plot of c for correct goals, wrong goals and absent objects"},
-  "images": [{"src": "img/owl_toaster.jpg", "caption": "“toaster” (not in the room) on the flightroom microwave: OWLv2 alone says 0.21–0.29 — the contrast against “microwave” is what rejects it."},
+  "images": [{"src": "img/owl_toaster.jpg", "caption": "“toaster” (not in the room) on the flightroom microwave: OWLv2 alone says 0.21–0.29; the contrast against “microwave” is what rejects it."},
              {"src": "img/owl_basketball.jpg", "caption": "“basketball” on mid_gate's beach ball: a deliberate look-alike in the test pool."}],
   "papers": ["owlv2", "coco"]},
 
@@ -219,17 +219,17 @@ TESTING = [
   "chart": {"data": "data/charts.json#ladder", "kind": "grouped bars: right goals / accepted at 0 absents / leave-one-scene-out"},
   "points": ["The re-rank fixes goal choice (65 of 67 right, 97 %).", "The contrast fixes acceptance: 53 → 60 correct goals accepted with no absent object accepted (79 % → 90 %).", "Leave-one-scene-out keeps 60, with one absent getting through."]},
  {"id": "heldout", "title": "Held-out tests: does it transfer?",
-  "summary": "Three sets of phrases the system had never seen, each run once. About 80 % go to the right object every time and most of the rest end as “not found”. The false-accept rate held only partly: near 2 % on one set, 10 % on the hardest, and the judge added on 24 Dec cut that one to 4 %.",
+  "summary": "Three sets of phrases the system had never seen, each run once. Before the judge, 75 to 81 % of the phrases go to the right object and most of the rest end as “not found”. The false-accept rate held on one set (2.4 %) but was about 10 % on the other two. The judge, added on 24 Dec, cut the larger of those two from 9.8 to 4.3 %.",
   "chart": {"data": "data/charts.json#heldout", "kind": "stacked horizontal bars per set: right object / wrong object / not found (100 % = phrases in the set); pool4 has two rows, without and with the judge"},
   "chart2": {"data": "data/charts.json#absent_rates", "kind": "horizontal bars: % of absent phrases accepted, with the count (3/139, 2/20, 4/168, 16/164 without and 7/164 with the judge) and the look-alike examples"},
   "points": [
    "New objects (pool2): 8 of 10 right; the laptop is missed under both names and rejected, so the drone is not sent anywhere.",
    "New phrasings (pool2): 36 of 45 right, 2 wrong goals accepted (“photography light”, “tripod stand”, objects development already found only weakly). New wordings (pool3): 42 of 52 right, none wrong.",
    "Absent objects: 2.2 % on 139 development names, 10 % on pool2 (2 of 20, “toilet” just above the threshold) and 2.4 % on 168 held-out names.",
-   "pool4, the hardest: its absent names have more look-alikes of what is in these rooms (shopping cart, lawn mower, tricycle, stretcher, rifle). Without the judge 16 of 164 were accepted (9.8 %), well above the 2 % seen before.",
+   "pool4: its absent names have more look-alikes of what is in these rooms (shopping cart, lawn mower, tricycle, stretcher, rifle). Without the judge 16 of 164 were accepted (9.8 %), against 2.4 % on pool3.",
    "With the judge, on the same phrases: 72 right goals instead of 69 of 92, 2 wrong instead of 3, and 7 absents instead of 16. 14 phrases got better and 1 got worse (one-sided sign test p = 0.0005), so it is now part of the system.",
    "Raising the old threshold instead doesn't do this: to get down to 9 false accepts it would keep only 55 right goals.",
-   "About 80 % held out against 90 % on development is the gap to report. pool4 has now been seen too, so further tuning needs a new set."]},
+   "The gap to report: without the judge, 80 %, 81 % and 75 % on the three held-out sets against 90 % on development. With it, 78 % on pool4 against 93 %. pool4 has now been seen too, so further tuning needs a new set."]},
  {"id": "studies", "title": "What was tried next",
   "summary": "Sixteen things tried after the 7 Dec system, in order. The first nine were kept out. A review on 24 Dec tried seven more, with the rules for success written down first: three were engineering fixes, one, the VLM judge, improved the answers and was confirmed on a new held-out test, and three were kept out.",
   "chart": {"data": "data/charts.json#studies", "kind": "compact list: idea, result, adopted yes / no"},
@@ -257,7 +257,7 @@ TESTING = [
 
 INTRO = {
  "title": "Finding things for a drone, by name",
- "subtitle": "The semantic layer of a language-guided visuomotor drone: a phrase in, a verified 3D goal out — on a frozen Gaussian splat, with no retraining.",
+ "subtitle": "The semantic layer of a language-guided visuomotor drone: a phrase in, a verified 3D goal out, on a frozen Gaussian splat, with no retraining.",
  "context": "Final-year project (team Radiance, CSE, University of Moratuwa), built on Stanford MSL's SOUS-VIDE / FiGS simulator and SV-Net policy.",
  "headline_numbers": [{"k": "right goal (development)", "v": "65 / 67"}, {"k": "held-out phrases accepted at the right object (pool4)", "v": "72 / 92"},
                       {"k": "held-out absent objects accepted by mistake (pool4; 16 before the judge)", "v": "7 / 164"}, {"k": "search, CPU, + ≈ 12 s when the judge is asked", "v": "0.5 s"}],

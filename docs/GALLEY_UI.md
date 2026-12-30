@@ -854,7 +854,8 @@ goal-conditioned student instead of one per course.
   circuit); the training starts cover ±0.6 m, so 1 m is just outside. From 1.5 m it breaks down, course by course:
   cart 10/10 and 7/10 at 1.5 / 2 m, circuit 9/10 and 7/10 (but only 6 and 3 rejoin; one 2 m flight leaves the room),
   8 m hop 7/10 and 6/10, tool box 5/10 and 6/10, whiteboard 1/10 and 1/10. The expert (full state, no camera) also
-  misses some (it chases a reference that has moved on). So: a start within ~1 m of the training start is fine;
+  misses some: its MPC tracks the nearest path point within ±1 s of the clock (`get_ydes`), so it can lock on 1 s late and never catch up
+  (30 Dec: all 34 misses still closing on the goal at the end, 33 of them 1.0 s behind; 15/18 of the student's at 1.5 m also still closing). So: a start within ~1 m of the training start is fine;
   further away needs a new course and student (Fly to's `--start`), or a goal-conditioned student.
 
 - **Several goals, one loop** (21 Dec, intellisense08, commit `dff3880`): Fly to takes several goals in the order
