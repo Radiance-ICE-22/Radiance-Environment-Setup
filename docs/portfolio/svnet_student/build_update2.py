@@ -77,7 +77,7 @@ def loop():
     run = json.loads((FIGS / ".fly_to/fly_loop3_legs/status.json").read_text())
     cj = course_json("fly_loop3")
     cart = np.array(run["goals"][1]["goal"]["approach"])
-    out = {"instruction": run["instruction"], "length_m": run["course_summary"]["length_m"], "duration_s": run["course_summary"]["duration_s"],
+    out = {"instruction": run["instruction"][:1].upper() + run["instruction"][1:], "length_m": run["course_summary"]["length_m"], "duration_s": run["course_summary"]["duration_s"],
            "v_max_mps": run["course_summary"]["v_max"], "min_gap_m": run["course_summary"]["min_gap_m"], "pause_s": run["pause_s"],
            "waypoints": r(waypoints(cj)), "objects": [], "flights": {}, "evals": {}}
     for g in run["goals"]:

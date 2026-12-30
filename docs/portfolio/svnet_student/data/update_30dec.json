@@ -222,10 +222,10 @@
     {
      "course": "whiteboard, retrained with a hover",
      "rollouts_kept": 1210,
-     "wall_clock": "2 h 30 min of training, 41 GB on disk"
+     "wall_clock": "3 h 32 min, from the demonstrations to the scores"
     }
    ],
-   "note": "Both rows are for one student and its 43 test flights; the three rows above are for two students and 86 flights. The first runs from the sentence to the scores, the second is training only."
+   "note": "Both rows are for one student and its 43 test flights; the three rows above are for two students and 86 flights. Both times include the training and the test flights; the first also includes finding the goals and planning the route."
   },
   "provenance": "Measured on intellisense08 (RTX 2080 8 GB), 1 Oct – 30 Dec 2026; adds cohorts p6_gate_early, fly_loop3, fly_loop3_legs (leg1, leg2) and p6_whiteboard_hold; repo docs/GALLEY_UI.md §6. Built by docs/portfolio/svnet_student/build_bundle.py, build_update.py and build_update2.py."
  }

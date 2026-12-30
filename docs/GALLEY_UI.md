@@ -963,7 +963,7 @@ goal-conditioned student instead of one per course.
   2.3 m/s; the file says 10.1 s), the likely cause (untested: the view there differs too).
   **Retrained at the file's own speed with a 2 s hover: it stops at the goal and stays there (25 Dec, intellisense08).** Cohort
   `p6_whiteboard_hold`, course `sem_whiteboard_hold` (`sem_whiteboard` + a `goal_hold` keyframe; 12.1 s, top speed 1.5 m/s), `Viper_fixed`,
-  `Maverick_cn`, 1,210 rollouts, 100 epochs; training 2.5 h, 41 GB. 43 flights each, velocity `ĉ`:
+  `Maverick_cn`, 1,210 rollouts, 100 epochs; whole run 3 h 32 min with the 43 flights (training 2.5 h), 41 GB. 43 flights each, velocity `ĉ`:
 
   | | Old (`p6_sem_whiteboard`, 3.5 s) | New (`p6_whiteboard_hold`, 12.1 s) |
   | --- | --- | --- |
