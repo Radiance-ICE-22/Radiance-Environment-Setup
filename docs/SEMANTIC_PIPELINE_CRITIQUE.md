@@ -56,7 +56,7 @@ This review covers the code, all recorded results and ten papers. New checks ran
 | 1 | Judge load timeout 60 → 180 s (Galley's per-query limit 180 → 300 s) | a cold load fits | on |
 | 2 | Fly to stops (state `failed`) when the judge or the OWLv2 features are missing; `--allow-unjudged` goes on | tested with a stand-in query | on |
 | 3 | Fly to refuses exclusions, relations, "the second ...", "the largest ..." and distances, with the reason; "stop sign" and "next to" are no longer split | 0 of 762 annotated phrases refused | on |
-| 4 | `query.find_approach`: a tight or blocked approach point moves to the nearest place with clearance and a view of the object | gap under 0.15 m: 53 → 0 of 215; overlapping: 26 → 0; object mostly hidden in rendered depth: 36 → 3. 65 goals moved (median 0.79 m), 150 did not. Median 5 ms, worst 1.1 s | on |
+| 4 | `query.find_approach`: a tight or blocked approach point moves to the nearest place with clearance and a view of the object | gap under 0.15 m: 53 → 0 of 215; overlapping: 26 → 0; object mostly hidden in rendered depth: 43 → 12 (first reported as 36 → 3, see the flight test). 65 goals moved (median 0.79 m), 150 did not. Median 5 ms, worst 1.1 s | on |
 | 5 | `--judge-colour`: the judge is also asked "What color is the <noun>?" on unmarked close crops; under 0.2 rejects | see below | **on in Fly to only** (Suhan, 30 Dec) |
 
 Folded dev decisions without the judge are unchanged by 1 to 4: 65 of 67 right, 60 accepted, 1 wrong, 0 of 31 absents.
@@ -67,10 +67,35 @@ were new). It applies to 48 of them. Swapped colours at 0.2 or more: 71 of 144 w
 9 right ones; "red storage bin" and "metal stump" still pass. It trades right goals for wrong ones, so it is on only in Fly to (Suhan, 30 Dec), where a wrong goal costs
 hours of training and a wrong rejection only a rewording; `--no-judge-colour` skips it. The CLI query and Galley's splat editor keep it off.
 
-**Not verified:** no student was trained or flown to a moved approach point.
+**Flight test of a moved approach point** (30 Dec, run `fly_purple_foam_mat`, `Maverick_cn`, 2 h 11 min with the 43 flights, 27 GB). "Fly to the purple foam mat" in
+backroom was picked because its old point fails on both counts: 0.095 m inside the scenery's margin and the mat hidden. No route to it cleared the scenery
+(best of 61: −0.098 m), so Fly to would have stopped. The new point is 0.79 m away with 0.36 m clearance.
+
+| 43 flights | Result |
+| --- | --- |
+| Usual pass | **35** (clean 1/1, nominal 17/20, challenged 15/20, extreme 2/2); the expert MPC 19 (0/20 challenged) |
+| End distance from the goal, median / worst | **0.17 / 0.29 m**, stopped (median end speed 0.04 m/s) |
+| Within its last 2 s, furthest from the goal, median / worst | 0.20 / 0.29 m |
+| Smallest clearance on the flown track, median / worst | 0.26 / 0.11 m; after the first second 0.30 / 0.22 m. No flight touches the scenery |
+| Clearance at the end, worst | 0.36 m |
+
+All 8 failures are timing alone: the student runs 0.65 to 1.25 s ahead of schedule at about 3 s, stays within 0.55 m of the path and then stops at the goal. The three flights
+under 0.15 m clearance are that close within 0.3 s of a perturbed start, not near the goal. FiGS has no collisions; clearance is measured on the sparse points afterwards.
+
+**What it also showed: the drone arrives, but does not see much of the mat.** From the final camera image a table leg covers part of it and the lower half is below the frame.
+Two gaps in `query.sees` and in the first measurement of it:
+- The rendered-depth check allowed 15 cm of slack, so an obstacle right in front of the object went unnoticed. Per pixel with 3 cm of slack
+  (`critique_view_exact.py`), the object is mostly hidden from the approach point on 43 goals before the change and **12 after**, not 36 and 3. The mat itself: 0 % visible from the old
+  point, 31 % from the new one.
+- Neither looked at the camera's frame. The drone's camera is level (21° up and down), so an object low or high next to the point drops out of it: at least half of the
+  object is outside the frame on 54 of 215 goals, the same before and after. Both together: mostly not in the drone's image on 81 goals before, **64 after**.
+
+The student has no goal input, so this does not affect the flying; it matters if "go to X" should end with X in the image. Not fixed: choose the point's height and
+distance so that the object is in the frame, and use the exact test.
 
 ## What is left, from the least changed code to the most
 
+0. **Object in the drone's image at the approach point** (above): `query.sees` and `find_approach` only, no GPU training.
 1. **Relations and exclusions** resolved with the 3D boxes ("the chair next to the tool chest"), with a frozen test set. Refused until then.
 2. **Metric crop scales:** choose each crop's size from splat depth, re-lift one scene, compare on dev. Hours of GPU.
 3. **A goal-conditioned student**, and positioning against SINGER in the report.
@@ -81,4 +106,5 @@ Text extracted from the arXiv PDFs; the relevant sections were read, not every p
 LUDVIG (2410.14462), OWLv2 (2306.09683), SOUS VIDE (2412.16346), Dr. Splat (2502.16652), OpenGaussian (2406.02058), SINGER (2509.18610).
 
 Reproduce: `semantics/scripts/critique_geometry.py`, `critique_geometry_report.py`, `critique_attributes.py`, `critique_approach_before.py`,
-`critique_approach_after.py`, `critique_colour_crops.py`, `critique_colour_ask.py`.
+`critique_approach_after.py`, `critique_colour_crops.py`, `critique_colour_ask.py`,
+`critique_view_exact.py`, `critique_flights.py`.

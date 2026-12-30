@@ -1393,7 +1393,9 @@ asked about, 0 s otherwise, plus ~10 s to load once. `evaluate` over many querie
 Accept decisions of the default query are unchanged (folded dev without the judge: 65 / 60 / 1 / 0). Changed:
 
 - **Approach point** (`query.find_approach`, on; `Settings.approach_search`): when the camera-side point has less than 0.15 m clearance or cannot see the object, the nearest usable point is taken.
-  Over 215 right goals: tight 53 → 0, overlapping the scenery 26 → 0, object mostly hidden in rendered depth 36 → 3. Candidates gain `sees_goal` and `approach_moved`.
+  Over 215 right goals: tight 53 → 0, overlapping the scenery 26 → 0, object mostly hidden in rendered depth 43 → 12 (exact test; first reported as 36 → 3 with 15 cm of slack). Candidates gain `sees_goal` and `approach_moved`.
+  **Flown** (30 Dec, `fly_purple_foam_mat`): 35/43, all 43 end within 0.29 m and none touches the scenery. But the drone's level camera has the object mostly out of its image at the
+  approach point on 64 of 215 goals (81 before): below or above the frame on 54, a check `sees` does not make. Not fixed.
 - **Judge load timeout** 60 → 180 s: a load from a cold disk takes 83 s, so the first query after a reboot silently lost the judge.
 - **Fly to** stops on an incomplete goal check and refuses exclusions, relations, picks and distances (GALLEY_UI.md §6).
 - **Colour check** (`--judge-colour`; **on in Fly to only**, Suhan, 30 Dec; off in the query CLI and Galley's splat editor): on 48 phrases of pools 2 to 4 it lets 2 of 144 swapped colours reach 0.2 instead of 71, and rejects 3 right phrases.

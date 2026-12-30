@@ -979,13 +979,17 @@ goal-conditioned student instead of one per course.
   so these flights don't show whether the off-path ones would clear it. 
   **Every single-goal Fly to course now ends with a 2 s hover (Suhan, 25 Dec):** `fly_to.py` adds a `goal_hold` keyframe
   (`add_hold`, `END_HOLD`), as the legs of runs with a stop already had. Checked on "go to the whiteboard" to the course stage: 8.15 m
-  in 10.19 s + 2 s, min gap 0.19 m, no input violations; no student trained on such a Fly to course yet. Runs whose course was
+  in 10.19 s + 2 s, min gap 0.19 m, no input violations; first student on such a course: `fly_purple_foam_mat`, below. Runs whose course was
   made before this (`fly_shop_vacuum`) keep it until `--redo course`. Several-goal runs without a stop still end on arrival.
   **Fly to refuses what it cannot honour (30 Dec, intellisense08):** exclusions ("not", "avoid", "anything but"), relations between
   objects ("next to", "left of", "between"), picks ("the second", "the largest") and distances are refused with the reason, in the CLI and on
   the page (`parse_problem`); before, the words were dropped or split into extra goals. It also stops (state `failed`) when the VLM judge or the OWLv2
   features are missing, instead of training on a weaker check (`--allow-unjudged` goes on). Approach points now have clearance
-  and a view of the object (SEMANTICS.md §40); no student trained on a moved one yet.
+  and a view of the object (SEMANTICS.md §40).
+  **First student on a moved approach point (30 Dec, intellisense08, `f150a4e`):** "fly to the purple foam mat" (run `fly_purple_foam_mat`, 4.35 m in 5.4 s + the 2 s hover, top speed 1.6 m/s,
+  739 rollouts, 100 epochs): **35/43** (nominal 17/20, challenged 15/20), and all 43 end 0.10–0.29 m from the goal and hold there. The 8 failures are timing alone, 0.65–1.25 s ahead of
+  schedule at ~3 s. No flight touches the scenery: smallest gap 0.11 m in the first second, 0.22 m after it. Whole run 2 h 11 min (training 1.5 h), 27 GB. With the old point no route cleared
+  the scenery. The mat is only partly in the final image (table leg, bottom of the frame): `docs/SEMANTIC_PIPELINE_CRITIQUE.md`. This is also the first student trained on a Fly to course with the hover.
   **Colour check, on in Fly to only (Suhan, 30 Dec):** "blue cup" in flightroom (its cup is red) ends as `not_found` with the reason, also as the second of
   two goals; `--no-judge-colour` accepts it. It wrongly rejects about 1 in 16 right colour phrases (3 of 48): leave the colour out then. The page shows
   the colour's score and the reason (checked in headless Chrome).
