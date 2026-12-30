@@ -1386,3 +1386,8 @@ the judge.
 **Checked:** the integrated code reproduces the pool4 experiment exactly (72 · 2 · 7, 0 of 256 decisions differ, 99 asked). CPU time: ~12 s for a goal it is
 asked about, 0 s otherwise, plus ~10 s to load once. `evaluate` over many queries: `RADIANCE_JUDGE_DEVICE=cuda` (~0.4 s per query, 4 GB; one GPU job at a time).
 "Query all" in Galley takes ~12 s per accepted goal with it on.
+
+## 40. Critical review against the source papers (30 Dec 2026, intellisense08, from `d0a93fc`)
+
+`docs/SEMANTIC_PIPELINE_CRITIQUE.md`: ranked weaknesses, new measurements, and suspicions that were checked and dropped. Defaults unchanged. Main findings: swapped colours
+and materials are often accepted (11 of 33 clearly wrong), 24 % of right goals have an approach point without the required clearance, and the goal check fails open when the judge is slow to load.
