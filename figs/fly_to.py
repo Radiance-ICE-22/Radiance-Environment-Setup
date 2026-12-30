@@ -17,10 +17,12 @@ at rest at the last goal.
 
 Stages (each resumes: re-running the same instruction picks up where it stopped):
 
-  parse   rule-based: drop the command words ("fly to the", "go near", "please", ...) and keep the object
+  parse   (an instruction with an exclusion, a relation between objects, "the second ..." or a distance is refused:
+          parse_problem) rule-based: drop the command words ("fly to the", "go near", "please", ...) and keep the object
           phrase ("fly to the red tool chest" → "red tool chest"). Rule-based by choice (Suhan, 18 Dec).
   query   semantic_query.py with the default query (per-query-scale CLIP lift + goal check: OWLv2, VLM judge; on the CPU).
-          A rejected goal ends the run: the object is not in the scene, so there is nothing to fly to.
+          A rejected goal ends the run: the object is not in the scene, so there is nothing to fly to. So does an
+          incomplete goal check (no VLM judge or OWLv2 features; --allow-unjudged goes on with the weaker check).
   course  one goal: two keyframes at rest, as Galley's splat editor writes them (Send to course → New course): from
           where the capture started (inside the waypoint box) to the approach point, facing the object,
           duration max(3 s, distance / 0.8 m/s), then a 2 s hover there, so the student learns to stay at the
@@ -74,7 +76,7 @@ EVALS = [(0, "eval_single"), (0, "eval_nominal"), (0, "eval_challenged"), (0, "e
 # ── parse ────────────────────────────────────────────────────────────────────────
 _POLITE = r"(?:please|kindly|now|then|ok|okay|hey drone)"
 _VERB = (r"(?:fly|go|pass|move|head|navigate|travel|steer|take (?:me|us|it)|get|bring (?:me|us|it|the drone)|"
-         r"approach|find|reach|visit|land|hover|stop|show me|look at|face)")
+         r"approach|find|reach|visit|land|hover|stop(?!\s+signs?\b)|show me|look at|face)")
 _PREP = (r"(?:past|around|over to|up to|down to|across to|on to|onto|into|to|towards|toward|near|nearby|next to|beside|by|"
          r"close to|in front of|in the direction of|at|for|over|up|down)")
 _DET = r"(?:the|a|an|that|this|those|these|some|my|our)"
@@ -100,12 +102,12 @@ def parse(instruction: str) -> str:
     return s
 
 
-_SPLIT = re.compile(r"\s*(?:,|;|\bthen\b|\bafter that\b|\band then\b|\bnext\b|"
+_SPLIT = re.compile(r"\s*(?:,|;|\bthen\b|\bafter that\b|\band then\b|\bnext\b(?!\s+to\b)|"
                     rf"\band\b(?=\s+(?:{_VERB}|{_PREP}|{_DET}|come|return|back)\b))\s*")
 _RETURN = re.compile(r"^(?:and\s+)?(?:please\s+)?(?:(?:come|fly|go|head|get|move|turn)\s+)?(?:back|return|home)\b"
                      r"(?:\s+(?:to\s+)?(?:the\s+)?(?:start|starting point|beginning|home|base|where (?:you|it|we) started))?"
                      r"(?:\s+(?:please|now))?$|^return(?:\s+.*)?$|^(?:back )?to (?:the )?(?:start|starting point)$")
-_STOP = re.compile(r"\b(?:stop|pause|wait|hover|halt|stay)\b")
+_STOP = re.compile(r"\b(?:stop(?!\s+signs?\b)|pause|wait|hover|halt|stay)\b")
 
 
 def parse_plan(instruction: str) -> dict:
@@ -128,6 +130,41 @@ def parse_plan(instruction: str) -> dict:
             continue
         goals.append({"phrase": phrase, "stop": bool(_STOP.search(part))})
     return {"goals": goals, "return": ret}
+
+
+# Words the pipeline cannot honour. CLIP and OWLv2 read a phrase as a bag of words ("anything but the microwave" finds the
+# microwave), and each goal is looked up on its own, so these would fly somewhere the words did not ask for.
+_EXCLUDE = re.compile(r"\b(?:not|never|dont|avoid(?:ing)?|without|except|excluding|(?:any|every)thing but|other than|"
+                      r"rather than|instead of)\b")
+_RELATION = re.compile(r"\b(?:next to|beside|behind|beneath|underneath|under|below|above|between|near|close to|closest to|"
+                       r"nearest to|in front of|(?:left|right)(?: side)? of|on (?:the|my|your) (?:left|right)|opposite|"
+                       r"across from|through|after|before)\b")
+_PICK = re.compile(r"^(?:first(?!.?aid)|second|third|fourth|fifth|last|other|nearest|closest|farthest|furthest|largest|"
+                   r"biggest|smallest|tallest|shortest|leftmost|rightmost|both|all|every|each)(?![\w-])")
+_DISTANCE = re.compile(r"\b\d+(?:\.\d+)?\s*(?:m|cm|met(?:er|re)s?|feet|foot|ft)\b")
+
+
+def parse_problem(instruction: str) -> str | None:
+    """Why this instruction cannot be flown as worded, or None. Refusing beats dropping the word and training for hours
+    towards the wrong place. Relations and exclusions need the 3D boxes of several objects (not built)."""
+    s = re.sub(r"[\"“”‘’'`]", "", instruction.lower())
+    m = _EXCLUDE.search(s)
+    if m:
+        return f"{m.group(0)!r}: exclusions are not understood; name only what to fly to"
+    m = _DISTANCE.search(s)
+    if m:
+        return f"{m.group(0)!r}: distances are not read from the words; use --standoff (metres from the object)"
+    for g in parse_plan(instruction)["goals"]:
+        p = g["phrase"]
+        m = _RELATION.search(p)
+        if m:
+            return f"{m.group(0)!r} in {p!r}: relations between objects are not understood; name one object by its looks"
+        m = _PICK.search(p)
+        if m:
+            return f"{m.group(0)!r} in {p!r}: choosing among several is not understood; name the object by its looks"
+        if p.startswith("no "):
+            return f"{p!r}: exclusions are not understood; name only what to fly to"
+    return None
 
 
 def run_name(goals: list, ret: bool) -> str:
@@ -490,6 +527,17 @@ def goal_passes(root: Path, cohort: str, course: str, goals: list, pilot=PILOT, 
 
 
 # ── stages ───────────────────────────────────────────────────────────────────────
+def weak_check(res: dict) -> str | None:
+    """Why this answer was decided by less than the full goal check (OWLv2 + VLM judge), or None. The query falls back to
+    a weaker check with a warning, which is fine for looking around but not for hours of training: without the judge
+    16 of 164 absent objects pass on pool4 instead of 7, without OWLv2 features every candidate does."""
+    v = res.get("verify") or {}
+    if not v.get("available"):
+        return v.get("reason") or "no OWLv2 check"
+    j = v.get("judge") or {}
+    return f"VLM judge not used: {j.get('reason')}" if j.get("available") is False else None
+
+
 def run_query(a, phrase: str, root: Path):
     out = subprocess.run([sys.executable, str(HERE / "semantic_query.py"), "--scene", a.scene, "--project-root",
                           str(root), "--json", "--standoff", str(a.standoff), phrase],
@@ -499,6 +547,10 @@ def run_query(a, phrase: str, root: Path):
         sys.stdout.write(out.stderr[-4000:])
         raise RuntimeError(f"semantic_query.py exited with {out.returncode}")
     res = _json_line(out.stdout)["results"][0]
+    weak = weak_check(res)
+    if weak and not a.allow_unjudged:
+        raise RuntimeError(f"the goal check for {phrase!r} was incomplete ({weak}): not training on it. Run it again, "
+                           "or accept the weaker check with --allow-unjudged")
     cands = res.get("candidates") or []
     accepted = bool(cands) and res.get("accepted", True)
     top = cands[0] if cands else None
@@ -560,6 +612,8 @@ def main(argv=None):
     ap.add_argument("--redo", choices=["query", "course"], help="re-run this stage (and the course) even if done")
     ap.add_argument("--force", action="store_true", help="fly even if the preview finds the path too close to "
                                                          "the scenery or over the input limits")
+    ap.add_argument("--allow-unjudged", action="store_true", help="go on when the VLM judge or the OWLv2 features are "
+                                                                  "missing (default: stop, state failed)")
     ap.add_argument("--list", action="store_true", help="print every run and exit")
     a = ap.parse_args(argv)
     root = resolve_project_root(a.project_root).resolve()
@@ -576,6 +630,10 @@ def main(argv=None):
     goals_in = plan["goals"]
     if not goals_in:
         fail(f"no object in {a.instruction!r}: say what to fly to, e.g. \"fly to the whiteboard\"")
+        return 2
+    problem = parse_problem(a.instruction)
+    if problem:
+        fail(f"cannot fly {a.instruction!r} as worded — {problem}")
         return 2
     try:
         apply_stop_flag(goals_in, a.stop)

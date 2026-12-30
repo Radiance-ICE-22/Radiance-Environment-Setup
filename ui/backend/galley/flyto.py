@@ -105,8 +105,10 @@ def parse(s: Settings, instruction: str, return_to_start: bool = False) -> dict:
     multi = len(goals) > 1 or ret
     phrase = (" → ".join(g["phrase"] for g in goals) + (" → start" if ret else "")) if multi else \
         (goals[0]["phrase"] if goals else "")
-    return {"instruction": instruction, "phrase": phrase, "goals": goals, "return": ret,
-            "name": mod.run_name(goals, ret) if goals else None}
+    out = {"instruction": instruction, "phrase": phrase, "goals": goals, "return": ret,
+           "name": mod.run_name(goals, ret) if goals else None}
+    problem = mod.parse_problem(instruction) if goals and hasattr(mod, "parse_problem") else None
+    return {**out, "problem": problem} if problem else out
 
 
 def build_argv(s: Settings, r: FlyToRun) -> list[str]:

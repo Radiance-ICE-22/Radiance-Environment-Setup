@@ -171,6 +171,51 @@ def test_real_plan_parser(tmp_path):
 
 
 @pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
+def test_real_parser_refuses_what_it_cannot_honour(tmp_path):
+    for f in ("fly_to.py", "figs_pipeline.py"):
+        shutil.copy(FIGS / f, tmp_path / f)
+    mod = ft._module(str(tmp_path / "fly_to.py"), 1.5)
+    for t in ("fly to the whiteboard but avoid the red cart", "fly to the whiteboard, not the red cart", "don't go to the cart",
+              "go to the red tool chest without passing the ladder", "fly to anything but the microwave", "no red cup",
+              "go to the chair next to the red tool chest", "fly between the tripod and the box", "go through the drone gate",
+              "go to the left of the tool chest", "before the cart, visit the whiteboard", "fly to the second office chair",
+              "fly to the largest box", "go 2 metres above the garden cart"):
+        assert mod.parse_problem(t), t
+    for t in ("fly to the red tool chest", "land in front of the drone gate", "fly next to the cart", "fly to the stop sign",
+              "fly past the tool box, stop at the whiteboard, then the red tool chest and come back",
+              "go to the three-legged camera stand", "fly to the first aid kit", "go to the TV on the wall",
+              "the bin with a recycling symbol", "fly to the cart, next the whiteboard"):
+        assert mod.parse_problem(t) is None, (t, mod.parse_problem(t))
+    assert mod.parse_plan("fly to the stop sign") == {"goals": [{"phrase": "stop sign", "stop": False}], "return": False}
+    assert mod.parse_plan("stop at the stop sign")["goals"] == [{"phrase": "stop sign", "stop": True}]
+    assert [g["phrase"] for g in mod.parse_plan("fly to the cart, next the whiteboard")["goals"]] == ["cart", "whiteboard"]
+    r = ft.parse(type("S", (), {"pipeline": tmp_path / "x"})(), "fly to the whiteboard, not the cart")
+    assert "exclusions" in r["problem"]
+
+
+@pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
+def test_real_run_stops_on_an_incomplete_goal_check(tmp_path):
+    for f in ("fly_to.py", "figs_pipeline.py"):
+        shutil.copy(FIGS / f, tmp_path / f)
+    mod = ft._module(str(tmp_path / "fly_to.py"), 1.6)
+    assert mod.weak_check({"verify": {"available": True, "judge": {"available": True, "asked": True, "p": 0.9}}}) is None
+    assert mod.weak_check({"verify": {"available": True, "accepted": False}}) is None          # no candidate: nothing to judge
+    assert "timed out" in mod.weak_check({"verify": {"available": True, "judge": {"available": False, "reason": "timed out"}}})
+    assert mod.weak_check({"verify": {"available": False, "reason": "no OWLv2 frame features"}}) == "no OWLv2 frame features"
+    assert mod.weak_check({}) == "no OWLv2 check"
+    root = tmp_path / "root"
+    (root / "SousVide").mkdir(parents=True)
+    ans = {"results": [{"accepted": True, "candidates": [{"centroid": [0, 0, 0], "score": 1, "approach": [1, 0, 0],
+           "box": {"lo": [0, 0, 0], "hi": [0, 0, 0]}}], "verify": {"available": True, "judge": {"available": False, "reason": "timed out"}}}]}
+    (tmp_path / "semantic_query.py").write_text(f"print({mod.MARK + json.dumps(ans)!r})\n")
+    argv = ["--project-root", str(root), "--stop-after", "query", "fly to the cart"]
+    assert mod.main(argv) == 1
+    st = json.loads((root / ".fly_to" / "fly_cart" / "status.json").read_text())
+    assert st["state"] == "failed" and "timed out" in st["error"] and not st.get("goal_checked")
+    assert mod.main(["--allow-unjudged", *argv]) == 0
+
+
+@pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
 def test_real_loop_course(tmp_path):
     for f in ("fly_to.py", "figs_pipeline.py"):
         shutil.copy(FIGS / f, tmp_path / f)

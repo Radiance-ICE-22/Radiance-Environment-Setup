@@ -23,7 +23,8 @@ import numpy as np
 
 SIDE, PAD = 512, 2.0
 SERVER = Path(__file__).resolve().parents[1] / "baselines" / "vlm_server.py"
-LOAD_TIMEOUT, REPLY_TIMEOUT = 60.0, 80.0                # together under Galley's 180 s for one query
+LOAD_TIMEOUT, REPLY_TIMEOUT = 180.0, 80.0               # together under Galley's 300 s for one query; a load from a cold disk
+                                                        # (first query after a reboot) takes 80-98 s on intellisense08, a warm one 5 s
 RETRY_AFTER = 300.0                                     # s without the judge after a failure, so a broken one doesn't stall every query
 
 

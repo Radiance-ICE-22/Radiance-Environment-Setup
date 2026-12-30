@@ -415,6 +415,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         p = ft.parse(s, req.instruction, req.return_to_start)
         if not p["phrase"]:
             raise HTTPException(400, f"no object in {req.instruction!r}: say what to fly to")
+        if p.get("problem"):
+            raise HTTPException(400, f"cannot fly this as worded: {p['problem']}")
         name = req.name or p["name"]
         if not sv.NAME_RE.match(name or ""):
             raise HTTPException(400, f"invalid run name {name!r}: pass a name")

@@ -41,7 +41,7 @@ def script(s: Settings) -> Path:
 
 class SemWorker:
     START_TIMEOUT = 60.0         # bash + conda activate + imports
-    REQUEST_TIMEOUT = 180.0      # first query loads CLIP (~5 s) and maps a ~1 GB table
+    REQUEST_TIMEOUT = 300.0      # first query loads CLIP (~5 s), maps a ~1 GB table and starts the VLM judge (judge.LOAD_TIMEOUT + REPLY_TIMEOUT)
 
     def __init__(self, s: Settings, idle_s: float | None = None):
         self.s = s
