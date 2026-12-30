@@ -240,3 +240,60 @@ Add a small "v1" tag to the existing chapter-7 and compare-chapter labels so the
 source ~/Radiance/figs/figs_env.sh && cd ~/Radiance/Radiance-Environment-Setup/docs/portfolio/svnet_student
 CUDA_VISIBLE_DEVICES= python build_update.py        # CPU, ~1 min; reads the evals of the five cohorts
 ```
+
+## 8. Update of 30 Dec 2026: one sentence, several goals (apply to the live page)
+
+The work of 18–25 Dec: an instruction with several goals becomes one flight, the drone learns to wait at a stop, it
+measures its own thrust, and the whiteboard student stays where it stops. Four new chapters after `courses`. The design
+rules of §1–5 and the page's look are unchanged.
+
+### Files
+
+| File | What it holds |
+| --- | --- |
+| `data/update_30dec.json` | All the text: `intro`, four `chapters`, `replace.*`, the student name `v3+` |
+| `data/loop.json` | The three-goal route: `waypoints`, `objects` (phrase, stop, box and approach point), `planned`, the two clean `flights` (`t`, `three`, `speed_mps`, `dist_to_stop_m`, `handover_t`), and `evals` with one row per flight for `one_student`, `per_leg`, `per_leg_histnet_gain` |
+| `data/gain.json` | Six single-goal students, histNet's thrust vs the measured one: passes, median ends, every flight's end distance |
+| `data/hover.json` | Whiteboard student `old` / `new`: 20 distance-to-goal curves on one time axis (0 = end of the course) plus their median, and the 43 standard flights |
+| `data/offset.json` | Goals reached from 1, 1.5 and 2 m away, per course and in total, with the expert |
+| `video/w_*.mp4` + `.jpg` | Four onboard videos, 640 × 360, 20 fps, H.264, no audio (3.6 MB); in `videos.json` |
+
+### What to build
+
+1. **Hero**: `intro` (subtitle, four numbers, honesty line). "0.15 m, was 0.71 m" uses the page's old-to-new style.
+2. **Honesty bullets and limits**: replace with `replace.honesty_bullets` and `replace.limits`.
+3. **`courses` chapter**: `replace.courses_chapter` corrects one line (the 8 m hop's failures are early *and* late) and
+   appends one. **`dagger` chapter**: append `replace.dagger_chapter.last_detail_append`.
+4. **New chapters**, in this order after `courses`:
+   - **`sentence`** (centrepiece): the instruction in large type with its three goals highlighted; each lights up as the
+     drone reaches it. Under it the five `steps` as a compact strip, and the 3D replay over the backroom point cloud
+     (the `courses` renderer): three translucent boxes with their phrases, the stop marked differently from the
+     fly-pasts, planned path neutral, one moving dot (`flights.one_student`). Below, synced to the same clock, speed over
+     time, planned vs flown, with the stop shaded. The missing dip in the flown line is the chapter's point.
+   - **`legs`**: the same replay with both flights on one clock, a marker at the handover (11.35 s) and the two videos
+     side by side on that clock; the shorter one holds its last frame. A dot plot of end distance per flight,
+     `per_leg_histnet_gain` vs `per_leg`, hollow dots for `ok: false`. The equation. `gain.json` as a small table.
+   - **`stay`**: `hover.json` as two panels sharing axes, 20 thin lines and a thick median, a vertical line at 0 s "the
+     course ends here". The two videos aligned at the end of the course: old t = 3.5 s and new t = 12.1 s are the
+     same moment, so start the new one 8.6 s earlier or show only its last 6 s.
+   - **`elsewhere`**: bars or a line of goals reached out of 50 by start distance, the expert as a neutral line. Shade
+     the ±0.6 m the training covers.
+5. **Cost and provenance**: `replace.cost`, `replace.provenance`.
+
+### Honesty notes for the new chapters
+
+- Never show 0 / 43 next to 35 / 43 as if it were one test. The mark differs (see `loop.json → notes`). The like-for-like
+  pair is 10 → 35: same students, same flights, only the thrust estimate changed.
+- The whiteboard's pass count went from 28 to 25. Keep that line next to the better stops.
+- v3+ on single-goal courses is 215 → 220 of 257, within chance. Its gain is closer stops on five of six.
+- The start-distance flights predate v3+ and the retrained whiteboard student.
+- No collisions in the simulator, and the route passes as close as 0.055 m to the scenery.
+- Simulation only; one student per route or leg; no goal input. A new sentence means a new training run.
+
+### Regenerating
+
+```bash
+source ~/Radiance/figs/figs_env.sh; cd ~/Radiance/Radiance-Environment-Setup
+for w in old new; do python docs/portfolio/svnet_student/fly_past_end.py $w ~/Radiance/figs/portfolio_past_end; done   # GPU, ~3 min
+CUDA_VISIBLE_DEVICES= python docs/portfolio/svnet_student/build_update2.py ~/Radiance/figs/portfolio_past_end          # CPU, seconds
+```

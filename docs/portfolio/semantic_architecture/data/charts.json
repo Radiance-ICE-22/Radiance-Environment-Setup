@@ -4030,7 +4030,7 @@
  ],
  "progress_note": "different query sets per row; read as a trajectory, not a controlled comparison",
  "heldout": {
-  "note": "phrases naming objects that are in the room: what the drone would be sent to. Held-out sets were frozen in the repo before any method ran on them, then scored once with the 7 Dec default (threshold 0.072).",
+  "note": "phrases naming objects that are in the room: what the drone would be sent to. Held-out sets were frozen in the repo before any method ran on them, then scored once. All rows are the 7 Dec gate (threshold 0.072) except the last, which adds the VLM judge (0.03725).",
   "rows": [
    {
     "set": "Development (folded dev)",
@@ -4071,6 +4071,26 @@
     "wrong": 0,
     "not_found": 10,
     "source": "\u00a74s"
+   },
+   {
+    "set": "pool4, without the judge",
+    "split": "held out, run once 24 Dec",
+    "frozen": "f1a4877",
+    "n": 92,
+    "right": 69,
+    "wrong": 3,
+    "not_found": 20,
+    "source": "\u00a74z"
+   },
+   {
+    "set": "pool4, with the judge (now the default)",
+    "split": "held out, run once 24 Dec",
+    "frozen": "f1a4877",
+    "n": 92,
+    "right": 72,
+    "wrong": 2,
+    "not_found": 18,
+    "source": "\u00a74z"
    }
   ]
  },
@@ -4111,6 +4131,29 @@
      "binoculars (flightroom)"
     ],
     "source": "\u00a74s"
+   },
+   {
+    "set": "pool4 ImageNet absents, without the judge",
+    "split": "held out",
+    "n": 164,
+    "accepted": 16,
+    "examples": [
+     "tricycle \u2192 garden cart",
+     "chainsaw \u2192 toy helicopter",
+     "crutch \u2192 camera tripod"
+    ],
+    "source": "\u00a74z"
+   },
+   {
+    "set": "pool4 ImageNet absents, with the judge (now the default)",
+    "split": "held out",
+    "n": 164,
+    "accepted": 7,
+    "examples": [
+     "shopping cart \u2192 garden cart (\u00d72)",
+     "croquet ball \u2192 beach ball"
+    ],
+    "source": "\u00a74z"
    }
   ],
   "threshold_tradeoff": [
@@ -4118,7 +4161,7 @@
     "threshold": 0.072,
     "dev_right": 60,
     "dev_absents": 3,
-    "note": "current (Suhan, 10 Dec)"
+    "note": "the gate without the judge"
    },
    {
     "threshold": 0.0876,
@@ -4203,7 +4246,56 @@
    "result": "no: where the 2D teacher sees a thin object the lift keeps it; misses come from crop-scale choice, the teacher and OWLv2 fragments",
    "adopted": false,
    "source": "\u00a732"
+  },
+  {
+   "date": "2026-12-24",
+   "idea": "Let the detector propose goals from its boxes in every photo",
+   "result": "56 vs 60 right goals at \u2264 2 % false accepts, 3 wrong vs 1",
+   "adopted": false,
+   "source": "\u00a737"
+  },
+  {
+   "date": "2026-12-24",
+   "idea": "Compress the CLIP features (PCA)",
+   "result": "even 256 of 512 dimensions change the chosen goal on 20 of 206 phrases",
+   "adopted": false,
+   "source": "\u00a737"
+  },
+  {
+   "date": "2026-12-24",
+   "idea": "A bigger detector (OWLv2-large) in the goal check",
+   "result": "59 vs 60 right goals on dev; stricter, not better: the same confusions stay",
+   "adopted": false,
+   "source": "\u00a737"
+  },
+  {
+   "date": "2026-12-24",
+   "idea": "Faster search: convert once, score the fixed negatives once per scene",
+   "result": "2.8 \u2192 0.46 s on backroom, the same answer on 501 of 501 phrases",
+   "adopted": true,
+   "source": "\u00a737"
+  },
+  {
+   "date": "2026-12-24",
+   "idea": "Keep the lift's sums on the GPU when they fit",
+   "result": "1,064 \u2192 383 s on backroom, the same features up to rounding",
+   "adopted": true,
+   "source": "\u00a737"
+  },
+  {
+   "date": "2026-12-24",
+   "idea": "Phrases longer than about 11 words",
+   "result": "they crashed the detector check; now cut to its limit",
+   "adopted": true,
+   "source": "\u00a737"
+  },
+  {
+   "date": "2026-12-24",
+   "idea": "A small vision-language model as yes/no judge (Qwen3-VL-2B)",
+   "result": "held-out pool4: 72 vs 69 right goals, 9 vs 19 false ones, p = 0.0005",
+   "adopted": true,
+   "source": "\u00a738\u2013\u00a739"
   }
  ],
- "studies_note": "all tuned or diagnosed on dev only; the 7 Dec default was kept after each"
+ "studies_note": "tuned or diagnosed on dev only; the judge is the only change to the answers, and it was decided by a held-out test"
 }

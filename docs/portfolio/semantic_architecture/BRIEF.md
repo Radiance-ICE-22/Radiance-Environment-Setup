@@ -182,3 +182,52 @@ page's copy and make these changes:
      entries "passes per photo" and "lift time".
    - `table`: `io.out`.
 3. **Provenance line:** `content.json → provenance` (14 Dec).
+
+## 8. Update of 30 Dec 2026: a second model checks the answer (apply to the live page)
+
+On 24 Dec a small vision-language model (Qwen3-VL-2B) joined the query as a yes/no judge, after a new held-out test
+(pool4) confirmed it. This changes the pipeline (14 blocks, was 13), the acceptance rule and the page's false-accept
+claims. "Near 2 %" no longer holds in general: remove it everywhere.
+
+### Files
+
+| File | What changed |
+| --- | --- |
+| `data/content.json` | New block `judge` between `rerank` and `accept`; `accept` rewritten; `goal` moved one column right; edges; updated `capture`, `lift`, `table`/query times, `goal`, protocol, held-out, studies and limits texts; intro numbers; provenance |
+| `data/charts.json` | `heldout`: two pool4 rows. `absent_rates`: two pool4 rows. `studies`: 16 entries (was 9), four adopted. Everything else is unchanged |
+| `data/papers.json` | Qwen3-VL added |
+| `data/judge.json` | New: one point per pool4 phrase (`accept_score`, `p_yes`, `kind`, `accepted_before`, `accepted`), the counts and five worked examples |
+| `img/judge_*.jpg` | New: the crops the judge saw, red box included |
+| `img/inputs_src_open_fixed.jpg` | New: a photo of the fourth scene |
+
+### What to build
+
+1. **Diagram**: 14 blocks. `judge` sits in the query lane at x = 6; `accept` is now 7 and `goal` 8. Check that the wider
+   lane still fits on mobile.
+2. **`judge` block** (the new centrepiece): show the yes/no exchange with the real crops, e.g. the garden cart in its red
+   box, the question, P(yes) 0.01, "not found". Include one it recovers (floor marker) and the one that fools it (shopping
+   cart). Then the scatter of `judge.json → points`: x = `accept_score` (log), y = `p_yes`, coloured by `kind`, the
+   curve x·y = 0.03725 and the old line x = 0.072. Points with `accept_score: null` had no candidate: leave them out and
+   say how many. A before / after toggle recolours the accepted ones.
+3. **`accept` block**: its two charts show the step *before* the judge; the captions say so. The new rule is a·j ≥ 0.03725.
+4. **Held-out and absent charts**: draw pool4's two rows as a pair, without and with the judge.
+5. **Studies list**: 16 entries; mark the four with `adopted: true`.
+6. **Interactive backroom demo** (`backroom_points.json`): the data is unchanged and predates the judge (threshold 0.072).
+   Add one line: "Recorded before the judge was added". Its answers for these phrases don't change where the judge's
+   verdict is recorded (hose reel stays accepted, ceiling fan stays turned down).
+
+### Honesty notes
+
+- pool4 is the only test of the judge on phrases nobody had seen. It is now used up, like pool2 and pool3.
+- Report false accepts per set with their n: 3 / 139, 2 / 20, 4 / 168, 16 → 7 / 164. Don't pool them into one rate.
+- On development and on the two older held-out sets the judge changes little (right goals 60 → 62 of 67; 86 → 88 of 107).
+  The clear gain is pool4's false accepts.
+- 41 held-out phrases name objects never used in development (10 in pool2, 31 in pool4); the rest are new wordings.
+- The judge costs about 12 s on the CPU when it is asked. Don't call the query "a few seconds" any more.
+
+### Regenerating
+
+```bash
+cd ~/Radiance/Radiance-Environment-Setup/docs/portfolio/semantic_architecture
+python3 build_judge.py && python3 build_data.py && python3 build_content.py
+```

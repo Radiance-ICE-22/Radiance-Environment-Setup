@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes data/content.json: the text of the scrollytelling page (architecture blocks, the testing chapters).
-Every number is from the repo docs (SEMANTIC_EXPERIMENTS.md §4b–4s, SEMANTICS.md) or the data/*.json files next to it.
+Every number is from the repo docs (SEMANTIC_EXPERIMENTS.md §4b–4z, SEMANTICS.md) or the data/*.json files next to it.
   python3 docs/portfolio/semantic_architecture/build_content.py
 """
 import json
@@ -15,13 +15,14 @@ BLOCKS = [
   "io": {"in": "phone/drone video of a room", "out": "frozen 3D Gaussian splat + refined camera poses"},
   "summary": "Each scene is a trained 3D Gaussian Splatting model, the same one SOUS-VIDE's FiGS simulator flies the drone through. The semantic layer never changes it: every Gaussian keeps its position, colour and opacity, and a checksum before and after proves it.",
   "detail": [
-   "Three scenes are used: backroom (a cluttered Stanford MSL lab, 532,361 Gaussians, 270 training photos), flightroom (a netted flight arena) and mid_gate (a clean motion-capture room).",
+   "Three scenes are used: backroom (a cluttered Stanford MSL lab, 532,361 Gaussians, 270 training photos), flightroom (a netted flight arena) and mid_gate (a clean motion-capture room). A fourth, src_open_fixed (an open-plan office), was added on 24 Dec for a held-out test only.",
    "Training (nerfstudio splatfacto) also refines the camera poses with a small SO(3)×R³ correction. The lift has to use these refined poses: on backroom they render 4.2 dB closer to the photos. On mid_gate the refined poses were worse (22.64 vs 23.36 dB), so that scene uses the raw poses. A gate measures this per scene.",
    "Frames: the splat is z-up; the drone's course frame is (x, −y, −z). Goals are reported in the course frame."],
-  "numbers": [{"k": "Gaussians (backroom)", "v": "532,361"}, {"k": "training photos", "v": "270"}, {"k": "scenes evaluated", "v": "3"}],
+  "numbers": [{"k": "Gaussians (backroom)", "v": "532,361"}, {"k": "training photos", "v": "270"}, {"k": "scenes evaluated", "v": "3 + 1 held out"}],
   "images": [{"src": "img/inputs_backroom.jpg", "caption": "backroom: a training photo"},
              {"src": "img/inputs_flightroom.jpg", "caption": "flightroom"},
-             {"src": "img/inputs_mid_gate.jpg", "caption": "mid_gate"}],
+             {"src": "img/inputs_mid_gate.jpg", "caption": "mid_gate"},
+             {"src": "img/inputs_src_open_fixed.jpg", "caption": "src_open_fixed: held-out test only"}],
   "papers": ["sousvide", "3dgs", "nerfstudio"]},
 
  {"id": "teachers", "lane": "offline", "x": 1, "y": 0, "title": "2D teachers",
@@ -47,10 +48,10 @@ BLOCKS = [
    "Rendering is linear in a per-Gaussian feature, so the weighted sums can be read off gradients: the numerator is the gradient of Σ⟨render(f), F⟩ at f = 0 and the denominator the gradient of Σ render(1). Two backward passes per photo, no optimisation (the same idea as Occam's LGS and LUDVIG).",
    "gsplat 1.0's backward kernel takes at most 32 channels, so the 3 × 512 CLIP channels and 384 DINOv2 channels go through in 32-channel chunks: 61 passes per photo with the weight pass, 12 of them for the DINOv2 features the default query never reads.",
    "Gaussians never seen by any photo get weight 0 and are ignored at query time.",
-   "Cost: about 18 min on backroom (270 photos, 16,470 render passes, 8 Oct). The alternative, a trained feature field (FMGS, 31 min of training), was reproduced and scored worse (13 Oct), so it was dropped."],
+   "Cost: 6.4 min on backroom (270 photos, 16,470 render passes). It was about 18 min until 24 Dec: the running sums now stay on the GPU when they fit. The alternative, a trained feature field (FMGS, 31 min of training), was reproduced and scored worse (13 Oct), so it was dropped."],
   "equations": [{"tex": "f_i = \\frac{\\sum_{v,p} w_i(v,p)\\,F_v(p)}{\\sum_{v,p} w_i(v,p)}, \\qquad w_i(v,p) = \\alpha_i(v,p)\\prod_{j<i}\\bigl(1-\\alpha_j(v,p)\\bigr)",
                  "explain": "f_i: Gaussian i's feature. F_v(p): the teacher feature at pixel p of view v. w_i: Gaussian i's alpha-compositing weight at that pixel (its opacity times the transmittance in front of it)."}],
-  "numbers": [{"k": "passes per photo", "v": "61"}, {"k": "lift time", "v": "≈ 18 min"}, {"k": "trained parameters", "v": "0"}],
+  "numbers": [{"k": "passes per photo", "v": "61"}, {"k": "lift time", "v": "6.4 min"}, {"k": "trained parameters", "v": "0"}],
   "papers": ["occamlgs", "ludvig", "gsplat", "3dgs", "fmgs", "ingp"]},
 
  {"id": "table", "lane": "offline", "x": 3, "y": 0, "title": "Feature table",
@@ -87,7 +88,7 @@ BLOCKS = [
   "kicker": "How much more like the phrase than like anything generic",
   "io": {"in": "table + text embeddings", "out": "a relevancy in [0, 1] for each of the 532 k Gaussians"},
   "summary": "For every Gaussian, its CLIP feature is compared with the phrase and with each negative. Relevancy is the worst-case pairwise preference for the phrase: above 0.5 means the phrase wins against every negative.",
-  "detail": ["The score is computed in each of the three crop-scale groups, and the group whose relevancy peaks highest is used: the query picks its own scale, as LERF does.", "It is a matrix product over the whole table: a second or two on the CPU."],
+  "detail": ["The score is computed in each of the three crop-scale groups, and the group whose relevancy peaks highest is used: the query picks its own scale, as LERF does.", "It is a matrix product over the whole table. Search and clustering together take 0.3–0.5 s on the CPU once loaded (1.5–2.8 s before 24 Dec, with the same answers on 501 of 501 test phrases)."],
   "equations": [{"tex": "r_i = \\min_{j} \\; \\frac{e^{T s_q}}{e^{T s_q} + e^{T s_{n_j}}} = \\min_j \\sigma\\bigl(T\\,(s_q - s_{n_j})\\bigr), \\qquad T = 10",
                  "explain": "s_q: cosine similarity of Gaussian i's feature with the phrase; s_{n_j}: with negative j. r_i = 0.5 means no preference."},
                 {"tex": "g^\\* = \\arg\\max_{g \\in \\{\\text{small},\\,\\text{medium},\\,\\text{large}\\}} \\operatorname{peak}(r^{(g)})",
@@ -149,24 +150,48 @@ BLOCKS = [
   "chart": {"data": "data/examples.json#rerank_hosereel", "kind": "the 4 candidates: cluster score, OWLv2, product"},
   "papers": []},
 
- {"id": "accept", "lane": "query", "x": 6, "y": 1, "title": "Acceptance gate",
+ {"id": "judge", "lane": "query", "x": 6, "y": 1, "title": "VLM judge",
+  "kicker": "One last question: is this really a “…”?",
+  "io": {"in": "the chosen candidate, cropped from its best photos", "out": "P(yes): how sure a small vision-language model is"},
+  "summary": "The detector confuses look-alikes: to OWLv2 a garden cart is a fair “tricycle”. So a second model with different mistakes gets a say. Qwen3-VL-2B sees the candidate outlined in red in up to four photos and answers one yes/no question.",
+  "detail": [
+   "The question, word for word: “Does the phrase \"tricycle\" correctly describe the main object inside the red box? Answer yes or no.” The score is the model's own probability of yes against no, averaged over its two most confident photos.",
+   "It is used as is (zero-shot, no training). The prompt, the crop and the way the scores combine were written down before any score was seen.",
+   "It can only lower a score, so a candidate that is already too weak is turned down without asking: on the held-out test it was asked for 99 of 256 phrases.",
+   "It judges the candidate; it doesn't look for a better one. If the search picked the wrong object, the judge can turn it down but not fix it.",
+   "It is still fooled sometimes: “shopping cart” on the garden cart gets 0.96.",
+   "Cost: about 12 s on the CPU for a candidate it is asked about, and about 10 s to load once. If the model isn't installed or fails, the older gate decides alone and the result says so."],
+  "algorithm": ["if a < 0.03725: not found (don't ask)", "for each photo the detector check used (at most 4):", "  crop twice the candidate's box, outline the box in red", "  p = P(yes) / (P(yes) + P(no)) at the first answer token", "j = mean of the two largest p"],
+  "equations": [{"tex": "j = \\operatorname{mean}\\Bigl(\\text{top-}2_v\\; \\frac{P_v(\\text{yes})}{P_v(\\text{yes}) + P_v(\\text{no})}\\Bigr)",
+                 "explain": "P_v: the model's probability for the first word of its answer, on photo v."}],
+  "images": [{"src": "img/judge_chainsaw.jpg", "caption": "“chainsaw” (not in the room): the box shows a toy helicopter. P(yes) 0.00, turned down; the older gate accepted it."},
+             {"src": "img/judge_tricycle.jpg", "caption": "“tricycle” (not in the room): a garden cart. P(yes) 0.01, turned down; the older gate accepted it."},
+             {"src": "img/judge_marker.jpg", "caption": "“black and white marker on the floor”: right, P(yes) 1.00. Accepted; the older gate had turned it down."},
+             {"src": "img/judge_shopping_cart.jpg", "caption": "“shopping cart” (not in the room): the garden cart again, P(yes) 0.96. The judge is fooled and it is accepted."}],
+  "chart": {"data": "data/judge.json#points", "kind": "scatter of the 256 held-out phrases: x = accept score a (log), y = P(yes), coloured right / wrong / absent, with the curve a·y = 0.03725 and the old vertical line a = 0.072"},
+  "numbers": [{"k": "held-out false accepts, without → with", "v": "16 → 7 of 164"}, {"k": "held-out right goals, without → with", "v": "69 → 72 of 92"}, {"k": "per candidate asked, CPU", "v": "≈ 12 s"}],
+  "papers": ["qwen3vl"]},
+
+ {"id": "accept", "lane": "query", "x": 7, "y": 1, "title": "Acceptance gate",
   "kicker": "Say “not found” rather than send the drone to the wrong thing",
-  "io": {"in": "the chosen candidate", "out": "accepted goal, or “not found”"},
-  "summary": "The goal is reported only if three independent signals agree strongly enough: the relevancy peak, OWLv2's score, and the contrast. One threshold, fitted so that no absent object passes on the 98 annotated queries.",
-  "detail": ["Before this round the gate was peak × OWLv2 at 0.159; two look-alikes (toaster on the microwave, basketball on the beach ball) forced it that high and it rejected ~10 real objects. With the contrast those two drop below 0.02, so the threshold falls to 0.072.", "The threshold is fitted on all three scenes (just above the highest absent object, the backroom “ceiling fan” at 0.0718). Fitted on two scenes and applied to the third, it keeps the same 60 hits with one absent object getting through.", "Trade-off: one wrong goal is accepted (flightroom “drone gate”, 0.103). Rejecting it as well would cost about 4 correct goals.",
-   "Checked since on many more absent names: 3 of 139 development absents pass (2.2 %), and 4 of 168 held-out ImageNet names (2.4 %), every one a look-alike (“rugby ball” on a beach ball). Moving the threshold trades right goals for absents about one for one, so 0.072 was kept (10 Dec)."],
-  "equations": [{"tex": "a = \\operatorname{peak}\\cdot o_{k^\\*}\\cdot \\sigma(c_{k^\\*}) \\;\\ge\\; 0.072",
-                 "explain": "Accept when the product clears the threshold. σ(c) is close to 1 when the phrase clearly fits the box best and close to 0 when another everyday name fits better."}],
-  "chart": {"data": "data/charts.json#acceptance_curve", "kind": "hits vs absent objects accepted as the threshold falls: 1 Dec rule vs proposed"},
-  "chart2": {"data": "data/charts.json#scores", "kind": "one dot per query on the acceptance-score axis, coloured correct / wrong / absent, with both thresholds"},
-  "numbers": [{"k": "threshold", "v": "0.072"}, {"k": "absents accepted", "v": "0 / 31 (3 / 139 with absent2)"}, {"k": "correct goals accepted", "v": "60 / 67"}, {"k": "held-out absents accepted", "v": "4 / 168 (2.4 %)"}],
+  "io": {"in": "the chosen candidate and the judge's answer", "out": "accepted goal, or “not found”"},
+  "summary": "The goal is reported only if four signals agree strongly enough: the relevancy peak, OWLv2's score, the contrast and the judge's P(yes). They are multiplied and compared with one threshold.",
+  "detail": ["Until 24 Dec the gate had three signals and a threshold of 0.072. The judge's factor is at most 1, so the threshold was refitted on development to 0.03725 when it joined.",
+   "The first three signals did most of the work on development. Peak × OWLv2 alone needed 0.159, because of two look-alikes (toaster on the microwave, basketball on the beach ball), and rejected ~10 real objects. With the contrast those two fall below 0.03, and 60 of 67 right goals pass at 0.072 instead of 53 at 0.159. The two charts below show that step, before the judge.",
+   "On the 98 development phrases the judge moves 60 → 62 right goals accepted, still 0 of 31 absents. One wrong goal is still accepted (flightroom “drone gate”).",
+   "On a larger list of absent names 3 of 139 development phrases pass, the same number as before the judge. The gain shows on the held-out test: 16 → 7 of 164."],
+  "equations": [{"tex": "a = \\operatorname{peak}\\cdot o_{k^\\*}\\cdot \\sigma(c_{k^\\*}), \\qquad \\text{accept} \\iff a \\cdot j \\;\\ge\\; 0.03725",
+                 "explain": "a: the score without the judge. σ(c) is close to 1 when the phrase clearly fits the box best and close to 0 when another everyday name fits better. j: the judge's P(yes). Without the judge the rule is a ≥ 0.072."}],
+  "chart": {"data": "data/charts.json#acceptance_curve", "kind": "hits vs absent objects accepted as the threshold falls, before the judge: 1 Dec rule vs 7 Dec gate"},
+  "chart2": {"data": "data/charts.json#scores", "kind": "one dot per query on the acceptance-score axis a (before the judge), coloured correct / wrong / absent, with both thresholds"},
+  "numbers": [{"k": "threshold", "v": "0.03725"}, {"k": "development: right goals accepted", "v": "62 / 67"}, {"k": "development: absents accepted", "v": "0 / 31 (3 / 139 on the larger list)"}, {"k": "held-out absents accepted (pool4)", "v": "7 / 164 (4.3 %)"}],
   "papers": []},
 
- {"id": "goal", "lane": "query", "x": 7, "y": 1, "title": "Goal → course → drone",
+ {"id": "goal", "lane": "query", "x": 8, "y": 1, "title": "Goal → course → drone",
   "kicker": "A place the drone can actually fly to",
   "io": {"in": "accepted goal", "out": "approach waypoint, clearance, course for the simulator / SV-Net"},
   "summary": "The goal becomes an approach point 1 m from the object, on the side the cameras saw it from, clipped into the flyable box; its clearance is checked against the room's sparse point cloud. The Galley web console writes it into a course and the FiGS simulator flies it.",
-  "detail": ["Clearance = distance to the 5th-nearest sparse point minus the drone's 0.19 m body radius; at least 0.15 m is required.", "In Galley's splat editor the candidates are boxed in 3D, the splat lights up by relevancy, and the panel says “Goal found” or “Not found” with the acceptance score.", "Phase 6 (next): instruction → semantic course → the SV-Net visuomotor policy."],
+  "detail": ["Clearance = distance to the 5th-nearest sparse point minus the drone's 0.19 m body radius; at least 0.15 m is required.", "In Galley's splat editor the candidates are boxed in 3D, the splat lights up by relevancy, and the panel says “Goal found” or “Not found” with the acceptance score.", "From here one command does the rest: a sentence with one or several goals becomes a course, a student network is trained on it, and its test flights are scored. That is the other page, “Teaching a drone to fly from pixels”."],
   "equations": [{"tex": "\\text{gap} = d_5(\\mathbf a) - 0.19\\,\\text{m} \\;\\ge\\; 0.15\\,\\text{m}",
                  "explain": "a: the approach point; d_5: distance to its 5th-nearest sparse point."}],
   "papers": ["sousvide"]},
@@ -174,7 +199,7 @@ BLOCKS = [
 
 EDGES = [["capture", "teachers"], ["teachers", "lift"], ["capture", "lift"], ["lift", "table"], ["capture", "owlfeat"],
          ["text", "relevancy"], ["table", "relevancy"], ["relevancy", "cluster"], ["cluster", "verify"], ["owlfeat", "verify"],
-         ["text", "verify"], ["verify", "contrast"], ["contrast", "rerank"], ["verify", "rerank"], ["rerank", "accept"], ["accept", "goal"]]
+         ["text", "verify"], ["verify", "contrast"], ["contrast", "rerank"], ["verify", "rerank"], ["rerank", "judge"], ["judge", "accept"], ["accept", "goal"]]
 
 TESTING = [
  {"id": "protocol", "title": "How it was tested",
@@ -185,7 +210,8 @@ TESTING = [
    "Hit rule: the top goal's centre is within 0.75 m of the annotated position, or inside its box grown by 0.3 m, or within 0.75 m of the annotated 3D box.",
    "Metrics: right goals (every candidate accepted); absent firing (false positives); and, because a threshold trades one for the other, the whole curve and the hits kept with zero absents accepted.",
    "Protocol: settings are tuned on a development split only; a frozen configuration was then run once on a held-out test split (1 Dec: 24 present / 16 absent). For this round that test split was folded into development (98 queries), so the transfer estimate at that point was leave-one-scene-out: fit the threshold on two scenes, apply it to the third.",
-   "Then two new held-out tests were written, frozen in the repo and scored once with the unchanged 7 Dec default: pool2 (8 Dec: 10 phrases for 5 new objects, 45 new phrasings of known objects, 20 absents) and pool3 (11 Dec: 52 new wordings, 168 ImageNet absents). A larger development absent set (absent2, 108 COCO names) measures the false-accept rate."],
+   "Then two new held-out tests were written, frozen in the repo and scored once with the unchanged 7 Dec default: pool2 (8 Dec: 10 phrases for 5 new objects, 45 new phrasings of known objects, 20 absents) and pool3 (11 Dec: 52 new wordings, 168 ImageNet absents). A larger development absent set (absent2, 108 COCO names) measures the false-accept rate.",
+   "A third, pool4 (24 Dec: 31 phrases for 15 new objects, 61 new wordings, 164 absents, four rooms), was written to decide one thing: does the VLM judge help? Its decision rule was frozen with it: at least as many right goals, no more false ones, and significantly more phrases better than worse. It was scored once."],
   "equations": [{"tex": "\\text{hit} \\iff \\lVert \\mathbf c - \\mathbf p \\rVert \\le 0.75\\,\\text{m} \\;\\lor\\; \\mathbf p \\in B_{+0.3} \\;\\lor\\; d(\\mathbf c, B_{gt}) \\le 0.75\\,\\text{m}",
                  "explain": "c: top goal centroid; p: annotated position; B: the goal's box grown by 0.3 m; B_gt: the annotated box."}]},
  {"id": "results", "title": "What changed, step by step",
@@ -193,19 +219,23 @@ TESTING = [
   "chart": {"data": "data/charts.json#ladder", "kind": "grouped bars: right goals / accepted at 0 absents / leave-one-scene-out"},
   "points": ["The re-rank fixes goal choice (65 of 67 right, 97 %).", "The contrast fixes acceptance: 53 → 60 correct goals accepted with no absent object accepted (79 % → 90 %).", "Leave-one-scene-out keeps 60, with one absent getting through."]},
  {"id": "heldout", "title": "Held-out tests: does it transfer?",
-  "summary": "Same system, no changes, run once on phrases it had never seen. The goal check holds: about 80 % of held-out phrases go to the right object, almost all the rest end as “not found”, and the false-accept rate on absent objects stays near 2 %.",
-  "chart": {"data": "data/charts.json#heldout", "kind": "stacked horizontal bars per set: right object / wrong object / not found (100 % = phrases in the set)"},
-  "chart2": {"data": "data/charts.json#absent_rates", "kind": "horizontal bars: % of absent phrases accepted, with the count (3/139, 2/20, 4/168) and the look-alike examples"},
+  "summary": "Three sets of phrases the system had never seen, each run once. About 80 % go to the right object every time and most of the rest end as “not found”. The false-accept rate held only partly: near 2 % on one set, 10 % on the hardest, and the judge added on 24 Dec cut that one to 4 %.",
+  "chart": {"data": "data/charts.json#heldout", "kind": "stacked horizontal bars per set: right object / wrong object / not found (100 % = phrases in the set); pool4 has two rows, without and with the judge"},
+  "chart2": {"data": "data/charts.json#absent_rates", "kind": "horizontal bars: % of absent phrases accepted, with the count (3/139, 2/20, 4/168, 16/164 without and 7/164 with the judge) and the look-alike examples"},
   "points": [
    "New objects (pool2): 8 of 10 right; the laptop is missed under both names and rejected, so the drone is not sent anywhere.",
    "New phrasings (pool2): 36 of 45 right, 2 wrong goals accepted (“photography light”, “tripod stand”, objects development already found only weakly). New wordings (pool3): 42 of 52 right, none wrong.",
    "Absent objects: 2.2 % on 139 development names, 10 % on pool2 (2 of 20, “toilet” just above the threshold) and 2.4 % on 168 held-out names.",
-   "All 80 % vs 90 % on development: the honest gap between in-sample and held-out."]},
- {"id": "studies", "title": "What was tried next, and kept out",
-  "summary": "Nine ideas for the remaining misses and false accepts, each tested on development only. None beat the 7 Dec default once checked fairly, so it was kept.",
-  "chart": {"data": "data/charts.json#studies", "kind": "compact list: idea, result, adopted (all no)"},
+   "pool4, the hardest: its absent names have more look-alikes of what is in these rooms (shopping cart, lawn mower, tricycle, stretcher, rifle). Without the judge 16 of 164 were accepted (9.8 %), well above the 2 % seen before.",
+   "With the judge, on the same phrases: 72 right goals instead of 69 of 92, 2 wrong instead of 3, and 7 absents instead of 16. 14 phrases got better and 1 got worse (one-sided sign test p = 0.0005), so it is now part of the system.",
+   "Raising the old threshold instead doesn't do this: to get down to 9 false accepts it would keep only 55 right goals.",
+   "About 80 % held out against 90 % on development is the gap to report. pool4 has now been seen too, so further tuning needs a new set."]},
+ {"id": "studies", "title": "What was tried next",
+  "summary": "Sixteen things tried after the 7 Dec system, in order. The first nine were kept out. A review on 24 Dec tried seven more, with the rules for success written down first: three were engineering fixes, one, the VLM judge, improved the answers and was confirmed on a new held-out test, and three were kept out.",
+  "chart": {"data": "data/charts.json#studies", "kind": "compact list: idea, result, adopted yes / no"},
   "points": [
-   "The false accepts that remain are OWLv2 confusions between look-alikes, not a missing word or a badly placed threshold.",
+   "The false accepts were OWLv2 confusions between look-alikes, not a missing word or a badly placed threshold. That is why re-scoring OWLv2 never helped and a second model did.",
+   "A bigger detector of the same family (OWLv2-large) kept the confusions that matter.",
    "OWLv2 boxes that enclose a candidate's fragment gained 2 right goals on development but none on held-out pool3, with one more false accept: the clearest case of why a held-out test matters.",
    "Thin objects (floor lamp, drone gate, camera tripod) are not lost by the 3D lift: the 2D teacher, the crop-scale choice and OWLv2's fragment matching miss them."]},
  {"id": "methods", "title": "Other feature methods, same gate",
@@ -217,9 +247,11 @@ TESTING = [
   "summary": "From the October default to now. The sets grew and changed, so read it as a trajectory, not a controlled comparison."},
  {"id": "limits", "title": "What is still wrong",
   "points": [
-   "7 of 67: flightroom “floor lamp” goes to a tall light stand (rejected) and “drone gate” to the wrong PVC structure (accepted: the one wrong goal); five right goals are rejected (thin camera tripod, an upholstered chair that COCO calls “chair”, a Cheerios box, a black bin, a softbox light).",
-   "The 98-query numbers are in-sample; the held-out tests (pool2, pool3) give about 80 % right goals vs 90 % in-sample. Only 10 held-out phrases name genuinely new objects.",
-   "About 2 % of absent phrases are still accepted, all look-alikes the detector confuses.",
+   "The search still picks the wrong object, or nothing, for 14 of the 92 held-out phrases (a whiteboard on a white wall, a black partition, a paper plate, a drone gate). The judge only sees the object already chosen, so it can't fix those.",
+   "7 of 164 held-out absent names are still accepted, all look-alikes: “shopping cart” on a garden cart, “croquet ball” on a beach ball.",
+   "The judge and the detector share some blind spots: both call an umbrella-shaped softbox light an “umbrella”.",
+   "The judge makes a query slower: about 12 s on the CPU for a candidate it checks, against well under a second for the rest once loaded.",
+   "The development numbers are in-sample. Most held-out phrases are new wordings of known objects; 41 name new ones (10 in pool2, 31 in pool4).",
    "The gate needs OWLv2 photo features per scene (an offline GPU step)."]},
 ]
 
@@ -227,8 +259,8 @@ INTRO = {
  "title": "Finding things for a drone, by name",
  "subtitle": "The semantic layer of a language-guided visuomotor drone: a phrase in, a verified 3D goal out — on a frozen Gaussian splat, with no retraining.",
  "context": "Final-year project (team Radiance, CSE, University of Moratuwa), built on Stanford MSL's SOUS-VIDE / FiGS simulator and SV-Net policy.",
- "headline_numbers": [{"k": "right goal (development)", "v": "65 / 67"}, {"k": "held-out phrases to the right object", "v": "80 %"},
-                      {"k": "held-out absent objects accepted", "v": "2.4 %"}, {"k": "query time", "v": "a few seconds, CPU"}],
+ "headline_numbers": [{"k": "right goal (development)", "v": "65 / 67"}, {"k": "held-out phrases accepted at the right object (pool4)", "v": "72 / 92"},
+                      {"k": "held-out absent objects accepted by mistake (pool4; 16 before the judge)", "v": "7 / 164"}, {"k": "search, CPU, + ≈ 12 s when the judge is asked", "v": "0.5 s"}],
  "lanes": {"offline": "Once per scene · GPU", "query": "Per phrase · CPU"},
 }
 
@@ -236,7 +268,7 @@ INTRO = {
 def main():
     (HERE / "data").mkdir(exist_ok=True)
     out = {"intro": INTRO, "blocks": BLOCKS, "edges": EDGES, "testing": TESTING,
-           "provenance": "Radiance-Environment-Setup main, 14 Dec 2026 (architecture as of 8aa71b6, 7 Dec; DINOv2 marked unused 14 Dec); numbers from docs/SEMANTIC_EXPERIMENTS.md §4b–4s and SEMANTICS.md §21–§32"}
+           "provenance": "Radiance-Environment-Setup main, 30 Dec 2026 (the VLM judge joined on 24 Dec, ae147e5); numbers from docs/SEMANTIC_EXPERIMENTS.md §4b–4z and SEMANTICS.md §21–§39"}
     (HERE / "data" / "content.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(len(BLOCKS), "blocks,", len(TESTING), "testing chapters")
 

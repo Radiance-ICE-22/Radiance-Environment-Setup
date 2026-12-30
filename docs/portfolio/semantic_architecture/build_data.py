@@ -50,11 +50,12 @@ def curve(R):
 
 
 # Held-out tests and the 8–11 Dec studies (added 11 Dec 2026). Counts copied from docs/SEMANTIC_EXPERIMENTS.md §4h, §4i,
-# §4l, §4s and SEMANTICS.md §22–§32; every row was scored with the 7 Dec default (re-rank + contrast, threshold 0.072).
+# §4l, §4s, §4w–4z and SEMANTICS.md §22–§39; rows are the 7 Dec default (re-rank + contrast, threshold 0.072)
+# unless they say "with the judge" (added 30 Dec 2026).
 HELDOUT = {
     "heldout": {
         "note": "phrases naming objects that are in the room: what the drone would be sent to. Held-out sets were frozen in "
-                "the repo before any method ran on them, then scored once with the 7 Dec default (threshold 0.072).",
+                "the repo before any method ran on them, then scored once. All rows are the 7 Dec gate (threshold 0.072) except the last, which adds the VLM judge (0.03725).",
         "rows": [
             {"set": "Development (folded dev)", "split": "dev, tuned on", "frozen": None, "n": 67, "right": 60, "wrong": 1, "not_found": 6,
              "source": "SEMANTIC_EXPERIMENTS.md §4h"},
@@ -63,7 +64,10 @@ HELDOUT = {
             {"set": "New phrasings of dev objects (pool2)", "split": "held out, run once 8 Dec", "frozen": "609c8ec", "n": 45, "right": 36, "wrong": 2,
              "not_found": 7, "source": "§4i"},
             {"set": "New wordings of dev objects (pool3)", "split": "held out, run once 11 Dec", "frozen": "91a99d3", "n": 52, "right": 42, "wrong": 0,
-             "not_found": 10, "source": "§4s"}],
+             "not_found": 10, "source": "§4s"},
+            {"set": "pool4, without the judge", "split": "held out, run once 24 Dec", "frozen": "f1a4877", "n": 92, "right": 69, "wrong": 3, "not_found": 20, "source": "§4z"},
+            {"set": "pool4, with the judge (now the default)", "split": "held out, run once 24 Dec", "frozen": "f1a4877", "n": 92, "right": 72, "wrong": 2, "not_found": 18,
+             "source": "§4z"}],
     },
     "absent_rates": {
         "note": "phrases for objects that are NOT in the room, accepted by mistake (the false-accept rate). Every accepted one is a look-alike.",
@@ -73,9 +77,13 @@ HELDOUT = {
             {"set": "pool2 new absents", "split": "held out", "n": 20, "accepted": 2, "examples": ["toilet → backroom 0.086", "toilet → flightroom 0.089"],
              "source": "§4i"},
             {"set": "pool3 ImageNet absents", "split": "held out", "n": 168, "accepted": 4,
-             "examples": ["rugby ball → beach ball (×2)", "assault rifle (backroom)", "binoculars (flightroom)"], "source": "§4s"}],
+             "examples": ["rugby ball → beach ball (×2)", "assault rifle (backroom)", "binoculars (flightroom)"], "source": "§4s"},
+            {"set": "pool4 ImageNet absents, without the judge", "split": "held out", "n": 164, "accepted": 16,
+             "examples": ["tricycle → garden cart", "chainsaw → toy helicopter", "crutch → camera tripod"], "source": "§4z"},
+            {"set": "pool4 ImageNet absents, with the judge (now the default)", "split": "held out", "n": 164, "accepted": 7,
+             "examples": ["shopping cart → garden cart (×2)", "croquet ball → beach ball"], "source": "§4z"}],
         "threshold_tradeoff": [
-            {"threshold": 0.072, "dev_right": 60, "dev_absents": 3, "note": "current (Suhan, 10 Dec)"},
+            {"threshold": 0.072, "dev_right": 60, "dev_absents": 3, "note": "the gate without the judge"},
             {"threshold": 0.0876, "dev_right": 58, "dev_absents": 1, "note": "≈ 1 % false accepts"},
             {"threshold": 0.0479, "dev_right": 62, "dev_absents": 6, "note": "≈ 5 %"},
             {"threshold": 0.2471, "dev_right": 36, "dev_absents": 0, "note": "0 %, above 'umbrella'"}],
@@ -93,8 +101,15 @@ HELDOUT = {
         {"date": "2026-12-11", "idea": "OWLv2 boxes that enclose a candidate's fragment (drone gate)", "result": "dev 62 vs 60 right, but held-out pool3 42 vs 42 right and 5 vs 4 absents: not confirmed",
          "adopted": False, "source": "§30–§31"},
         {"date": "2026-12-11", "idea": "Is the 3D lift losing thin objects?", "result": "no: where the 2D teacher sees a thin object the lift keeps it; misses come from crop-scale choice, the teacher and OWLv2 fragments",
-         "adopted": False, "source": "§32"}],
-    "studies_note": "all tuned or diagnosed on dev only; the 7 Dec default was kept after each",
+         "adopted": False, "source": "§32"},
+        {"date": "2026-12-24", "idea": "Let the detector propose goals from its boxes in every photo", "result": "56 vs 60 right goals at ≤ 2 % false accepts, 3 wrong vs 1", "adopted": False, "source": "§37"},
+        {"date": "2026-12-24", "idea": "Compress the CLIP features (PCA)", "result": "even 256 of 512 dimensions change the chosen goal on 20 of 206 phrases", "adopted": False, "source": "§37"},
+        {"date": "2026-12-24", "idea": "A bigger detector (OWLv2-large) in the goal check", "result": "59 vs 60 right goals on dev; stricter, not better: the same confusions stay", "adopted": False, "source": "§37"},
+        {"date": "2026-12-24", "idea": "Faster search: convert once, score the fixed negatives once per scene", "result": "2.8 → 0.46 s on backroom, the same answer on 501 of 501 phrases", "adopted": True, "source": "§37"},
+        {"date": "2026-12-24", "idea": "Keep the lift's sums on the GPU when they fit", "result": "1,064 → 383 s on backroom, the same features up to rounding", "adopted": True, "source": "§37"},
+        {"date": "2026-12-24", "idea": "Phrases longer than about 11 words", "result": "they crashed the detector check; now cut to its limit", "adopted": True, "source": "§37"},
+        {"date": "2026-12-24", "idea": "A small vision-language model as yes/no judge (Qwen3-VL-2B)", "result": "held-out pool4: 72 vs 69 right goals, 9 vs 19 false ones, p = 0.0005", "adopted": True, "source": "§38–§39"}],
+    "studies_note": "tuned or diagnosed on dev only; the judge is the only change to the answers, and it was decided by a held-out test",
 }
 
 

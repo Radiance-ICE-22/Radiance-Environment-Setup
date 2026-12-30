@@ -1,0 +1,232 @@
+{
+ "date": "2026-12-30",
+ "names": {
+  "v3+": "v3's networks, unchanged, with the thrust gain measured in flight (since 24 Dec). The code calls it Maverick_cn with c_est = velocity.",
+  "note": "v1–v4 keep their meaning. v3+ is now the default. The robust, frame, dagger and courses chapters show v3 and v4 as they flew on 14–17 Dec, before v3+; leave their numbers alone."
+ },
+ "intro": {
+  "subtitle": "A small network watches an expert fly through a photoreal 3D Gaussian splat of a real room, then flies from its camera alone. The first student got lost. Now one sentence sends it past one object, to a stop at a second and on to a third.",
+  "headline_numbers": [
+   {
+    "k": "flights that reached all three goals of one spoken route",
+    "v": "43 / 43"
+   },
+   {
+    "k": "from the goal at the end, worst of 43 whiteboard flights",
+    "v": "0.15 m",
+    "was": "0.71 m"
+   },
+   {
+    "k": "circuit flights with random frames and 3 m position noise",
+    "v": "20 / 20",
+    "vs": "expert 0 / 20"
+   },
+   {
+    "k": "mean distance from the path, circuit",
+    "v": "0.09 m",
+    "was": "9.43 m"
+   }
+  ],
+  "honesty": "Simulation only. Each student is trained for one route and takes no goal as input: a new sentence means a new course and a new training run of hours. The counts below are exactly what flew."
+ },
+ "chapters": [
+  {
+   "id": "sentence",
+   "after": "courses",
+   "kicker": "From one sentence",
+   "title": "Past the helicopter, stop at the cart, on to the tool chest",
+   "summary": "“Fly past the toy helicopter, stop at the garden cart, then fly to the red tool chest.” One command splits the sentence into goals, finds each object in the splat, plans a course, trains a student and flies its tests.",
+   "steps": [
+    {
+     "title": "Parse",
+     "text": "Simple rules, no language model: split the sentence into goals in the order spoken, and note where to stop."
+    },
+    {
+     "title": "Find",
+     "text": "Each phrase goes through the open-vocabulary search. If one isn't in the room, the run ends there."
+    },
+    {
+     "title": "Plan",
+     "text": "A path visits a point about 1 m from each object. If a straight hop passes too close to the scenery, up to 60 detours are tried and the clearest one kept."
+    },
+    {
+     "title": "Train",
+     "text": "The expert demonstrates the route and a student learns it, with the same recipe as before."
+    },
+    {
+     "title": "Test",
+     "text": "The usual 43 flights: random drones, disturbed starts, 3 m position noise."
+    }
+   ],
+   "detail": [
+    "The route is 13.5 m in 17.8 s, with a planned 1 s stop at the cart. It ends in front of the red tool chest, close to where it began.",
+    "One student (v3) flew the whole route. It passed within 0.5 m of the helicopter and the cart on 43 of 43 flights, and ended within 0.5 m of the tool chest on 41.",
+    "But it didn't wait. At the cart it stayed slow for a median 0.25 s, where the plan has about 1.9 s, and then flew on about 1.75 s early. So 0 of 43 flights pass the usual mark, which compares the drone with the plan's clock.",
+    "The likely reason: the student has no clock and isn't told its goal, so nothing tells it how long to wait."
+   ],
+   "numbers": [
+    {
+     "k": "near helicopter / cart / tool chest, one student",
+     "v": "43 / 43 / 41 of 43"
+    },
+    {
+     "k": "slow at the cart, flown vs planned",
+     "v": "0.25 s vs ≈ 1.9 s"
+    },
+    {
+     "k": "passed the usual, clock-based mark",
+     "v": "0 / 43"
+    }
+   ],
+   "chart3d": "loop.json"
+  },
+  {
+   "id": "legs",
+   "after": "sentence",
+   "kicker": "Teaching it to wait",
+   "title": "One student per leg, and a drone that weighs itself",
+   "summary": "Two changes fixed the stop. The route is split at each stop, with a student for each leg and a small program that hands over. And the drone now measures its own thrust in flight.",
+   "detail": [
+    "One student per leg: each is trained to end its leg with a 2 s hover. A small sequencer watches the speed, starts the pause when the drone has nearly stopped, and hands over to the next student after 1 s. It needs only velocity and a clock, no position.",
+    "That alone wasn't enough: 10 of 43 flights passed, because the drone drifted at the stop. histNet's estimate of the thrust gain c read about 9 % low there on the most powerful drones, so they climbed.",
+    "The check: give the same students the true c, which only the simulator knows, and 10 of 10 flights pass instead of 4. So the students could already hover; they were being told the wrong thrust.",
+    "The fix (v3+) needs no retraining: over the last 2 s, compare how the vertical speed changed with the thrust that was commanded. That gives c directly. It is averaged with histNet's estimate, weighted by how certain each one is.",
+    "Same two students, same 43 flights: 10 → 35 pass, the stop is held on 41 instead of 19, and all 43 reach every goal and end within 0.19 m of the last one.",
+    "Six of the eight failures drift more than 1 m from the first leg's schedule. The other two are the extreme-noise flights, which never settle enough at the stop to be counted.",
+    "On the single-goal courses v3+ stops closer to the goal on five of six students. The pass count barely moves (215 → 220 of 257, within chance), and the whiteboard got worse. That is the next chapter."
+   ],
+   "equations": [
+    {
+     "tex": "c = \\frac{\\Delta v_z - g\\,\\Delta t}{\\sum n_f\\,R_{33}\\,\\Delta t}",
+     "explain": "Over the last 2 s: Δv_z is the change in vertical speed (down is positive), g gravity, n_f the thrust command that was flown (negative is up), R₃₃ how upright the drone is. It ignores air drag, which the simulator doesn't have and a real drone does."
+    }
+   ],
+   "numbers": [
+    {
+     "k": "flights passed, histNet's thrust → measured thrust",
+     "v": "10 → 35 of 43"
+    },
+    {
+     "k": "stop held",
+     "v": "19 → 41 of 43"
+    },
+    {
+     "k": "distance from the last goal, median / worst",
+     "v": "0.13 / 0.19 m"
+    }
+   ],
+   "chart3d": "loop.json",
+   "chart": "loop.json#evals",
+   "chart_caption": "Each dot is one flight: distance from the last goal at the end, for the same two students with histNet's thrust and with the measured one. Hollow dots failed the mark.",
+   "table": "gain.json#students",
+   "table_caption": "The same students, drones and starts; only the source of the thrust gain differs.",
+   "videos": [
+    "w_loop_one",
+    "w_loop_legs"
+   ],
+   "video_caption": "The clean flight of the same route. Left: one student for the whole route, which leaves the cart early. Right: one student per leg with measured thrust, which waits (handover at 11.35 s). The clips differ in length because the second drone really stops."
+  },
+  {
+   "id": "stay",
+   "after": "legs",
+   "kicker": "Stop, and stay",
+   "title": "The whiteboard student that drifted away",
+   "summary": "The whiteboard student was the one that got worse. Flying it 2.5 s past the end of its course showed why: it stops about 0.36 m short and then drifts away.",
+   "detail": [
+    "Its course was the odd one out: the expert had sped it up from about 10 s to 3.5 s (top speed 3.5 m/s), and the training ended the moment it arrived. It had never seen what comes after.",
+    "Retrained at the course's own speed (top 1.5 m/s) with a 2 s hover at the end, it stops at the whiteboard and stays: median 0.03 m from the goal 2.5 s after the course ends, where the old one was at 0.89 m.",
+    "Over the standard 43 flights, all 43 end within 0.15 m of the goal. Before, 29 ended within 0.5 m.",
+    "The usual pass count did not improve: 28 before, 25 now. All 18 failures are flights that got 0.7–1.3 s ahead of the plan halfway and still stopped at the goal. The two courses also differ in length and speed, so the stops are the fair comparison.",
+    "Speed and hover changed together, so it isn't known which one fixed it. Every new single-goal course now ends with the 2 s hover."
+   ],
+   "numbers": [
+    {
+     "k": "distance 2.5 s after the end, median, old → new",
+     "v": "0.89 → 0.03 m"
+    },
+    {
+     "k": "ended within 0.5 m",
+     "v": "29 → 43 of 43"
+    },
+    {
+     "k": "passed the clock-based mark",
+     "v": "28 → 25 of 43"
+    }
+   ],
+   "chart": "hover.json",
+   "chart_caption": "Distance from the goal around the end of the course (0 s), 20 flights each with random drones and starts. Thick lines are medians.",
+   "videos": [
+    "w_hover_old",
+    "w_hover_new"
+   ],
+   "video_caption": "The clean flight, flown 2.5 s past the end of each course. Left: the old student slides past the whiteboard. Right: the new one holds it in view. The clips are aligned at the end of the course, not at the start."
+  },
+  {
+   "id": "elsewhere",
+   "after": "stay",
+   "kicker": "Starting somewhere else",
+   "title": "How far from the trained start can it begin?",
+   "summary": "The larger aim is a drone that reaches a named goal from anywhere. Today's students aren't that, and this test shows where they stop working.",
+   "detail": [
+    "Five courses, 10 flights each per distance, started in a random direction from the trained start.",
+    "From 1 m away the student still reaches the goal on 48 of 50 flights. The training starts cover ±0.6 m, so that is already outside what it practised.",
+    "From 1.5 m it is 32 of 50, and from 2 m 27 of 50. The whiteboard student fell to 1 of 10; the cart student still managed 10 of 10 at 1.5 m.",
+    "These flights are from 21 Dec, before the measured thrust and the retrained whiteboard student."
+   ],
+   "numbers": [
+    {
+     "k": "reached the goal from 1 / 1.5 / 2 m away",
+     "v": "48 / 32 / 27 of 50"
+    }
+   ],
+   "chart": "offset.json",
+   "chart_caption": "Flights that ended within 0.5 m of the goal, out of 50, by how far from the trained start they began."
+  }
+ ],
+ "replace": {
+  "honesty_bullets": [
+   "Simulation only: the images come from the splat, the dynamics from the simulator's model. No real drone has flown these students.",
+   "Each student is trained for one route and takes no goal as input. A new instruction means a new course and a new training run. Flown on a course it wasn't trained on, a student fails (0 / 3).",
+   "The usual pass mark: never more than 1 m from where the expert's plan is at that moment, and stops within 0.5 m of the goal. Counts are over 43 flights per course: 1 clean, 10 + 10 nominal, 10 + 10 challenged, 1 + 1 extreme (seeds 0 and 1).",
+   "For a route with a stop, the clock restarts at each handover and the stop must be held. So the 0 / 43 of one student and the 35 / 43 of one student per leg are different marks; compare the goals reached, the wait and the final distance.",
+   "Two error measures: per-point (distance to the nearest point of the path) and time-aligned (distance to where the expert is at that moment, stricter). Each number says which.",
+   "FiGS has no collisions: a drone that strays from its path flies through things; the first student's 85 m is a drone falling through the floor, not a crash. The three-goal route is planned as close as 0.055 m to the scenery, under the 0.15 m target, so these flights don't show it would get through untouched.",
+   "The losses are upstream's logged values with dropout on; the headline numbers come from flights."
+  ],
+  "limits": [
+   "Simulation only. No real drone has flown these students.",
+   "One student per route. Reaching a named goal from anywhere needs a student that takes the goal as an input; that is the next step.",
+   "A start more than about 1 m from the trained one needs its own student.",
+   "The students keep the path better than the clock: most remaining failures are flights that get ahead of or behind the plan and still end at the goal.",
+   "The thrust measurement assumes no air drag. On a real drone, drag and a sagging battery would go into it.",
+   "The instruction parser is a set of rules, not a language model, so unusual sentences can confuse it. Moving objects aren't handled."
+  ],
+  "courses_chapter": {
+   "last_detail_append": "Since 24 Dec the default is v3 with its thrust measured in flight (v3+, two chapters on). The numbers in this chapter are from 17 Dec, before that change. On the 8 m hop, v3 retrained with more demonstrations of the first seconds passes 33 / 43, and 38 / 43 as v3+.",
+   "note": "In the existing courses chapter: replace the one detail line and append the last one; change nothing else there.",
+   "replace_detail": {
+    "starts_with": "The 8 m hop is the hard one.",
+    "with": "The 8 m hop is the hard one. All but one of those failures end within 0.45 m of the goal; they drift 1.0–1.4 m from the schedule, some ahead of it and some behind, which breaks the 1 m time-aligned rule. With a 1.5 m rule it would be 39 / 43 and 40 / 43. (Corrected 30 Dec: this used to say they all fall behind.)"
+   }
+  },
+  "dagger_chapter": {
+   "last_detail_append": "A week later a simpler fix did more: measure the thrust gain in flight (v3+, below)."
+  },
+  "cost": {
+   "rows": [
+    {
+     "course": "three goals, one student",
+     "rollouts_kept": 1780,
+     "wall_clock": "5 h 26 min, from the sentence to the scores"
+    },
+    {
+     "course": "whiteboard, retrained with a hover",
+     "rollouts_kept": 1210,
+     "wall_clock": "2 h 30 min of training, 41 GB on disk"
+    }
+   ],
+   "note": "Add under the 17 Dec table “a new course from start to finish” as two rows; those three rows are for both students and 86 flights, these for one student and 43."
+  },
+  "provenance": "Measured on intellisense08 (RTX 2080 8 GB), 1 Oct – 30 Dec 2026; adds cohorts p6_gate_early, fly_loop3, fly_loop3_legs (leg1, leg2) and p6_whiteboard_hold; repo docs/GALLEY_UI.md §6. Built by docs/portfolio/svnet_student/build_bundle.py, build_update.py and build_update2.py."
+ }
+}

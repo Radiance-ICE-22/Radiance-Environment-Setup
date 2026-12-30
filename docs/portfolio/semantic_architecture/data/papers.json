@@ -17,6 +17,7 @@
   {"id": "ingp", "title": "Instant Neural Graphics Primitives with a Multiresolution Hash Encoding", "authors": "Müller, Evans, Schied, Keller", "venue": "SIGGRAPH 2022", "url": "https://arxiv.org/abs/2201.05989", "role": "the hash encoding inside FMGS", "blocks": ["lift"]},
   {"id": "owlvit", "title": "Simple Open-Vocabulary Object Detection with Vision Transformers (OWL-ViT)", "authors": "Minderer et al.", "venue": "ECCV 2022", "url": "https://arxiv.org/abs/2205.06230", "role": "the per-patch box + class-embedding detector design", "blocks": ["owlfeat", "verify"]},
   {"id": "owlv2", "title": "Scaling Open-Vocabulary Object Detection (OWLv2)", "authors": "Minderer, Gritsenko, Houlsby", "venue": "NeurIPS 2023", "url": "https://arxiv.org/abs/2306.09683", "role": "the 2D verifier (owlv2-base-patch16-ensemble)", "blocks": ["owlfeat", "verify", "contrast"]},
-  {"id": "coco", "title": "Microsoft COCO: Common Objects in Context", "authors": "Lin et al.", "venue": "ECCV 2014", "url": "https://arxiv.org/abs/1405.0312", "role": "its 80 class names are the fixed contrast vocabulary", "blocks": ["contrast"]}
+  {"id": "coco", "title": "Microsoft COCO: Common Objects in Context", "authors": "Lin et al.", "venue": "ECCV 2014", "url": "https://arxiv.org/abs/1405.0312", "role": "its 80 class names are the fixed contrast vocabulary", "blocks": ["contrast"]},
+  {"id": "qwen3vl", "title": "Qwen3-VL Technical Report", "authors": "Bai, Cai, Chen et al.", "venue": "arXiv 2025", "url": "https://arxiv.org/abs/2511.21631", "role": "the yes/no judge (Qwen3-VL-2B-Instruct, zero-shot)", "blocks": ["judge"]}
  ]
 }

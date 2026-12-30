@@ -194,5 +194,37 @@
   "frames": 247,
   "seconds": 12.35,
   "from": "cohorts/p4_beta_wide/deployment_data/evals/circuit__eval_challenged/Maverick_cnd_rgb.mp4"
+ },
+ "w_loop_one": {
+  "src": "video/w_loop_one.mp4",
+  "poster": "video/w_loop_one.jpg",
+  "bytes": 1264648,
+  "frames": 357,
+  "seconds": 17.85,
+  "from": "SousVide/cohorts/fly_loop3/deployment_data/evals/fly_loop3__eval_single/Maverick_cn_rgb.mp4"
+ },
+ "w_loop_legs": {
+  "src": "video/w_loop_legs.mp4",
+  "poster": "video/w_loop_legs.jpg",
+  "bytes": 1345662,
+  "frames": 412,
+  "seconds": 20.6,
+  "from": "SousVide/cohorts/fly_loop3_legs/deployment_data/evals/fly_loop3_legs__eval_single/Maverick_cn_rgb.mp4"
+ },
+ "w_hover_old": {
+  "src": "video/w_hover_old.mp4",
+  "poster": "video/w_hover_old.jpg",
+  "bytes": 406022,
+  "frames": 120,
+  "seconds": 6.0,
+  "from": "portfolio_past_end/old.mp4"
+ },
+ "w_hover_new": {
+  "src": "video/w_hover_new.mp4",
+  "poster": "video/w_hover_new.jpg",
+  "bytes": 621611,
+  "frames": 292,
+  "seconds": 14.6,
+  "from": "portfolio_past_end/new.mp4"
  }
 }
