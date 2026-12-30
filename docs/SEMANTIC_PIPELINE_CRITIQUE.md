@@ -56,7 +56,7 @@ This review covers the code, all recorded results and ten papers. New checks ran
 | 1 | Judge load timeout 60 → 180 s (Galley's per-query limit 180 → 300 s) | a cold load fits | on |
 | 2 | Fly to stops (state `failed`) when the judge or the OWLv2 features are missing; `--allow-unjudged` goes on | tested with a stand-in query | on |
 | 3 | Fly to refuses exclusions, relations, "the second ...", "the largest ..." and distances, with the reason; "stop sign" and "next to" are no longer split | 0 of 762 annotated phrases refused | on |
-| 4 | `query.find_approach`: a tight or blocked approach point moves to the nearest place with clearance and a view of the object | gap under 0.15 m: 53 → 0 of 215; overlapping: 26 → 0; object mostly hidden in rendered depth: 43 → 12 (first reported as 36 → 3, see the flight test). 65 goals moved (median 0.79 m), 150 did not. Median 5 ms, worst 1.1 s | on |
+| 4 | `query.find_approach`: a tight or blocked approach point moves to the nearest place with clearance and a view of the object (view test replaced on 31 Dec, below) | gap under 0.15 m: 53 → 0 of 215; overlapping: 26 → 0; object mostly hidden in rendered depth: 43 → 12 (first reported as 36 → 3, see the flight test). 65 goals moved (median 0.79 m), 150 did not. Median 5 ms, worst 1.1 s | on |
 | 5 | `--judge-colour`: the judge is also asked "What color is the <noun>?" on unmarked close crops; under 0.2 rejects | see below | **on in Fly to only** (Suhan, 30 Dec) |
 
 Folded dev decisions without the judge are unchanged by 1 to 4: 65 of 67 right, 60 accepted, 1 wrong, 0 of 31 absents.
@@ -90,12 +90,43 @@ Two gaps in `query.sees` and in the first measurement of it:
 - Neither looked at the camera's frame. The drone's camera is level (21° up and down), so an object low or high next to the point drops out of it: at least half of the
   object is outside the frame on 54 of 215 goals, the same before and after. Both together: mostly not in the drone's image on 81 goals before, **64 after**.
 
-The student has no goal input, so this does not affect the flying; it matters if "go to X" should end with X in the image. Not fixed: choose the point's height and
-distance so that the object is in the frame, and use the exact test.
+The student has no goal input, so this does not affect the flying; it matters if "go to X" should end with X in the image. Fixed the next day:
+
+**Object in the drone's image at the approach point** (31 Dec). `query.view_share` replaces the line test: 27 points of the object, counted when they are inside the level camera's
+frame (camera 0.1 m ahead of the body) and the line to them crosses no solid 4 cm cell. An approach point needs at least half of them, besides its 0.15 m clearance; a point that moves
+anyway prefers three quarters. The rule was chosen on the 60 development goals and checked on the other 155, against rendered depth on 2,978 views (12 random points per goal, plus the two earlier approach points):
+
+| Test: "at least half of the object is in the image" | Agrees, development / others | Says yes but hidden |
+| --- | --- | --- |
+| Line test of 30 Dec (`sees`) | 73 / 73 % | 29 / 29 % |
+| Frame only | 89 / 88 % | 16 / 16 % |
+| **Frame + 4 cm grid (`view_share`)** | **96 / 94 %** | **0.4 / 3 %** |
+
+| 215 right goals (`critique_view_exact.py`) | No search | 30 Dec | Now |
+| --- | --- | --- | --- |
+| Object mostly not in the drone's image | 84 | 68 | **9** (3 of 60 development, 6 of 155 others) |
+| Mostly outside the frame | 54 | 56 | 5 |
+| Clearance under 0.15 m | 53 | 0 | 0 |
+| More than 1.5 m from the object's box | 14 | 37 | 57 |
+| Goals moved; median, largest move | – | 65; 0.79, 1.64 m | 95; 1.08, 3.30 m |
+
+(81 and 64 above were without the camera's 0.1 m.) ![Views from the three versions of the approach point](approach_views.jpg)
+
+- **The price is distance.** A level camera sees an object 0.8 m below it only from about 2 m, so low objects are now looked at from further away. Preferring points close to the object
+  instead of short moves brings only 3 of the 27 moved development goals nearer, so the simpler rule stays.
+- 0.2 m off the point the object is still in the image in 95 % of cases (a student ends 0.1 to 0.3 m off).
+- The 9 left: a skylight (2 phrases) and a hose reel (3) that no allowed point has in its frame, and a tripod, an armchair and a tall box at 34 to 49 %. `sees_goal` is false for the ones the
+  test catches, and Fly to says so.
+- Accept decisions are unchanged (folded dev without the judge: 65 / 60 / 1 / 0). Search: median 0 to 10 ms per scene, worst 0.23 s (was 1.1 s).
+- No student has been flown to one of these further points yet.
+
+**Found on the way: Fly to chose its route without the end hover** (since 25 Dec). The hover added afterwards reshapes the smoothed path, so a route measured as clear could meet the scenery:
+"fly to the office chair" went from 0.133 m to −0.031 m and was refused. On the 97 moved goals (`critique_routes.py`, the real course solver): 12 refused with the hover added
+afterwards (15 with the 30 Dec points), **1 when every route is checked with it** (`with_hold`). That one is "workshop vacuum cleaner" (0.148 m from its 30 Dec point). The further points cost some room on the way: 26 of 97
+routes pass closer than 0.15 m, against 18 from the 30 Dec points; the office chair's has 0.034 m.
 
 ## What is left, from the least changed code to the most
 
-0. **Object in the drone's image at the approach point** (above): `query.sees` and `find_approach` only, no GPU training.
 1. **Relations and exclusions** resolved with the 3D boxes ("the chair next to the tool chest"), with a frozen test set. Refused until then.
 2. **Metric crop scales:** choose each crop's size from splat depth, re-lift one scene, compare on dev. Hours of GPU.
 3. **A goal-conditioned student**, and positioning against SINGER in the report.
@@ -107,4 +138,4 @@ LUDVIG (2410.14462), OWLv2 (2306.09683), SOUS VIDE (2412.16346), Dr. Splat (2502
 
 Reproduce: `semantics/scripts/critique_geometry.py`, `critique_geometry_report.py`, `critique_attributes.py`, `critique_approach_before.py`,
 `critique_approach_after.py`, `critique_colour_crops.py`, `critique_colour_ask.py`,
-`critique_view_exact.py`, `critique_flights.py`.
+`critique_view_exact.py`, `critique_flights.py`, `critique_routes.py`.

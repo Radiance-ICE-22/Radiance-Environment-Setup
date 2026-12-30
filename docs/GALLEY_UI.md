@@ -989,7 +989,9 @@ goal-conditioned student instead of one per course.
   **First student on a moved approach point (30 Dec, intellisense08, `f150a4e`):** "fly to the purple foam mat" (run `fly_purple_foam_mat`, 4.35 m in 5.4 s + the 2 s hover, top speed 1.6 m/s,
   739 rollouts, 100 epochs): **35/43** (nominal 17/20, challenged 15/20), and all 43 end 0.10–0.29 m from the goal and hold there. The 8 failures are timing alone, 0.65–1.25 s ahead of
   schedule at ~3 s. No flight touches the scenery: smallest gap 0.11 m in the first second, 0.22 m after it. Whole run 2 h 11 min (training 1.5 h), 27 GB. With the old point no route cleared
-  the scenery. The mat is only partly in the final image (table leg, bottom of the frame): `docs/SEMANTIC_PIPELINE_CRITIQUE.md`. This is also the first student trained on a Fly to course with the hover.
+  the scenery. The mat is only partly in the final image (table leg, bottom of the frame): `docs/SEMANTIC_PIPELINE_CRITIQUE.md`; since
+  31 Dec approach points keep the object in the drone's image, from up to 2.5 m away (SEMANTICS.md §40), and the page shows how much of it is in view. The mat's point is now another one, so `--redo query` on this run would need a new student.
+  **Route bug fixed (31 Dec):** single-goal routes were chosen without the 2 s hover, which reshapes the path before it; on 97 goals 12 routes met the scenery once it was added, 1 when it is included in the check (`with_hold`). It is also the first student trained on a Fly to course with the hover.
   **Colour check, on in Fly to only (Suhan, 30 Dec):** "blue cup" in flightroom (its cup is red) ends as `not_found` with the reason, also as the second of
   two goals; `--no-judge-colour` accepts it. It wrongly rejects about 1 in 16 right colour phrases (3 of 48): leave the colour out then. The page shows
   the colour's score and the reason (checked in headless Chrome).

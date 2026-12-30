@@ -283,6 +283,24 @@ def test_run_with_legs(client, fake, settings):
 
 
 @pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
+def test_route_is_checked_with_the_end_hover(tmp_path):
+    """The hover reshapes the path before it, so the route must be chosen on the course that is flown (31 Dec)."""
+    for f in ("fly_to.py", "figs_pipeline.py"):
+        (tmp_path / f).write_text((FIGS / f).read_text())
+    mod = ft._module(str(tmp_path / "fly_to.py"), 5.0)
+    seen = []
+
+    def check(c):
+        kf = c["waypoints"]["keyframes"]
+        seen.append(list(kf))
+        return 0.05 if "via" not in kf else 0.3 if kf["via"]["fo"][2][0] == -1.6 else 0.1
+    course, _d, t, g, tried = mod.route([0.0, 0.0, -1.0], [4.0, 0.0, -1.0], [5.0, 0.0, -1.0], None, mod.with_hold(check))
+    assert all(k[-1] == "goal_hold" for k in seen) and len(seen) == tried > 1
+    kf = course["waypoints"]["keyframes"]
+    assert list(kf) == ["start", "via", "goal"] and g == 0.3 and kf["goal"]["t"] == t      # the caller adds the hover once
+
+
+@pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
 def test_real_single_goal_ends_with_a_hover(tmp_path):
     for f in ("fly_to.py", "figs_pipeline.py"):
         (tmp_path / f).write_text((FIGS / f).read_text())

@@ -47,6 +47,7 @@ State: <project root>/.fly_to/<name>/status.json (Galley's Fly to page reads it)
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import os
@@ -338,6 +339,16 @@ def add_hold(keyframes, hold=END_HOLD):
     keyframes[name + "_hold"] = {"t": round(k["t"] + hold, 2), "fo": [r[:] for r in k["fo"]]}
 
 
+def with_hold(check):
+    """route()'s check on the course that is flown: the end hover reshapes the smoothed path before it. With the hover
+    added only after the route was chosen, 12 of 97 routes met the scenery; checked with it, 1 does (31 Dec 2026)."""
+    def held(c):
+        c = copy.deepcopy(c)
+        add_hold(c["waypoints"]["keyframes"])
+        return check(c)
+    return held
+
+
 def split_legs(course, hold=END_HOLD):
     """One course per leg of a several-goal course, split at its stops (the "<name>_hold" keyframes). Every leg starts
     at t = 0 and ends at rest with a "<name>_hold" keyframe `hold` s later, so its student also learns to hover
@@ -561,10 +572,13 @@ def run_query(a, phrase: str, root: Path):
         goal = {"label": phrase, "query": phrase, "backend": "lift",
                 "position": top["centroid"], "score": top["score"], "approach": top["approach"],
                 "extent": {"lo": top["box"]["lo"], "hi": top["box"]["hi"]}, "gap": top.get("gap"),
-                "gap_ok": top.get("gap_ok"), "owl": top.get("owl"),
+                "gap_ok": top.get("gap_ok"), "view": top.get("view"), "owl": top.get("owl"),
                 "accept_score": (res.get("verify") or {}).get("accept_score"),
                 "accept_threshold": (res.get("verify") or {}).get("threshold"),
                 "n_candidates": len(cands), "ambiguous": res.get("ambiguous")}
+        if accepted and top.get("sees_goal") is False:
+            warn(f"no approach point has {phrase!r} properly in the drone's image: only {100 * top['view']:.0f} % of it is in "
+                 "view from the best one, so the flight ends near it without looking at it")
         colour = ((res.get("verify") or {}).get("judge") or {}).get("colour")
         if colour:
             goal["colour"] = colour
@@ -760,7 +774,7 @@ def main(argv=None):
                 course["return_to_start"] = ret
             else:
                 course, dist, t, g, tried = route(start, goal["approach"], goal["position"],
-                                                  geo.get("waypoint_box"), gap, a.speed)
+                                                  geo.get("waypoint_box"), with_hold(gap), a.speed)
                 info(f"route: {'straight' if 'via' not in course['waypoints']['keyframes'] else 'one via point'}, "
                      f"min gap {g} m ({tried} course(s) checked); {END_HOLD} s hover at the goal")
                 add_hold(course["waypoints"]["keyframes"])

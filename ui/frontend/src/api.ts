@@ -351,7 +351,7 @@ export interface FlyGoalRef { phrase: string; stop: boolean }
 export interface FlyParse { instruction: string; phrase: string; goals: FlyGoalRef[]; return: boolean; name: string | null; problem?: string }
 export interface FlyGoal {
   position: number[]; approach: number[]; score: number; accept_score: number | null; accept_threshold?: number | null; owl: number | null;
-  gap: number | null; n_candidates: number; ambiguous: boolean | null;
+  gap: number | null; view?: number | null; n_candidates: number; ambiguous: boolean | null;
   colour?: { word: string; share: number; min: number };     // the colour the phrase names, checked by the VLM judge
 }
 export interface FlyGoalPass { phrase: string; stop: boolean; n: number; within: number; near_m: number; median_m: number | null }

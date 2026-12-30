@@ -17,8 +17,9 @@
 6. Approach point: `standoff` m from the centroid, horizontally, towards the training cameras that
    looked at it; clipped into the waypoint box (camera box inset by `margin`); its gap = distance
    to the k-th nearest sparse point minus the drone's body radius (course_tools' clearance). When that point is
-   too tight (gap < min_gap) or something solid stands between it and the object, the nearest usable point around
-   the object is taken instead (find_approach, 30 Dec 2026: 65 of 215 right goals moved, none is left tight).
+   too tight (gap < min_gap) or less than half of the object would be in the drone's level camera image (outside the
+   frame, or behind something solid), the nearest usable point around the object is taken instead (find_approach,
+   31 Dec 2026: 95 of 215 right goals moved, none is left tight, 9 are left out of the image instead of 84).
 
 Defaults since 7 Dec 2026 (Suhan; SEMANTIC_EXPERIMENTS.md §4h): floor 0.50, LERF's negatives + scene structure
 ("ceiling", "wall", "floor", "ceiling light", "window"). The callers (CLI, Galley worker) then pass the result
@@ -38,6 +39,9 @@ LERF_NEGATIVES = ["object", "things", "stuff", "texture"]      # LERF's canonica
 # (SEMANTIC_EXPERIMENTS.md §4d, "struct+")
 NEGATIVES = LERF_NEGATIVES + ["ceiling", "wall", "floor", "ceiling light", "window"]
 TEMPERATURE = 10.0
+# the drone's camera (FiGS frames/carl.json): level, 640 × 360 at 463 px, 0.1 m ahead of the body centre
+CAMERA_TAN = (320 / 463.0, 180 / 463.0)                         # half width and half height at 1 m
+CAMERA_FORWARD = 0.1
 
 
 def to_course(p):
@@ -156,7 +160,9 @@ class Settings:
     min_gap: float = 0.15
     clearance_k: int = 5
     view_cos: float = 0.82        # camera counts as "looking at" the target within ~35°
-    approach_search: bool = True  # move an approach point that is too tight or cannot see the object (find_approach)
+    approach_search: bool = True  # move an approach point that is too tight or has the object out of view (find_approach)
+    min_view: float = 0.5         # share of the object the drone's camera must see from the approach point (view_share)
+    good_view: float = 0.75       # preferred when the point has to move anyway
     ambiguous_margin: float = 0.25
     negatives: list = field(default_factory=lambda: list(NEGATIVES))
     # DINO at query time (the L-CD variant, Phase 5); both off = the CLIP-only query (L-C, F-C, F-CD)
@@ -346,55 +352,95 @@ def gap(point, scene, s):
     return float(np.atleast_1d(dk)[-1] - s.body_radius)
 
 
-def solid_tree(table):
-    """KD-tree of the splat's solid Gaussians (opaque, not a large background blob), built once per table."""
+class SolidGrid:
+    """Which `cell`-sized voxels hold a solid Gaussian (opaque, not a large background blob). Outside the grid: free."""
+    def __init__(self, geom, cell=0.04, max_cells=200_000_000):
+        g = np.asarray(geom, np.float32)
+        p = g[(g[:, 3] >= 0.5) & (g[:, 4] < 0.3), :3].astype(np.float64)
+        self.cell, self.lo, self.dims, self.full = cell, np.zeros(3), np.ones(3, int), np.zeros(1, bool)
+        if len(p):
+            lo, hi = np.percentile(p, [0.5, 99.5], axis=0) + [[-1.0], [1.0]]
+            self.cell = max(cell, float(np.prod(hi - lo) / max_cells) ** (1 / 3))
+            self.lo, self.dims = lo, ((hi - lo) / self.cell).astype(int) + 1
+            self.full = np.zeros(int(np.prod(self.dims)), bool)
+            i, ok = self._index(p)
+            self.full[i[ok]] = True
+
+    def _index(self, p):
+        k = np.floor((p - self.lo) / self.cell).astype(np.int64)
+        ok = ((k >= 0) & (k < self.dims)).all(-1)
+        return (k[..., 0] * self.dims[1] + k[..., 1]) * self.dims[2] + k[..., 2], ok
+
+    def __call__(self, p):
+        i, ok = self._index(p)
+        return ok & self.full[np.where(ok, i, 0)]
+
+
+def solid_grid(table):
+    """The table's SolidGrid, built once."""
     if "_solid" not in table.__dict__:
-        from scipy.spatial import cKDTree
-        g = np.asarray(table.geom, np.float32)
-        table.__dict__["_solid"] = cKDTree(g[(g[:, 3] >= 0.5) & (g[:, 4] < 0.3), :3])
+        table.__dict__["_solid"] = SolidGrid(table.geom)
     return table.__dict__["_solid"]
 
 
-def sees(a, target, box, solid, steps=80, radius=0.05, k=5):
-    """Can a drone at `a` see the target: is the line to its centre, and at least 4 of the 6 lines to points a quarter box
-    away from it, free of solid Gaussians until it enters the target's box (grown by 0.1 m)? One line alone agrees with
-    rendered depth on 88 % of blocked and 94 % of free views (1,210 camera-goal pairs, 30 Dec 2026)."""
-    if solid.n < k:
-        return True
-    lo, hi = np.asarray(box[0]), np.asarray(box[1])
-    q = np.diag((hi - lo) / 4)
-    T = target + np.vstack([np.zeros(3), q, -q])                                         # [7, 3]
-    P = a + (T - a)[:, None] * np.linspace(0, 1, steps)[None, :, None]                   # [7, steps, 3]
-    inside = np.all((P >= lo - 0.1) & (P <= hi + 0.1), axis=2)
-    solid_at = solid.query(P.reshape(-1, 3), k=k)[0][:, -1].reshape(len(T), steps) < radius
-    free = ~(solid_at & ~np.logical_or.accumulate(inside, axis=1)).any(1)
-    return bool(free[0] and free[1:].sum() >= 4)
+def view_share(A, centroid, box, solid, step=0.04):
+    """Share of the object that the drone's camera sees from each point of A [n, 3] when it faces the object: 27 points of
+    the central half of the box, counted when they are inside the level camera's frame and the line to them is free of
+    solid Gaussians until it enters the box (grown by 3 cm). Whether that share is at least half agrees with rendered
+    depth on 94 % of 2,978 views (SEMANTICS.md §40)."""
+    A, lo, hi = np.atleast_2d(A), np.asarray(box[0]) - 0.03, np.asarray(box[1]) + 0.03
+    u = np.array([-0.25, 0.0, 0.25])
+    Q = centroid + np.stack(np.meshgrid(u, u, u, indexing="ij"), -1).reshape(-1, 3) * (np.asarray(box[1]) - np.asarray(box[0]))
+    b = (centroid - A) * [1.0, 1.0, 0.0]
+    b /= np.maximum(np.linalg.norm(b, axis=1), 1e-9)[:, None]
+    cam = A + CAMERA_FORWARD * b
+    v = Q[None] - cam[:, None]                                                            # [n, 27, 3]
+    ahead = (v * b[:, None]).sum(2)
+    side = v[..., 0] * b[:, None, 1] - v[..., 1] * b[:, None, 0]
+    seen = (ahead > 0.05) & (np.abs(side) <= CAMERA_TAN[0] * ahead) & (np.abs(v[..., 2]) <= CAMERA_TAN[1] * ahead)
+    i, j = np.nonzero(seen)
+    if len(i):
+        w = v[i, j]
+        t = np.linspace(0, 1, int(np.linalg.norm(w, axis=1).max() / step) + 2)
+        P = cam[i][:, None] + w[:, None] * t[None, :, None]                               # [rays, steps, 3]
+        inside = np.logical_or.accumulate(np.all((P >= lo) & (P <= hi), axis=2), axis=1)
+        seen[i, j] = ~(solid(P) & ~inside).any(1)
+    return seen.mean(1)
 
 
 def find_approach(a, centroid, box, scene, solid, s):
-    """(point, sees the object, m moved). `a` itself when it is usable: gap ≥ min_gap and a free line to the object. Else
-    the nearest usable point on rings of 0.8–2.5 × standoff around the centroid, at up to three heights, inside the
-    waypoint box; twice the minimum gap is preferred, since a student ends up to ~0.2 m off. Nothing usable: `a` unchanged."""
-    ok = sees(a, centroid, box, solid)
+    """(point, share of the object in the drone's image, m moved). `a` itself when it is usable: gap ≥ min_gap and at least
+    min_view of the object in view. Else the nearest usable point on rings of 0.8–2.5 × standoff around the centroid, at
+    five heights, inside the waypoint box; twice the minimum gap and a better view are preferred, since a student ends up
+    to ~0.3 m off. Nothing usable: the point with the best view among those with the gap, or `a` if that is no better."""
+    v0 = float(view_share(a, centroid, box, solid)[0])
     t = scene.kdtree()
-    if t is None or (ok and gap(a, scene, s) >= s.min_gap):
-        return a, ok, 0.0
+    ga = gap(a, scene, s)
+    if t is None or (v0 >= s.min_view and ga >= s.min_gap):
+        return a, v0, 0.0
     lo, hi = scene.camera_box(s.margin)
     th = np.arange(0, 2 * np.pi, np.pi / 18)
     r = s.standoff * np.arange(0.8, 2.51, 0.1)
-    z = np.unique(np.clip([a[2], centroid[2], (lo[2] + hi[2]) / 2], lo[2], hi[2]))
+    z = np.unique(np.append(np.linspace(lo[2], hi[2], 5), np.clip(a[2], lo[2], hi[2])))
     R, T, Z = (v.ravel() for v in np.meshgrid(r, th, z, indexing="ij"))
     P = np.column_stack([centroid[0] + R * np.cos(T), centroid[1] + R * np.sin(T), Z])
     P = P[np.all((P >= lo - 1e-9) & (P <= hi + 1e-9), axis=1)]
     if len(P):
         k = max(1, min(s.clearance_k, t.n))
         gaps = t.query(P, k=k)[0].reshape(len(P), k)[:, -1] - s.body_radius
+        P, gaps = P[gaps >= s.min_gap], gaps[gaps >= s.min_gap]
+    if len(P):
         move = np.linalg.norm(P - a, axis=1)
-        for need in (2 * s.min_gap, s.min_gap):
-            for i in np.argsort(np.where(gaps >= need, move, np.inf))[:int((gaps >= need).sum())]:
-                if sees(P[i], centroid, box, solid):
-                    return P[i], True, float(move[i])
-    return a, ok, 0.0
+        view = np.concatenate([view_share(p, centroid, box, solid) for p in np.array_split(P, len(P) // 256 + 1)])
+        for need_gap, need_view in ((2 * s.min_gap, s.good_view), (2 * s.min_gap, s.min_view), (s.min_gap, s.min_view)):
+            ok = (gaps >= need_gap) & (view >= need_view)
+            if ok.any():
+                i = int(np.argmin(np.where(ok, move, np.inf)))
+                return P[i], float(view[i]), float(move[i])
+        i = int(np.lexsort((move, -view))[0])
+        if view[i] > v0 or ga < s.min_gap:
+            return P[i], float(view[i]), float(move[i])
+    return a, v0, 0.0
 
 
 def table_relevancy(table, text, encoder, s=None):
@@ -468,9 +514,9 @@ def run_query(table, scene, text, encoder, s=None, return_relevancy=False, rel=N
     res = []
     for r, c in enumerate(cands):
         a, ncam = approach_point(c["centroid"], scene, s)
-        seen, moved = None, 0.0
+        view, moved = None, 0.0
         if s.approach_search:
-            a, seen, moved = find_approach(a, c["centroid"], (c["box_lo"], c["box_hi"]), scene, solid_tree(table), s)
+            a, view, moved = find_approach(a, c["centroid"], (c["box_lo"], c["box_hi"]), scene, solid_grid(table), s)
         g = gap(a, scene, s)
         lo_c, hi_c = to_course(c["box_lo"]), to_course(c["box_hi"])
         diag = float(np.linalg.norm(c["box_hi"] - c["box_lo"]))
@@ -479,7 +525,8 @@ def run_query(table, scene, text, encoder, s=None, return_relevancy=False, rel=N
                     "box": {"lo": [round(float(v), 3) for v in np.minimum(lo_c, hi_c)],
                             "hi": [round(float(v), 3) for v in np.maximum(lo_c, hi_c)]},
                     "approach": [round(float(v), 3) for v in to_course(a)], "cameras": ncam,
-                    "sees_goal": seen, "approach_moved": round(moved, 3),
+                    "sees_goal": None if view is None else view >= s.min_view,
+                    "view": None if view is None else round(view, 2), "approach_moved": round(moved, 3),
                     "gap": None if g is None else round(g, 3), "gap_ok": None if g is None else g >= s.min_gap,
                     "centroid_splat": [round(float(v), 4) for v in c["centroid"]]})
     margin = None

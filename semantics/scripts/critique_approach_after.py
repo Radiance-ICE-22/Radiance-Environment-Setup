@@ -1,5 +1,6 @@
 """find_approach on every right goal, checked against rendered depth (GPU, ~15 s; run critique_approach_before.py for the 4 scenes first).
-  python critique_approach_after.py <dir>   writes <dir>/after.json"""
+  python critique_approach_after.py <dir>   writes <dir>/after.json
+The numbers of the first search (30 Dec) come from this script at afb1552; its visibility test has 15 cm of slack, critique_view_exact.py is the exact one."""
 import sys,json,glob,time,numpy as np,torch; from pathlib import Path
 R='/home/yutharsan/Radiance'; sys.path.insert(0,R+'/Radiance-Environment-Setup/semantics')
 from radiance_semantics import evaluate as E
@@ -27,11 +28,11 @@ for s in ['backroom','flightroom','mid_gate','src_open_fixed']:
     for f in glob.glob(f'{run.semantics_dir}/{run.run}/eval/*/L-C.json')+glob.glob(f'{run.semantics_dir}/{run.run}/eval/L-C.json')+[f'{R}/sem_arch_2026-12-24/adopt/{s}/pool4/L-C.json']:
         for r in (json.load(open(f))['records'] if Path(f).exists() else []):
             if r['text'] in txt and r['top'] and r.get('hit_box'): top[r['text']]=r['top']
-    sol=solid_tree(t); T=[]
+    sol=solid_grid(t); tr=__import__('scipy.spatial',fromlist=['x']).cKDTree(t.geom[(t.geom[:,3]>=.5)&(t.geom[:,4]<.3),:3]); T=[]
     for x,c in top.items():
         b=to_splat(np.stack([c['box']['lo'],c['box']['hi']])); l,h=b.min(0),b.max(0); cen=to_splat(c['centroid']); a=approach_point(cen,sc,st)[0]
         t0=time.time(); n,seen,mv=find_approach(a,cen,(l,h),sc,sol,st); T.append(time.time()-t0)
-        O.append(dict(scene=s,text=x,g0=gap(a,sc,st),g1=gap(n,sc,st),dense1=float(sol.query(n,k=5)[0][-1]-.19),mv=mv,seen=seen,v0=vis(g,a,cen,l,h),v1=vis(g,n,cen,l,h) if mv else None,a=a.tolist(),n=n.tolist(),cen=cen.tolist()))
+        O.append(dict(scene=s,text=x,g0=gap(a,sc,st),g1=gap(n,sc,st),dense1=float(tr.query(n,k=5)[0][-1]-.19),mv=mv,seen=seen>=.5,v0=vis(g,a,cen,l,h),v1=vis(g,n,cen,l,h) if mv else None,a=a.tolist(),n=n.tolist(),cen=cen.tolist()))
     print(s,len(top),'search ms median %.0f max %.0f'%(1e3*np.median(T),1e3*max(T)),flush=True); del g; torch.cuda.empty_cache()
 json.dump(O,open(sys.argv[1]+'/after.json','w'))
 M=[o for o in O if o['mv']]; f=lambda L,k,t: sum(o[k]<t for o in L)

@@ -182,7 +182,9 @@ seen pools). **VLM yes/no judge** (Qwen3-VL-2B × the accept score ≥ 0.0373, `
 (tight 53 → 0 of 215 right goals), judge load timeout 60 → 180 s (83 s from a cold disk), Fly to stops on an incomplete goal check and refuses exclusions,
 relations, picks and distances. Accept decisions unchanged. The colour check is on in Fly to only (Suhan, 30 Dec): it stops most swapped colours but rejects 3 of 48 right phrases.
 Left: relations via 3D boxes, metric crop scales (hours of GPU), a goal-conditioned student. **First student on a moved approach point** (30 Dec, `fly_purple_foam_mat`, purple foam mat): 35/43, all 43 end within
-0.29 m, none touches the scenery, failures are timing (early). But on 64 of 215 goals the object is mostly out of the drone's level camera at the approach point (hidden or outside the frame); not fixed.
+0.29 m, none touches the scenery, failures are timing (early). **31 Dec: approach points keep the object in
+the drone's level camera image** (`query.view_share`): mostly out of it on 9 of 215 goals (68 before), at the price of distance (57 end > 1.5 m from the object). Fly to checks routes with the end hover included
+(refused 12 → 1 of 97). No student flown to such a further point yet.
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`

@@ -69,11 +69,11 @@ def synthetic_table():
     return Tab(clip.astype(np.float16), np.ones(len(pts), np.float32), geom)
 
 
-def cams():
-    """Cameras on a ring at z=1.5 looking at the origin."""
+def cams(h=1.5):
+    """Cameras on a ring at z=h looking at the origin."""
     c2w = []
     for t in np.linspace(0, 2 * np.pi, 12, endpoint=False):
-        pos = np.array([4 * np.cos(t), 4 * np.sin(t), 1.5])
+        pos = np.array([4 * np.cos(t), 4 * np.sin(t), h])
         back = pos / np.linalg.norm(pos)                  # OpenGL: camera z axis points away from the target
         right = np.cross([0, 0, 1.0], back)
         right /= np.linalg.norm(right)
@@ -86,7 +86,7 @@ def test_run_query_ranks_big_object_first_with_feasible_approach():
     tab = synthetic_table()
     sparse = np.random.default_rng(3).uniform(-3, 3, (3000, 3)) * [1, 1, 0] + [0, 0, -0.5]   # floor-ish points
     scene = Q.Scene(cam_c2w=cams(), sparse_xyz=sparse)
-    s = Q.Settings(standoff=1.0, margin=0.5)
+    s = Q.Settings(standoff=1.0, margin=0.5, approach_search=False)          # the point before the search (tested below)
     res = Q.run_query(tab, scene, "big thing", FakeEncoder(), s)
     c = res["candidates"]
     assert len(c) == 2 and c[0]["n"] > c[1]["n"]
@@ -110,7 +110,7 @@ def test_approach_point_moves_only_when_it_is_tight_or_blocked():
     tab.geom = tab.geom[:360].copy()                        # the two objects, nothing else solid
     tab.clip, tab.weight = tab.clip[:360], tab.weight[:360]
     far = np.array([[50.0, 50.0, 0.0]] * 5)
-    run = lambda sparse, tab=tab, s=s: Q.run_query(tab, Q.Scene(cam_c2w=cams(), sparse_xyz=sparse), "big thing",  # noqa: E731
+    run = lambda sparse, tab=tab, s=s: Q.run_query(tab, Q.Scene(cam_c2w=cams(0.6), sparse_xyz=sparse), "big thing",  # noqa: E731
                                                    FakeEncoder(), s)["candidates"][0]
     free = run(far)
     assert free["approach_moved"] == 0 and free["sees_goal"] and free["gap_ok"]
@@ -121,7 +121,7 @@ def test_approach_point_moves_only_when_it_is_tight_or_blocked():
     c = run(tight)
     assert c["gap"] >= 2 * s.min_gap and c["sees_goal"] and 0 < c["approach_moved"] < 1.5
     b = Q.to_splat(np.array(c["approach"]))
-    lo, hi = Q.Scene(cam_c2w=cams()).camera_box(s.margin)
+    lo, hi = Q.Scene(cam_c2w=cams(0.6)).camera_box(s.margin)
     assert np.all(b >= lo - 1e-3) and np.all(b <= hi + 1e-3)
     cen = np.array(free["centroid_splat"])                  # a solid board between the hover point and the object
     y, z = np.meshgrid(np.arange(-0.6, 0.6, 0.02), np.arange(-0.6, 0.6, 0.02))
@@ -132,9 +132,36 @@ def test_approach_point_moves_only_when_it_is_tight_or_blocked():
         tab.geom, np.hstack([board, np.full((len(board), 1), 0.9), np.full((len(board), 1), 0.02)])]).astype(np.float32))
     c = run(far, tab=wall)
     assert c["approach_moved"] > 0 and c["sees_goal"]
-    crowded = Q.run_query(tab, Q.Scene(cam_c2w=cams(), sparse_xyz=np.random.default_rng(2).uniform(-5, 5, (200000, 3))),
+    assert free["view"] >= s.good_view
+    crowded = Q.run_query(tab, Q.Scene(cam_c2w=cams(0.6), sparse_xyz=np.random.default_rng(2).uniform(-5, 5, (200000, 3))),
                           "big thing", FakeEncoder(), s)["candidates"][0]
     assert crowded["approach"] == free["approach"] and crowded["gap_ok"] is False       # nowhere to go: unchanged, still flagged
+
+
+def test_approach_point_keeps_the_object_in_the_level_camera():
+    tab, s, far = synthetic_table(), Q.Settings(), np.array([[50.0, 50.0, 0.0]] * 5)
+    tab.geom, tab.clip, tab.weight = tab.geom[:360].copy(), tab.clip[:360], tab.weight[:360]
+    run = lambda h, **k: Q.run_query(tab, Q.Scene(cam_c2w=cams(h), sparse_xyz=far), "big thing", FakeEncoder(),  # noqa: E731
+                                     Q.Settings(**k))["candidates"][0]
+    low = run(1.2)                                          # the drone must stay at 1.2 m, the object is at 0.5 m
+    a, cen = Q.to_splat(np.array(low["approach"])), np.array(low["centroid_splat"])
+    ahead = np.linalg.norm((cen - a)[:2]) - Q.CAMERA_FORWARD
+    assert low["approach_moved"] > 0.5 and low["sees_goal"] and low["view"] >= s.good_view
+    assert abs(cen[2] - a[2]) <= Q.CAMERA_TAN[1] * ahead    # its centre is inside the frame, and it was not from 1 m
+    before = Q.to_splat(np.array(run(1.2, approach_search=False)["approach"]))
+    box = (Q.to_splat(np.array([low["box"]["lo"], low["box"]["hi"]])).min(0), Q.to_splat(np.array([low["box"]["lo"], low["box"]["hi"]])).max(0))
+    assert Q.view_share(before, cen, box, Q.solid_grid(tab))[0] == 0
+    high = run(4.0)                                         # 3.5 m above it: never in the frame, so it stays and is flagged
+    assert high["sees_goal"] is False and high["view"] == 0 and high["approach_moved"] == 0
+    assert high["approach"] == run(4.0, approach_search=False)["approach"]
+
+
+def test_solid_grid_blocks_only_where_gaussians_are_opaque_and_small():
+    g = np.array([[0, 0, 0, 0.9, 0.02], [1, 0, 0, 0.1, 0.02], [2, 0, 0, 0.9, 3.0], [3, 0, 0, 0.9, 0.02]], np.float32)
+    grid = Q.SolidGrid(g)
+    assert grid(g[:, :3].astype(float)).tolist() == [True, False, False, True]
+    assert not grid(np.array([[0.5, 0.0, 0.0], [99.0, 0.0, 0.0], [-99.0, 5.0, 5.0]])).any()       # empty, or outside the grid
+    assert not Q.SolidGrid(np.zeros((0, 5)))(np.zeros((2, 3))).any()
 
 
 def test_unseen_and_low_opacity_are_ignored():

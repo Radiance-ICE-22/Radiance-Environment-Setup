@@ -58,7 +58,8 @@ def show(res):
         size = np.subtract(d["box"]["hi"], d["box"]["lo"])
         owl = f"  OWLv2 {d['owl']:.3f} contrast {d['contrast']}" if "owl" in d else ""
         info(f"#{d['rank']} score {d['score']:.3f}  n={d['n']:<6} centroid {d['centroid']}  "
-             f"box {size.round(2).tolist()} m{' LARGE' if d.get('large') else ''}  approach {d['approach']}  gap {gap}{owl}")
+             f"box {size.round(2).tolist()} m{' LARGE' if d.get('large') else ''}  approach {d['approach']}  gap {gap}"
+             f"{'' if d.get('view') is None else '  in view %.0f %%' % (100 * d['view'])}{owl}")
     v = res.get("verify")
     j = (v or {}).get("judge")
     if j and not j["available"]:

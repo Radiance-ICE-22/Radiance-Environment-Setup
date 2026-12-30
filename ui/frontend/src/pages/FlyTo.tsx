@@ -126,7 +126,7 @@ function NewRun() {
             <button className="primary" disabled={busy || !ready} onClick={() => go()}>Train and fly (GPU, ~3–4 h)</button>
           </div>
           <p className="muted small" style={{ marginTop: 6 }}>Each object phrase goes to the default semantic query; if the goal check rejects one the run stops
-            there. Otherwise a course is written from the course start through each goal's approach point (1 m from the object) in the
+            there. Otherwise a course is written from the course start through each goal's approach point (1 m from the object, or up to 2.5 m where the drone's level camera would miss it) in the
             order spoken, a student (Maverick_cn) is trained on it, and it flies the 43 evaluation flights. Each run is a queued job;
             re-queuing an instruction continues its run.</p>
         </Tile>
@@ -236,7 +236,7 @@ function RunPage({ name }: { name: string }) {
           : r.goal ? <table><tbody>
             <tr><td>Object</td><td><b>{r.phrase}</b> {r.accepted ? <Pill s="succeeded" label="accepted" /> : <Pill s="failed" label="rejected" />}</td></tr>
             <tr><td>Position</td><td className="mono">{fmt(r.goal.position)}</td></tr>
-            <tr><td>Approach</td><td className="mono">{fmt(r.goal.approach)} · gap {r.goal.gap ?? "—"} m</td></tr>
+            <tr><td>Approach</td><td className="mono">{fmt(r.goal.approach)} · gap {r.goal.gap ?? "—"} m{r.goal.view != null ? ` · ${Math.round(100 * r.goal.view)} % of it in the drone's image` : ""}</td></tr>
             <tr><td>Goal check</td><td className="mono">{r.goal.accept_score ?? "—"} (accept ≥ {r.goal.accept_threshold ?? 0.072}) · OWLv2 {r.goal.owl ?? "—"}</td></tr>
             {r.goal.colour && <tr><td>Colour check</td><td className="mono">{r.goal.colour.word} {r.goal.colour.share.toFixed(2)} (accept ≥ {r.goal.colour.min})</td></tr>}
             <tr><td>Candidates</td><td>{r.goal.n_candidates}{r.goal.ambiguous ? " · ambiguous" : ""} · query {r.query_s ?? "—"} s</td></tr>
