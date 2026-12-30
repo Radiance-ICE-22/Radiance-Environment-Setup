@@ -981,6 +981,11 @@ goal-conditioned student instead of one per course.
   (`add_hold`, `END_HOLD`), as the legs of runs with a stop already had. Checked on "go to the whiteboard" to the course stage: 8.15 m
   in 10.19 s + 2 s, min gap 0.19 m, no input violations; no student trained on such a Fly to course yet. Runs whose course was
   made before this (`fly_shop_vacuum`) keep it until `--redo course`. Several-goal runs without a stop still end on arrival.
+  **Fly to refuses what it cannot honour (30 Dec, intellisense08):** exclusions ("not", "avoid", "anything but"), relations between
+  objects ("next to", "left of", "between"), picks ("the second", "the largest") and distances are refused with the reason, in the CLI and on
+  the page (`parse_problem`); before, the words were dropped or split into extra goals. It also stops (state `failed`) when the VLM judge or the OWLv2
+  features are missing, instead of training on a weaker check (`--allow-unjudged` goes on). Approach points now have clearance
+  and a view of the object (SEMANTICS.md §40); no student trained on a moved one yet.
   **Bug found on the first scoring (0/43, 1/43 at the tool chest):** `q` and `−q` are the same attitude; the simulator keeps
   the sign continuous, and leg 2 began with the opposite sign to its student's training on all 43 flights.
   The sequencer now gives each student the attitude in its own training sign (test in `test_sequence.py`); same students

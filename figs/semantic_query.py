@@ -69,6 +69,9 @@ def show(res):
             f"goal {'ACCEPTED' if v['accepted'] else 'REJECTED (not reported)'}: peak × OWLv2 × σ(contrast){vlm} = "
             f"{v['accept_score']} vs {v['threshold']}" + (f"; re-ranked from relevancy #{v['chosen_relevancy_rank']}"
                                                           if (v.get("chosen_relevancy_rank") or 1) > 1 else ""))
+        c = (j or {}).get("colour")
+        if c:
+            (ok if c["share"] >= c["min"] else warn)(f"colour check: {c['word']} {c['share']:.2f} (needs {c['min']})")
     elif v:
         warn(f"unverified: {v.get('reason')}")
 
@@ -89,6 +92,7 @@ def main(argv=None):
     ap.add_argument("--no-judge", action="store_true", help="goal check without the VLM judge (~15 s per query on the CPU)")
     ap.add_argument("--accept-threshold", type=float, help="acceptance threshold without the judge (default 0.072); implies --no-judge")
     ap.add_argument("--judge-threshold", type=float, help="acceptance threshold with the judge (default 0.0373)")
+    ap.add_argument("--judge-colour", action="store_true", help="also check the colour the phrase names (off by default)")
     ap.add_argument("--top", type=int)
     ap.add_argument("--eval", action="store_true", help="score the annotated queries in queries.json")
     ap.add_argument("--need", type=int, default=4, help="--eval passes with at least this many hits")
@@ -124,6 +128,7 @@ def main(argv=None):
         s.negatives = [x.strip() for x in a.negatives.split(",") if x.strip()]
     s.verify = not a.no_verify
     s.judge = not a.no_judge and (a.accept_threshold is None or a.judge_threshold is not None)
+    s.judge_colour = a.judge_colour
     if a.judge_threshold is not None:
         s.judge_threshold = a.judge_threshold
     if a.accept_threshold is not None:

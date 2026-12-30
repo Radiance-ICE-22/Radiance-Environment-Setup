@@ -5,7 +5,9 @@ the phrase describes the boxed object. Goal accepted if  accept_score × mean P(
 P(yes) ≤ 1, so a goal whose accept score is already below that threshold is rejected without asking.
 
 The model needs a newer transformers than kitchen's, so it runs in its own process and venv (baselines/vlm_server.py), on the CPU
-unless RADIANCE_JUDGE_DEVICE=cuda. If it is not installed or fails, the query is decided by the check without it
+unless RADIANCE_JUDGE_DEVICE=cuda. With Settings.judge_colour (off by default) an accepted goal whose phrase names a colour is also asked
+"What color is the <noun>?" on unmarked close crops, and rejected if the phrase's colour gets under COLOUR_MIN of the answer: the yes/no
+question lets "blue cup" pass on a red cup. If it is not installed or fails, the query is decided by the check without it
 (accept_score ≥ Settings.accept_threshold) and the result says so. RADIANCE_VLM_PYTHON overrides the interpreter.
 """
 import base64
@@ -13,6 +15,7 @@ import io
 import json
 import os
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -28,8 +31,26 @@ LOAD_TIMEOUT, REPLY_TIMEOUT = 180.0, 80.0               # together under Galley'
 RETRY_AFTER = 300.0                                     # s without the judge after a failure, so a broken one doesn't stall every query
 
 
+COLOUR_MIN = 0.2                                        # chosen on the 11 dev colour phrases (30 Dec 2026)
+_COLOUR = re.compile(r"\b(red|orange|yellow|green|blue|purple|pink|white|black|grey|gray|brown)\b", re.I)
+_JOIN = re.compile(r"\b(?:with|on|in|of|for|by|and)\b", re.I)
+
+
 class JudgeUnavailable(RuntimeError):
     pass
+
+
+def split_colour(text):
+    """(colour, phrase without it) when exactly one colour word describes the object itself, else None: not for "black and
+    white marker", "table with a white cloth" (the cloth's colour) or a bare "orange"."""
+    m = _COLOUR.findall(text)
+    if len(m) != 1:
+        return None
+    at, j = _COLOUR.search(text), _JOIN.search(text)
+    noun = " ".join((text[:at.start()] + text[at.end():]).split())
+    if not text[at.end():].strip() or (j and j.start() < at.start()):
+        return None
+    return m[0].lower().replace("gray", "grey"), noun
 
 
 def crop(im, b, pad=PAD, outline=True):
@@ -47,7 +68,7 @@ def crop(im, b, pad=PAD, outline=True):
     return out
 
 
-def goal_crops(verifier, cand):
+def goal_crops(verifier, cand, pad=PAD, outline=True):
     """JPEG crops of a candidate in the views the OWLv2 check scores."""
     from PIL import Image
     if not hasattr(verifier, "photos"):
@@ -58,7 +79,7 @@ def goal_crops(verifier, cand):
         im = Image.open(verifier.photos[stem]).convert("RGB")
         sx, sy = im.size[0] / verifier.cams[stem][5], im.size[1] / verifier.cams[stem][6]
         f = io.BytesIO()
-        crop(im, [b[0] * sx, b[1] * sy, b[2] * sx, b[3] * sy]).save(f, "JPEG", quality=95)
+        crop(im, [b[0] * sx, b[1] * sy, b[2] * sx, b[3] * sy], pad, outline).save(f, "JPEG", quality=95)
         out.append(f.getvalue())
     return out
 
@@ -110,15 +131,15 @@ class VlmJudge:
         except ValueError:
             raise JudgeUnavailable("unreadable answer")
 
-    def ask(self, text, crops):
-        """[P(yes)] per crop; raises JudgeUnavailable. After a failure it stays unavailable for RETRY_AFTER s, then starts anew."""
+    def ask(self, text, crops, colour=None):
+        """[P(yes)] per crop, or that colour's share of the answer to "what color is the <text>?"; raises JudgeUnavailable. After a failure it stays unavailable for RETRY_AFTER s, then starts anew."""
         if self._failed and time.time() - self._failed[0] < RETRY_AFTER:
             raise JudgeUnavailable(self._failed[1])
         try:
             if self._p is None or self._p.poll() is not None:
                 self._start()
             self._id += 1
-            self._p.stdin.write(json.dumps({"id": self._id, "text": text,
+            self._p.stdin.write(json.dumps({"id": self._id, "text": text, **({"colour": colour} if colour else {}),
                                             "crops": [base64.b64encode(c).decode() for c in crops]}) + "\n")
             self._p.stdin.flush()
             r = self._read(REPLY_TIMEOUT)
@@ -158,12 +179,17 @@ def judge_result(res, verifier, judge, text, s):
     try:
         crops = goal_crops(verifier, res["candidates"][0])
         p = judge.ask(text, crops) if crops else []
+        m = float(np.mean(sorted(p, reverse=True)[:2])) if p else 0.0
+        col = split_colour(text) if getattr(s, "judge_colour", False) and acc * m >= s.judge_threshold else None
+        share = float(np.mean(judge.ask(col[1], goal_crops(verifier, res["candidates"][0], 1.0, False)[:2], col[0]))) if col else None
     except (JudgeUnavailable, OSError) as e:
         v["judge"] = {"available": False, "reason": str(e)}      # decided at accept_threshold by verify_result
         return res
-    m = float(np.mean(sorted(p, reverse=True)[:2])) if p else 0.0
     ms = round((time.time() - t0) * 1000)
     v.update(accept_score=round(acc * m, 4), threshold=s.judge_threshold, accepted=bool(acc * m >= s.judge_threshold),
              judge={"available": True, "asked": True, "p": round(m, 4), "views": [round(x, 4) for x in p], "ms": ms}, ms=v["ms"] + ms)
+    if col:
+        v["judge"]["colour"] = {"word": col[0], "share": round(share, 4), "min": COLOUR_MIN}
+        v["accepted"] = share >= COLOUR_MIN
     res["accepted"] = v["accepted"]
     return res

@@ -203,6 +203,9 @@ def test_real_run_stops_on_an_incomplete_goal_check(tmp_path):
     assert "timed out" in mod.weak_check({"verify": {"available": True, "judge": {"available": False, "reason": "timed out"}}})
     assert mod.weak_check({"verify": {"available": False, "reason": "no OWLv2 frame features"}}) == "no OWLv2 frame features"
     assert mod.weak_check({}) == "no OWLv2 check"
+    assert mod.rejected_by({"accept_score": 0.17, "accept_threshold": 0.037, "colour": {"word": "blue", "share": 0.0, "min": 0.2}}) \
+        == "it does not look blue: 0.0 < 0.2"
+    assert mod.rejected_by({"accept_score": 0.01, "accept_threshold": None}) == "score 0.01 < 0.072"
     root = tmp_path / "root"
     (root / "SousVide").mkdir(parents=True)
     ans = {"results": [{"accepted": True, "candidates": [{"centroid": [0, 0, 0], "score": 1, "approach": [1, 0, 0],

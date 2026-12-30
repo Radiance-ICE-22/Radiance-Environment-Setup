@@ -1387,7 +1387,13 @@ the judge.
 asked about, 0 s otherwise, plus ~10 s to load once. `evaluate` over many queries: `RADIANCE_JUDGE_DEVICE=cuda` (~0.4 s per query, 4 GB; one GPU job at a time).
 "Query all" in Galley takes ~12 s per accepted goal with it on.
 
-## 40. Critical review against the source papers (30 Dec 2026, intellisense08, from `d0a93fc`)
+## 40. Critical review against the source papers, and the fixes (30 Dec 2026, intellisense08, from `d0a93fc`)
 
-`docs/SEMANTIC_PIPELINE_CRITIQUE.md`: ranked weaknesses, new measurements, and suspicions that were checked and dropped. Defaults unchanged. Main findings: swapped colours
-and materials are often accepted (11 of 33 clearly wrong), 24 % of right goals have an approach point without the required clearance, and the goal check fails open when the judge is slow to load.
+`docs/SEMANTIC_PIPELINE_CRITIQUE.md`: ranked weaknesses, measurements, a self-check of the findings, and suspicions that were checked and dropped.
+Accept decisions of the default query are unchanged (folded dev without the judge: 65 / 60 / 1 / 0). Changed:
+
+- **Approach point** (`query.find_approach`, on; `Settings.approach_search`): when the camera-side point has less than 0.15 m clearance or cannot see the object, the nearest usable point is taken.
+  Over 215 right goals: tight 53 → 0, overlapping the scenery 26 → 0, object mostly hidden in rendered depth 36 → 3. Candidates gain `sees_goal` and `approach_moved`.
+- **Judge load timeout** 60 → 180 s: a load from a cold disk takes 83 s, so the first query after a reboot silently lost the judge.
+- **Fly to** stops on an incomplete goal check and refuses exclusions, relations, picks and distances (GALLEY_UI.md §6).
+- **Colour check** (`--judge-colour`, **off**): on 48 phrases of pools 2 to 4 it lets 2 of 144 swapped colours reach 0.2 instead of 71, and rejects 3 right phrases. Suhan decides on the default.

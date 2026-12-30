@@ -178,6 +178,11 @@ seen pools). **VLM yes/no judge** (Qwen3-VL-2B × the accept score ≥ 0.0373, `
 **confirmed on the held-out pool4** (§38: 72/2/7 vs 69/3/16 of 92 present / 164 absent, p = 0.0005); **in the default goal check since 24 Dec (Suhan)**, SEMANTICS.md §39: `radiance_semantics/judge.py`, own process in
 `vlm_venv`, ~12 s per accepted goal on the CPU, falls back to 0.072 without it, `--no-judge` / Galley's VLM judge box turn it off. pool4 is now seen. **The shipped `src_open` splat is broken** (60 % of its poses are one bay off): use `src_open_fixed`. Untried: SAM 3. Phrases over ~11 words no longer crash the query. Experiments: `evaluate --out DIR` leaves the default's records alone.
 
+**Critical review and fixes** (§40, 30 Dec; `docs/SEMANTIC_PIPELINE_CRITIQUE.md`): approach points move to a place with clearance and a view of the object
+(tight 53 → 0 of 215 right goals), judge load timeout 60 → 180 s (83 s from a cold disk), Fly to stops on an incomplete goal check and refuses exclusions,
+relations, picks and distances. Accept decisions unchanged. `--judge-colour` (**off**, ask Suhan) stops most swapped colours but rejects 3 of 48 right phrases.
+Left: relations via 3D boxes, metric crop scales (hours of GPU), a goal-conditioned student. No student flown to a moved approach point yet.
+
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
 and the dated handovers (`git log -- docs/HANDOVER.md`).

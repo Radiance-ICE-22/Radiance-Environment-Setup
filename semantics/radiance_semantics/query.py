@@ -179,6 +179,8 @@ class Settings:
     accept_threshold: float = 0.072
     judge: bool = True
     judge_threshold: float = 0.03725
+    judge_colour: bool = False    # also ask the judge for the colour when the phrase names one (judge.split_colour); off: it rejects
+    # 69 of 71 swapped colours the yes/no question lets through, and 3 of 48 right goals (seen pools, 30 Dec 2026)
     rerank_beta: float = 0.5
 
 

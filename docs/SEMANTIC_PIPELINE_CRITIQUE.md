@@ -1,6 +1,7 @@
 # Semantic pipeline: critical review against its source papers (30 Dec 2026, intellisense08, at `d0a93fc`)
 
 This review covers the code, all recorded results and ten papers. New checks ran on the default query; no default was changed.
+**Self-check and fixes, later the same day: see the last section but one; rows 1, 2, 3 and 5 are changed there.**
 "Measured" means run for this review, "recorded" means already in `SEMANTIC_EXPERIMENTS.md`, and "untested" is an argument only.
 
 ## Main weaknesses, ranked
@@ -36,18 +37,48 @@ This review covers the code, all recorded results and ten papers. New checks ran
 | Goal check projects with raw, not refined, poses | about 2–5 px at 2.5 m on backroom and flightroom, 15 px on src_open_fixed (upper bounds) |
 | The lift itself | recorded: three implementations agree to 1–2 queries |
 
-## What to do next
+## Self-check and fixes (30 Dec 2026, intellisense08, commits `c22eb24`, `afb1552` and the one after)
 
-1. **Approach search:** sample directions, distances and heights around the goal; keep points with clearance and line of sight. CPU only.
-2. **Fail closed in Fly to** when the judge or OWLv2 features are missing, and raise `LOAD_TIMEOUT`.
-3. **An attribute and relation test set** (wrong colour, exclusion, "left of", "next to"), frozen before tuning; score the approach point as well.
-4. **Structured parsing:** target, attributes, relation, exclusions; relations resolved with the 3D boxes. This reopens the rule-based decision (18 Dec, Suhan).
-5. **Metric crop scales:** choose each crop's size from splat depth, re-lift one scene, compare on dev.
-6. **Position against SINGER** in the report, and decide on a goal-conditioned student.
+**What the self-check changed in the findings above**
+
+| Finding | Self-check |
+| --- | --- |
+| 2, approach point | **Holds.** The doubt was that the nearby points belong to the goal object itself: true for 2 of 51 tight goals. Of 215 right goals (without the 5 gate queries), 64 are tight or blocked and 62 of those have a usable point nearby. The line-of-sight test agrees with rendered depth on 88 % of blocked and 94 % of free views. |
+| 2 and 6, "81 places" | **Wrong count.** That came from rounded predictions. By annotated position it is 61 objects: 16 tight, 8 overlapping. |
+| 5, judge load | **Holds, and not because the CPU was busy.** On an idle machine a load from a cold disk takes 83 s, a warm one 5 s: the first query after a reboot always lost the judge. |
+| 1, attributes | **Softer.** Both garden carts have a yellow latch, so 9 to 11 of 33 are clearly wrong. The phrases were hand-picked; how often people name a wrong colour is unknown. |
+| 7, crop scale | Still untested. |
+
+**Fixes, from the least changed code to the most**
+
+| # | Change | Result | Default |
+| --- | --- | --- | --- |
+| 1 | Judge load timeout 60 → 180 s (Galley's per-query limit 180 → 300 s) | a cold load fits | on |
+| 2 | Fly to stops (state `failed`) when the judge or the OWLv2 features are missing; `--allow-unjudged` goes on | tested with a stand-in query | on |
+| 3 | Fly to refuses exclusions, relations, "the second ...", "the largest ..." and distances, with the reason; "stop sign" and "next to" are no longer split | 0 of 762 annotated phrases refused | on |
+| 4 | `query.find_approach`: a tight or blocked approach point moves to the nearest place with clearance and a view of the object | gap under 0.15 m: 53 → 0 of 215; overlapping: 26 → 0; object mostly hidden in rendered depth: 36 → 3. 65 goals moved (median 0.79 m), 150 did not. Median 5 ms, worst 1.1 s | on |
+| 5 | `--judge-colour`: the judge is also asked "What color is the <noun>?" on unmarked close crops; under 0.2 rejects | see below | **off** |
+
+Folded dev decisions without the judge are unchanged by 1 to 4: 65 of 67 right, 60 accepted, 1 wrong, 0 of 31 absents.
+
+**Colour check.** The wording and the 0.2 were chosen on the 11 dev phrases that name a colour, then run once on the 50 such phrases of pools 2 to 4 (seen pools, but these swaps
+were new). It applies to 48 of them. Swapped colours at 0.2 or more: 71 of 144 with the yes/no question, 2 with the colour question. **Cost: 3 of 48 right phrases rejected** ("orange robot" and
+"orange machine on wheels", which the model calls yellow, and "black plastic storage box"). On the probe above it rejects 9 of the 11 clearly wrong phrases and keeps all
+9 right ones; "red storage bin" and "metal stump" still pass. It is off because it trades right goals for wrong ones, which is Suhan's call.
+
+**Not verified:** no student was trained or flown to a moved approach point.
+
+## What is left, from the least changed code to the most
+
+1. **Colour check on by default?** Suhan's decision.
+2. **Relations and exclusions** resolved with the 3D boxes ("the chair next to the tool chest"), with a frozen test set. Refused until then.
+3. **Metric crop scales:** choose each crop's size from splat depth, re-lift one scene, compare on dev. Hours of GPU.
+4. **A goal-conditioned student**, and positioning against SINGER in the report.
 
 ## Papers read
 
 Text extracted from the arXiv PDFs; the relevant sections were read, not every page: LERF (2303.09553), FMGS (2401.01970), LangSplat (2312.16084), Occam's LGS (2412.01807),
 LUDVIG (2410.14462), OWLv2 (2306.09683), SOUS VIDE (2412.16346), Dr. Splat (2502.16652), OpenGaussian (2406.02058), SINGER (2509.18610).
 
-Reproduce: `semantics/scripts/critique_geometry.py`, `critique_geometry_report.py`, `critique_attributes.py`.
+Reproduce: `semantics/scripts/critique_geometry.py`, `critique_geometry_report.py`, `critique_attributes.py`, `critique_approach_before.py`,
+`critique_approach_after.py`, `critique_colour_crops.py`, `critique_colour_ask.py`.

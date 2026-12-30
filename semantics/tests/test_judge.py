@@ -14,6 +14,7 @@ for line in sys.stdin:
     r = json.loads(line)
     if r["text"] == "die": sys.exit(3)
     if r["text"] == "bad": print(json.dumps({"id": r["id"], "error": "ValueError: x"}), flush=True); continue
+    if r.get("colour"): print(json.dumps({"id": r["id"], "p": [{"red": 0.9}.get(r["colour"], 0.05)] * len(r["crops"])}), flush=True); continue
     print(json.dumps({"id": r["id"], "p": [0.2, 0.9, 0.7][:len(r["crops"])]}), flush=True)
 '''
 
@@ -85,3 +86,25 @@ def test_crop_is_square_around_the_box_and_outlined():
     assert c.size == (512, 512)                                              # 80 px → 512
     a = np.asarray(c)
     assert tuple(a[256, 129]) == (255, 0, 0) and tuple(a[256, 256]) == (0, 0, 0)
+
+
+def test_split_colour_takes_only_the_colour_of_the_object_itself():
+    assert J.split_colour("red tool chest") == ("red", "tool chest") and J.split_colour("tall Gray box") == ("grey", "tall box")
+    assert J.split_colour("black shelf on wheels") == ("black", "shelf on wheels")
+    for t in ("whiteboard", "black and white marker", "table with a white cloth", "an orange", "cart", "blackboard"):
+        assert J.split_colour(t) is None, t
+
+
+def test_colour_check_rejects_a_wrong_colour_and_is_off_by_default(fake, monkeypatch):
+    seen = []
+    monkeypatch.setattr(J, "goal_crops", lambda v, c, pad=J.PAD, outline=True: seen.append((pad, outline)) or [b"a", b"b", b"c"])
+    assert J.judge_result(result(0.2), None, fake, "blue cup", Settings())["accepted"] and seen == [(J.PAD, True)]
+    s = Settings(judge_colour=True)
+    r = J.judge_result(result(0.2), None, fake, "blue cup", s)
+    assert not r["accepted"] and not r["verify"]["accepted"] and seen[-1] == (1.0, False)
+    assert r["verify"]["judge"]["colour"] == {"word": "blue", "share": 0.05, "min": J.COLOUR_MIN}
+    r = J.judge_result(result(0.2), None, fake, "red cup", s)
+    assert r["accepted"] and r["verify"]["judge"]["colour"]["share"] == 0.9
+    n = len(seen)
+    assert "colour" not in J.judge_result(result(0.2), None, fake, "cup", s)["verify"]["judge"]          # no colour named
+    assert "colour" not in J.judge_result(result(0.04), None, fake, "blue cup", s)["verify"]["judge"] and len(seen) == n + 2   # rejected already

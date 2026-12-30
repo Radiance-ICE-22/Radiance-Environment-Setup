@@ -5,6 +5,8 @@ radiance_semantics.judge.VlmJudge. One JSON line in, one out; exits when stdin c
     ← {"ready": true, "load_s": 5.1}
     → {"id": 1, "text": "red tool chest", "crops": ["<base64 JPEG>", ...]}
     ← {"id": 1, "p": [0.98, ...]}   or   {"id": 1, "error": "..."}
+With "colour": "red" in the request, text is the phrase without its colour word and p is red's share of the answer to "What color is
+the <text>?" among COLOURS (judge.split_colour, Settings.judge_colour).
 """
 import argparse
 import base64
@@ -18,6 +20,8 @@ sys.path[0:1] = []                                      # nothing next to this f
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 MODEL, REV = "Qwen/Qwen3-VL-2B-Instruct", "89644892e4d85e24eaac8bacfd4f463576704203"
 PROMPT = 'Does the phrase "{}" correctly describe the main object inside the red box? Answer yes or no.'
+COLOUR_PROMPT = "What color is the {} in this image? Answer with one word."
+COLOURS = "red orange yellow green blue purple pink white black grey brown".split()
 
 
 class Judge:
@@ -32,18 +36,28 @@ class Judge:
         ids = lambda ws: sorted({t[0] for t in (tok.encode(w, add_special_tokens=False) for w in ws) if len(t) == 1})  # noqa: E731
         self.yes, self.no = ids(["yes", "Yes", " yes", " Yes"]), ids(["no", "No", " no", " No"])
         assert self.yes and self.no
+        first = lambda w: {tok.encode(v, add_special_tokens=False)[0] for v in (w, w.capitalize(), " " + w, " " + w.capitalize())}  # noqa: E731
+        self.colours = {c: sorted(first(c) | (first("gray") if c == "grey" else set())) for c in COLOURS}
 
-    def __call__(self, jpeg, text):
-        """yes / (yes + no) of the first answer token."""
+    def __call__(self, jpeg, text, colour=None):
+        """yes / (yes + no) of the first answer token; with a colour, that colour's share of the answer."""
+        if colour:
+            p = self.answer(jpeg, COLOUR_PROMPT.format(text))
+            m = {c: p[i].sum().item() for c, i in self.colours.items()}
+            return m[colour] / sum(m.values())
+        p = self.answer(jpeg, PROMPT.format(text))
+        y, n = p[self.yes].sum().item(), p[self.no].sum().item()
+        return y / (y + n)
+
+    def answer(self, jpeg, prompt):
+        """Probabilities of the first answer token."""
         from PIL import Image
         im = Image.open(io.BytesIO(jpeg)).convert("RGB")
-        msg = [{"role": "user", "content": [{"type": "image", "image": im}, {"type": "text", "text": PROMPT.format(text)}]}]
+        msg = [{"role": "user", "content": [{"type": "image", "image": im}, {"type": "text", "text": prompt}]}]
         x = self.proc.apply_chat_template(msg, tokenize=True, add_generation_prompt=True, return_dict=True,
                                           return_tensors="pt").to(self.device)
         with self.torch.no_grad():
-            p = self.m(**x, logits_to_keep=1).logits[0, -1].float().softmax(-1)
-        y, n = p[self.yes].sum().item(), p[self.no].sum().item()
-        return y / (y + n)
+            return self.m(**x, logits_to_keep=1).logits[0, -1].float().softmax(-1)
 
 
 def main():
@@ -60,7 +74,7 @@ def main():
         r = {}
         try:
             r = json.loads(line)
-            reply = {"p": [round(j(base64.b64decode(c), r["text"]), 6) for c in r["crops"]]}
+            reply = {"p": [round(j(base64.b64decode(c), r["text"], r.get("colour")), 6) for c in r["crops"]]}
         except Exception as e:                          # the caller falls back to the check without the judge
             reply = {"error": f"{type(e).__name__}: {e}"}
         out.write(json.dumps({"id": r.get("id"), **reply}) + "\n")

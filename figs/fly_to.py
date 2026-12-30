@@ -540,7 +540,8 @@ def weak_check(res: dict) -> str | None:
 
 def run_query(a, phrase: str, root: Path):
     out = subprocess.run([sys.executable, str(HERE / "semantic_query.py"), "--scene", a.scene, "--project-root",
-                          str(root), "--json", "--standoff", str(a.standoff), phrase],
+                          str(root), "--json", "--standoff", str(a.standoff),
+                          *(["--judge-colour"] if a.judge_colour else []), phrase],
                          capture_output=True, text=True)
     sys.stdout.write("\n".join(x for x in out.stdout.splitlines() if not x.startswith(MARK))[-4000:] + "\n")
     if out.returncode:
@@ -563,7 +564,17 @@ def run_query(a, phrase: str, root: Path):
                 "accept_score": (res.get("verify") or {}).get("accept_score"),
                 "accept_threshold": (res.get("verify") or {}).get("threshold"),
                 "n_candidates": len(cands), "ambiguous": res.get("ambiguous")}
+        colour = ((res.get("verify") or {}).get("judge") or {}).get("colour")
+        if colour:
+            goal["colour"] = colour
     return accepted, goal, res
+
+
+def rejected_by(goal: dict) -> str:
+    c = goal.get("colour")
+    if c and c["share"] < c["min"]:
+        return f"it does not look {c['word']}: {c['share']} < {c['min']}"
+    return f"score {goal.get('accept_score')} < {goal.get('accept_threshold') or 0.072}"
 
 
 def scene_geometry(root: Path, scene: str) -> dict:
@@ -612,6 +623,7 @@ def main(argv=None):
     ap.add_argument("--redo", choices=["query", "course"], help="re-run this stage (and the course) even if done")
     ap.add_argument("--force", action="store_true", help="fly even if the preview finds the path too close to "
                                                          "the scenery or over the input limits")
+    ap.add_argument("--judge-colour", action="store_true", help="also check the colour each phrase names (semantic_query.py)")
     ap.add_argument("--allow-unjudged", action="store_true", help="go on when the VLM judge or the OWLv2 features are "
                                                                   "missing (default: stop, state failed)")
     ap.add_argument("--list", action="store_true", help="print every run and exit")
@@ -687,7 +699,7 @@ def main(argv=None):
                     run.save(goals=goals, course_file=None)
                 if not g.get("accepted"):
                     why = "no candidate" if not g.get("goal") else (
-                        f"the goal check rejected the top candidate (score {g['goal'].get('accept_score')} < {g['goal'].get('accept_threshold', 0.072)})")
+                        f"the goal check rejected the top candidate ({rejected_by(g['goal'])})")
                     warn(f"{g['phrase']!r} is not in {a.scene}: {why}. Nothing to fly to.")
                     run.save(state="not_found", error=f"{g['phrase']!r} not found ({why})")
                     return 3
@@ -702,8 +714,7 @@ def main(argv=None):
             run.save(goal=goal, accepted=accepted, goal_checked=True, query_s=round(time.time() - t0, 1),
                      course_file=None)
             if not accepted:
-                why = "no candidate" if not goal else (f"the goal check rejected the top candidate "
-                                                       f"(score {goal.get('accept_score')} < {goal.get('accept_threshold', 0.072)})")
+                why = "no candidate" if not goal else (f"the goal check rejected the top candidate ({rejected_by(goal)})")
                 warn(f"{phrase!r} is not in {a.scene}: {why}. Nothing to fly to.")
                 run.save(state="not_found")
                 return 3
