@@ -10,7 +10,7 @@ import { Pill, Prop, PropSection, StepStrip, Tile } from "../shell/Panes";
 
 const STAGE_HELP: Record<FlyStage, string> = {
   parse: "rule-based: split at “then”, commas and “and <verb>” into goals in the order spoken, drop the command words and keep each object phrase; “stop at …” / “… and wait” stops there, “come back” returns to the start",
-  query: "the default semantic query on the CPU (CLIP pyramid lift + OWLv2 and VLM goal check); a rejected goal ends the run",
+  query: "the default semantic query on the CPU (CLIP pyramid lift + OWLv2 and VLM goal check, and the colour if the phrase names one); a rejected goal ends the run",
   course: "capture start → each goal's approach point in order (fly past, or at rest for the pause) → the start again or the last goal; a single-goal course ends with a 2 s hover at the goal; a via point is searched per hop, then again on the whole course, when the path passes closer than 0.15 m to the scenery",
   train: "svnet_pipeline.py: Maverick_cn on data_beta_wide, 100 commNet epochs, expert Viper_fixed (GPU, ~2–3.5 h, 15–60 GB)",
   eval: "svnet_eval.py: 43 flights (clean; nominal, challenged, extreme on seeds 0 and 1)",
@@ -181,6 +181,8 @@ function RunPage({ name }: { name: string }) {
 
   const cur = FLY_STAGES.indexOf(r.stage ?? "parse");
   const bad = r.state === "failed" || r.state === "not_found" || r.state === "blocked";
+  const wrongColour = (r.multi ? r.goals ?? [] : [{ phrase: r.phrase, goal: r.goal }])
+    .filter((g) => g.goal?.colour && g.goal.colour.share < g.goal.colour.min).map((g) => ({ query: g.phrase, colour: g.goal!.colour }))[0];
   const steps = FLY_STAGES.map((s, i) => ({
     name: s, tip: STAGE_HELP[s],
     state: (i < cur || (i === cur && (r.state === "done" || r.state === "stopped")) ? "done"
@@ -202,7 +204,9 @@ function RunPage({ name }: { name: string }) {
       <Tile title={<>“{r.instruction}”</>} icon="semantic" meta={<>{r.scene} · <span className="mono">{r.name}</span>{job && <> · <Pill s="running" label={`#${job.id}`} /></>}</>}>
         <StepStrip steps={steps} />
         {r.error && <p className="err" style={{ marginTop: 6 }}>{r.error}</p>}
-        {r.state === "not_found" && <p className="muted" style={{ marginTop: 6 }}>“{r.phrase}” is not in {r.scene}: the goal check rejected every candidate, so there is nothing to fly to.</p>}
+        {r.state === "not_found" && <p className="muted" style={{ marginTop: 6 }}>{wrongColour
+          ? <>The best match for “{wrongColour.query}” in {r.scene} does not look {wrongColour.colour!.word}, so there is nothing to fly to. If it is the right object, leave the colour out.</>
+          : <>“{r.phrase}” is not in {r.scene}: the goal check rejected every candidate, so there is nothing to fly to.</>}</p>}
         {err && <p className="err">{err}</p>}
         {!job && r.state === "running" && <p className="muted small" style={{ marginTop: 6 }}>Running outside Galley's queue
           (fly_to.py from a terminal): the actions come back when it ends. If it was killed, run it again from the terminal.</p>}
@@ -234,6 +238,7 @@ function RunPage({ name }: { name: string }) {
             <tr><td>Position</td><td className="mono">{fmt(r.goal.position)}</td></tr>
             <tr><td>Approach</td><td className="mono">{fmt(r.goal.approach)} · gap {r.goal.gap ?? "—"} m</td></tr>
             <tr><td>Goal check</td><td className="mono">{r.goal.accept_score ?? "—"} (accept ≥ {r.goal.accept_threshold ?? 0.072}) · OWLv2 {r.goal.owl ?? "—"}</td></tr>
+            {r.goal.colour && <tr><td>Colour check</td><td className="mono">{r.goal.colour.word} {r.goal.colour.share.toFixed(2)} (accept ≥ {r.goal.colour.min})</td></tr>}
             <tr><td>Candidates</td><td>{r.goal.n_candidates}{r.goal.ambiguous ? " · ambiguous" : ""} · query {r.query_s ?? "—"} s</td></tr>
           </tbody></table> : <p className="muted">{r.stage === "parse" ? "Not queried yet." : "No candidate."}</p>}
         </Tile>

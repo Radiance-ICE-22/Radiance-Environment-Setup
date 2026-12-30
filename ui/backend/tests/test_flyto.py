@@ -194,7 +194,7 @@ def test_real_parser_refuses_what_it_cannot_honour(tmp_path):
 
 
 @pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
-def test_real_run_stops_on_an_incomplete_goal_check(tmp_path):
+def test_real_run_stops_on_an_incomplete_goal_check(tmp_path, capsys):
     for f in ("fly_to.py", "figs_pipeline.py"):
         shutil.copy(FIGS / f, tmp_path / f)
     mod = ft._module(str(tmp_path / "fly_to.py"), 1.6)
@@ -204,18 +204,23 @@ def test_real_run_stops_on_an_incomplete_goal_check(tmp_path):
     assert mod.weak_check({"verify": {"available": False, "reason": "no OWLv2 frame features"}}) == "no OWLv2 frame features"
     assert mod.weak_check({}) == "no OWLv2 check"
     assert mod.rejected_by({"accept_score": 0.17, "accept_threshold": 0.037, "colour": {"word": "blue", "share": 0.0, "min": 0.2}}) \
-        == "it does not look blue: 0.0 < 0.2"
+        .startswith("it does not look blue: 0.0 < 0.2; if it is the right object, leave the colour out")
     assert mod.rejected_by({"accept_score": 0.01, "accept_threshold": None}) == "score 0.01 < 0.072"
     root = tmp_path / "root"
     (root / "SousVide").mkdir(parents=True)
     ans = {"results": [{"accepted": True, "candidates": [{"centroid": [0, 0, 0], "score": 1, "approach": [1, 0, 0],
            "box": {"lo": [0, 0, 0], "hi": [0, 0, 0]}}], "verify": {"available": True, "judge": {"available": False, "reason": "timed out"}}}]}
-    (tmp_path / "semantic_query.py").write_text(f"print({mod.MARK + json.dumps(ans)!r})\n")
+    (tmp_path / "semantic_query.py").write_text(f"import sys\nprint('ARGS', *sys.argv[1:])\nprint({mod.MARK + json.dumps(ans)!r})\n")
     argv = ["--project-root", str(root), "--stop-after", "query", "fly to the cart"]
     assert mod.main(argv) == 1
     st = json.loads((root / ".fly_to" / "fly_cart" / "status.json").read_text())
     assert st["state"] == "failed" and "timed out" in st["error"] and not st.get("goal_checked")
+    capsys.readouterr()
     assert mod.main(["--allow-unjudged", *argv]) == 0
+    assert "--judge-colour" in capsys.readouterr().out                       # on by default in Fly to
+    assert mod.main(["--allow-unjudged", "--no-judge-colour", "--redo", "query", *argv]) == 0
+    out = capsys.readouterr().out
+    assert "ARGS" in out and "--judge-colour" not in out
 
 
 @pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")

@@ -986,6 +986,9 @@ goal-conditioned student instead of one per course.
   the page (`parse_problem`); before, the words were dropped or split into extra goals. It also stops (state `failed`) when the VLM judge or the OWLv2
   features are missing, instead of training on a weaker check (`--allow-unjudged` goes on). Approach points now have clearance
   and a view of the object (SEMANTICS.md §40); no student trained on a moved one yet.
+  **Colour check, on in Fly to only (Suhan, 30 Dec):** "blue cup" in flightroom (its cup is red) ends as `not_found` with the reason, also as the second of
+  two goals; `--no-judge-colour` accepts it. It wrongly rejects about 1 in 16 right colour phrases (3 of 48): leave the colour out then. The page shows
+  the colour's score and the reason (checked in headless Chrome).
   **Bug found on the first scoring (0/43, 1/43 at the tool chest):** `q` and `−q` are the same attitude; the simulator keeps
   the sign continuous, and leg 2 began with the opposite sign to its student's training on all 43 flights.
   The sequencer now gives each student the attitude in its own training sign (test in `test_sequence.py`); same students

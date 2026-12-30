@@ -57,23 +57,23 @@ This review covers the code, all recorded results and ten papers. New checks ran
 | 2 | Fly to stops (state `failed`) when the judge or the OWLv2 features are missing; `--allow-unjudged` goes on | tested with a stand-in query | on |
 | 3 | Fly to refuses exclusions, relations, "the second ...", "the largest ..." and distances, with the reason; "stop sign" and "next to" are no longer split | 0 of 762 annotated phrases refused | on |
 | 4 | `query.find_approach`: a tight or blocked approach point moves to the nearest place with clearance and a view of the object | gap under 0.15 m: 53 → 0 of 215; overlapping: 26 → 0; object mostly hidden in rendered depth: 36 → 3. 65 goals moved (median 0.79 m), 150 did not. Median 5 ms, worst 1.1 s | on |
-| 5 | `--judge-colour`: the judge is also asked "What color is the <noun>?" on unmarked close crops; under 0.2 rejects | see below | **off** |
+| 5 | `--judge-colour`: the judge is also asked "What color is the <noun>?" on unmarked close crops; under 0.2 rejects | see below | **on in Fly to only** (Suhan, 30 Dec) |
 
 Folded dev decisions without the judge are unchanged by 1 to 4: 65 of 67 right, 60 accepted, 1 wrong, 0 of 31 absents.
 
 **Colour check.** The wording and the 0.2 were chosen on the 11 dev phrases that name a colour, then run once on the 50 such phrases of pools 2 to 4 (seen pools, but these swaps
 were new). It applies to 48 of them. Swapped colours at 0.2 or more: 71 of 144 with the yes/no question, 2 with the colour question. **Cost: 3 of 48 right phrases rejected** ("orange robot" and
 "orange machine on wheels", which the model calls yellow, and "black plastic storage box"). On the probe above it rejects 9 of the 11 clearly wrong phrases and keeps all
-9 right ones; "red storage bin" and "metal stump" still pass. It is off because it trades right goals for wrong ones, which is Suhan's call.
+9 right ones; "red storage bin" and "metal stump" still pass. It trades right goals for wrong ones, so it is on only in Fly to (Suhan, 30 Dec), where a wrong goal costs
+hours of training and a wrong rejection only a rewording; `--no-judge-colour` skips it. The CLI query and Galley's splat editor keep it off.
 
 **Not verified:** no student was trained or flown to a moved approach point.
 
 ## What is left, from the least changed code to the most
 
-1. **Colour check on by default?** Suhan's decision.
-2. **Relations and exclusions** resolved with the 3D boxes ("the chair next to the tool chest"), with a frozen test set. Refused until then.
-3. **Metric crop scales:** choose each crop's size from splat depth, re-lift one scene, compare on dev. Hours of GPU.
-4. **A goal-conditioned student**, and positioning against SINGER in the report.
+1. **Relations and exclusions** resolved with the 3D boxes ("the chair next to the tool chest"), with a frozen test set. Refused until then.
+2. **Metric crop scales:** choose each crop's size from splat depth, re-lift one scene, compare on dev. Hours of GPU.
+3. **A goal-conditioned student**, and positioning against SINGER in the report.
 
 ## Papers read
 

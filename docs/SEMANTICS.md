@@ -1396,4 +1396,4 @@ Accept decisions of the default query are unchanged (folded dev without the judg
   Over 215 right goals: tight 53 → 0, overlapping the scenery 26 → 0, object mostly hidden in rendered depth 36 → 3. Candidates gain `sees_goal` and `approach_moved`.
 - **Judge load timeout** 60 → 180 s: a load from a cold disk takes 83 s, so the first query after a reboot silently lost the judge.
 - **Fly to** stops on an incomplete goal check and refuses exclusions, relations, picks and distances (GALLEY_UI.md §6).
-- **Colour check** (`--judge-colour`, **off**): on 48 phrases of pools 2 to 4 it lets 2 of 144 swapped colours reach 0.2 instead of 71, and rejects 3 right phrases. Suhan decides on the default.
+- **Colour check** (`--judge-colour`; **on in Fly to only**, Suhan, 30 Dec; off in the query CLI and Galley's splat editor): on 48 phrases of pools 2 to 4 it lets 2 of 144 swapped colours reach 0.2 instead of 71, and rejects 3 right phrases.

@@ -23,6 +23,7 @@ Stages (each resumes: re-running the same instruction picks up where it stopped)
   query   semantic_query.py with the default query (per-query-scale CLIP lift + goal check: OWLv2, VLM judge; on the CPU).
           A rejected goal ends the run: the object is not in the scene, so there is nothing to fly to. So does an
           incomplete goal check (no VLM judge or OWLv2 features; --allow-unjudged goes on with the weaker check).
+          Fly to also checks the colour a phrase names ("blue cup" on a red cup is rejected; --no-judge-colour skips it).
   course  one goal: two keyframes at rest, as Galley's splat editor writes them (Send to course → New course): from
           where the capture started (inside the waypoint box) to the approach point, facing the object,
           duration max(3 s, distance / 0.8 m/s), then a 2 s hover there, so the student learns to stay at the
@@ -573,7 +574,8 @@ def run_query(a, phrase: str, root: Path):
 def rejected_by(goal: dict) -> str:
     c = goal.get("colour")
     if c and c["share"] < c["min"]:
-        return f"it does not look {c['word']}: {c['share']} < {c['min']}"
+        return (f"it does not look {c['word']}: {c['share']} < {c['min']}; if it is the right object, leave the colour out "
+                "or pass --no-judge-colour")
     return f"score {goal.get('accept_score')} < {goal.get('accept_threshold') or 0.072}"
 
 
@@ -623,7 +625,9 @@ def main(argv=None):
     ap.add_argument("--redo", choices=["query", "course"], help="re-run this stage (and the course) even if done")
     ap.add_argument("--force", action="store_true", help="fly even if the preview finds the path too close to "
                                                          "the scenery or over the input limits")
-    ap.add_argument("--judge-colour", action="store_true", help="also check the colour each phrase names (semantic_query.py)")
+    ap.add_argument("--judge-colour", action=argparse.BooleanOptionalAction, default=True,
+                    help="reject a goal that does not have the colour its phrase names (on here, off in semantic_query.py: a "
+                         "wrong goal costs hours of training; Suhan, 30 Dec)")
     ap.add_argument("--allow-unjudged", action="store_true", help="go on when the VLM judge or the OWLv2 features are "
                                                                   "missing (default: stop, state failed)")
     ap.add_argument("--list", action="store_true", help="print every run and exit")

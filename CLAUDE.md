@@ -180,7 +180,7 @@ seen pools). **VLM yes/no judge** (Qwen3-VL-2B × the accept score ≥ 0.0373, `
 
 **Critical review and fixes** (§40, 30 Dec; `docs/SEMANTIC_PIPELINE_CRITIQUE.md`): approach points move to a place with clearance and a view of the object
 (tight 53 → 0 of 215 right goals), judge load timeout 60 → 180 s (83 s from a cold disk), Fly to stops on an incomplete goal check and refuses exclusions,
-relations, picks and distances. Accept decisions unchanged. `--judge-colour` (**off**, ask Suhan) stops most swapped colours but rejects 3 of 48 right phrases.
+relations, picks and distances. Accept decisions unchanged. The colour check is on in Fly to only (Suhan, 30 Dec): it stops most swapped colours but rejects 3 of 48 right phrases.
 Left: relations via 3D boxes, metric crop scales (hours of GPU), a goal-conditioned student. No student flown to a moved approach point yet.
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
