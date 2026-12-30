@@ -16,7 +16,9 @@
    the top score over the runner-up (small margin = ambiguous).
 6. Approach point: `standoff` m from the centroid, horizontally, towards the training cameras that
    looked at it; clipped into the waypoint box (camera box inset by `margin`); its gap = distance
-   to the k-th nearest sparse point minus the drone's body radius (course_tools' clearance).
+   to the k-th nearest sparse point minus the drone's body radius (course_tools' clearance). When that point is
+   too tight (gap < min_gap) or something solid stands between it and the object, the nearest usable point around
+   the object is taken instead (find_approach, 30 Dec 2026: 65 of 215 right goals moved, none is left tight).
 
 Defaults since 7 Dec 2026 (Suhan; SEMANTIC_EXPERIMENTS.md §4h): floor 0.50, LERF's negatives + scene structure
 ("ceiling", "wall", "floor", "ceiling light", "window"). The callers (CLI, Galley worker) then pass the result
@@ -154,6 +156,7 @@ class Settings:
     min_gap: float = 0.15
     clearance_k: int = 5
     view_cos: float = 0.82        # camera counts as "looking at" the target within ~35°
+    approach_search: bool = True  # move an approach point that is too tight or cannot see the object (find_approach)
     ambiguous_margin: float = 0.25
     negatives: list = field(default_factory=lambda: list(NEGATIVES))
     # DINO at query time (the L-CD variant, Phase 5); both off = the CLIP-only query (L-C, F-C, F-CD)
@@ -341,6 +344,57 @@ def gap(point, scene, s):
     return float(np.atleast_1d(dk)[-1] - s.body_radius)
 
 
+def solid_tree(table):
+    """KD-tree of the splat's solid Gaussians (opaque, not a large background blob), built once per table."""
+    if "_solid" not in table.__dict__:
+        from scipy.spatial import cKDTree
+        g = np.asarray(table.geom, np.float32)
+        table.__dict__["_solid"] = cKDTree(g[(g[:, 3] >= 0.5) & (g[:, 4] < 0.3), :3])
+    return table.__dict__["_solid"]
+
+
+def sees(a, target, box, solid, steps=80, radius=0.05, k=5):
+    """Can a drone at `a` see the target: is the line to its centre, and at least 4 of the 6 lines to points a quarter box
+    away from it, free of solid Gaussians until it enters the target's box (grown by 0.1 m)? One line alone agrees with
+    rendered depth on 88 % of blocked and 94 % of free views (1,210 camera-goal pairs, 30 Dec 2026)."""
+    if solid.n < k:
+        return True
+    lo, hi = np.asarray(box[0]), np.asarray(box[1])
+    q = np.diag((hi - lo) / 4)
+    T = target + np.vstack([np.zeros(3), q, -q])                                         # [7, 3]
+    P = a + (T - a)[:, None] * np.linspace(0, 1, steps)[None, :, None]                   # [7, steps, 3]
+    inside = np.all((P >= lo - 0.1) & (P <= hi + 0.1), axis=2)
+    solid_at = solid.query(P.reshape(-1, 3), k=k)[0][:, -1].reshape(len(T), steps) < radius
+    free = ~(solid_at & ~np.logical_or.accumulate(inside, axis=1)).any(1)
+    return bool(free[0] and free[1:].sum() >= 4)
+
+
+def find_approach(a, centroid, box, scene, solid, s):
+    """(point, sees the object, m moved). `a` itself when it is usable: gap ≥ min_gap and a free line to the object. Else
+    the nearest usable point on rings of 0.8–2.5 × standoff around the centroid, at up to three heights, inside the
+    waypoint box; twice the minimum gap is preferred, since a student ends up to ~0.2 m off. Nothing usable: `a` unchanged."""
+    ok = sees(a, centroid, box, solid)
+    t = scene.kdtree()
+    if t is None or (ok and gap(a, scene, s) >= s.min_gap):
+        return a, ok, 0.0
+    lo, hi = scene.camera_box(s.margin)
+    th = np.arange(0, 2 * np.pi, np.pi / 18)
+    r = s.standoff * np.arange(0.8, 2.51, 0.1)
+    z = np.unique(np.clip([a[2], centroid[2], (lo[2] + hi[2]) / 2], lo[2], hi[2]))
+    R, T, Z = (v.ravel() for v in np.meshgrid(r, th, z, indexing="ij"))
+    P = np.column_stack([centroid[0] + R * np.cos(T), centroid[1] + R * np.sin(T), Z])
+    P = P[np.all((P >= lo - 1e-9) & (P <= hi + 1e-9), axis=1)]
+    if len(P):
+        k = max(1, min(s.clearance_k, t.n))
+        gaps = t.query(P, k=k)[0].reshape(len(P), k)[:, -1] - s.body_radius
+        move = np.linalg.norm(P - a, axis=1)
+        for need in (2 * s.min_gap, s.min_gap):
+            for i in np.argsort(np.where(gaps >= need, move, np.inf))[:int((gaps >= need).sum())]:
+                if sees(P[i], centroid, box, solid):
+                    return P[i], True, float(move[i])
+    return a, ok, 0.0
+
+
 def table_relevancy(table, text, encoder, s=None):
     """Per-row relevancy of one table for one query (scale group chosen per query, DINO diffusion if set).
     Returns (rel, scale_group, scale_peaks)."""
@@ -412,6 +466,9 @@ def run_query(table, scene, text, encoder, s=None, return_relevancy=False, rel=N
     res = []
     for r, c in enumerate(cands):
         a, ncam = approach_point(c["centroid"], scene, s)
+        seen, moved = None, 0.0
+        if s.approach_search:
+            a, seen, moved = find_approach(a, c["centroid"], (c["box_lo"], c["box_hi"]), scene, solid_tree(table), s)
         g = gap(a, scene, s)
         lo_c, hi_c = to_course(c["box_lo"]), to_course(c["box_hi"])
         diag = float(np.linalg.norm(c["box_hi"] - c["box_lo"]))
@@ -420,6 +477,7 @@ def run_query(table, scene, text, encoder, s=None, return_relevancy=False, rel=N
                     "box": {"lo": [round(float(v), 3) for v in np.minimum(lo_c, hi_c)],
                             "hi": [round(float(v), 3) for v in np.maximum(lo_c, hi_c)]},
                     "approach": [round(float(v), 3) for v in to_course(a)], "cameras": ncam,
+                    "sees_goal": seen, "approach_moved": round(moved, 3),
                     "gap": None if g is None else round(g, 3), "gap_ok": None if g is None else g >= s.min_gap,
                     "centroid_splat": [round(float(v), 4) for v in c["centroid"]]})
     margin = None

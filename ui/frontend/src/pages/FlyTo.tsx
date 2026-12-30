@@ -73,7 +73,7 @@ function NewRun() {
   const multi = goals.length > 1 || !!parsed?.return;
 
   const existing = (runs.data ?? []).find((r) => r.name === parsed?.name);
-  const ready = !!parsed?.phrase && !!sc;
+  const ready = !!parsed?.phrase && !parsed.problem && !!sc;
   const go = async (stop?: FlyStage) => {
     const stopArg = stops ? (goals.some((g) => g.stop) ? goals.flatMap((g, i) => (g.stop ? [String(i + 1)] : [])).join(",") : "none") : undefined;
     const out = await submit({ instruction: text.trim(), scene: sc!, start, ...(stop ? { stop_after: stop } : {}),
@@ -82,6 +82,7 @@ function NewRun() {
   };
   const probs: Problem[] = [
     ...(text.trim() && parsed && !parsed.phrase ? [{ severity: "error" as const, where: "instruction", message: "No object left after dropping the command words: say what to fly to." }] : []),
+    ...(text.trim() && parsed?.problem ? [{ severity: "error" as const, where: "instruction", message: `Cannot fly this as worded: ${parsed.problem}.` }] : []),
     ...(existing ? [{ severity: "info" as const, where: "run", message: `${existing.name} exists (${existing.stage}: ${existing.state}); queuing again continues it.` }] : []),
     ...(d.machine?.disk ? [{ severity: "info" as const, where: "disk", message: `Training needs 15–60 GB; ${d.machine.disk.free_gb} GB free.` }] : []),
   ];
@@ -94,8 +95,8 @@ function NewRun() {
             <label className="f">Instruction
               <input value={text} placeholder="fly to the red tool chest" maxLength={200} onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && ready && !busy) go("course"); }} />
-              <span className={`hint ${text.trim() && parsed && !parsed.phrase ? "bad" : ""}`}>
-                {!text.trim() ? "say what to fly to; several goals: “fly past the X, stop at the Y, then the Z and come back”" : !parsed ? "…" : !parsed.phrase ? "no object found"
+              <span className={`hint ${text.trim() && parsed && (!parsed.phrase || parsed.problem) ? "bad" : ""}`}>
+                {!text.trim() ? "say what to fly to; several goals: “fly past the X, stop at the Y, then the Z and come back”" : !parsed ? "…" : !parsed.phrase ? "no object found" : parsed.problem ? <>cannot fly this as worded: {parsed.problem}</>
                   : multi ? <><b>{plan(goals, parsed.return)}</b> · run <span className="mono">{parsed.name}</span></>
                   : <>object <b>“{parsed.phrase}”</b> · run <span className="mono">{parsed.name}</span></>}
               </span></label>

@@ -348,7 +348,7 @@ export interface FlyToRun {
   stop?: string; pause?: number; return_to_start?: boolean;   // several goals: "all" | "none" | "1,3"
 }
 export interface FlyGoalRef { phrase: string; stop: boolean }
-export interface FlyParse { instruction: string; phrase: string; goals: FlyGoalRef[]; return: boolean; name: string | null }
+export interface FlyParse { instruction: string; phrase: string; goals: FlyGoalRef[]; return: boolean; name: string | null; problem?: string }
 export interface FlyGoal {
   position: number[]; approach: number[]; score: number; accept_score: number | null; accept_threshold?: number | null; owl: number | null;
   gap: number | null; n_candidates: number; ambiguous: boolean | null;

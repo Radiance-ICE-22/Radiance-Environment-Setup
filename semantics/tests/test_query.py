@@ -105,6 +105,38 @@ def test_run_query_ranks_big_object_first_with_feasible_approach():
     assert not miss["hit"] and miss["rank_of_hit"] == 2
 
 
+def test_approach_point_moves_only_when_it_is_tight_or_blocked():
+    tab, s = synthetic_table(), Q.Settings()
+    tab.geom = tab.geom[:360].copy()                        # the two objects, nothing else solid
+    tab.clip, tab.weight = tab.clip[:360], tab.weight[:360]
+    far = np.array([[50.0, 50.0, 0.0]] * 5)
+    run = lambda sparse, tab=tab, s=s: Q.run_query(tab, Q.Scene(cam_c2w=cams(), sparse_xyz=sparse), "big thing",  # noqa: E731
+                                                   FakeEncoder(), s)["candidates"][0]
+    free = run(far)
+    assert free["approach_moved"] == 0 and free["sees_goal"] and free["gap_ok"]
+    assert free["approach"] == run(far, s=Q.Settings(approach_search=False))["approach"]
+    a = Q.to_splat(np.array(free["approach"]))
+    tight = np.vstack([far, a + np.random.default_rng(1).normal(0, 0.05, (40, 3))])        # clutter where it would hover
+    assert run(tight, s=Q.Settings(approach_search=False))["gap_ok"] is False
+    c = run(tight)
+    assert c["gap"] >= 2 * s.min_gap and c["sees_goal"] and 0 < c["approach_moved"] < 1.5
+    b = Q.to_splat(np.array(c["approach"]))
+    lo, hi = Q.Scene(cam_c2w=cams()).camera_box(s.margin)
+    assert np.all(b >= lo - 1e-3) and np.all(b <= hi + 1e-3)
+    cen = np.array(free["centroid_splat"])                  # a solid board between the hover point and the object
+    y, z = np.meshgrid(np.arange(-0.6, 0.6, 0.02), np.arange(-0.6, 0.6, 0.02))
+    board = np.column_stack([np.full(y.size, (0.6 * cen + 0.4 * a)[0]), cen[1] + y.ravel(), (0.6 * cen + 0.4 * a)[2] + z.ravel()])
+    clip = np.zeros((len(board), 8), np.float16)
+    clip[:, 1] = 1
+    wall = Tab(np.vstack([tab.clip, clip]), np.ones(360 + len(board), np.float32), np.vstack([
+        tab.geom, np.hstack([board, np.full((len(board), 1), 0.9), np.full((len(board), 1), 0.02)])]).astype(np.float32))
+    c = run(far, tab=wall)
+    assert c["approach_moved"] > 0 and c["sees_goal"]
+    crowded = Q.run_query(tab, Q.Scene(cam_c2w=cams(), sparse_xyz=np.random.default_rng(2).uniform(-5, 5, (200000, 3))),
+                          "big thing", FakeEncoder(), s)["candidates"][0]
+    assert crowded["approach"] == free["approach"] and crowded["gap_ok"] is False       # nowhere to go: unchanged, still flagged
+
+
 def test_unseen_and_low_opacity_are_ignored():
     tab = synthetic_table()
     tab.weight[:300] = 0                                   # the big object was never seen
