@@ -18,6 +18,7 @@ host itself** — run the tests, the probes and the gates yourself, read the log
 | `docs/SEMANTICS.md` | Semantics status (§1), what each phase added (§2–3e), decisions, every measurement and gate result (§4–10). **Authoritative status.** |
 | `docs/SEMANTIC_EXPERIMENTS.md` | Every semantic experiment's results in one set of tables, named by method (key from the old A/B/C labels). |
 | `docs/SEMANTICS_PLAN.md` | The phase plan P0–P6 with tasks, tests and gates. Live copy with tick-boxes: https://claude.ai/code/artifact/d12ee1d2-3737-424f-bca9-6827f3e195aa |
+| `docs/SVNET_TRAINING_DATA.md` | SV-Net training data: why training was slow (31 Dec), the 8-bit images, converting old cohorts (`figs/svnet_shrink.py`). |
 | `docs/GALLEY_UI.md` | Galley status (§1), running it (§2), architecture (§3), next steps (§6), **traps (§7)**. |
 | `docs/FiGS_pipeline_script_guide.md` | `figs/figs_pipeline.py` (capture → splat → course → expert flight). |
 | `ui/README.md` | Galley's API. |
@@ -186,7 +187,9 @@ Left: relations via 3D boxes, metric crop scales (hours of GPU), a goal-conditio
 the drone's level camera image** (`query.view_share`): mostly out of it on 9 of 215 goals (68 before), at the price of distance (57 end > 1.5 m from the object). Fly to checks routes with the end hover included
 (refused 12 → 1 of 97). **Flown the same day** (`fly_purple_foam_mat_view`): all 43 flights end ≤ 0.10 m from the goal with the mat in the image (0 of 43 before); 30/43 by the usual pass
 (35 before; p = 0.30), all failures timing. 6.6 h and 44 GB: the previous student's data still filled the memory, so observations came from disk for ~4 h.
-**Fixed 31 Dec** (`svnet_patches.pack_images`, GALLEY_UI.md §6): commNet images stored as 8 bit, lossless, 4 × smaller, training bit-identical; such a run now needs ~25 GB. Not yet used in a full run. `/home` has 29 GB free.
+**Fixed 31 Dec** (`svnet_patches.pack_images`, `docs/SVNET_TRAINING_DATA.md`): commNet images stored as 8 bit, lossless, 4 × smaller, training bit-identical; such a run now needs ~25 GB. Not yet used in a full run.
+**Six old cohorts converted the same way** (`figs/svnet_shrink.py`): 115 files, 135.7 → 34.1 GB, all checked; `/home` has 123 GB free. Seen on the way: upstream keeps the best of epochs 50/100, so both mat students fly
+with epoch 50, and it makes `feature_vector` with histNet's dropout on (off in flight; effect untested).
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`

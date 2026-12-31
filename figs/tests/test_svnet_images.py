@@ -77,3 +77,40 @@ def test_through_upstreams_save_and_load(tmp_path):
             assert len(got) == len(want) == 3
             for (x, y), (x0, y0) in zip([got[i] for i in range(3)], [want[i] for i in range(3)]):
                 assert list(x) == list(x0) and all(torch.equal(x[k], x0[k]) for k in x0) and all(torch.equal(y[k], y0[k]) for k in y0)
+
+
+def test_shrink_converts_existing_files_and_never_a_lossy_one(tmp_path, monkeypatch):
+    import os
+    import svnet_shrink as sh
+    d = tmp_path / "observation_data" / "p" / "commNet" / "c"
+    d.mkdir(parents=True)
+
+    def data(imgs):
+        return {"Xnn": [{"rgb_image": im, "feature_vector": torch.rand(1, 8)} for im in imgs],
+                "Ynn": [{"command": torch.rand(1, 4)} for _ in imgs], "Ndata": len(imgs)}
+    good, f = data(images(4)), d / "observations001.pt"
+    torch.save(good, f)
+    os.utime(f, (1e9, 1e9))
+    r = sh.convert(str(f), str(tmp_path))
+    assert r["state"] == "converted" and r["images"] == 4 and r["after"] == f.stat().st_size < 0.27 * r["before"]
+    assert f.stat().st_mtime == 1e9 and [p.name for p in d.iterdir()] == [f.name] and not any((tmp_path / sh.TMP).iterdir())
+    back = torch.load(f)
+    assert back["Xnn"][0]["rgb_image"].dtype == torch.uint8 and sp.unpack_images(back["Xnn"]) == 4 and sh.same(good, back)
+    assert sh.convert(str(f), str(tmp_path))["state"] == "already"
+    assert r["fingerprint"] == sh.fingerprint(good) and sh.check(str(f), r["fingerprint"])["state"] == "identical"
+    back["Ynn"][3]["command"][0, 2] += 1e-6
+    assert sh.fingerprint(back) != r["fingerprint"]
+    torch.save(back, tmp_path / "changed.pt")
+    assert sh.check(str(tmp_path / "changed.pt"), r["fingerprint"])["state"] == "DIFFERENT"
+
+    g = d / "observations002.pt"
+    torch.save(data([im + 1e-5 for im in images(2)]), g)                 # not 8-bit pictures: nothing to pack
+    before = g.read_bytes()
+    assert sh.convert(str(g), str(tmp_path))["state"] == "kept" and g.read_bytes() == before
+    h = d / "observations003.pt"
+    torch.save(data(images(2)), h)
+    before = h.read_bytes()
+    real = sp.unpack_images
+    monkeypatch.setattr(sp, "unpack_images", lambda s: (real(s), s[0]["rgb_image"].add_(1e-6))[0])   # a copy that differs
+    assert sh.convert(str(h), str(tmp_path))["state"] == "kept" and h.read_bytes() == before
+    assert not any((tmp_path / sh.TMP).iterdir())
