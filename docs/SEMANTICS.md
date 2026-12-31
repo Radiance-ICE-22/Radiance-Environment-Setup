@@ -1399,7 +1399,9 @@ Accept decisions of the default query are unchanged (folded dev without the judg
 - **Object in the drone's image** (31 Dec, `query.view_share`, `Settings.min_view` 0.5, `good_view` 0.75): the approach point must have at least half of the object inside the level camera's frame and unobstructed
   (4 cm grid of solid Gaussians; agrees with rendered depth on 94 to 96 % of 2,978 views, the line test on 73 %). Object mostly not in the image: 84 without a search, 68 with the 30 Dec one, **9 now** of 215; none is tight.
   95 goals move (median 1.08 m, largest 3.3 m) and 57 end more than 1.5 m from the object (37 before): a level camera sees low objects only from further back. Candidates gain `view`. Accept decisions unchanged (65 / 60 / 1 / 0).
-  Fly to now also checks each route with the end hover included (refused routes 12 → 1 of 97). No student flown to such a point yet.
+  Fly to now also checks each route with the end hover included (refused routes 12 → 1 of 97).
+  **Flown** (31 Dec, `fly_purple_foam_mat_view`, the same instruction): all 43 flights end with at least half of the mat in the image (0 of 43 with the 30 Dec point), 0.04 to 0.10 m from the goal, none touches
+  the scenery; 30/43 by the usual pass against 35/43, all failures timing (sign test p = 0.30).
 - **Judge load timeout** 60 → 180 s: a load from a cold disk takes 83 s, so the first query after a reboot silently lost the judge.
 - **Fly to** stops on an incomplete goal check and refuses exclusions, relations, picks and distances (GALLEY_UI.md §6).
 - **Colour check** (`--judge-colour`; **on in Fly to only**, Suhan, 30 Dec; off in the query CLI and Galley's splat editor): on 48 phrases of pools 2 to 4 it lets 2 of 144 swapped colours reach 0.2 instead of 71, and rejects 3 right phrases.

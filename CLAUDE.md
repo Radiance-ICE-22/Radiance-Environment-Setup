@@ -184,7 +184,8 @@ relations, picks and distances. Accept decisions unchanged. The colour check is 
 Left: relations via 3D boxes, metric crop scales (hours of GPU), a goal-conditioned student. **First student on a moved approach point** (30 Dec, `fly_purple_foam_mat`, purple foam mat): 35/43, all 43 end within
 0.29 m, none touches the scenery, failures are timing (early). **31 Dec: approach points keep the object in
 the drone's level camera image** (`query.view_share`): mostly out of it on 9 of 215 goals (68 before), at the price of distance (57 end > 1.5 m from the object). Fly to checks routes with the end hover included
-(refused 12 → 1 of 97). No student flown to such a further point yet.
+(refused 12 → 1 of 97). **Flown the same day** (`fly_purple_foam_mat_view`): all 43 flights end ≤ 0.10 m from the goal with the mat in the image (0 of 43 before); 30/43 by the usual pass
+(35 before; p = 0.30), all failures timing. 6.6 h and 44 GB (observations re-read from disk for ~4 h). `/home` has 29 GB free: too little for most Fly to runs (27–60 GB).
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`

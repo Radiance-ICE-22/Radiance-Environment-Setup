@@ -118,7 +118,30 @@ anyway prefers three quarters. The rule was chosen on the 60 development goals a
 - The 9 left: a skylight (2 phrases) and a hose reel (3) that no allowed point has in its frame, and a tripod, an armchair and a tall box at 34 to 49 %. `sees_goal` is false for the ones the
   test catches, and Fly to says so.
 - Accept decisions are unchanged (folded dev without the judge: 65 / 60 / 1 / 0). Search: median 0 to 10 ms per scene, worst 0.23 s (was 1.1 s).
-- No student has been flown to one of these further points yet.
+- One student has been flown to such a point, below.
+
+**Flight test of a point with the object in view** (31 Dec, intellisense08, `62adcf6`, run `fly_purple_foam_mat_view`, `Maverick_cn`). The same instruction, "fly to the purple foam mat", now
+ends 2.4 m from the mat's centre (1.7 m before). The same 43 evaluation settings and seeds as the first mat student:
+
+| 43 flights | First mat student (30 Dec point) | New point |
+| --- | --- | --- |
+| **At least half of the mat in the camera image at the end** (`view_share`) | **0** (median share 0.04) | **43** (median 0.89, lowest 0.81) |
+| End distance from the goal, median / worst | 0.17 / 0.29 m | **0.07 / 0.10 m** |
+| Usual pass | **35** | 30 |
+| – nominal / challenged / extreme | 17/20, 15/20, 2/2 | 17/20, 11/20, 1/2 |
+| Failures | 8 early | 6 early, 7 late (0.7 to 2.2 s, at 4.5 to 6 s); none by its end position |
+| Smallest clearance, worst | 0.11 m; 0.22 m after the first second | 0.10 m; 0.19 m after the first second |
+| Course (with the 2 s hover), top speed | 4.35 m, 7.45 s, 1.6 m/s | 7.80 m, 11.75 s, 1.5 m/s |
+
+![Last frame of the clean flight: first mat student left, new point right](mat_flights_last_frame.jpg)
+
+- **The view fix works in flight:** every flight stops with the mat in view, though an office chair hides part of it and its lowest fifth is below the frame.
+- **The pass count is not evidence of a worse student:** 10 settings pass only with the first, 5 only with the new one (sign test p = 0.30). The two courses also differ in length, and all the
+  difference is under the 3 m position noise (challenged, extreme). All failures are timing: the drone stays within 0.58 m of the path and ends within 0.1 m of the goal.
+- No flight touches the scenery. The four flights under 0.15 m are that close within 0.5 s of a perturbed start.
+- One student, one object: it shows that a further point can be flown, not how often.
+- **Cost: 6 h 36 min and 44 GB**, against 2 h 11 min and 27 GB. commNet took 4 h 57 min, although 28 GB of observations took 1 h 58 min for `p6_whiteboard_hold`: the disk was read at
+  about 75 MB/s from 03:50 to 07:45, so those epochs re-read the observations from disk instead of memory. They fit in the 62 GB of RAM; why they were not kept there is not known.
 
 **Found on the way: Fly to chose its route without the end hover** (since 25 Dec). The hover added afterwards reshapes the smoothed path, so a route measured as clear could meet the scenery:
 "fly to the office chair" went from 0.133 m to −0.031 m and was refused. On the 97 moved goals (`critique_routes.py`, the real course solver): 12 refused with the hover added

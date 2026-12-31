@@ -991,6 +991,10 @@ goal-conditioned student instead of one per course.
   schedule at ~3 s. No flight touches the scenery: smallest gap 0.11 m in the first second, 0.22 m after it. Whole run 2 h 11 min (training 1.5 h), 27 GB. With the old point no route cleared
   the scenery. The mat is only partly in the final image (table leg, bottom of the frame): `docs/SEMANTIC_PIPELINE_CRITIQUE.md`; since
   31 Dec approach points keep the object in the drone's image, from up to 2.5 m away (SEMANTICS.md §40), and the page shows how much of it is in view. The mat's point is now another one, so `--redo query` on this run would need a new student.
+  **Second mat student, at the point with the mat in view (31 Dec, intellisense08, `62adcf6`):** run `fly_purple_foam_mat_view`, 7.80 m in 9.75 s + the 2 s hover, top speed 1.5 m/s, 1,180 rollouts, 100 epochs:
+  **30/43** (nominal 17/20, challenged 11/20, extreme 1/2), all 43 end 0.04–0.10 m from the goal **with at least half of the mat in the image** (0 of 43 before). All 13 failures are timing (6 early, 7 late); fewer passes than
+  the first student's 35, but within chance (p = 0.30) and only under the 3 m position noise. Smallest gap 0.10 m near the start, 0.19 m after the first second. Comparison: `docs/SEMANTIC_PIPELINE_CRITIQUE.md`.
+  **It took 6 h 36 min and 44 GB**: commNet 4 h 57 min, of which about 4 h re-read the 28 GB of observations from the hard disk (`p6_whiteboard_hold`, same size: 1 h 58 min). Plan by course length: 7.5 s 27 GB, 11.75 s 44 GB.
   **Route bug fixed (31 Dec):** single-goal routes were chosen without the 2 s hover, which reshapes the path before it; on 97 goals 12 routes met the scenery once it was added, 1 when it is included in the check (`with_hold`). It is also the first student trained on a Fly to course with the hover.
   **Colour check, on in Fly to only (Suhan, 30 Dec):** "blue cup" in flightroom (its cup is red) ends as `not_found` with the reason, also as the second of
   two goals; `--no-judge-colour` accepts it. It wrongly rejects about 1 in 16 right colour phrases (3 of 48): leave the colour out then. The page shows
