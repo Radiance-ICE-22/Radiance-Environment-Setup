@@ -199,7 +199,8 @@ was trained again (100 epochs). Its rollout files are hard links to that cohort'
 | Largest time-aligned error, median / worst | 0.73 / 3.14 m | 0.64 / 2.00 m | noise-free smaller in 58 of 127 (p = 0.38) |
 
 All 73 failures are timing: every flight ends within 0.5 m of the goal. The noise-free student ends 1.6 cm farther away (median of the pairs). That is consistent, but too small to matter, and it can come from the training run instead of
-the noise. **Limit:** one training per version, so differences between two trainings of the same version are not measured. The 127 pairs alone leave room for a true difference between 12 points worse and 7 points better (95 %).
+the noise. Its time error is steadier but shifted: 0.38 s early on average with a spread of 0.48 s, against 0.02 s and 0.60 s (why flights
+run early or late: `docs/GALLEY_UI.md` §6, 1 Jan). **Limit:** one training per version, so differences between two trainings of the same version are not measured. The 127 pairs alone leave room for a true difference between 12 points worse and 7 points better (95 %).
 
 **Why: the default students do not use this input.** Test error (mean squared, × 1000) with dropout off, for each student's own vector and for the vector of another, random sample:
 

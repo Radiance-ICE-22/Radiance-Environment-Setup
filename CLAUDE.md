@@ -191,6 +191,8 @@ the drone's level camera image** (`query.view_share`): mostly out of it on 9 of 
 **Six old cohorts converted the same way** (`figs/svnet_shrink.py`): 115 files, 135.7 → 34.1 GB, all checked; `/home` has 116 GB free. Seen on the way: upstream keeps the best of epochs 50/100, so both mat students fly
 with epoch 50, and it makes `feature_vector` with histNet's dropout on (off in flight). **Noise-free input tested the same day** (`Maverick_cnq`, cohort `p6_mat_quiet`): no gain, 29/43 vs 30/43, 89 vs 92 of 127 with more seeds
 (p = 0.75, one training each); the default students ignore that vector, since the deploy scales thrust by ĉ. `Maverick_cn` stays the default.
+**1 Jan 2027, timing** (`figs/svnet_timing.py`, GALLEY_UI.md §6): flights run early or late because of the first half metre, mostly the random start tilt (0.3–0.4 s per 10° on the mat), and nothing corrects it: the student has
+no clock and the expert tracks the nearest course state, not the clock. With each flight's own clock all 115 schedule failures of 555 flights disappear. Open (Suhan): add that figure to the score.
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
