@@ -35,7 +35,7 @@ Stages (each resumes: re-running the same instruction picks up where it stopped)
           each hop gets the same via-point search; legs are timed at --speed, at least MIN_LEG s.
   train   svnet_pipeline.py with the default student recipe (Maverick_cn on data_beta_wide, 100 commNet
           epochs) and the expert Viper_fixed (it keeps the course's times; Viper's re-timing broke short
-          hops, GALLEY_UI.md §6, 17 Dec). Cohort fly_<phrase>. GPU, ~2-3.5 h, 15-60 GB.
+          hops, GALLEY_UI.md §6, 17 Dec). Cohort fly_<phrase>. GPU, ~2-3.5 h, 10-40 GB.
           With a stop: one student per leg between stops (cohorts <name>_leg1, _leg2, ...; the course is split at
           the stops, each leg ends with a 2 s hover), because a student has no clock and cannot time a stop
           (GALLEY_UI.md §6, 23 Dec).
@@ -836,8 +836,8 @@ def main(argv=None):
         section(f"train: {PILOT} on {', '.join(legs) or name} (expert {EXPERT}; GPU, hours)")
         run.save(stage="train")
         free = shutil.disk_usage(root).free / 1e9
-        if free < 70:
-            warn(f"{free:.0f} GB free: a cohort takes 15-60 GB")
+        if free < 45:
+            warn(f"{free:.0f} GB free: a cohort takes 10-40 GB")
         for c in legs or [name]:                        # with stops: one student per leg
             _call([sys.executable, HERE / "svnet_pipeline.py", "--project-root", root, "--cohort", c,
                    "--scene", a.scene, "--courses", c, "--expert", EXPERT, "--roster", PILOT,

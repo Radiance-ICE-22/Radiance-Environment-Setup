@@ -24,7 +24,7 @@ const STEP_HELP: Record<SvStep, string> = {
   train_comm: "regenerate observations, then commNet: image + state → command",
   deploy: "fly expert and students in FiGS; metrics and videos",
 };
-const GB: Record<string, string> = { data_beta_wide: "~15–60 GB", data_alpha: "~6 GB", data_beta: "~88 GB", data_gamma: "~265 GB" };
+const GB: Record<string, string> = { data_beta_wide: "~10–40 GB", data_alpha: "~6 GB", data_beta: "~88 GB", data_gamma: "~265 GB" };
 
 function useSubmitSv() {
   const show = useShowJob();

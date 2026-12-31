@@ -96,7 +96,7 @@ def check_coverage(cohort_dir, course, tXUd):
 def _replay(net, path, batch=64):
     import numpy as np
     import torch
-    from sousvide.instruct.synthesized_data import generate_dataset
+    from svnet_patches import generate_dataset         # upstream's, also for 8-bit images
     ds = generate_dataset(path, torch.device("cpu"))
     P, L = [], []
     with torch.no_grad():
@@ -140,7 +140,7 @@ def check_commnet(cohort_dir, pilot, course, lengths, nhy, n_train_files):
 def check_histnet(cohort_dir, pilot, course, n_train_files):
     import numpy as np
     import torch
-    from sousvide.instruct.synthesized_data import generate_dataset
+    from svnet_patches import generate_dataset
     netf = cohort_dir / "roster" / pilot / "histNet.pt"
     files = sorted(glob.glob(str(cohort_dir / "observation_data" / pilot / "histNet" / course / "*.pt")))
     if not netf.exists() or not files:

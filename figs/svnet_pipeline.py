@@ -391,12 +391,14 @@ def step_preflight(c):
                 nro += int(round((f - 1) * (method["reps"] or 1))) * int(round(rate * max(0.0, min(t_b, dur) - t_a)))
             est_rollouts += nro
             est_samples += int(nro * dt_ro * hz)
-        est = est_samples * per_sample * (1 / 2.8 if a.use_compress else 1.0)   # lossless PNG: 2.8x on backroom renders
+        est = est_samples * per_sample * (1 / 1.8 if a.use_compress else 1.0)   # lossless PNG: 1.8x (mat) to 2.5x (whiteboard) measured
+        obs = est_samples * 3 * 224 * 224 * len(a.roster)         # commNet's images, 8 bit (svnet_patches.pack_images)
         free = shutil.disk_usage(c.repo).free
         c.results["estimate"] = {"rollouts": est_rollouts, "samples": est_samples,
-                                 "rollout_gb": _gb(est), "free_gb": _gb(free)}
+                                 "rollout_gb": _gb(est), "observation_gb": _gb(obs), "free_gb": _gb(free)}
         info(f"estimate for {a.method}: ~{est_rollouts} rollouts, ~{est_samples:,} samples, "
-             f"~{_gb(est)} GB of rollout data (+ observations); {_gb(free)} GB free")
+             f"~{_gb(est)} GB of rollout data + ~{_gb(obs)} GB of observations; {_gb(free)} GB free")
+        est += obs
         rolls = "rollout" in os.environ.get("SVNET_STEPS", "rollout").split(",")
         if est > 0.9 * free and rolls:
             problems.append(f"not enough disk: ~{_gb(est)} GB needed, {_gb(free)} GB free")

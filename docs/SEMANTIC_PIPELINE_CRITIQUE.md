@@ -141,7 +141,8 @@ ends 2.4 m from the mat's centre (1.7 m before). The same 43 evaluation settings
 - No flight touches the scenery. The four flights under 0.15 m are that close within 0.5 s of a perturbed start.
 - One student, one object: it shows that a further point can be flown, not how often.
 - **Cost: 6 h 36 min and 44 GB**, against 2 h 11 min and 27 GB. commNet took 4 h 57 min, although 28 GB of observations took 1 h 58 min for `p6_whiteboard_hold`: the disk was read at
-  about 75 MB/s from 03:50 to 07:45, so those epochs re-read the observations from disk instead of memory. They fit in the 62 GB of RAM; why they were not kept there is not known.
+  about 75 MB/s from 03:50 to 07:45, so those epochs re-read the observations from disk instead of memory. The previous student's data still filled the memory; fixed the same day
+  (observations 4 times smaller, GALLEY_UI.md §6), so such a run should now take about 25 GB and 3.5 h.
 
 **Found on the way: Fly to chose its route without the end hover** (since 25 Dec). The hover added afterwards reshapes the smoothed path, so a route measured as clear could meet the scenery:
 "fly to the office chair" went from 0.133 m to −0.031 m and was refused. On the 97 moved goals (`critique_routes.py`, the real course solver): 12 refused with the hover added

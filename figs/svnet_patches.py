@@ -31,6 +31,12 @@ start_density = [[t_from, t_to, factor], ...] (method config key, e.g. data_beta
 Depth renders (always, 21 Dec): save_rollouts drops the rollout images' "depth" array before saving. Only
     rgb is read downstream (observation_generator), so this only saves disk (a quarter of rollout data).
 
+8-bit observation images (always, 31 Dec): upstream saves every commNet image as normalised float32, 4 bytes for each
+    8-bit value. A long course gives 28 GB, which training re-reads each epoch; when other hot files filled the page cache
+    it came from the hard disk for 4 h (GALLEY_UI.md §6). save_observations now stores the 8-bit values (pack_images) and
+    generate_dataset looks the floats up again (unpack_images). Lossless: an image that does not come back bit for bit is
+    left as float32. Files written before this load as they did.
+
 Call install() once, before any SousVide pilot is built. Pilots and methods without the keys are untouched.
 """
 from __future__ import annotations
@@ -136,6 +142,85 @@ def _c_index(policy) -> int:
     return names.index("c")
 
 
+# Pilot.process_image ends with this normalisation of an 8-bit image (sousvide/control/pilot.py)
+IMG_MEAN, IMG_STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
+
+
+@lru_cache(maxsize=1)
+def image_lut():
+    """(3, 256) float32: what the pilot's own normalisation makes of each 8-bit value, per channel."""
+    import albumentations as A
+    import numpy as np
+    import torch
+    ramp = np.repeat(np.arange(256, dtype=np.uint8)[:, None, None], 3, axis=2)      # a 256 x 1 image
+    return torch.from_numpy(A.Normalize(mean=IMG_MEAN, std=IMG_STD)(image=ramp)["image"][:, 0].T.copy())
+
+
+def _decode(u8, lut):
+    import torch
+    return torch.stack([lut[c][u8[:, c].long()] for c in range(3)], 1)
+
+
+def pack_images(samples: list, batch: int = 128) -> int:
+    """Replace each sample's float32 "rgb_image" (1, 3, H, W) by its 8-bit values, in place. Images that would not
+    decode to the same bits are left alone. Returns the number packed."""
+    import torch
+    todo = [x for x in samples if torch.is_tensor(x.get("rgb_image")) and x["rgb_image"].dtype == torch.float32
+            and x["rgb_image"].dim() == 4 and x["rgb_image"].shape[:2] == (1, 3)]
+    n = 0
+    for i in range(0, len(todo), batch):
+        part = todo[i:i + batch]
+        if len({x["rgb_image"].shape for x in part}) > 1:
+            continue
+        img = torch.cat([x["rgb_image"] for x in part])
+        lut = image_lut().to(img.device)
+        mean, std = (torch.tensor(v, device=img.device).view(1, 3, 1, 1) for v in (IMG_MEAN, IMG_STD))
+        u8 = ((img * std + mean) * 255).round().clamp(0, 255).to(torch.uint8)
+        same = (_decode(u8, lut) == img).flatten(1).all(1).tolist()
+        for x, u, ok in zip(part, u8.cpu(), same):
+            if ok:
+                x["rgb_image"] = u[None].clone()       # its own storage: torch.save writes a view's whole batch
+                n += 1
+    return n
+
+
+def unpack_images(samples: list, batch: int = 128) -> int:
+    """Undo pack_images, in place, on the device the 8-bit images are on. Returns the number unpacked."""
+    import torch
+    todo = [x for x in samples if torch.is_tensor(x.get("rgb_image")) and x["rgb_image"].dtype == torch.uint8]
+    for i in range(0, len(todo), batch):
+        part = todo[i:i + batch]
+        img = _decode(torch.cat([x["rgb_image"] for x in part]), image_lut().to(part[0]["rgb_image"].device))
+        for x, im in zip(part, img):
+            x["rgb_image"] = im[None]
+    return len(todo)
+
+
+def generate_dataset(data_path, device):
+    """Upstream's sousvide.instruct.synthesized_data.generate_dataset, for files with float or 8-bit images."""
+    import torch
+    from sousvide.instruct.synthesized_data import ObservationData
+    data = torch.load(data_path, map_location=device)
+    unpack_images(data["Xnn"])
+    return ObservationData(data["Xnn"], data["Ynn"])
+
+
+def _install_u8_observations() -> None:
+    import sys
+    import sousvide.instruct.synthesized_data as sd
+    import sousvide.synthesize.observation_generator as og
+    orig_save = og.save_observations
+
+    def save_observations(cohort_path, course_name, pilot_name, Observations, *args, **kw):
+        pack_images([net for obs in Observations for x in obs["Xnn"] for net in x.values() if isinstance(net, dict)])
+        return orig_save(cohort_path, course_name, pilot_name, Observations, *args, **kw)
+
+    og.save_observations = save_observations
+    sd.generate_dataset = generate_dataset
+    if "sousvide.instruct.train_policy" in sys.modules:         # it imports the name
+        sys.modules["sousvide.instruct.train_policy"].generate_dataset = generate_dataset
+
+
 def install() -> None:
     global _installed
     if _installed:
@@ -158,6 +243,7 @@ def install() -> None:
         return observations, nobs
 
     og.generate_observations = generate_observations
+    _install_u8_observations()
 
     orig_fwd = Policy.forward
 
