@@ -18,6 +18,9 @@ same upstream deploy_roster, but:
     plus the end: distance to the last desired point and speed. A rollout "succeeds" when its
     time-aligned error stays under --ok-m (default 1 m) and it ends within --goal-m (0.5 m) of
     the goal.
+  * next to that pass, gives the same pass on the flight's own clock ("ok_own"): the time-aligned
+    error after the one constant time shift (up to 3 s) that suits the flight best, "lead_s" (+ = early).
+    It forgives an early or late flight, not a wrong path, a wrong end or a stop cut short.
 
 The student's inputs are the camera image, height, velocity and attitude (no goal or course), so
 on a course other than its training course it can only fly what it learned; such runs show how it
@@ -26,6 +29,7 @@ behaves from unseen views, not whether it generalises to a new goal.
     source ~/Radiance/figs/figs_env.sh
     python figs/svnet_eval.py --cohort p4_beta_wide --course circuit --method eval_nominal
     python figs/svnet_eval.py --cohort p4_beta_wide --summary          # table of all evals so far
+    python figs/svnet_eval.py --cohort p4_beta_wide --rescore          # add ok_own to flights scored before 1 Jan 2027 (CPU)
 
 GPU: one deploy (splat + commNet), ~1.3 min per rollout pair on circuit. Upstream is only called.
 """
@@ -39,6 +43,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from figs_pipeline import resolve_project_root  # noqa: E402
+from svnet_timing import own_clock  # noqa: E402
 
 
 def desired_at(tXUd, T):
@@ -58,12 +63,14 @@ def score_rollout(tr, ok_m, goal_m):
     end_v = float(np.linalg.norm(X[-1, 3:6]))
     first = {f"{th}m": (round(float(T[np.argmax(ta > th)] - T[0]), 2) if (ta > th).any() else None)
              for th in (0.3, 0.5, 1, 2)}
+    own, lead = own_clock(tr)
     return {
         "t0": round(float(T[0]), 3), "duration_s": round(float(T[-1] - T[0]), 2),
         "pp_mean": float(pp.mean()), "pp_max": float(pp.max()), "pp_within_0.3": float((pp < 0.3).mean()),
         "ta_mean": float(ta.mean()), "ta_max": float(ta.max()), "first_ta_above": first,
         "end_dist_m": end_d, "end_speed": end_v, "z_max": float(P[:, 2].max()), "z_min": float(P[:, 2].min()),
         "ok": bool(ta.max() < ok_m and end_d < goal_m),
+        "own_ta_max": own, "lead_s": round(lead, 2), "ok_own": bool(own < ok_m and end_d < goal_m),
         "x0_offset_m": float(np.linalg.norm(X[0, 0:3] - desired_at(tXUd, T[:1])[0, 0:3])),
     }
 
@@ -75,7 +82,66 @@ def aggregate(rows):
         v = np.array([r[k] for r in rows])
         out[k] = {"median": round(float(np.median(v)), 4), "mean": round(float(v.mean()), 4),
                   "worst": round(float(v.min() if k == "pp_within_0.3" else v.max()), 4)}
+    return {**out, **aggregate_own(rows)}
+
+
+def aggregate_own(rows):
+    """The own-clock part of the summary; empty for flights scored before it existed. The lead is that of the flights
+    that pass on their own clock (None if none does): for a flight somewhere else it means nothing."""
+    import numpy as np
+    if not rows or any("ok_own" not in r for r in rows):
+        return {}
+    v, lead = np.array([r["own_ta_max"] for r in rows]), np.array([r["lead_s"] for r in rows if r["ok_own"]])
+    return {"success_own": sum(r["ok_own"] for r in rows),
+            "own_ta_max": {"median": round(float(np.median(v)), 4), "mean": round(float(v.mean()), 4),
+                           "worst": round(float(v.max()), 4)},
+            "lead_s": {"median": round(float(np.median(lead)), 2), "sd": round(float(lead.std()), 2)} if len(lead) else None}
+
+
+OWN = ("own_ta_max", "lead_s", "ok_own")
+
+
+def add_own(old, new):
+    """Copy the own-clock fields of freshly scored rollouts into the stored ones. Nothing else may differ: if the
+    pass or an error does, the trajectories are not the ones that were scored, and this raises."""
+    if len(old) != len(new):
+        raise ValueError(f"{len(old)} flights scored, {len(new)} saved")
+    out = []
+    for i, (o, n) in enumerate(zip(old, new)):
+        for k in ("ok", "ta_max", "end_dist_m"):
+            if abs(float(o[k]) - float(n[k])) > 1e-3:
+                raise ValueError(f"flight {i}: {k} was {o[k]}, the saved trajectory gives {n[k]}")
+        out.append({**o, **{k: (round(n[k], 4) if isinstance(n[k], float) else n[k]) for k in OWN},
+                    **({"legs": [{**a, "own_ta_max": round(b["own_ta_max"], 4), "lead_s": b["lead_s"]}
+                                 for a, b in zip(o["legs"], n["legs"])]} if "legs" in o else {})})
     return out
+
+
+def rescore(root, repo, cohort):
+    """Add the own-clock pass to a cohort's stored scores, from the saved trajectories. Other fields stay as they are."""
+    import torch
+    ev_f = root / ".svnet_pipeline_state" / cohort / "evals.json"
+    evals, bad = json.loads(ev_f.read_text()), 0
+    for tag, e in evals.items():
+        for name, d in e["pilots"].items():
+            f = repo / e["dir"] / f"{'expert' if d['role'] == 'expert' else name}.pt"
+            try:
+                trs = torch.load(f, map_location="cpu")
+                if "sequence" in e:
+                    from svnet_sequence import references, score_sequence
+                    refs = references(repo, e["sequence"])
+                    new = [score_sequence(tr, refs, e["ok_m"], e["goal_m"]) for tr in trs]
+                else:
+                    new = [score_rollout(tr, e["ok_m"], e["goal_m"]) for tr in trs]
+                d["rollouts"] = add_own(d["rollouts"], new)
+                d["summary"].update(aggregate_own(d["rollouts"]))
+            except (OSError, ValueError) as err:
+                bad += 1
+                print(f"! {tag} {name}: not rescored ({err})")
+    tmp = ev_f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(evals, indent=1) + "\n")
+    tmp.replace(ev_f)
+    return evals, bad
 
 
 def offset_perturbations(upstream, dist):
@@ -163,17 +229,20 @@ def run(a, root, repo, cohort_dir):
 
 
 def print_summary(evals):
-    hdr = (f"{'course__method':<34} {'pilot':<9} {'n':>3} {'ok':>4}  {'pp mean':>8} {'pp max':>7}  "
-           f"{'ta mean':>8} {'ta max':>7}  {'end d':>6} {'end v':>6}   (medians; max = worst rollout)")
+    hdr = (f"{'course__method':<34} {'pilot':<9} {'n':>3} {'ok':>4}  {'own':>5}  {'pp mean':>8} {'pp max':>7}  "
+           f"{'ta mean':>8} {'ta max':>7}  {'end d':>6} {'end v':>6} {'lead':>6}   (medians; max = worst rollout; "
+           f"own = ok on the flight's own clock; lead in s, + = early)")
     print(hdr)
     print("-" * len(hdr))
     for tag, e in evals.items():
         for p, d in e["pilots"].items():
             s = d["summary"]
-            print(f"{tag:<34} {p:<9} {s['rollouts']:>3} {s['success']:>2}/{s['rollouts']:<2} "
+            own = f"{s['success_own']:>2}/{s['rollouts']:<2}" if "success_own" in s else f"{'-':>5}"
+            lead = f"{s['lead_s']['median']:>+6.1f}" if s.get("lead_s") else f"{'-':>6}"
+            print(f"{tag:<34} {p:<9} {s['rollouts']:>3} {s['success']:>2}/{s['rollouts']:<2} {own} "
                   f"{s['pp_mean']['median']:>7.3f} {s['pp_max']['worst']:>7.2f}  "
                   f"{s['ta_mean']['median']:>8.3f} {s['ta_max']['worst']:>7.2f}  "
-                  f"{s['end_dist_m']['median']:>6.2f} {s['end_speed']['median']:>6.2f}")
+                  f"{s['end_dist_m']['median']:>6.2f} {s['end_speed']['median']:>6.2f} {lead}")
 
 
 def main():
@@ -195,6 +264,8 @@ def main():
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--pilots", help="comma-separated pilots to fly (default: the cohort's roster)")
     ap.add_argument("--summary", action="store_true", help="print the table of evals so far and exit")
+    ap.add_argument("--rescore", action="store_true",
+                    help="add the own-clock pass to the stored scores from the saved trajectories (CPU) and exit")
     a = ap.parse_args()
 
     root = resolve_project_root(a.project_root).resolve()
@@ -205,6 +276,10 @@ def main():
         ev_f = state / "evals.json"
         print_summary(json.loads(ev_f.read_text()) if ev_f.exists() else {})
         return 0
+    if a.rescore:
+        evals, bad = rescore(root, repo, a.cohort)
+        print_summary(evals)
+        return 1 if bad else 0
     cfg = json.loads((state / "config.json").read_text())
     if not (cohort_dir / "roster").is_dir():
         ap.error(f"no trained roster in {cohort_dir}")

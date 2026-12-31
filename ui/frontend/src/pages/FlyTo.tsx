@@ -42,7 +42,7 @@ function StatePill({ r }: { r: FlyToStatus }) {
 
 function score(r: FlyToStatus) {
   const s = r.scores?.Maverick_cn;
-  return s ? `${s.ok}/${s.n}` : "—";
+  return s ? `${s.ok}/${s.n}${s.ok_own != null ? ` · ${s.ok_own}/${s.n}` : ""}` : "—";
 }
 
 export default function FlyToPage({ name }: { name?: string }) {
@@ -140,7 +140,7 @@ function NewRun() {
 
       <Tile title="Runs" icon="route" meta=".fly_to/<run>/status.json · click to open" className="flush">
         <table>
-          <thead><tr><th>run</th><th>instruction</th><th>object</th><th>stage</th><th>goal check</th><th>course</th><th>student flights</th><th>updated</th></tr></thead>
+          <thead><tr><th>run</th><th>instruction</th><th>object</th><th>stage</th><th>goal check</th><th>course</th><th title="student flights that pass on the course's schedule · on the flight's own clock">schedule · own clock</th><th>updated</th></tr></thead>
           <tbody>
             {(runs.data ?? []).map((r) => (
               <tr key={r.name} className="click" onClick={() => (location.hash = `#/flyto/${r.name}`)}>
@@ -257,13 +257,20 @@ function RunPage({ name }: { name: string }) {
       {r.scores && Object.keys(r.scores).length > 0 && (
         <Tile title="Evaluation flights" icon="chart" meta={r.legs?.length ? "success: every leg within 1 m of its own schedule, every stop held, ends within 0.5 m of the goal" : "success: within 1 m of the expert's schedule, stops within 0.5 m of the goal"} className="flush">
           <table>
-            <thead><tr><th>pilot</th><th>all</th><th>median end</th>{Object.keys(Object.values(r.scores)[0].by_eval).map((k) => <th key={k}>{k}</th>)}</tr></thead>
+            <thead><tr><th>pilot</th><th>median end</th><th>pass</th><th>all</th>{Object.keys(Object.values(r.scores)[0].by_eval).map((k) => <th key={k} title={k}>{k.replace(/^eval_/, "")}</th>)}</tr></thead>
             <tbody>
-              {Object.entries(r.scores).map(([p, s]) => (
-                <tr key={p}><td><b>{p}</b>{p.startsWith("Viper") && <span className="muted small"> (expert)</span>}</td><td className="mono">{s.ok}/{s.n}</td>
-                  <td className="mono">{s.median_end_m ?? "—"} m</td>{Object.values(s.by_eval).map((v, i) => <td key={i} className="mono">{v}</td>)}</tr>))}
+              {Object.entries(r.scores).flatMap(([p, s]) => [
+                <tr key={p}><td><b>{p}</b>{p.startsWith("Viper") && <span className="muted small"> (expert)</span>}</td>
+                  <td className="mono">{s.median_end_m ?? "—"} m</td><td style={{ whiteSpace: "nowrap" }}>on schedule</td><td className="mono"><b>{s.ok}/{s.n}</b></td>
+                  {Object.values(s.by_eval).map((v, i) => <td key={i} className="mono">{v}</td>)}</tr>,
+                ...(s.ok_own != null && s.by_eval_own ? [
+                  <tr key={`${p}-own`}><td /><td /><td style={{ whiteSpace: "nowrap" }}>own clock</td><td className="mono"><b>{s.ok_own}/{s.n}</b></td>
+                    {Object.values(s.by_eval_own).map((v, i) => <td key={i} className="mono">{v}</td>)}</tr>] : []),
+              ])}
             </tbody>
           </table>
+          {Object.values(r.scores).some((s) => s.ok_own != null) && <p className="muted small" style={{ padding: "4px 8px 0" }}>
+            Own clock: the same pass after the one time shift (up to 3 s) that suits {r.legs?.length ? "each leg" : "the flight"} best. It forgives an early or late flight, not a wrong path, a wrong end or a stop cut short.</p>}
           {!r.legs?.length && <p className="muted small" style={{ padding: "4px 8px" }}>The expert steers by position, so it fails every flight with 3 m position noise (challenged, extreme) by design.</p>}
         </Tile>)}
 

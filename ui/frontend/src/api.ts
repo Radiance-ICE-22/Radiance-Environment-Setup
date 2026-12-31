@@ -355,7 +355,8 @@ export interface FlyGoal {
   colour?: { word: string; share: number; min: number };     // the colour the phrase names, checked by the VLM judge
 }
 export interface FlyGoalPass { phrase: string; stop: boolean; n: number; within: number; near_m: number; median_m: number | null }
-export interface FlyScore { ok: number; n: number; by_eval: Record<string, string>; median_end_m: number | null }
+// ok: within 1 m of the course's schedule; ok_own: the same pass on the flight's own clock (missing for old scores)
+export interface FlyScore { ok: number; ok_own?: number; n: number; by_eval: Record<string, string>; by_eval_own?: Record<string, string>; median_end_m: number | null }
 export interface FlyToStatus {
   name: string; instruction?: string; phrase?: string; scene?: string; cohort?: string; course?: string;
   stage?: FlyStage; state?: "running" | "stopped" | "done" | "failed" | "not_found" | "blocked"; error?: string | null;

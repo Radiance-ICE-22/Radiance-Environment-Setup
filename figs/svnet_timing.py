@@ -65,8 +65,11 @@ def worst_error(tr, shift=0.0):
     return float(np.linalg.norm(tr["Xro"][:, :3] - des, axis=1).max())
 
 
-def own_clock_error(tr, span=3.0, step=0.1):
-    return min(worst_error(tr, d) for d in np.arange(-span, span + step / 2, step))
+def own_clock(tr, span=3.0, step=0.1):
+    """(largest distance to the course on the flight's own clock, its lead): the one constant shift up to `span`
+    seconds that suits the flight best (+ = the flight is early). Never worse than the course's clock (shift 0)."""
+    n = round(span / step)
+    return min(((worst_error(tr, k * step), k * step) for k in range(-n, n + 1)), key=lambda e: (e[0], abs(e[1])))
 
 
 def forward_tilt(tr):
@@ -84,7 +87,7 @@ def report(name, trs, ok_m, goal_m):
     _, P, _, s = arc(trs[0]["tXUd"])
     L = np.array([lead_at(tr, s[-1] * np.array([0.12, 0.5, 0.8])) for tr in trs])
     end = np.array([np.linalg.norm(tr["Xro"][-1, :3] - P[-1]) for tr in trs]) < goal_m
-    err, own = np.array([worst_error(tr) for tr in trs]), np.array([own_clock_error(tr) for tr in trs])
+    err, own = np.array([worst_error(tr) for tr in trs]), np.array([own_clock(tr)[0] for tr in trs])
     g = ~np.isnan(L).any(1)
     late = (err >= ok_m) & g
     print(f"{name}: {len(trs)} flights")

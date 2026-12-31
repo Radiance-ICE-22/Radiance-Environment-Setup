@@ -194,6 +194,29 @@ def test_real_parser_refuses_what_it_cannot_honour(tmp_path):
 
 
 @pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
+def test_real_summary_has_both_passes(tmp_path):
+    """The usual pass and the own-clock pass (svnet_eval.py's ok_own) side by side; no half counts for older scores."""
+    src = Path(__file__).resolve().parents[3] / "figs" / "fly_to.py"
+    if not src.exists():
+        pytest.skip("figs/fly_to.py not in this checkout")
+    mod = ft._module(str(src), src.stat().st_mtime)
+    f = tmp_path / ".svnet_pipeline_state" / "c" / "evals.json"
+    f.parent.mkdir(parents=True)
+    late, good = {"ok": False, "ok_own": True, "end_dist_m": 0.1}, {"ok": True, "ok_own": True, "end_dist_m": 0.2}
+    lost = {"ok": False, "ok_own": False, "end_dist_m": 3.0}
+    evals = {"c__eval_single": {"pilots": {"S": {"rollouts": [good]}}},
+             "c__eval_nominal__seed1_s1": {"pilots": {"S": {"rollouts": [late, good, lost]}}}}
+    f.write_text(json.dumps(evals))
+    s = mod.summarise(tmp_path, "c", "c")["S"]
+    assert (s["ok"], s["ok_own"], s["n"], s["median_end_m"]) == (2, 3, 4, 0.2)
+    assert s["by_eval"] == {"eval_single s0": "1/1", "eval_nominal s1": "1/3"}
+    assert s["by_eval_own"] == {"eval_single s0": "1/1", "eval_nominal s1": "2/3"}
+    del evals["c__eval_single"]["pilots"]["S"]["rollouts"][0]["ok_own"]
+    f.write_text(json.dumps(evals))
+    s = mod.summarise(tmp_path, "c", "c")["S"]
+    assert s["ok"] == 2 and "ok_own" not in s and "by_eval_own" not in s
+
+
 def test_real_run_stops_on_an_incomplete_goal_check(tmp_path, capsys):
     for f in ("fly_to.py", "figs_pipeline.py"):
         shutil.copy(FIGS / f, tmp_path / f)

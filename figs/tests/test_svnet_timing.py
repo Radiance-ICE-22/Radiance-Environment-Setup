@@ -31,13 +31,13 @@ def flight(X, lead=0.0, side=0.0, q=(0, 0, 0, 1)):
 def test_a_time_shift_is_found_and_leaves_no_error_on_its_own_clock(lead):
     tr = flight(course(), lead, side=0.1)
     assert st.lead_at(tr, [1.0, 2.5, 4.0]) == pytest.approx([lead] * 3, abs=0.03)
-    assert st.own_clock_error(tr) == pytest.approx(0.1, abs=0.02)
+    assert st.own_clock(tr) == pytest.approx((0.1, lead), abs=0.02)
     assert (st.worst_error(tr) > 0.3) is (lead != 0)
 
 
 def test_a_flight_in_the_wrong_place_stays_wrong_and_one_that_stops_has_no_lead():
     X = course()
-    assert st.own_clock_error(flight(X, side=1.5)) >= 1.5
+    assert st.own_clock(flight(X, side=1.5))[0] >= 1.5
     tr = flight(X)
     tr["Xro"][:, 0] = np.minimum(tr["Xro"][:, 0], 2.0)
     lead = st.lead_at(tr, [1.0, 4.0])

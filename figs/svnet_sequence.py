@@ -22,6 +22,7 @@ Same frames and starts as svnet_eval.py on the same course, method and seed (the
 <project_root>/.svnet_pipeline_state/<cohort>/evals.json in svnet_eval.py's format. Time-aligned error restarts with
 each leg's clock at its handover. A flight succeeds when every leg stays within --ok-m of its own schedule, every
 stop is held (no timeout, within --goal-m of the stop at the handover) and it ends within --goal-m of the goal.
+"ok_own" is the same pass with each leg on its own clock (svnet_timing.own_clock).
 
     source ~/Radiance/figs/figs_env.sh
     python figs/svnet_sequence.py --cohort fly_x --course fly_x --legs fly_x_leg1,fly_x_leg2 --method eval_nominal
@@ -39,6 +40,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from svnet_timing import own_clock  # noqa: E402
 
 SLOW = 0.2          # m/s: at rest below this
 WINDOW_S = 0.5      # s: speed is averaged over this
@@ -136,7 +138,9 @@ def score_sequence(tr, refs, ok_m, goal_m):
         ta = np.linalg.norm(P - Q, axis=1)
         pp = np.linalg.norm(P[:, None, :] - R[None, :, 1:4], axis=2).min(axis=1)
         d = float(np.linalg.norm(P[-1] - R[-1, 1:4]))
+        own, lead = own_clock({"Tro": T[a:b] - T[a], "Xro": X[a:b], "tXUd": R})
         legs.append({"ta_max": float(ta.max()), "pp_max": float(pp.max()), "end_dist_m": d,
+                     "own_ta_max": own, "lead_s": round(lead, 2),
                      "duration_s": round(float(T[b - 1] - T[a]), 2),
                      **({"timeout": hs[k]["timeout"], "rest_s": hs[k]["rest_s"],
                          "held": bool(not hs[k]["timeout"] and d < goal_m)} if k < len(hs) else {})})
@@ -145,6 +149,8 @@ def score_sequence(tr, refs, ok_m, goal_m):
     pp, ta = np.concatenate(pps), np.concatenate(tas)
     done = len(hs) == len(refs) - 1
     end = float(np.linalg.norm(X[-1, 0:3] - refs[-1][-1, 1:4]))
+    own = max(g["own_ta_max"] for g in legs)                 # each leg on its own clock
+    arrived = done and end < goal_m and all(g.get("held", True) for g in legs)
     return {"t0": round(float(T[0]), 3), "duration_s": round(float(T[-1] - T[0]), 2),
             "pp_mean": float(pp.mean()), "pp_max": float(pp.max()), "pp_within_0.3": float((pp < 0.3).mean()),
             "ta_mean": float(ta.mean()), "ta_max": float(ta.max()), "end_dist_m": end,
@@ -152,7 +158,28 @@ def score_sequence(tr, refs, ok_m, goal_m):
             "z_max": float(X[:, 2].max()), "z_min": float(X[:, 2].min()),
             "x0_offset_m": float(np.linalg.norm(X[0, 0:3] - refs[0][0, 1:4])),
             "legs": legs, "stops_held": sum(bool(g.get("held")) for g in legs),
-            "ok": bool(done and ta.max() < ok_m and end < goal_m and all(g.get("held", True) for g in legs))}
+            "ok": bool(arrived and ta.max() < ok_m),
+            "own_ta_max": own, "lead_s": legs[-1]["lead_s"], "ok_own": bool(arrived and own < ok_m)}
+
+
+def desired(name, expert, frame0):
+    """A course's config and the desired trajectory of its flights (as deploy_roster builds it)."""
+    import figs.utilities.config_helper as ch
+    import figs.utilities.transform_helper as th
+    from figs.dynamics.external_forces import ExternalForces
+    from figs.tsplines.min_time_snap import MinTimeSnap
+    c = ch.get_config(name, "courses")
+    T, FO = MinTimeSnap(c["waypoints"], expert["track"]["hz"], expert["plan"]["kT"],
+                        expert["plan"]["use_l2_time"]).get_desired_trajectory()
+    return c, th.TsFO_to_tXU(T, FO, frame0["mass"], frame0["motor_thrust_coeff"], ExternalForces(c["forces"]))
+
+
+def references(repo, legs, expert="Viper_fixed", frame="carl"):
+    """The desired trajectory of each leg, for scoring saved flights."""
+    os.chdir(repo)                                     # upstream resolves configs from the repo
+    import figs.utilities.config_helper as ch
+    e, f = ch.get_config(expert, "pilots"), ch.get_config(frame, "frames")
+    return [desired(n, e, f)[1] for n in legs]
 
 
 def run(a, root, repo):
@@ -160,12 +187,9 @@ def run(a, root, repo):
     import torch
     os.chdir(repo)                                     # upstream resolves configs from the repo
     import figs.utilities.config_helper as ch
-    import figs.utilities.transform_helper as th
     import figs.visualize.generate_videos as gv
     import sousvide.synthesize.synthesize_helper as sh
-    from figs.dynamics.external_forces import ExternalForces
     from figs.simulator import Simulator
-    from figs.tsplines.min_time_snap import MinTimeSnap
     from sousvide.control.pilot import Pilot
     import svnet_patches
     from svnet_eval import aggregate
@@ -175,14 +199,8 @@ def run(a, root, repo):
     expert, frame0 = ch.get_config(a.expert, "pilots"), ch.get_config(a.frame, "frames")
     method = ch.get_config(a.method, "methods")
 
-    def desired(name):                                 # as deploy_roster
-        c = ch.get_config(name, "courses")
-        T, FO = MinTimeSnap(c["waypoints"], expert["track"]["hz"], expert["plan"]["kT"],
-                            expert["plan"]["use_l2_time"]).get_desired_trajectory()
-        return c, th.TsFO_to_tXU(T, FO, frame0["mass"], frame0["motor_thrust_coeff"], ExternalForces(c["forces"]))
-
-    course, full = desired(a.course)
-    legs = [desired(n) for n in a.legs]
+    course, full = desired(a.course, expert, frame0)
+    legs = [desired(n, expert, frame0) for n in a.legs]
     move = []
     for c, ref in legs:
         kf = c["waypoints"]["keyframes"]
@@ -251,7 +269,7 @@ def run(a, root, repo):
     tmp = f.with_suffix(".tmp")
     tmp.write_text(json.dumps(evals, indent=1) + "\n")
     tmp.replace(f)
-    print(f"{tag}: {sum(r['ok'] for r in rows)}/{len(rows)} ok  ({wall / 60:.1f} min)\nscores: {f}")
+    print(f"{tag}: {sum(r['ok'] for r in rows)}/{len(rows)} ok, {sum(r['ok_own'] for r in rows)} on its own clock  ({wall / 60:.1f} min)\nscores: {f}")
 
 
 def main():

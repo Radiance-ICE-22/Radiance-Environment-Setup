@@ -1024,7 +1024,26 @@ goal-conditioned student instead of one per course.
   - **It is a wrong time, not a wrong place.** With the one constant time shift that suits each flight, every one of the 555 flights stays within 1 m of the course (mat: worst 0.60 m, median 0.3 m), and all 254 mat flights end within 0.26 m of the goal. All 115 schedule failures
     disappear; 19 flights still miss the goal by more than 0.5 m, 14 of them on the old whiteboard course.
   - **What it means:** for "fly to X" the usual pass mostly measures the start tilt against a clock that neither student nor teacher follows. If arrival time matters, the options are a level start, a brisker launch in the course, or a clock for both the expert and
-    commNet (new rollouts and training). A timed stop already has its clock in the sequencer. Scoring is unchanged; adding the own-clock figure to `svnet_eval.py` is Suhan's decision.
+    commNet (new rollouts and training). A timed stop already has its clock in the sequencer. Next entry: the own-clock pass is now part of the score.
+  **Own-clock pass next to the usual one (Suhan, 1 Jan 2027):** `svnet_eval.py`, `svnet_sequence.py`, Fly to and its Galley page now give both. The usual pass (`ok`) is unchanged and stays the main figure, so older numbers compare. The own-clock pass
+  (`ok_own`) is the same rule after the one constant time shift (up to 3 s) that suits the flight best; with a stop, each leg has its own shift. It forgives an early or late flight, not a wrong path, a wrong end or a stop cut short. `lead_s` is that shift
+  (+ = early). 43 flights each, `Maverick_cn` with velocity `ĉ`:
+
+  | Course | On schedule | Own clock |
+  | --- | --- | --- |
+  | mat, old point / new point | 35 / 30 | 43 / 43 |
+  | mat, new point, `Maverick_cnq` | 29 | 43 |
+  | whiteboard + hover | 25 | 43 |
+  | 8 m gate hop (`p6_gate_early`) | 38 | 43 |
+  | circuit | 42 | 43 |
+  | cart | 41 | 41 |
+  | tool box | 40 | 40 |
+  | whiteboard (old, 3.5 s) | 28 | 29 |
+  | loop with a stop, one student (`fly_loop3`, cuts the stop short) | 0 | **2** |
+  | loop with a stop, one student per leg (`fly_loop3_legs`) | 35 | 41 |
+
+  So it still tells a cut stop and a missed goal from a late flight, but it no longer separates the students on the five courses at 43: compare those by end distance and `own_ta_max`. All 12 cohorts' stored scores were extended from the saved trajectories
+  (`svnet_eval.py --rescore`, CPU, 14 s): 9,489 flights, every earlier field unchanged, and each flight's recomputed error had to match the stored one first. The four finished Fly to runs show both counts too (checked in Chrome).
   **Route bug fixed (31 Dec):** single-goal routes were chosen without the 2 s hover, which reshapes the path before it; on 97 goals 12 routes met the scenery once it was added, 1 when it is included in the check (`with_hold`). It is also the first student trained on a Fly to course with the hover.
   **Colour check, on in Fly to only (Suhan, 30 Dec):** "blue cup" in flightroom (its cup is red) ends as `not_found` with the reason, also as the second of
   two goals; `--no-judge-colour` accepts it. It wrongly rejects about 1 in 16 right colour phrases (3 of 48): leave the colour out then. The page shows

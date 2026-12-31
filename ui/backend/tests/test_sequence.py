@@ -88,8 +88,14 @@ def test_scoring_restarts_the_clock_at_the_handover():
     good = {"Tro": T, "Xro": X, "handovers": [{"t": 9.0, "timeout": False, "rest_s": 1.0}]}
     r = sq.score_sequence(good, refs, 1.0, 0.5)
     assert r["ok"] and r["ta_max"] < 0.06 and r["stops_held"] == 1 and len(r["legs"]) == 2
+    assert r["ok_own"] and r["own_ta_max"] <= r["ta_max"]
+    slow = {**good, "Xro": X.copy()}                       # leg 1 leaves 1.5 s late, then keeps the course's speed
+    slow["Xro"][:, 0] = np.where(T < 9, np.clip(T - 1.5, 0, 4), X[:, 0])
+    r = sq.score_sequence(slow, refs, 1.0, 0.5)
+    assert not r["ok"] and r["ok_own"] and r["legs"][0]["lead_s"] == pytest.approx(-1.5) and r["lead_s"] == 0
     late = {**good, "handovers": [{"t": 9.0, "timeout": True, "rest_s": 0.0}]}
-    assert not sq.score_sequence(late, refs, 1.0, 0.5)["ok"]
+    r = sq.score_sequence(late, refs, 1.0, 0.5)
+    assert not r["ok"] and not r["ok_own"]                                                 # a missed stop stays a miss
     assert not sq.score_sequence({**good, "handovers": []}, refs, 1.0, 0.5)["ok"]         # never left the stop
     off = {**good, "Xro": X + np.r_[0, 0.7, np.zeros(8)]}
     assert not sq.score_sequence(off, refs, 1.0, 0.5)["ok"]                               # 0.7 m from the stop

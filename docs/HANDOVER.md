@@ -122,7 +122,8 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    **31 Dec:** training images are 8 bit (a run's commNet step 1 h 56 min instead of 5 h 12 min on the longer mat course), and histNet input without
    dropout noise (`Maverick_cnq`) brings nothing: 89 vs 92 of 127 flights; the default students ignore that input (`docs/SVNET_TRAINING_DATA.md` §5, §10).
    **1 Jan 2027, timing:** the time error is set in the first half metre, mostly by the random tilt at the start, and nothing corrects it: the student has no clock and the expert follows the nearest
-   course state, not the clock. With each flight's own clock all 115 schedule failures of 555 flights disappear (`figs/svnet_timing.py`, GALLEY_UI.md §6). Open (Suhan): add that figure to the score?
+   course state, not the clock. With each flight's own clock all 115 schedule failures of 555 flights disappear (`figs/svnet_timing.py`, GALLEY_UI.md §6). Since then every
+   evaluation gives an own-clock pass (`ok_own`) next to the usual one, which is unchanged (Suhan); all stored scores were extended (`svnet_eval.py --rescore`).
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

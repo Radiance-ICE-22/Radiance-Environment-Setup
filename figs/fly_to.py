@@ -499,12 +499,17 @@ def summarise(root: Path, cohort: str, course: str) -> dict:
     for seed, m in EVALS:
         for p, v in ev.get(eval_tag(course, seed, m), {}).get("pilots", {}).items():
             rs = v.get("rollouts", [])
-            d = pilots.setdefault(p, {"ok": 0, "n": 0, "by_eval": {}, "end_m": []})
+            d = pilots.setdefault(p, {"ok": 0, "ok_own": 0, "n": 0, "by_eval": {}, "by_eval_own": {}, "end_m": []})
             d["ok"] += sum(bool(r.get("ok")) for r in rs)
             d["n"] += len(rs)
             d["by_eval"][f"{m} s{seed}"] = f"{sum(bool(r.get('ok')) for r in rs)}/{len(rs)}"
+            if all("ok_own" in r for r in rs):           # the same pass on each flight's own clock (svnet_eval.py)
+                d["ok_own"] += sum(bool(r["ok_own"]) for r in rs)
+                d["by_eval_own"][f"{m} s{seed}"] = f"{sum(bool(r['ok_own']) for r in rs)}/{len(rs)}"
             d["end_m"] += [r.get("end_dist_m") for r in rs if r.get("end_dist_m") is not None]
     for d in pilots.values():
+        if len(d["by_eval_own"]) < len(d["by_eval"]):    # some flights scored before 1 Jan 2027: no half counts
+            del d["ok_own"], d["by_eval_own"]
         e = sorted(d.pop("end_m"))
         d["median_end_m"] = round(e[len(e) // 2], 3) if e else None
     return pilots
