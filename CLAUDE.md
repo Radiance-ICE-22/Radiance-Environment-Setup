@@ -187,9 +187,10 @@ Left: relations via 3D boxes, metric crop scales (hours of GPU), a goal-conditio
 the drone's level camera image** (`query.view_share`): mostly out of it on 9 of 215 goals (68 before), at the price of distance (57 end > 1.5 m from the object). Fly to checks routes with the end hover included
 (refused 12 → 1 of 97). **Flown the same day** (`fly_purple_foam_mat_view`): all 43 flights end ≤ 0.10 m from the goal with the mat in the image (0 of 43 before); 30/43 by the usual pass
 (35 before; p = 0.30), all failures timing. 6.6 h and 44 GB: the previous student's data still filled the memory, so observations came from disk for ~4 h.
-**Fixed 31 Dec** (`svnet_patches.pack_images`, `docs/SVNET_TRAINING_DATA.md`): commNet images stored as 8 bit, lossless, 4 × smaller, training bit-identical; such a run now needs ~25 GB. Not yet used in a full run.
-**Six old cohorts converted the same way** (`figs/svnet_shrink.py`): 115 files, 135.7 → 34.1 GB, all checked; `/home` has 123 GB free. Seen on the way: upstream keeps the best of epochs 50/100, so both mat students fly
-with epoch 50, and it makes `feature_vector` with histNet's dropout on (off in flight; effect untested).
+**Fixed 31 Dec** (`svnet_patches.pack_images`, `docs/SVNET_TRAINING_DATA.md`): commNet images stored as 8 bit, lossless, 4 × smaller, training bit-identical; such a run now needs ~25 GB. First full run: commNet step 1 h 56 min instead of 5 h 12 min.
+**Six old cohorts converted the same way** (`figs/svnet_shrink.py`): 115 files, 135.7 → 34.1 GB, all checked; `/home` has 116 GB free. Seen on the way: upstream keeps the best of epochs 50/100, so both mat students fly
+with epoch 50, and it makes `feature_vector` with histNet's dropout on (off in flight). **Noise-free input tested the same day** (`Maverick_cnq`, cohort `p6_mat_quiet`): no gain, 29/43 vs 30/43, 89 vs 92 of 127 with more seeds
+(p = 0.75, one training each); the default students ignore that vector, since the deploy scales thrust by ĉ. `Maverick_cn` stays the default.
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`

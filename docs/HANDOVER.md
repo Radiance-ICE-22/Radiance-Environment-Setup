@@ -119,6 +119,8 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    The whiteboard student is not late: it stops ~0.36 m short and drifts away
    (25 Dec). Retrained with `Viper_fixed` and a 2 s hover (`p6_whiteboard_hold`): 43/43 end within 0.15 m and it stays there; 25/43 by the
    usual pass, because it runs ~1 s ahead of schedule (GALLEY_UI.md §6). Every single-goal Fly to course now ends with that hover (Suhan, 25 Dec).
+   **31 Dec:** training images are 8 bit (a run's commNet step 1 h 56 min instead of 5 h 12 min on the longer mat course), and histNet input without
+   dropout noise (`Maverick_cnq`) brings nothing: 89 vs 92 of 127 flights; the default students ignore that input (`docs/SVNET_TRAINING_DATA.md` §5, §10).
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

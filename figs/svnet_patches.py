@@ -37,12 +37,18 @@ Depth renders (always, 21 Dec): save_rollouts drops the rollout images' "depth" 
     generate_dataset looks the floats up again (unpack_images). Lossless: an image that does not come back bit for bit is
     left as float32. Files written before this load as they did.
 
+observe_dropout = false (pilot config key, e.g. Maverick_cnq.json; tested 31 Dec: no gain, docs/SVNET_TRAINING_DATA.md §10)
+    Upstream makes the observations with the pilot in training mode, so histNet's dropout is on and commNet's
+    "feature_vector" input carries random noise; in flight dropout is off. With this key the observations are made
+    with dropout off, as in flight. Images, states and labels are the same either way.
+
 Call install() once, before any SousVide pilot is built. Pilots and methods without the keys are untouched.
 """
 from __future__ import annotations
 
 import json
 import os
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -134,6 +140,30 @@ def thrust_label(pilot_name: str) -> str | None:
         return json.loads(cfg.read_text()).get("thrust_label")
     except Exception:
         return None
+
+
+@lru_cache(maxsize=None)
+def observe_dropout(pilot_name: str) -> bool:
+    """False if the pilot's config asks for observations made with dropout off (upstream: on)."""
+    try:
+        return bool(json.loads(_pilot_cfg(pilot_name).read_text()).get("observe_dropout", True))
+    except Exception:
+        return True
+
+
+@contextmanager
+def observing(pilot):
+    """Dropout off while this pilot's observations are made, if its config says so; its mode is restored afterwards."""
+    if observe_dropout(pilot.name):
+        yield
+        return
+    modes = [(m, m.training) for m in pilot.policy.modules()]
+    pilot.policy.eval()
+    try:
+        yield
+    finally:
+        for m, was in modes:
+            m.training = was
 
 
 def _c_index(policy) -> int:
@@ -233,7 +263,8 @@ def install() -> None:
     orig_obs = og.generate_observations
 
     def generate_observations(pilot, traj_set, imgs_set, subsample=1, progress_bar=None):
-        observations, nobs = orig_obs(pilot, traj_set, imgs_set, subsample, progress_bar)
+        with observing(pilot):
+            observations, nobs = orig_obs(pilot, traj_set, imgs_set, subsample, progress_bar)
         if thrust_label(pilot.name) == "nf_c":
             for traj, obs in zip(traj_set, observations):
                 scale = float(traj["params"][2]) / G

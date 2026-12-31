@@ -84,9 +84,11 @@ As with our other changes to SousVide, no upstream file is edited: `svnet_pipeli
 | Whole cohort (rollouts 17.9 GB) | 44 GB | about 25 GB |
 | Epoch with all data in memory | 68 s | 63 s |
 | Read from disk per pass, old student's data still in memory | 7 to 27 GB | **0 after the first pass** |
-| Peak GPU memory | 3.63 GB | 3.62 GB |
+| Peak GPU memory (3-epoch check) | 3.63 GB | 3.62 GB |
+| commNet step of that course: observations and 100 epochs | 5 h 12 min | **1 h 56 min** |
 
-A run like that one should take about 3.5 h instead of 6.6 h. That is an estimate: 45 slow epochs at 67 s instead of about 300 s save 2.9 h.
+The last row is a full training run on the same rollouts (31 Dec, evening, cohort `p6_mat_quiet`, §10). Its epochs took a steady 62 to 63 s from the second one on; the run before took about 300 s for each of epochs 2 to 46. While it trained, the disk was idle
+(`vmstat`: nothing read). The first run took 6.6 h in all, so a whole run like it should now take about 3.3 h; this one reused the rollouts, so that total is not measured.
 
 ## 6. How it was checked
 
@@ -159,12 +161,12 @@ source ~/Radiance/figs/figs_env.sh && CUDA_VISIBLE_DEVICES= python -m pytest -q 
 **Own scripts** that read commNet observations should load them with `svnet_patches.generate_dataset`, or call `svnet_patches.unpack_images(data["Xnn"])` after `torch.load`. Upstream's own loader stops on the new files with
 "Input type (unsigned char) and bias type (float) should be the same"; it does not train on wrong numbers. To go back to float files, load a file, call `unpack_images` and save it again.
 
-**Is a run slow again?** Compare the seconds between lines of the `live_…_commNet.jsonl` file: they should be steady from the first epochs. If they are several times too long, look at the disk (`iostat -dx 5`) and at what else fills
+**Is a run slow again?** Compare the seconds between lines of the `live_…_commNet.jsonl` file: they should be steady from the first epochs. If they are several times too long, look at the disk (`vmstat 5`: `bi` is KB read per second; near 0 when the data comes from memory) and at what else fills
 the memory (`fincore <files>`).
 
 ## 9. Limits and open points
 
-- **Not yet used in a full training run.** The parts were tested one by one, and the weights compared after 3 epochs, not 100.
+- **Used in one full training run so far** (100 epochs, §5). Identical weights were shown for 3 epochs, not 100: the full run also changed histNet's input (§10), so its weights cannot be compared with the run before.
 - **It makes the problem unlikely, not impossible.** Data that is larger than the free memory would still be read from disk each epoch. The largest set of observations so far, 42.9 GB as float
   (`fly_loop3`), would now be about 11 GB.
 - **Rollouts are now the larger part** (17.9 of about 25 GB). They are only needed to make the observations again.
@@ -175,12 +177,42 @@ the memory (`fincore <files>`).
 
 ## 10. Two things the checks showed about upstream's training
 
-Neither comes from the 8-bit images, and nothing was changed for them.
+Neither comes from the 8-bit images. The default student was not changed for either.
 
 - **`feature_vector` contains random noise.** This is histNet's output, an input of commNet. Upstream makes the observations with dropout still on, so making them twice gives different vectors (rms difference 2.2, against a spread of
-  3.7; with dropout off they are identical). In flight dropout is off, so commNet flies with a cleaner input than it was trained on. Whether that helps or hurts has not been tested.
-- **The student that flies is not always the last epoch.** Every 50 epochs the pipeline has upstream fly the student in the simulator (`--comm-eval`, by default `eval_nominal`) and keep the network with the lowest error. For `p4_beta_wide` (300 epochs), `fly_purple_foam_mat` and
+  3.7; with dropout off they are identical). In flight dropout is off, so commNet flies with a cleaner input than it was trained on. **Tested the same day: it makes no measurable difference** (below).
+- **The student that flies is not always the last epoch.** Every 50 epochs the pipeline has upstream fly the student in the simulator (`--comm-eval`; `eval_single`, one clean flight, in all six cohorts here) and keep the network with the lowest error. For `p4_beta_wide` (300 epochs), `fly_purple_foam_mat` and
   `fly_purple_foam_mat_view` (100 epochs each) that was epoch 50, so the later epochs were thrown away. For the other 5 students it was epoch 100. The loss logged for the last epoch is therefore not always the loss of the student that flies.
+
+### Test: training on the noise-free input (31 Dec 2026, intellisense08)
+
+The pilot `Maverick_cnq` is `Maverick_cn` with `"observe_dropout": false`: the observations are made with dropout off, as in flight. Cohort `p6_mat_quiet` uses the rollouts and the histNet of `fly_purple_foam_mat_view`, and only commNet
+was trained again (100 epochs). Its rollout files are hard links to that cohort's: do not run the rollout step there, it would overwrite the originals. In the first data file, images, states and commands are identical to the earlier student's, and only `feature_vector` differs. Both students keep epoch 50. Every flight has the same start, frame and noise for both.
+
+| | Trained with noise (`Maverick_cn`) | Noise-free (`Maverick_cnq`) | Pairs: only noise-free passes / only noisy passes |
+| --- | --- | --- | --- |
+| Usual 43 flights (seeds 0, 1), the main comparison | 30 | 29 | 5 / 6 (p = 1.00) |
+| 84 more flights (seeds 2 to 5) | 62 | 60 | 13 / 15 (p = 0.85) |
+| **All 127** | **92 (72 %)** | **89 (70 %)** | 18 / 21 (p = 0.75) |
+| of these: nominal / challenged / extreme / single | 49 of 60 / 38 of 60 / 4 of 6 / 1 of 1 | 52 of 60 / 33 of 60 / 3 of 6 / 1 of 1 | |
+| Distance to the goal at the end, median / worst | 0.068 / 0.26 m | 0.084 / 0.26 m | noise-free closer in 14 of 127 |
+| Largest time-aligned error, median / worst | 0.73 / 3.14 m | 0.64 / 2.00 m | noise-free smaller in 58 of 127 (p = 0.38) |
+
+All 73 failures are timing: every flight ends within 0.5 m of the goal. The noise-free student ends 1.6 cm farther away (median of the pairs). That is consistent, but too small to matter, and it can come from the training run instead of
+the noise. **Limit:** one training per version, so differences between two trainings of the same version are not measured. The 127 pairs alone leave room for a true difference between 12 points worse and 7 points better (95 %).
+
+**Why: the default students do not use this input.** Test error (mean squared, × 1000) with dropout off, for each student's own vector and for the vector of another, random sample:
+
+| Student | Own vector | Vector of another sample |
+| --- | --- | --- |
+| `Maverick` on the circuit (`p4_beta_wide`), predicts thrust directly | 11.3 | **19.6** (thrust alone 4.1 → 37.0) |
+| `Maverick_cn` / `Maverick_cnd`, 7 students in 5 cohorts, predict thrust × `c` | 4.1 to 26.6 | 4.2 to 26.5 (−1 to +2 %) |
+| `Maverick_cnq` (noise-free) | 11.6 | 12.2 (+6 %) |
+
+`Maverick` needs the vector to scale its thrust to the drone. In `Maverick_cn` the deploy does that scaling with `ĉ`, so commNet has little left to learn from the vector, and with the noise on it, it ignores it. Trained without noise it uses the vector a little,
+and becomes sensitive to it: on noisy vectors its error is 116 instead of 12. This is measured on one test file per student, not in flight.
+
+**Decision:** the default stays `Maverick_cn`. `Maverick_cnq` remains as an opt-in pilot. histNet still matters for the default student through `ĉ`, which sets the thrust until the vertical speed has given a measurement (`svnet_patches.VelocityC`).
 
 ## 11. Changed at the same time
 
@@ -189,4 +221,4 @@ Neither comes from the 8-bit images, and nothing was changed for them.
 - **Galley and `fly_to.py`** say 10 to 40 GB per run instead of 15 to 60, and warn below 45 GB of free disk instead of 70.
 - **`svnet_diagnose.py`** uses the new loader.
 
-Commits: `b7eb04e` (the fix) and the one that adds `figs/svnet_shrink.py` and this document.
+Commits: `b7eb04e` (the fix), `8c25b14` (`figs/svnet_shrink.py` and this document) and the one that adds the noise-free test (§10).
