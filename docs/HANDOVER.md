@@ -124,6 +124,8 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    **1 Jan 2027, timing:** the time error is set in the first half metre, mostly by the random tilt at the start, and nothing corrects it: the student has no clock and the expert follows the nearest
    course state, not the clock. With each flight's own clock all 115 schedule failures of 555 flights disappear (`figs/svnet_timing.py`, GALLEY_UI.md §6). Since then every
    evaluation gives an own-clock pass (`ok_own`) next to the usual one, which is unchanged (Suhan); all stored scores were extended (`svnet_eval.py --rescore`).
+   **1 Jan 2027, contacts:** neither pass checks the scenery (FiGS has no collisions). All 43 flights of the old cart course and of the circuit overlap sparse points. The cart course was redone with a clear route (`fly_cart`, smallest gap 0.27 m, end point
+   set by hand): 43/43, no contact, ends ≤ 0.17 m (GALLEY_UI.md §6). Open: a contact count in every score, and the approach search's 0.30 m rule, which missed the better point by 9 mm.
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

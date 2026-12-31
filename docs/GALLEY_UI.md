@@ -1044,6 +1044,27 @@ goal-conditioned student instead of one per course.
 
   So it still tells a cut stop and a missed goal from a late flight, but it no longer separates the students on the five courses at 43: compare those by end distance and `own_ta_max`. All 12 cohorts' stored scores were extended from the saved trajectories
   (`svnet_eval.py --rescore`, CPU, 14 s): 9,489 flights, every earlier field unchanged, and each flight's recomputed error had to match the stored one first. The four finished Fly to runs show both counts too (checked in Chrome).
+  **The score does not see contacts, and the cart course redone (Suhan, 1 Jan 2027, intellisense08, `f8e4517`).** FiGS has no collisions and neither pass looks at the scenery, so the saved flights were measured against the sparse points (5th-nearest point
+  minus the 0.19 m sphere, as in the course check; < 0 = contact). 43 flights each, `Maverick_cn`:
+
+  | Course | Its own smallest gap | Flights that touch | Usual pass | Pass without contact |
+  | --- | --- | --- | --- | --- |
+  | cart, old (`sem_cart`) | −0.06 m | **43** | 41 | **0** |
+  | circuit | −0.02 m | 43 | 42 | 0 |
+  | loop, one student per leg | +0.05 m | 7 | 35 | 31 |
+  | whiteboard, old | +0.10 m | 4 | 28 | 25 |
+  | loop, one student | +0.05 m | 1 | 0 | 0 |
+  | both mat points, whiteboard + hover, gate hop, tool box | +0.10 to +0.28 m | 0 | 25 to 40 | same |
+  | **cart, new (`fly_cart`)** | **+0.27 m** | **0** | **43** | **43** |
+
+  On the cart it is clear (45 points inside the sphere at the worst moment), on the circuit weak (5 points). The sphere overstates a flat drone, and plain walls and floors have few sparse points, so this is an indication in both directions, not proof.
+  The old cart course was drawn before routes were checked for clearance.
+  - **New course:** Fly to, "fly to the cart" (goal check 0.238, accepted): capture start → a via point → [−1.058, −2.985, −0.973], 4.26 m in 5.33 s + the 2 s hover, top speed 1.3 m/s. The end point is 1.88 m from the cart, with 0.29 m of clearance and 70 % of the cart in view.
+    It was **set by hand** in the run's `status.json`: the search gave [−1.058, −5.743, −0.973] with 0.15 m and 67 %. The better point is in the search's own grid but misses its 0.30 m rule (`2 × min_gap`) by 9 mm, and the next rule takes the nearest point with 0.15 m.
+  - **Flights:** 43/43 on schedule and 43/43 on their own clock, end 0.15 m from the goal (median; worst 0.17 m), smallest gap 0.09 m (at 0.4 s, 5 flights under 0.15 m), no contact. The cart is at least 78 % in view at every end, checked on the clean flight's last frame too.
+    They run 0.3 s late to 0.7 s early (median 0.1 s early) and stop about 0.1 m short of the goal, always on the same side. The expert passes 20/43 (0 of 22 in the challenged and extreme evaluations).
+  - **Not a like-for-like comparison:** the new course is a third as long (4.3 vs 12.8 m) and ends in a hover, so 43 vs 41 says nothing about the student. The gain is that passing flights no longer go through objects. One training.
+  - **Cost:** 2 h 2 min (histNet 19 min, commNet 65 min for 100 epochs, 29,600 samples), 14 GB; `/home` has 102 GB free. Log `~/Radiance/flyto_cart.log`.
   **Route bug fixed (31 Dec):** single-goal routes were chosen without the 2 s hover, which reshapes the path before it; on 97 goals 12 routes met the scenery once it was added, 1 when it is included in the check (`with_hold`). It is also the first student trained on a Fly to course with the hover.
   **Colour check, on in Fly to only (Suhan, 30 Dec):** "blue cup" in flightroom (its cup is red) ends as `not_found` with the reason, also as the second of
   two goals; `--no-judge-colour` accepts it. It wrongly rejects about 1 in 16 right colour phrases (3 of 48): leave the colour out then. The page shows
