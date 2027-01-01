@@ -208,7 +208,14 @@ tighter than that only lowers the target near itself, so it does not spoil the r
 *Does it hide behind bare walls?* The gap counts sparse points, and plain walls have few. Checked against the splat's solid Gaussians, which the planner does not see: routes that pass through something solid **18 → 1** (armchair, mid gate, 0.05 m, close to the floor), closer than 0.10 m 42 → 5.
 
 *What it should mean for contacts.* An estimate, no flight: with the clearance that stored flights lost on the way (172 flights of the four cohorts with the end hover), 21 % of the flights would touch on the old routes and 2.5 % on the planned ones; with all 520 flights of seven cohorts 25 % and 10 %.
-It assumes that students follow the planned routes as well as the ones they know, which have at most one via point per leg.
+It assumed that students follow the planned routes as well as the ones they know, which have at most one via point per leg.
+
+*Flown (2 Jan 2027, `fly_swivel_chair`, "fly to the swivel chair", backroom).* The first student on a planned route: three via points, 7.45 m in 11.3 s, smallest gap 0.219 m where the old search had left 0.02 m. Chosen before any result as a hard case. **No flight of 43 touches the scenery, 42 pass on schedule and 43 on their own clock.**
+The prediction written down beforehand was 1 to 4 contacts (1.2 % by the four recent cohorts, 9.4 % by all seven). None in 43 fits the 1.2 % (chance 0.60) and hardly the 9.4 % (0.014); one student alone only says that the rate is under about 7 %. Every flight lost more than 0.02 m of clearance,
+so if it had strayed as much on the old route, all 43 would have touched. With this student included the estimate for all 215 goals is 24 % on the old routes and 3.4 % on the planned ones. Flights per leg: `python figs/svnet_route.py fly_swivel_chair`; the tightest moment (0.085 m) is in the first second, from the random start offset, not at a via point.
+
+*Seen on the way: the end point can be on the poor side of the object.* This route passes 0.3 m beside the chair's centre and ends 2.2 m from it on the far side, where a table stands in between; the chair is in the image, seen under the table top. The approach search takes the nearest point that has clearance and a view and does not know where the drone comes from.
+On 12 of the 215 goals the route comes more than 0.5 m closer to the object than its end point (18 by more than 0.3 m).
 
 *Several goals.* Each hop is planned on its own and then again on the courses that are flown: the whole one and, with stops, each leg's own, which its student trains on. On the three goals of `fly_loop3_legs` the smallest gap goes from 0.055 m to 0.204 m (legs 0.073 / 0.204 → 0.204 / 0.198 m), which is the gap of
 the stop at the cart itself. Price: 17.4 m instead of 14.2 m, 24 s instead of 18 s, about a minute of planning.
@@ -217,7 +224,7 @@ the stop at the cart itself. Price: 17.4 m instead of 14.2 m, 24 s instead of 18
 
 ## What is left, from the least changed code to the most
 
-1. **Fly a planned route** with two or three via points: no student has trained on one yet (~2 h of GPU).
+1. **End point on the side the drone comes from**, where one with the same clearance and view exists (12 of 215 routes pass the object and end farther away).
 2. **Relations and exclusions** resolved with the 3D boxes ("the chair next to the tool chest"), with a frozen test set. Refused until then.
 3. **Metric crop scales:** choose each crop's size from splat depth, re-lift one scene, compare on dev. Hours of GPU.
 4. **A goal-conditioned student**, and positioning against SINGER in the report.

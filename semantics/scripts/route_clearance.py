@@ -35,15 +35,10 @@ def solid(a):
     G=np.stack(np.meshgrid(*[lo[i]+H*np.arange(n[i]) for i in range(3)],indexing='ij'),-1).reshape(-1,3); D=distance_transform_edt(~np.concatenate([grid(g) for g in np.array_split(G,40)]).reshape(n))*H-rp.BODY-H/2; at=lambda p:D[tuple(np.round((p-lo)/H).astype(int).T)]
     return [(s,x['text'],at(o).min(),at(w).min(),at(w[[0,-1]]).min(),x['old']['gap'],x['new']['gap'],q.to_course(w[at(w).argmin()]).round(2).tolist()) for x,(o,w) in zip(L,P)]
 def lost(c):
-    import json,torch; from scipy.spatial import cKDTree
+    import svnet_route as sr
     tree,out=None,[]
-    for k,e in json.load(open(ROOT/f'.svnet_pipeline_state/{c}/evals.json')).items():
-        f=ROOT/'SousVide'/e['dir']/'Maverick_cn.pt'
-        if not e['method'].startswith('eval_') or e['seed'] not in (0,1) or 'Maverick_cn' not in e['pilots'] or any(x in k for x in ('offset','scale','check')) or not f.exists(): continue
-        tree=tree or sc.scenery(ROOT,e['scene']); gap=lambda p:tree.query(p,k=sc.K)[0][:,-1]-sc.BODY
-        for tr in torch.load(f,map_location='cpu'):
-            F,U=np.asarray(tr['Xro'],float)[:,:3],np.asarray(tr['tXUd'],float); U=(U if U.shape[0]<U.shape[1] else U.T)[1:4].T; g=gap(U)[cKDTree(U).query(F)[1]]; m=g<.5
-            if m.any(): out.append((g-gap(F))[m].max())
+    for _,e,T in sr.evaluations(ROOT,c,'Maverick_cn'):
+        tree=tree or sc.scenery(ROOT,e['scene']); out+=[x for x in (sr.lost(sr.follow(tr,tree)) for tr in T) if x is not None]
     return out
 def one(a):
     from radiance_semantics.query import to_course; from threadpoolctl import threadpool_limits
@@ -62,7 +57,7 @@ if __name__=='__main__':
         g=np.array([o[2:5] for o in O]); [print('gap to solid Gaussians, %-10s < 0 %d, 0-.1 %d, .1-.15 %d, .15-.2 %d, .2-.25 %d, >= .25 %d, median %.3f'%(n,*np.histogram(g[:,k],[-9,0,.1,.15,.2,.25,9])[0],np.median(g[:,k]))) for k,n in enumerate(('old','new','ends alone'))]
         print('tightest new routes:'); [print('   %s %s: solid old %.2f new %.2f ends %.2f | sparse old %.2f new %.2f | at %s'%o) for o in sorted(O,key=lambda o:o[3])[:6]]
     elif sys.argv[1]=='touch':
-        for n,cs in (('7 cohorts',['fly_cart','fly_purple_foam_mat','fly_purple_foam_mat_view','p6_whiteboard_hold','p6_gate_early','p6_sem_tool_box','p6_sem_whiteboard']),('the 4 flown with the end hover',['fly_cart','fly_purple_foam_mat','fly_purple_foam_mat_view','p6_whiteboard_hold'])):
+        for n,cs in (('7 cohorts',['fly_cart','fly_purple_foam_mat','fly_purple_foam_mat_view','p6_whiteboard_hold','p6_gate_early','p6_sem_tool_box','p6_sem_whiteboard']),('the 4 flown with the end hover',['fly_cart','fly_purple_foam_mat','fly_purple_foam_mat_view','p6_whiteboard_hold']),('and the first on a planned route',['fly_cart','fly_purple_foam_mat','fly_purple_foam_mat_view','p6_whiteboard_hold','fly_swivel_chair'])):
             with ProcessPoolExecutor(7) as ex: L=np.array(sum(ex.map(lost,cs),[]))
             print('%s, %d flights: share that would touch, mean over the routes: old %.1f %%, new %.1f %%'%(n,len(L),*[100*np.mean([(L>x[k]['gap']).mean() for x in X]) for k in ('old','new')]),'| at a route gap of .15/.2/.25/.3:',[round(100*(L>g).mean(),1) for g in (.15,.2,.25,.3)])
     else:

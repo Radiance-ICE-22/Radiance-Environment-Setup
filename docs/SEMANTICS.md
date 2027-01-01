@@ -1407,7 +1407,7 @@ Accept decisions of the default query are unchanged (folded dev without the judg
   Of 215 right goals, **46 → 5** have less than 0.25 m; 41 points moved (median 0.32 m, largest 1.43 m), none lost clearance or the view of its object, and as many as before (57) end more than 1.5 m from it. `gap_ok` still means 0.15 m.
   Accept decisions unchanged (65 / 60 / 1 / 0). Details in `SEMANTIC_PIPELINE_CRITIQUE.md`.
 - **Clear routes** (1 Jan 2027, `figs/route_plan.py`, Fly to only): up to three via points, planned so that the smooth path flown keeps 0.30 m where it can. Of 215 goals, **68 → 3** have a route with less than 0.15 m somewhere and 160 → 71 less than 0.25 m, at the same length;
-  through solid Gaussians 18 → 1. Not flown yet. `SEMANTIC_PIPELINE_CRITIQUE.md`, "Clear routes".
+  through solid Gaussians 18 → 1. Flown 2 Jan (`fly_swivel_chair`, three via points): 42/43 on schedule, no contact. `SEMANTIC_PIPELINE_CRITIQUE.md`, "Clear routes".
 - **Judge load timeout** 60 → 180 s: a load from a cold disk takes 83 s, so the first query after a reboot silently lost the judge.
 - **Fly to** stops on an incomplete goal check and refuses exclusions, relations, picks and distances (GALLEY_UI.md §6).
 - **Colour check** (`--judge-colour`; **on in Fly to only**, Suhan, 30 Dec; off in the query CLI and Galley's splat editor): on 48 phrases of pools 2 to 4 it lets 2 of 144 swapped colours reach 0.2 instead of 71, and rejects 3 right phrases.

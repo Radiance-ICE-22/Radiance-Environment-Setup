@@ -1075,7 +1075,20 @@ goal-conditioned student instead of one per course.
   - A scene without sparse points gets no contact fields ("-" in the table, no row on the page), rather than a "0 touch" nobody measured. One live flight with each script gave its stored score exactly, contacts included.
   **Routes planned around the scenery (Suhan, 1 Jan 2027; `figs/route_plan.py`, CPU, ~4 s per route, about a minute for three goals):** on the 215 right goals the route has less than 0.15 m somewhere on **3 instead of 68**, less than 0.25 m on 71 instead of 160, at the same length
   (median 8.4 m); turning and acceleration stay within what students have flown (1.3 rad/s, 2.3 m/s²). `fly_loop3_legs` would go from 0.055 m to 0.204 m, 3 m longer. Method, checks and the contact estimate: SEMANTIC_PIPELINE_CRITIQUE.md, "Clear routes". Run records: `course_summary.vias` (one goal) and
-  `hops[].vias` (several) replace `hops[].via`; the page shows both. "fly to the cart" end to end up to the course: one via point, 0.271 m, as the hand-set course. **No student has trained on a planned route with two or three via points yet.**
+  `hops[].vias` (several) replace `hops[].via`; the page shows both. "fly to the cart" end to end up to the course: one via point, 0.271 m, as the hand-set course. 
+  **First student on a planned route (2 Jan 2027, `fly_swivel_chair`, "fly to the swivel chair", backroom; default recipe, log `~/Radiance/flyto_swivel_chair.log`):** three via points, 7.45 m in 11.3 s, smallest gap 0.219 m. 3 h 11 min (rollouts 33 min, observations 8, histNet 29, commNet 1 h 42 min, 43 flights 7 min), 23 GB.
+
+  | 43 flights | On schedule | Own clock | Touch | Course gap / smallest flown | Ends within |
+  | --- | --- | --- | --- | --- | --- |
+  | **`fly_swivel_chair`** (3 via points) | **42** | **43** | **0** | 0.22 / 0.08 m | 0.26 m |
+  | `fly_cart` (1) | 43 | 43 | 0 | 0.27 / 0.09 m | 0.17 m |
+  | `fly_purple_foam_mat_view` (1) | 30 | 43 | 0 | 0.27 / 0.10 m | 0.10 m |
+  | `p6_whiteboard_hold` (1) | 25 | 43 | 0 | 0.10 / 0.05 m | 0.15 m |
+
+  - The one miss is an `eval_extreme` flight that starts 0.51 m off: 0.7 s late, right path, ends 0.10 m from the goal. All 40 nominal and challenged flights pass.
+  - **The turns between the via points are followed well**: at most 0.21 m off the route there; the largest distances (0.58 m) are the random starts.
+  - **It holds still less well than the last three students**: it stops 0.15 m from the goal, creeps on to 0.22 m (median) during the 2 s hover, past the goal in the direction of flight. Flown 5 s past the end (`docs/portfolio/svnet_student/fly_past_end.py fly_swivel_chair <dir> 5`, 20 nominal flights) it settles: median 0.26 m, never above 0.30 m, smallest gap 0.25 m. The mat student stays at 0.07–0.08 m. One training, cause not looked into.
+  - New tool: `figs/svnet_route.py <cohort> [--solid]` (CPU, seconds): distance to the course and clearance lost per flight and per leg, for the stored flights. Against the splat's solid Gaussians no flight goes below 0 either (smallest 0.04 m).
   **Route bug fixed (31 Dec):** single-goal routes were chosen without the 2 s hover, which reshapes the path before it; on 97 goals 12 routes met the scenery once it was added, 1 when it is included in the check. It is also the first student trained on a Fly to course with the hover.
   **Colour check, on in Fly to only (Suhan, 30 Dec):** "blue cup" in flightroom (its cup is red) ends as `not_found` with the reason, also as the second of
   two goals; `--no-judge-colour` accepts it. It wrongly rejects about 1 in 16 right colour phrases (3 of 48): leave the colour out then. The page shows

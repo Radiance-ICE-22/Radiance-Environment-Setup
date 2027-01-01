@@ -8,7 +8,7 @@
 - **Cause.** Linux was still holding the previous student's 17.8 GB in memory, so the new 28.5 GB did not fit beside it.
 - **Fix.** The camera images in the training data are stored as 8-bit values instead of 32-bit floats: 4 times smaller, and training gets exactly the same numbers back. The same data is now 7.2 GB.
 - **Old cohorts.** Six cohorts trained before the fix were converted the same way: 115 files, **135.7 → 34.1 GB**, every file checked against its original (§7). `/home` now has 123 GB free.
-- **Still open.** No student has been trained from start to end with the new files yet (§9).
+- **In use.** Three full runs since: `p6_mat_quiet` (commNet 1 h 45 min; 5 h before the fix on the same rollouts), `fly_cart` (1 h 5 min) and `fly_swivel_chair` (1 h 42 min, 60 s per epoch, 97 s at most). Limits: §9.
 
 ## 2. How SV-Net training uses its data
 
@@ -166,7 +166,7 @@ the memory (`fincore <files>`).
 
 ## 9. Limits and open points
 
-- **Used in one full training run so far** (100 epochs, §5). Identical weights were shown for 3 epochs, not 100: the full run also changed histNet's input (§10), so its weights cannot be compared with the run before.
+- **Used in three full training runs so far** (100 epochs each; the first is in §5). Identical weights were shown for 3 epochs, not 100: the full run also changed histNet's input (§10), so its weights cannot be compared with the run before.
 - **It makes the problem unlikely, not impossible.** Data that is larger than the free memory would still be read from disk each epoch. The largest set of observations so far, 42.9 GB as float
   (`fly_loop3`), would now be about 11 GB.
 - **Rollouts are now the larger part** (17.9 of about 25 GB). They are only needed to make the observations again.

@@ -4,6 +4,7 @@
   source ~/Radiance/figs/figs_env.sh; cd ~/Radiance/Radiance-Environment-Setup
   python docs/portfolio/svnet_student/fly_past_end.py old OUT_DIR      # p6_sem_whiteboard (Viper, 3.5 s course)
   python docs/portfolio/svnet_student/fly_past_end.py new OUT_DIR      # p6_whiteboard_hold (Viper_fixed, 12.1 s, 2 s hover)
+  python docs/portfolio/svnet_student/fly_past_end.py fly_swivel_chair OUT_DIR 5      # any Fly to run in backroom, 5 s past the end
 
 GPU, ~1.5 min each. svnet_eval.py's clean flight and its 20 nominal flights (seeds 0 and 1), same starts and frames, but the
 simulation runs EXTRA s past the end of the course. Writes OUT_DIR/<which>.pt (states) and <which>.mp4 (the clean flight's
@@ -15,11 +16,11 @@ from pathlib import Path
 
 import numpy as np
 
-EXTRA = 2.5
+EXTRA = float(sys.argv[3]) if len(sys.argv) > 3 else 2.5
 WHICH = {"old": ("p6_sem_whiteboard", "sem_whiteboard", "Viper"),
          "new": ("p6_whiteboard_hold", "sem_whiteboard_hold", "Viper_fixed")}
 which, out = sys.argv[1], Path(sys.argv[2]).resolve()
-cohort, course, expert = WHICH[which]
+cohort, course, expert = WHICH.get(which, (which, which, "Viper_fixed"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "figs"))
 os.chdir(Path.home() / "Radiance/figs/SousVide")
 import torch  # noqa: E402

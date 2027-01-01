@@ -1,0 +1,187 @@
+{
+    "waypoints": {
+        "Nco": 6,
+        "keyframes": {
+            "start": {
+                "t": 0.0,
+                "fo": [
+                    [
+                        -1.108,
+                        0.0
+                    ],
+                    [
+                        -7.014,
+                        0.0
+                    ],
+                    [
+                        -1.401,
+                        0.0
+                    ],
+                    [
+                        1.535,
+                        0.0
+                    ]
+                ]
+            },
+            "via1": {
+                "t": 4.04,
+                "fo": [
+                    [
+                        -0.993,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -3.791,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -1.276,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        1.764,
+                        null,
+                        null,
+                        null
+                    ]
+                ]
+            },
+            "via2": {
+                "t": 4.63,
+                "fo": [
+                    [
+                        -1.083,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -3.328,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -1.261,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        1.529,
+                        null,
+                        null,
+                        null
+                    ]
+                ]
+            },
+            "via3": {
+                "t": 5.44,
+                "fo": [
+                    [
+                        -1.057,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -2.693,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        -1.387,
+                        null,
+                        null,
+                        null
+                    ],
+                    [
+                        1.124,
+                        null,
+                        null,
+                        null
+                    ]
+                ]
+            },
+            "goal": {
+                "t": 9.31,
+                "fo": [
+                    [
+                        0.271,
+                        0.0
+                    ],
+                    [
+                        0.076,
+                        0.0
+                    ],
+                    [
+                        -0.973,
+                        0.0
+                    ],
+                    [
+                        -1.92,
+                        0.0
+                    ]
+                ]
+            },
+            "goal_hold": {
+                "t": 11.31,
+                "fo": [
+                    [
+                        0.271,
+                        0.0
+                    ],
+                    [
+                        0.076,
+                        0.0
+                    ],
+                    [
+                        -0.973,
+                        0.0
+                    ],
+                    [
+                        -1.92,
+                        0.0
+                    ]
+                ]
+            }
+        }
+    },
+    "forces": null,
+    "semantic_goal": {
+        "label": "swivel chair",
+        "position": [
+            -0.481,
+            -1.991,
+            -0.493
+        ],
+        "query": "swivel chair",
+        "backend": "lift",
+        "score": 13.2295,
+        "extent": {
+            "lo": [
+                -0.659,
+                -2.193,
+                -0.894
+            ],
+            "hi": [
+                -0.067,
+                -1.684,
+                0.056
+            ]
+        },
+        "approach": [
+            0.271,
+            0.076,
+            -0.973
+        ],
+        "instruction": "fly to the swivel chair"
+    }
+}
