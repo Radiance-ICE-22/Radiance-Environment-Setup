@@ -1,4 +1,4 @@
-"""Can Fly to reach the approach points? fly_to.route on every goal of view.json with the real course solver (CPU, 10 processes, ~5 min for the ~100 moved goals; --time runs 3).
+"""(Run at e83c96e: fly_to.route plans its route since then, see route_clearance.py.) Can Fly to reach the approach points? fly_to.route on every goal of view.json with the real course solver (CPU, 10 processes, ~5 min for the ~100 moved goals; --time runs 3).
   python critique_routes.py <dir>   writes <dir>/routes.json
 Points: n = first search (30 Dec), v = query.find_approach now. Way "after": the route is chosen on the course without the 2 s hover, which is
 added afterwards (Fly to until 31 Dec); "with": every candidate course is checked with the hover. Both report the clearance of the course that is flown."""

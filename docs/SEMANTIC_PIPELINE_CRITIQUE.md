@@ -180,11 +180,44 @@ and gave up view on 23. Accept decisions are unchanged (65 / 60 / 1 / 0). "fly t
 | under 0.25 m | 160 | 160 | 64 |
 
 On the 41 moved points the route's gap is better on 12, the same on 15 and **worse on 14** (most: "round table", 0.15 → 0.08 m), because another end point needs another way. The last column is the widest path of any shape on a 0.1 m grid, an upper bound for a smooth course. So the
-route search is what limits clearance now, and there is room: that is the next step.
+route search is what limits clearance now, and there is room: that was the next step.
+
+## Clear routes (Suhan, 1 Jan 2027, intellisense08, CPU, no training)
+
+Fly to now plans its route around the scenery (`figs/route_plan.py`) instead of trying 60 places for one via point. Same 215 goals, measured with FiGS's own solver, end hover included (`semantics/scripts/route_clearance.py`):
+
+| Smallest gap on the whole route | One via point | **Planned** | The start and end points alone |
+| --- | --- | --- | --- |
+| under 0.15 m | 68 | **3** | 0 |
+| under 0.20 m | 130 | **42** | 4 |
+| under 0.25 m | 160 | **71** | 32 |
+| median | 0.179 m | **0.276 m** | 0.298 m |
+| Length, median / longest | 8.5 / 17.6 m | 8.4 / 16.2 m | |
+
+The gap is better on 171 goals, the same (1 cm) on 42 and worse on 2, by 1.5 cm at most. 27 of the 42 under 0.20 m begin at the flight room's far start, which has 0.20 m itself. The three left under 0.15 m: dry erase board and red plastic cup
+(flight room), padded armchair (mid gate).
+
+*How it plans.* Up to three via points. First guesses are ways through a 0.1 m grid of the waypoint box, from nearly the shortest to the clearest; then the via points are moved (differential evolution, SciPy) until **the smooth path that is flown** has the target gap of 0.30 m. A start or end point that is
+tighter than that only lowers the target near itself, so it does not spoil the rest. A metre of detour must bring 1 cm of gap, another via point 2 cm. About 4 s per route.
+
+*Why it can search so much.* FiGS's solver takes half a second per course. Fly to's expert keeps the course's times, so the path has a closed form; the copy in `route_plan.smooth_paths` takes 0.05 ms and agrees with FiGS to about 1 mm. (FiGS's snap cost leaves out the factor dt/2 of the integral in
+`generate_Q`, so short segments weigh more than in the textbook; the copy does the same, because that path is flown.) The chosen course is still checked with the real solver; the two gaps differ by at most 1.5 cm.
+
+*Kept within what students have flown.* Without a limit the clearest routes turned at up to 3.0 rad/s and accelerated at up to 4.1 m/s². The planner now keeps to the most seen on flown courses, 1.3 rad/s (`fly_loop3_legs_leg1`) and 2.3 m/s² (`circuit`). Half the routes still accelerate harder than before (median 1.24 m/s², was 0.77).
+
+*Does it hide behind bare walls?* The gap counts sparse points, and plain walls have few. Checked against the splat's solid Gaussians, which the planner does not see: routes that pass through something solid **18 → 1** (armchair, mid gate, 0.05 m, close to the floor), closer than 0.10 m 42 → 5.
+
+*What it should mean for contacts.* An estimate, no flight: with the clearance that stored flights lost on the way (172 flights of the four cohorts with the end hover), 21 % of the flights would touch on the old routes and 2.5 % on the planned ones; with all 520 flights of seven cohorts 25 % and 10 %.
+It assumes that students follow the planned routes as well as the ones they know, which have at most one via point per leg.
+
+*Several goals.* Each hop is planned on its own and then again on the courses that are flown: the whole one and, with stops, each leg's own, which its student trains on. On the three goals of `fly_loop3_legs` the smallest gap goes from 0.055 m to 0.204 m (legs 0.073 / 0.204 → 0.204 / 0.198 m), which is the gap of
+the stop at the cart itself. Price: 17.4 m instead of 14.2 m, 24 s instead of 18 s, about a minute of planning.
+
+*Found on the way:* (1) two via points on one spot make a leg of no length, so legs under 0.5 s are ruled out; (2) 32 samples per leg stepped over narrow spots and the search exploited it (gaps up to 7.5 cm too large), now 20 per second as in FiGS; (3) with several hops the worst one hid the others, now every hop counts.
 
 ## What is left, from the least changed code to the most
 
-1. **Clear routes:** plan Fly to's route through the free space instead of trying one via point (68 of 215 routes under 0.15 m, 0 need to be).
+1. **Fly a planned route** with two or three via points: no student has trained on one yet (~2 h of GPU).
 2. **Relations and exclusions** resolved with the 3D boxes ("the chair next to the tool chest"), with a frozen test set. Refused until then.
 3. **Metric crop scales:** choose each crop's size from splat depth, re-lift one scene, compare on dev. Hours of GPU.
 4. **A goal-conditioned student**, and positioning against SINGER in the report.
@@ -196,4 +229,4 @@ LUDVIG (2410.14462), OWLv2 (2306.09683), SOUS VIDE (2412.16346), Dr. Splat (2502
 
 Reproduce: `semantics/scripts/critique_geometry.py`, `critique_geometry_report.py`, `critique_attributes.py`, `critique_approach_before.py`,
 `critique_approach_after.py`, `critique_colour_crops.py`, `critique_colour_ask.py`,
-`critique_view_exact.py`, `critique_flights.py`, `critique_routes.py`, `approach_clearance.py` (1 Jan 2027).
+`critique_view_exact.py`, `critique_flights.py`, `critique_routes.py` and `approach_clearance.py` (their route parts at `e83c96e`), `route_clearance.py` (1 Jan 2027).

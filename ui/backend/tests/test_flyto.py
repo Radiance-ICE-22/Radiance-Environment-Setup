@@ -7,6 +7,7 @@ import textwrap
 import time
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from galley import flyto as ft
@@ -265,8 +266,9 @@ def test_real_loop_course(tmp_path):
     mod = ft._module(str(tmp_path / "fly_to.py"), 2.0)
     goals = [{"phrase": "a", "stop": False, "goal": {"approach": [2.0, 0.0, -1.0], "position": [3.0, 0.0, -1.0]}},
              {"phrase": "b", "stop": True, "goal": {"approach": [2.0, 2.0, -1.0], "position": [2.0, 3.0, -1.0]}}]
-    pts, hops = mod.plan_points([0.0, 0.0, -1.0], goals, True, 1.5, None, lambda c: 1.0)
-    assert [p["name"] for p in pts] == ["start", "goal1", "goal2", "end"] and len(hops) == 3
+    pts = mod.plan_points([0.0, 0.0, -1.0], goals, True, 1.5, None)
+    assert [p["name"] for p in pts] == ["start", "goal1", "goal2", "end"]
+    assert mod.hop_summary(pts, goals, None) == [{"to": x, "vias": [], "min_gap_m": None} for x in ("a", "b", "start")]
     course, length, t = mod.loop_course(pts)
     kf = course["waypoints"]["keyframes"]
     assert list(kf) == ["start", "goal1", "goal2", "goal2_hold", "end"]
@@ -323,16 +325,23 @@ def test_route_is_checked_with_the_end_hover(tmp_path):
     for f in ("fly_to.py", "figs_pipeline.py"):
         (tmp_path / f).write_text((FIGS / f).read_text())
     mod = ft._module(str(tmp_path / "fly_to.py"), 5.0)
-    seen = []
+    seen, vias = [], []
 
-    def check(c):
-        kf = c["waypoints"]["keyframes"]
-        seen.append(list(kf))
-        return 0.05 if "via" not in kf else 0.3 if kf["via"]["fo"][2][0] == -1.6 else 0.1
-    course, _d, t, g, tried = mod.route([0.0, 0.0, -1.0], [4.0, 0.0, -1.0], [5.0, 0.0, -1.0], None, mod.with_hold(check))
-    assert all(k[-1] == "goal_hold" for k in seen) and len(seen) == tried > 1
-    kf = course["waypoints"]["keyframes"]
-    assert list(kf) == ["start", "via", "goal"] and g == 0.3 and kf["goal"]["t"] == t      # the caller adds the hover once
+    class Planner:
+        """Stands in for route_plan.Planner (numpy and scipy: tested in figs/tests)."""
+        def anchors(self, points):
+            return points
+
+        def plan(self, a, b, build, anchors):
+            seen.extend(build(np.array(vias).reshape(-1, 3)))
+            return np.array(vias).reshape(-1, 3), {}
+    for vias, names in (([], []), ([[2.0, 0.5, -1.6]], ["via"]), ([[1.0, 0.5, -1.6], [3.0, 0.5, -1.2]], ["via1", "via2"])):
+        course, _d, t, v = mod.route([0.0, 0.0, -1.0], [4.0, 0.0, -1.0], [5.0, 0.0, -1.0], None, Planner())
+        kf = course["waypoints"]["keyframes"]
+        assert list(kf) == ["start", *names, "goal", "goal_hold"] and v == vias and kf["goal_hold"]["t"] == t
+        assert seen[-1] == course                                            # measured as it is flown
+        ts = [k["t"] for k in kf.values()]
+        assert ts == sorted(ts) and all(kf[n]["fo"][0][1:] == [None] * 3 for n in names)
 
 
 @pytest.mark.skipif(not (FIGS / "fly_to.py").exists(), reason="figs/fly_to.py not in this checkout")
@@ -340,12 +349,9 @@ def test_real_single_goal_ends_with_a_hover(tmp_path):
     for f in ("fly_to.py", "figs_pipeline.py"):
         (tmp_path / f).write_text((FIGS / f).read_text())
     mod = ft._module(str(tmp_path / "fly_to.py"), 4.0)
-    for clear, names in ((1.0, ["start", "goal", "goal_hold"]), (0.0, None)):      # straight; via points searched
-        course, _d, t, *_ = mod.route([0.0, 0.0, -1.0], [4.0, 0.0, -1.0], [5.0, 0.0, -1.0], None,
-                                      lambda c, g=clear: g + 0.1 * ("via" in c["waypoints"]["keyframes"]))
-        kf = course["waypoints"]["keyframes"]
-        mod.add_hold(kf)
-        assert list(kf) == (names or ["start", "via", "goal", "goal_hold"])
-        assert kf["goal"]["t"] == pytest.approx(t) and kf["goal_hold"]["t"] == pytest.approx(t + 2.0)
-        assert kf["goal_hold"]["fo"] == kf["goal"]["fo"] and kf["goal"]["fo"][0][1] == 0.0
-        assert kf["goal_hold"]["fo"] is not kf["goal"]["fo"]
+    course, dist, t, vias = mod.route([0.0, 0.0, -1.0], [4.0, 0.0, -1.0], [5.0, 0.0, -1.0], None, None)
+    kf = course["waypoints"]["keyframes"]
+    assert list(kf) == ["start", "goal", "goal_hold"] and vias == [] and dist == 4.0       # no sparse points: straight
+    assert kf["goal_hold"]["t"] == t == pytest.approx(kf["goal"]["t"] + 2.0)
+    assert kf["goal_hold"]["fo"] == kf["goal"]["fo"] and kf["goal"]["fo"][0][1] == 0.0
+    assert kf["goal_hold"]["fo"] is not kf["goal"]["fo"]

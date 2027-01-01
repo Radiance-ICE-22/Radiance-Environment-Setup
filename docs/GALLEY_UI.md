@@ -814,10 +814,10 @@ goal-conditioned student instead of one per course.
      the waypoint box) to the approach point, facing the object, duration max(3 s, length / 0.8 m/s), then a 2 s hover there (since 25 Dec). If the capture start
      is under 2 m from the approach point (red tool chest: 0.18 m) the farthest capture position is used instead
      (`--start auto|capture|far|x,y,z`). The course is checked with `course_tools.py preview` (`Viper_fixed`, drone sphere
-     0.19 m): if the straight line passes closer than 0.15 m to the sparse points, 60 one-via-point courses (via at ⅓, ½,
-     ⅔ of the way, moved ±0.5/±1 m sideways, at 0.7–1.6 m height) are tried and the one with the most clearance is kept.
-     The run stops only if the drone sphere would touch the points (`--force` flies anyway). Straight lines from the
-     capture start to the whiteboard and the red tool chest passed −0.09 m and −0.14 m; with a via point 0.19 m and 0.22 m.
+     0.19 m). Since 1 Jan 2027 the route is planned around the scenery (`figs/route_plan.py`, below): up to three via points,
+     so that the path flown keeps 0.30 m from the sparse points where it can. (Until then: 60 places for one via point, tried
+     when the straight line passed closer than 0.15 m.)
+     The run stops only if the drone sphere would touch the points (`--force` flies anyway).
      (The hand-made `sem_whiteboard` flies at 0.11 m.)
   4. *train*: `svnet_pipeline.py` with the default student and expert `Viper_fixed` (keeps course times), cohort
      `fly_<object>`.
@@ -1073,7 +1073,10 @@ goal-conditioned student instead of one per course.
     These totals include the experts, every trial evaluation and the student-flown training data, so use the 43-flight table above to compare courses.
   - **The count is fragile where a course is tight.** On the loop with one student per leg, two of the 7 touching flights overlap by less than 0.05 mm, and 239 of the 9,575 flights are within 1 cm of zero. Read the gap with it.
   - A scene without sparse points gets no contact fields ("-" in the table, no row on the page), rather than a "0 touch" nobody measured. One live flight with each script gave its stored score exactly, contacts included.
-  **Route bug fixed (31 Dec):** single-goal routes were chosen without the 2 s hover, which reshapes the path before it; on 97 goals 12 routes met the scenery once it was added, 1 when it is included in the check (`with_hold`). It is also the first student trained on a Fly to course with the hover.
+  **Routes planned around the scenery (Suhan, 1 Jan 2027; `figs/route_plan.py`, CPU, ~4 s per route, about a minute for three goals):** on the 215 right goals the route has less than 0.15 m somewhere on **3 instead of 68**, less than 0.25 m on 71 instead of 160, at the same length
+  (median 8.4 m); turning and acceleration stay within what students have flown (1.3 rad/s, 2.3 m/s²). `fly_loop3_legs` would go from 0.055 m to 0.204 m, 3 m longer. Method, checks and the contact estimate: SEMANTIC_PIPELINE_CRITIQUE.md, "Clear routes". Run records: `course_summary.vias` (one goal) and
+  `hops[].vias` (several) replace `hops[].via`; the page shows both. "fly to the cart" end to end up to the course: one via point, 0.271 m, as the hand-set course. **No student has trained on a planned route with two or three via points yet.**
+  **Route bug fixed (31 Dec):** single-goal routes were chosen without the 2 s hover, which reshapes the path before it; on 97 goals 12 routes met the scenery once it was added, 1 when it is included in the check. It is also the first student trained on a Fly to course with the hover.
   **Colour check, on in Fly to only (Suhan, 30 Dec):** "blue cup" in flightroom (its cup is red) ends as `not_found` with the reason, also as the second of
   two goals; `--no-judge-colour` accepts it. It wrongly rejects about 1 in 16 right colour phrases (3 of 48): leave the colour out then. The page shows
   the colour's score and the reason (checked in headless Chrome).

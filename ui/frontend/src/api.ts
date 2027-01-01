@@ -368,7 +368,8 @@ export interface FlyToStatus {
   goals?: (FlyGoalRef & { goal?: FlyGoal | null; accepted?: boolean; goal_checked?: boolean; query_s?: number })[];
   goal_passes?: FlyGoalPass[] | null;
   course_summary?: { length_m: number; duration_s: number; v_max: number; min_gap_m: number | null; problems: string[];
-                     hops?: { to: string; via: number[] | null; min_gap_m: number | null; checked: number }[];
+                     vias?: number[][];                                  // one goal: via points of the planned route
+                     hops?: { to: string; vias?: number[][]; via?: number[] | null; min_gap_m: number | null }[];      // via: runs until 1 Jan 2027
                      keyframes?: { name: string; t: number; p: number[]; rest: boolean }[] };
   scores?: Record<string, FlyScore>; video?: string; expert_video?: string;
   legs?: { name: string; duration_s: number; min_gap_m: number | null }[];      // with stops: one student per leg

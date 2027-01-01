@@ -27,12 +27,13 @@ Stages (each resumes: re-running the same instruction picks up where it stopped)
   course  one goal: two keyframes at rest, as Galley's splat editor writes them (Send to course → New course): from
           where the capture started (inside the waypoint box) to the approach point, facing the object,
           duration max(3 s, distance / 0.8 m/s), then a 2 s hover there, so the student learns to stay at the
-          goal (GALLEY_UI.md §6, 25 Dec). semantic_goal is stored in the course. Checked with
+          goal (GALLEY_UI.md §6, 25 Dec). In between up to three via points, planned around the scenery so that the
+          path flown keeps 0.30 m where it can (route_plan.py, 1 Jan). semantic_goal is stored in the course. Checked with
           course_tools.py preview (input limits, clearance). Written to SousVide/configs/courses/ and
           mirrored into figs/sousvide_overlay/.
           Several goals: start (at rest) → each goal's approach point (pass-through keyframe facing the object,
           or two keyframes at rest --pause s apart) → the start again (--return) or at rest at the last goal;
-          each hop gets the same via-point search; legs are timed at --speed, at least MIN_LEG s.
+          each hop is planned the same way, then again on the whole course; legs are timed at --speed, at least MIN_LEG s.
   train   svnet_pipeline.py with the default student recipe (Maverick_cn on data_beta_wide, 100 commNet
           epochs) and the expert Viper_fixed (it keeps the course's times; Viper's re-timing broke short
           hops, GALLEY_UI.md §6, 17 Dec). Cohort fly_<phrase>. GPU, ~2-3.5 h, 10-40 GB.
@@ -68,8 +69,7 @@ STAGES = ["parse", "query", "course", "train", "eval"]
 MARK = "GALLEY_JSON "
 SPEED = 0.8                       # m/s, as Galley's courseToGoal
 MIN_T = 3.0
-GOOD_GAP = 0.15                   # m: the semantic query's min gap; below it a via point is searched
-VIA_Z = (-0.7, -1.0, -1.3, -1.6)  # via heights (course z, down): 0.7-1.6 m above the floor
+GOOD_GAP = 0.15                   # m: the semantic query's min gap; a closer pass gets a warning (route_plan.py aims for 0.30)
 MIN_HOP = 2.0                     # m: auto start falls back to the farthest capture position below this
 EXPERT = "Viper_fixed"
 PILOT = "Maverick_cn"
@@ -203,22 +203,6 @@ def _r(v, d=3):
     return round(float(v), d)
 
 
-def course_to_goal(start, approach, centroid, wbox, speed=SPEED, min_t=MIN_T):
-    """Galley's courseToGoal (ui/frontend/src/course/model.ts) in Python: start clamped into the waypoint box,
-    at rest at both ends, facing the approach point at the start and the object at the end."""
-    s = clamp(start, wbox)
-    yaw_to = lambda p, q: math.atan2(q[1] - p[1], q[0] - p[0])          # noqa: E731
-    wrap = lambda a: math.atan2(math.sin(a), math.cos(a))               # noqa: E731
-    y0 = yaw_to(s, approach)
-    y1 = y0 + wrap(yaw_to(approach, centroid) - y0)
-    dist = math.dist(s, approach)
-    rest = lambda p, yaw: [[_r(p[0]), 0.0], [_r(p[1]), 0.0], [_r(p[2]), 0.0], [_r(yaw), 0.0]]  # noqa: E731
-    t = round(max(min_t, dist / speed), 2)
-    return {"waypoints": {"Nco": 6, "keyframes": {
-        "start": {"t": 0.0, "fo": rest(s, y0)},
-        "goal": {"t": t, "fo": rest(approach, y1)}}}, "forces": None}, dist, t
-
-
 def clamp(p, wbox):
     if not wbox:
         return list(p)
@@ -228,7 +212,7 @@ def clamp(p, wbox):
 
 def pick_start(mode: str, geo: dict, approach, min_hop: float = MIN_HOP, compact: bool = False):
     """The course start: the capture start, the capture-path point farthest from the approach point, or x,y,z.
-    Points are clamped into the waypoint box (as course_to_goal does)."""
+    Points are clamped into the waypoint box."""
     wbox, path = geo.get("waypoint_box"), geo["camera_path"]
     cap = clamp(path[0], wbox)
     if mode not in ("auto", "capture", "far"):
@@ -251,47 +235,40 @@ def pick_start(mode: str, geo: dict, approach, min_hop: float = MIN_HOP, compact
                  + (f"; the capture start is only {math.dist(cap, approach):.2f} m away)" if mode == "auto" else ")"))
 
 
-def course_via(start, via, approach, centroid, speed=SPEED, min_t=MIN_T):
-    """Three keyframes: at rest at start and approach, passing through via (position and yaw only, derivatives
-    free, as Galley's pass-through keyframes), timed by segment length."""
-    yaw_to = lambda p, q: math.atan2(q[1] - p[1], q[0] - p[0])          # noqa: E731
-    wrap = lambda a: math.atan2(math.sin(a), math.cos(a))               # noqa: E731
-    y0 = yaw_to(start, via)
-    y1 = y0 + wrap(yaw_to(via, approach) - y0)
-    y2 = y1 + wrap(yaw_to(approach, centroid) - y1)
-    d1, d2 = math.dist(start, via), math.dist(via, approach)
-    T = round(max(min_t, (d1 + d2) / speed), 2)
-    rest = lambda p, yaw: [[_r(p[0]), 0.0], [_r(p[1]), 0.0], [_r(p[2]), 0.0], [_r(yaw), 0.0]]  # noqa: E731
-    return {"waypoints": {"Nco": 6, "keyframes": {
-        "start": {"t": 0.0, "fo": rest(start, y0)},
-        "via": {"t": round(T * d1 / (d1 + d2), 2), "fo": [[_r(via[0]), None, None, None], [_r(via[1]), None, None, None],
-                                                          [_r(via[2]), None, None, None], [_r(y1), None, None, None]]},
-        "goal": {"t": T, "fo": rest(approach, y2)}}}, "forces": None}, d1 + d2, T
+def course_through(start, vias, approach, centroid, speed=SPEED, min_t=MIN_T):
+    """Galley's courseToGoal (ui/frontend/src/course/model.ts) in Python, through via points: at rest at start and
+    approach, facing the next point and at the end the object; the via points fix position and yaw only (derivatives
+    free, as Galley's pass-through keyframes); timed by segment length."""
+    pts = [start, *vias, approach]
+    d = [math.dist(p, q) for p, q in zip(pts, pts[1:])]
+    T = round(max(min_t, sum(d) / speed), 2)
+    kf, at, yaw = {}, 0.0, None
+    for i, p in enumerate(pts):
+        y = _yaw_to(p, pts[i + 1] if i + 1 < len(pts) else centroid)
+        yaw = y if yaw is None else yaw + math.atan2(math.sin(y - yaw), math.cos(y - yaw))
+        at += d[i - 1] if i else 0.0
+        if i in (0, len(pts) - 1):
+            name, t, free = ("goal", T, [0.0]) if i else ("start", 0.0, [0.0])
+        else:
+            name, t, free = ("via" if len(vias) == 1 else f"via{i}"), round(T * at / sum(d), 2), [None] * 3
+        kf[name] = {"t": t, "fo": [[_r(v), *free] for v in (*p, yaw)]}
+    return {"waypoints": {"Nco": 6, "keyframes": kf}, "forces": None}, sum(d), T
 
 
-def route(start, approach, centroid, wbox, check, speed=SPEED):
-    """The straight course if its clearance is at least GOOD_GAP, else the one-via-point course with the most
-    clearance (via on the segment at 1/3, 1/2, 2/3, moved sideways and to four heights, kept in the waypoint box).
-    check(course) -> min gap (m). Returns (course, length, duration, min_gap, n_tried)."""
-    best = course_to_goal(start, approach, centroid, wbox, speed)
-    best_gap = check(best[0])
-    if best_gap is not None and best_gap >= GOOD_GAP:
-        return (*best, best_gap, 1)
-    dx, dy = approach[0] - start[0], approach[1] - start[1]
-    n = math.hypot(dx, dy) or 1.0
-    side = (-dy / n, dx / n)
-    tried = 1
-    for f in (0.5, 1 / 3, 2 / 3):
-        mid = [start[i] + f * (approach[i] - start[i]) for i in range(3)]
-        for off in (0.0, -0.5, 0.5, -1.0, 1.0):
-            for z in VIA_Z:
-                via = clamp([mid[0] + off * side[0], mid[1] + off * side[1], z], wbox)
-                c = course_via(start, via, approach, centroid, speed)
-                g = check(c[0])
-                tried += 1
-                if g is not None and (best_gap is None or g > best_gap + 1e-3):
-                    best, best_gap = c, g
-    return (*best, best_gap, tried)
+def route(start, approach, centroid, wbox, planner, speed=SPEED):
+    """The course start → approach with the end hover, around the scenery (route_plan.Planner; None without sparse
+    points: straight). The search measures the course that is flown, hover included, because the hover reshapes the
+    smooth path before it. Returns (course, length, duration with the hover, via points)."""
+    start = clamp(start, wbox)
+
+    def course(V):
+        c, dist, t = course_through(start, V, approach, centroid, speed)
+        add_hold(c["waypoints"]["keyframes"])
+        return c, dist, round(t + END_HOLD, 2)
+    vias = []
+    if planner:
+        vias = planner.plan(start, approach, lambda V: [course(V)[0]], planner.anchors([start, approach]))[0].tolist()
+    return (*course(vias), [[_r(v) for v in p] for p in vias])
 
 
 MIN_LEG = 1.5      # s: shortest leg between two keyframes of a several-goal course
@@ -340,16 +317,6 @@ def add_hold(keyframes, hold=END_HOLD):
     keyframes[name + "_hold"] = {"t": round(k["t"] + hold, 2), "fo": [r[:] for r in k["fo"]]}
 
 
-def with_hold(check):
-    """route()'s check on the course that is flown: the end hover reshapes the smoothed path before it. With the hover
-    added only after the route was chosen, 12 of 97 routes met the scenery; checked with it, 1 does (31 Dec 2026)."""
-    def held(c):
-        c = copy.deepcopy(c)
-        add_hold(c["waypoints"]["keyframes"])
-        return check(c)
-    return held
-
-
 def split_legs(course, hold=END_HOLD):
     """One course per leg of a several-goal course, split at its stops (the "<name>_hold" keyframes). Every leg starts
     at t = 0 and ends at rest with a "<name>_hold" keyframe `hold` s later, so its student also learns to hover
@@ -373,68 +340,49 @@ def split_legs(course, hold=END_HOLD):
     return legs
 
 
-def hop_via(a, b, face, wbox, check, speed=SPEED):
-    """The via point (or None) that route() picks for one hop a → b, checked as its own rest-to-rest course."""
-    course, *_rest, g, tried = route(a, b, face or b, wbox, check, speed)
-    v = course["waypoints"]["keyframes"].get("via")
-    return ([v["fo"][i][0] for i in range(3)] if v else None), g, tried
+def flown(pts, speed=SPEED):
+    """The courses a several-goal plan is flown as: the whole one and, with stops, each leg's own (its student's)."""
+    course = loop_course(pts, speed)[0]
+    legs = split_legs(course)
+    return [course, *(legs if len(legs) > 1 else [])]
 
 
-def via_candidates(a, b, wbox):
-    """route()'s via points for a hop a → b: on the segment at 1/2, 1/3, 2/3, moved sideways and to four heights."""
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    n = math.hypot(dx, dy) or 1.0
-    side = (-dy / n, dx / n)
-    for f in (0.5, 1 / 3, 2 / 3):
-        mid = [a[i] + f * (b[i] - a[i]) for i in range(3)]
-        for off in (0.0, -0.5, 0.5, -1.0, 1.0):
-            for z in VIA_Z:
-                yield clamp([mid[0] + off * side[0], mid[1] + off * side[1], z], wbox)
+def via_points(hop, V):
+    return [{"name": f"via{hop}" + (f"_{i}" if len(V) > 1 else ""), "p": [float(x) for x in v], "kind": "via"}
+            for i, v in enumerate(V, 1)]
 
 
-def refine_points(pts, check_full, wbox, speed=SPEED, rounds=4):
-    """Whole-course pass: pass-through goals bend the legs next to them, so a hop that clears the scenery on its
-    own can touch it in the full course. While the full course's min gap is below GOOD_GAP, take the hop where it
-    happens and search its via point again (none, or route()'s candidates) on the full course. check_full(course)
-    -> (min gap, at_t). Returns (pts, min gap, courses checked)."""
-    pts = [dict(p) for p in pts]
-    gap, at_t = check_full(loop_course(pts, speed)[0])
-    n = 1
-    for _ in range(rounds):
-        if gap is None or gap >= GOOD_GAP or at_t is None:
+def refine_points(pts, planner, speed=SPEED, rounds=6):
+    """Whole-course pass: pass-through goals bend the legs next to them, so a hop that clears the scenery on its own
+    can touch it in the full course. Plan the hop that lacks most gap again on the courses that are flown, until none
+    lacks any or no hop gets better. Returns (pts, hops planned)."""
+    from route_plan import ENOUGH
+    anchors = planner.anchors([p["p"] for p in pts if p["kind"] != "via"])
+    stuck, n = set(), 0
+    while n < rounds:
+        lack = {k: v[0] for k, v in planner.by_hop(flown(pts, speed), anchors).items() if k not in stuck}
+        name = max(lack, key=lack.get, default=None)
+        if name is None or lack[name] <= ENOUGH:
             break
-        kf = loop_course(pts, speed)[0]["waypoints"]["keyframes"]
-        times = [kf[p["name"]]["t"] for p in pts]
-        j = next((i for i, t in enumerate(times) if t >= at_t and pts[i]["kind"] != "via"), len(pts) - 1)
-        i = j - 1
-        while i > 0 and pts[i]["kind"] == "via":
-            i -= 1
-        base = pts[:i + 1] + pts[j:]                 # the hop without its via point(s)
-        best = (gap, at_t, pts)
-        trials = [base] + [base[:i + 1] + [{"name": f"via{j}", "p": v, "kind": "via"}] + base[i + 1:]
-                           for v in via_candidates(pts[i]["p"], pts[j]["p"], wbox)]
-        for cand in trials:
-            g, t = check_full(loop_course(cand, speed)[0])
-            n += 1
-            if g is not None and g > best[0] + 1e-3:
-                best = (g, t, cand)
-        if best[2] is pts:
-            break
-        gap, at_t, pts = best
-    return pts, gap, n
+        j = next(i for i, p in enumerate(pts) if p["name"] == name)
+        i = max(i for i in range(j) if pts[i]["kind"] != "via")
+        hop, before, after = sum(p["kind"] != "via" for p in pts[:j]), pts[:i + 1], pts[j:]
+        now = [p["p"] for p in pts[i + 1:j]]
+        V = planner.plan(before[-1]["p"], after[0]["p"],
+                         lambda V: flown(before + via_points(hop, V) + after, speed), anchors, now)[0].tolist()  # noqa: B023
+        n += 1
+        stuck = stuck | {name} if V == now else set()
+        pts = before + via_points(hop, V) + after
+    return pts, n
 
 
-def plan_points(start, goals, ret, pause, wbox, check, speed=SPEED):
-    """The keyframe points of a several-goal course: start → (via) → goal 1 → ... → (start | last goal at rest)."""
+def plan_points(start, goals, ret, pause, planner, speed=SPEED):
+    """The keyframe points of a several-goal course: start → (vias) → goal 1 → ... → (start | last goal at rest)."""
     pts = [{"name": "start", "p": start, "kind": "rest"}]
-    hops, cur = [], start
     stops = goals + ([{"phrase": "start", "goal": {"approach": start, "position": None}, "end": True}] if ret else [])
     for i, g in enumerate(stops):
         tgt, face = g["goal"]["approach"], g["goal"].get("position")
-        via, gap, tried = hop_via(cur, tgt, face, wbox, check, speed)
-        hops.append({"to": g["phrase"], "via": via, "min_gap_m": gap, "checked": tried})
-        if via:
-            pts.append({"name": f"via{i + 1}", "p": via, "kind": "via"})
+        pts += via_points(i + 1, route(pts[-1]["p"], tgt, face or tgt, None, planner, speed)[3])
         last = i == len(stops) - 1
         if g.get("end"):
             pts.append({"name": "end", "p": tgt, "kind": "rest"})
@@ -442,8 +390,17 @@ def plan_points(start, goals, ret, pause, wbox, check, speed=SPEED):
             rest = g.get("stop") or last
             pts.append({"name": f"goal{i + 1}", "p": tgt, "face": face, "kind": "rest" if rest else "pass",
                         "pause": pause if (g.get("stop") and not last) else 0.0})
-        cur = tgt
-    return pts, hops
+    return pts
+
+
+def hop_summary(pts, goals, planner, speed=SPEED):
+    """For the record: each hop's via points and its smallest gap on the courses that are flown."""
+    fixed = [p for p in pts if p["kind"] != "via"]
+    by = planner.by_hop(flown(pts, speed), planner.anchors([p["p"] for p in fixed])) if planner else {}
+    to = [g["phrase"] for g in goals] + ["start"]
+    return [{"to": to[i], "vias": [[_r(x) for x in p["p"]] for p in pts if p["kind"] == "via"
+                                   and p["name"].split("_")[0] == f"via{i + 1}"],
+             "min_gap_m": round(by[q["name"]][1], 3) if by else None} for i, q in enumerate(fixed[1:])]
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────────
@@ -769,32 +726,31 @@ def main(argv=None):
             goal = run.st["goal"]
             start, why = pick_start(a.start, geo, goal["approach"], a.min_hop, compact=multi)
             info(f"start {start}: {why}")
-            def gap(c):
-                return (preview(root, c, a.scene).get("clearance") or {}).get("min")
-            hops = None
+            import svnet_contact
+            from route_plan import Planner
+            tree, wbox = svnet_contact.scenery(root, a.scene), geo.get("waypoint_box")
+            planner = Planner(tree, wbox) if tree is not None and wbox else None
+            if planner is None:
+                warn("no sparse points to plan around: straight course")
+            t0, hops = time.time(), None
             if multi:
-                pts, hops = plan_points(start, goals, ret, a.pause, geo.get("waypoint_box"), gap, a.speed)
+                pts = plan_points(start, goals, ret, a.pause, planner, a.speed)
+                if planner:
+                    pts, n = refine_points(pts, planner, a.speed)
+                    info(f"route: every hop planned on its own, then {n} again on the whole course "
+                         f"({time.time() - t0:.0f} s)")
+                hops = hop_summary(pts, goals, planner, a.speed)
                 for h in hops:
-                    info(f"hop to {h['to']!r}: {'one via point' if h['via'] else 'straight'}, min gap "
-                         f"{h['min_gap_m']} m ({h['checked']} checked)")
-
-                def gap_full(c):
-                    clr = preview(root, c, a.scene).get("clearance") or {}
-                    return clr.get("min"), clr.get("at_t")
-                pts, g_full, n_full = refine_points(pts, gap_full, geo.get("waypoint_box"), a.speed)
-                info(f"whole course: min gap {g_full} m after {n_full} full-course check(s)")
+                    info(f"hop to {h['to']!r}: {len(h['vias']) or 'no'} via point(s), min gap {h['min_gap_m']} m")
                 course, dist, t = loop_course(pts, a.speed)
                 course["semantic_goals"] = [{**{k: g["goal"][k] for k in ("label", "position", "query", "backend",
                                                                           "score", "extent", "approach")},
                                              "stop": g["stop"]} for g in goals]
                 course["return_to_start"] = ret
             else:
-                course, dist, t, g, tried = route(start, goal["approach"], goal["position"],
-                                                  geo.get("waypoint_box"), with_hold(gap), a.speed)
-                info(f"route: {'straight' if 'via' not in course['waypoints']['keyframes'] else 'one via point'}, "
-                     f"min gap {g} m ({tried} course(s) checked); {END_HOLD} s hover at the goal")
-                add_hold(course["waypoints"]["keyframes"])
-                t = round(t + END_HOLD, 2)
+                course, dist, t, vias = route(start, goal["approach"], goal["position"], wbox, planner, a.speed)
+                info(f"route: {f'{len(vias)} via point(s)' if vias else 'straight'}, {END_HOLD} s hover at the goal "
+                     f"({time.time() - t0:.0f} s)")
             course["semantic_goal"] = {k: goal[k] for k in ("label", "position", "query", "backend", "score",
                                                              "extent", "approach")}
             course["semantic_goal"]["instruction"] = a.instruction
@@ -808,7 +764,7 @@ def main(argv=None):
                                 f"{clr.get('at_t')} s, {clr.get('at_pos')}")
             elif clr.get("below"):
                 warn(f"closest pass {clr.get('min')} m from the scenery at t = {clr.get('at_t')} s "
-                     f"(the query's limit is {GOOD_GAP} m; sem_whiteboard flew at 0.11 m)")
+                     f"(under {GOOD_GAP} m about one flight in six touches; no clearer way found)")
             info(f"course {name}: {dist:.2f} m in {t} s, v max {pv['stats']['v_max']} m/s, "
                  f"min gap {clr.get('min')} m")
             kfs = course["waypoints"]["keyframes"]
@@ -816,6 +772,7 @@ def main(argv=None):
             run.save(course_summary={"length_m": round(dist, 2), "duration_s": t, "v_max": pv["stats"]["v_max"],
                                      "min_gap_m": clr.get("min"), "problems": problems,
                                      "start": kfs["start"]["fo"], "goal": last["fo"],
+                                     **({"vias": vias} if not multi else {}),
                                      **({"hops": hops, "keyframes": [
                                          {"name": n, "t": k["t"], "p": [r[0] for r in k["fo"][:3]],
                                           "rest": k["fo"][0][1] is not None} for n, k in kfs.items()]}

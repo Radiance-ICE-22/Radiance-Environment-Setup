@@ -197,8 +197,8 @@ Fly to page; the usual pass is unchanged and stays the main figure; all 12 cohor
 **1 Jan, contacts:** FiGS has no collisions and no pass checks the scenery: all 43 old cart flights and all 43 circuit flights overlap sparse points. **Cart course redone** (`fly_cart`, "fly to the cart", 4.3 m, gap 0.27 m, end point set by hand):
 43/43 on schedule, no contact, ends ≤ 0.17 m; 2 h 2 min, 14 GB. **Every score now counts the flights that touch** (Suhan;
 `figs/svnet_contact.py`, fields `touch`, `gap_min_m`; passes unchanged; 9,575 stored flights extended; Fly to page). **Approach points with more clearance** (Suhan, `Settings.good_gap` 0.25 m,
-from 520 flights: 99 % lose ≤ 0.24 m near their end point): under 0.25 m on 5 of 215 goals (46 before), Fly to finds the cart point by itself; decisions unchanged. Next (ask Suhan): the route search (one via point) leaves 68 of
-215 routes under 0.15 m, though a clearer way exists for all of them.
+from 520 flights: 99 % lose ≤ 0.24 m near their end point): under 0.25 m on 5 of 215 goals (46 before), Fly to finds the cart point by itself; decisions unchanged. **Routes planned around the scenery** (Suhan, `figs/route_plan.py`, Fly to;
+up to 3 via points, ~4 s): under 0.15 m on 3 of 215 routes (68 before), same length, within the turning and acceleration students have flown. Next (ask Suhan): fly one planned route with 2–3 via points (none has been).
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`

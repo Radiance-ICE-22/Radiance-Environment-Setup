@@ -127,7 +127,8 @@ traps). Previous handover (8 Dec, semantics-first, with the full misses table an
    **1 Jan 2027, contacts:** neither pass checks the scenery (FiGS has no collisions). All 43 flights of the old cart course and of the circuit overlap sparse points. The cart course was redone with a clear route (`fly_cart`, smallest gap 0.27 m, end point
    set by hand): 43/43, no contact, ends ≤ 0.17 m (GALLEY_UI.md §6). Since then every evaluation counts the
    flights that touch (`touch`, `gap_min_m`; `figs/svnet_contact.py`) next to both passes, which are unchanged; all stored scores were extended. The approach search now finds
-   clear end points by itself (`Settings.good_gap` 0.25 m; under 0.25 m on 5 of 215 goals, 46 before). **Open: the route search** (one via point): 68 of 215 routes have less than 0.15 m somewhere, none needs to (SEMANTIC_PIPELINE_CRITIQUE.md).
+   clear end points by itself (`Settings.good_gap` 0.25 m; under 0.25 m on 5 of 215 goals, 46 before). Fly to now also plans the route
+   around the scenery (`figs/route_plan.py`, up to three via points per hop): under 0.15 m on 3 of 215 routes, 68 before (SEMANTIC_PIPELINE_CRITIQUE.md, "Clear routes"). **Open: no student has flown a planned route with two or three via points yet.**
 4. **Then:** the depth-dropping overlay patch and `use_compress` (storage), `data_gamma`, more students. After that,
    Phase 6: a semantic course (Galley's phrase → goal → course) as SV-Net training data, then dynamic and multi-goal
    tests.

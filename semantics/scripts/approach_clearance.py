@@ -2,7 +2,7 @@
   python approach_clearance.py need            clearance that stored flights lost near their end point (~15 s)
   python approach_clearance.py goals <dir>     query.find_approach now against the points in <dir>/view.json ("v", from critique_view_exact.py at 7327141),
                                                writes <dir>/clearer.pkl (~10 s)
-  python approach_clearance.py routes <dir>    fly_to.route to both points of every goal, checked with the end hover (11 processes, ~5 min)
+  python approach_clearance.py routes <dir>    fly_to.route to both points of every goal, checked with the end hover (11 processes, ~5 min; at e83c96e, now route_clearance.py)
   python approach_clearance.py ways <dir>      the clearest way there is, of any shape, to both points of every goal: 0.1 m grid in the waypoint box (~25 s)"""
 import glob,json,os,pickle,sys,time; from concurrent.futures import ProcessPoolExecutor; from pathlib import Path
 import numpy as np

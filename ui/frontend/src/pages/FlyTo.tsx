@@ -11,7 +11,7 @@ import { Pill, Prop, PropSection, StepStrip, Tile } from "../shell/Panes";
 const STAGE_HELP: Record<FlyStage, string> = {
   parse: "rule-based: split at “then”, commas and “and <verb>” into goals in the order spoken, drop the command words and keep each object phrase; “stop at …” / “… and wait” stops there, “come back” returns to the start",
   query: "the default semantic query on the CPU (CLIP pyramid lift + OWLv2 and VLM goal check, and the colour if the phrase names one); a rejected goal ends the run",
-  course: "capture start → each goal's approach point in order (fly past, or at rest for the pause) → the start again or the last goal; a single-goal course ends with a 2 s hover at the goal; a via point is searched per hop, then again on the whole course, when the path passes closer than 0.15 m to the scenery",
+  course: "capture start → each goal's approach point in order (fly past, or at rest for the pause) → the start again or the last goal; a single-goal course ends with a 2 s hover at the goal; up to three via points per hop, planned so that the path flown keeps 0.30 m from the scenery where it can",
   train: "svnet_pipeline.py: Maverick_cn on data_beta_wide, 100 commNet epochs, expert Viper_fixed (GPU, ~2–3.5 h, 10–40 GB)",
   eval: "svnet_eval.py: 43 flights (clean; nominal, challenged, extreme on seeds 0 and 1)",
 };
@@ -20,6 +20,7 @@ const STATE: Record<string, [string, string]> = {
   not_found: ["warning", "not in the scene"], blocked: ["warning", "no clear route"],
 };
 const fmt = (v?: number[] | null) => (v ? `(${v.map((x) => x.toFixed(2)).join(", ")})` : "—");
+const viaText = (v: number[][]) => (v.length ? `via ${v.map(fmt).join(", ")}` : "straight");
 const plan = (gs: { phrase: string; stop: boolean }[], ret: boolean) =>
   gs.map((g, i) => `${i + 1}. ${g.phrase}${g.stop ? " (stop)" : ""}`).join(" → ") + (ret ? " → start" : "");
 
@@ -247,7 +248,8 @@ function RunPage({ name }: { name: string }) {
             <tr><td>Name</td><td className="mono">{r.course}</td></tr>
             <tr><td>Length · duration</td><td className="mono">{r.course_summary.length_m} m · {r.course_summary.duration_s} s (top speed {r.course_summary.v_max} m/s)</td></tr>
             <tr><td>Closest pass</td><td className="mono">{r.course_summary.min_gap_m ?? "—"} m from the scenery (drone sphere 0.19 m)</td></tr>
-            {r.course_summary.hops?.map((h, i) => <tr key={`h${i}`}><td>Hop {i + 1}</td><td>to <b>{h.to}</b>: {h.via ? `via ${fmt(h.via)}` : "straight"} · gap {h.min_gap_m ?? "—"} m</td></tr>)}
+            {r.course_summary.vias && <tr><td>Route</td><td>{viaText(r.course_summary.vias)}</td></tr>}
+            {r.course_summary.hops?.map((h, i) => <tr key={`h${i}`}><td>Hop {i + 1}</td><td>to <b>{h.to}</b>: {viaText(h.vias ?? (h.via ? [h.via] : []))} · gap {h.min_gap_m ?? "—"} m</td></tr>)}
             {r.legs?.map((g, i) => <tr key={g.name}><td>Leg {i + 1}</td><td><span className="mono">{g.name}</span> · {g.duration_s} s with the hold · own student · gap {g.min_gap_m ?? "—"} m</td></tr>)}
             {r.course_summary.problems.map((p) => <tr key={p}><td className="bad">Problem</td><td>{p}</td></tr>)}
           </tbody></table> : <p className="muted">No course yet.</p>}
