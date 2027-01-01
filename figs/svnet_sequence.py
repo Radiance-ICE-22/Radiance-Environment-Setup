@@ -22,7 +22,8 @@ Same frames and starts as svnet_eval.py on the same course, method and seed (the
 <project_root>/.svnet_pipeline_state/<cohort>/evals.json in svnet_eval.py's format. Time-aligned error restarts with
 each leg's clock at its handover. A flight succeeds when every leg stays within --ok-m of its own schedule, every
 stop is held (no timeout, within --goal-m of the stop at the handover) and it ends within --goal-m of the goal.
-"ok_own" is the same pass with each leg on its own clock (svnet_timing.own_clock).
+"ok_own" is the same pass with each leg on its own clock (svnet_timing.own_clock), "touch" whether the flight meets the
+scenery (svnet_contact.py; neither pass looks at that).
 
     source ~/Radiance/figs/figs_env.sh
     python figs/svnet_sequence.py --cohort fly_x --course fly_x --legs fly_x_leg1,fly_x_leg2 --method eval_nominal
@@ -192,6 +193,7 @@ def run(a, root, repo):
     from figs.simulator import Simulator
     from sousvide.control.pilot import Pilot
     import svnet_patches
+    from svnet_contact import contact, scenery
     from svnet_eval import aggregate
     svnet_patches.C_EST = a.c_est
     svnet_patches.install()
@@ -225,7 +227,7 @@ def run(a, root, repo):
         p.set_mode("deploy")
         pilots.append(p)
     seq = Sequencer(pilots, move, a.pause, a.patience, q0=[ref[0, 7:11] for _, ref in legs])
-    trs, rows, rgb = [], [], None
+    trs, rows, rgb, tree = [], [], None, scenery(root, a.scene)
     for i, (fr, pert) in enumerate(zip(frames, perts)):
         sim.update_frame(fr)
         seq.reset_memory(pert["x0"])
@@ -238,7 +240,7 @@ def run(a, root, repo):
         tr = {"Tro": T, "Xro": X, "Uro": U, "tXUd": full, "handovers": seq.handovers, "frame": fr,
               "Tsol": tsol[:n - 1], "rollout_id": f"seq{i:03d}"}
         trs.append(tr)
-        rows.append(score_sequence(tr, [r for _, r in legs], a.ok_m, a.goal_m))
+        rows.append({**score_sequence(tr, [r for _, r in legs], a.ok_m, a.goal_m), **contact(tr, tree)})
         r = rows[-1]
         print(f"flight {i + 1}/{len(frames)}: {'ok  ' if r['ok'] else 'FAIL'} end {r['end_dist_m']:.2f} m, "
               + "; ".join(f"leg {k + 1} worst {g['ta_max']:.2f} m" + (
@@ -269,7 +271,7 @@ def run(a, root, repo):
     tmp = f.with_suffix(".tmp")
     tmp.write_text(json.dumps(evals, indent=1) + "\n")
     tmp.replace(f)
-    print(f"{tag}: {sum(r['ok'] for r in rows)}/{len(rows)} ok, {sum(r['ok_own'] for r in rows)} on its own clock  ({wall / 60:.1f} min)\nscores: {f}")
+    print(f"{tag}: {sum(r['ok'] for r in rows)}/{len(rows)} ok, {sum(r['ok_own'] for r in rows)} on its own clock, {sum(r.get('touch', False) for r in rows)} touch the scenery  ({wall / 60:.1f} min)\nscores: {f}")
 
 
 def main():

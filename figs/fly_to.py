@@ -39,7 +39,8 @@ Stages (each resumes: re-running the same instruction picks up where it stopped)
           With a stop: one student per leg between stops (cohorts <name>_leg1, _leg2, ...; the course is split at
           the stops, each leg ends with a 2 s hover), because a student has no clock and cannot time a stop
           (GALLEY_UI.md §6, 23 Dec).
-  eval    svnet_eval.py: the 43 flights of Phase 6 (clean; nominal, challenged, extreme on seeds 0 and 1).
+  eval    svnet_eval.py: the 43 flights of Phase 6 (clean; nominal, challenged, extreme on seeds 0 and 1), with the
+          flights that touch the scenery counted next to the passes (svnet_contact.py).
           With a stop: svnet_sequence.py flies the legs' students in turn and holds each pause.
 
 State: <project root>/.fly_to/<name>/status.json (Galley's Fly to page reads it).
@@ -499,17 +500,27 @@ def summarise(root: Path, cohort: str, course: str) -> dict:
     for seed, m in EVALS:
         for p, v in ev.get(eval_tag(course, seed, m), {}).get("pilots", {}).items():
             rs = v.get("rollouts", [])
-            d = pilots.setdefault(p, {"ok": 0, "ok_own": 0, "n": 0, "by_eval": {}, "by_eval_own": {}, "end_m": []})
+            d = pilots.setdefault(p, {"ok": 0, "ok_own": 0, "n": 0, "by_eval": {}, "by_eval_own": {}, "end_m": [],
+                                      "touch": 0, "ok_clear": 0, "by_eval_touch": {}, "gap_min_m": []})
             d["ok"] += sum(bool(r.get("ok")) for r in rs)
             d["n"] += len(rs)
             d["by_eval"][f"{m} s{seed}"] = f"{sum(bool(r.get('ok')) for r in rs)}/{len(rs)}"
             if all("ok_own" in r for r in rs):           # the same pass on each flight's own clock (svnet_eval.py)
                 d["ok_own"] += sum(bool(r["ok_own"]) for r in rs)
                 d["by_eval_own"][f"{m} s{seed}"] = f"{sum(bool(r['ok_own']) for r in rs)}/{len(rs)}"
+            if all("touch" in r for r in rs):            # contacts with the scenery (svnet_contact.py): no pass sees them
+                d["touch"] += sum(bool(r["touch"]) for r in rs)
+                d["ok_clear"] += sum(bool(r.get("ok")) and not r["touch"] for r in rs)
+                d["by_eval_touch"][f"{m} s{seed}"] = f"{sum(bool(r['touch']) for r in rs)}/{len(rs)}"
+                d["gap_min_m"] += [r["gap_min_m"] for r in rs]
             d["end_m"] += [r.get("end_dist_m") for r in rs if r.get("end_dist_m") is not None]
     for d in pilots.values():
         if len(d["by_eval_own"]) < len(d["by_eval"]):    # some flights scored before 1 Jan 2027: no half counts
             del d["ok_own"], d["by_eval_own"]
+        if len(d["by_eval_touch"]) < len(d["by_eval"]) or not d["gap_min_m"]:    # not measured (older scores, no sparse points)
+            del d["touch"], d["ok_clear"], d["by_eval_touch"], d["gap_min_m"]
+        else:
+            d["gap_min_m"] = round(min(d["gap_min_m"]), 3)
         e = sorted(d.pop("end_m"))
         d["median_end_m"] = round(e[len(e) // 2], 3) if e else None
     return pilots
@@ -870,7 +881,8 @@ def main(argv=None):
         run.save(scores=sc, goal_passes=passes, state="done")
         for p, d in sc.items():
             ok(f"{p}: {d['ok']}/{d['n']} flights succeed, median end {d['median_end_m']} m from the "
-               + ("end" if multi else "goal"))
+               + ("end" if multi else "goal")
+               + (f", {d['touch']} touch the scenery ({d['ok_clear']} succeed without)" if "touch" in d else ""))
         for g in passes or []:
             ok(f"  {g['phrase']!r} ({'stop' if g['stop'] else 'fly past'}): within {g['near_m']} m in "
                f"{g['within']}/{g['n']} flights, median closest {g['median_m']} m")

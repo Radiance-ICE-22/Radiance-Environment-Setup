@@ -194,8 +194,9 @@ with epoch 50, and it makes `feature_vector` with histNet's dropout on (off in f
 **1 Jan 2027, timing** (`figs/svnet_timing.py`, GALLEY_UI.md §6): flights run early or late because of the first half metre, mostly the random start tilt (0.3–0.4 s per 10° on the mat), and nothing corrects it: the student has
 no clock and the expert tracks the nearest course state, not the clock. With each flight's own clock all 115 schedule failures of 555 flights disappear. **Every evaluation now gives an own-clock pass (`ok_own`) next to the usual one** (Suhan; `svnet_eval.py`, sequencer,
 Fly to page; the usual pass is unchanged and stays the main figure; all 12 cohorts' stored scores extended with `--rescore`).
-**1 Jan, contacts:** no score checks the scenery (FiGS has no collisions): all 43 old cart flights and all 43 circuit flights overlap sparse points. **Cart course redone** (`fly_cart`, "fly to the cart", 4.3 m, gap 0.27 m, end point set by hand):
-43/43 on schedule, no contact, ends ≤ 0.17 m; 2 h 2 min, 14 GB. Open (ask Suhan): a contact count in every score; the approach search's 0.30 m rule missed that point by 9 mm.
+**1 Jan, contacts:** FiGS has no collisions and no pass checks the scenery: all 43 old cart flights and all 43 circuit flights overlap sparse points. **Cart course redone** (`fly_cart`, "fly to the cart", 4.3 m, gap 0.27 m, end point set by hand):
+43/43 on schedule, no contact, ends ≤ 0.17 m; 2 h 2 min, 14 GB. **Every score now counts the flights that touch** (Suhan;
+`figs/svnet_contact.py`, fields `touch`, `gap_min_m`; passes unchanged; 9,575 stored flights extended; Fly to page). Open (ask Suhan): the approach search's 0.30 m rule missed that point by 9 mm.
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`

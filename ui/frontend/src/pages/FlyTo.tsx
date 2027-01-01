@@ -140,16 +140,16 @@ function NewRun() {
 
       <Tile title="Runs" icon="route" meta=".fly_to/<run>/status.json · click to open" className="flush">
         <table>
-          <thead><tr><th>run</th><th>instruction</th><th>object</th><th>stage</th><th>goal check</th><th>course</th><th title="student flights that pass on the course's schedule · on the flight's own clock">schedule · own clock</th><th>updated</th></tr></thead>
+          <thead><tr><th>run</th><th>instruction</th><th>object</th><th>stage</th><th>goal check</th><th>course</th><th title="student flights that pass on the course's schedule · on the flight's own clock">schedule · own clock</th><th title="student flights that touch the scenery">touch</th><th>updated</th></tr></thead>
           <tbody>
             {(runs.data ?? []).map((r) => (
               <tr key={r.name} className="click" onClick={() => (location.hash = `#/flyto/${r.name}`)}>
                 <td><b>{r.name}</b></td><td>{r.instruction ?? "—"}</td><td>{r.phrase ?? "—"}</td><td><StatePill r={r} /></td>
                 <td className="mono">{r.goals && r.goals.length > 1 ? r.goals.map((g) => g.goal?.accept_score ?? "—").join(" · ") : r.goal?.accept_score ?? "—"}{(r.accepted === false || r.goals?.some((g) => g.accepted === false)) && <span className="bad"> rejected</span>}</td>
                 <td className="mono">{r.course_summary ? `${r.course_summary.length_m} m · ${r.course_summary.duration_s} s` : "—"}</td>
-                <td className="mono">{score(r)}</td><td className="muted small">{r.updated?.replace("T", " ") ?? "—"}</td>
+                <td className="mono">{score(r)}</td><td className={r.scores?.Maverick_cn?.touch ? "mono bad" : "mono"}>{r.scores?.Maverick_cn?.touch ?? "—"}</td><td className="muted small">{r.updated?.replace("T", " ") ?? "—"}</td>
               </tr>))}
-            {runs.data && runs.data.length === 0 && <tr><td colSpan={8} className="muted">None yet.</td></tr>}
+            {runs.data && runs.data.length === 0 && <tr><td colSpan={9} className="muted">None yet.</td></tr>}
           </tbody>
         </table>
       </Tile>
@@ -266,11 +266,18 @@ function RunPage({ name }: { name: string }) {
                 ...(s.ok_own != null && s.by_eval_own ? [
                   <tr key={`${p}-own`}><td /><td /><td style={{ whiteSpace: "nowrap" }}>own clock</td><td className="mono"><b>{s.ok_own}/{s.n}</b></td>
                     {Object.values(s.by_eval_own).map((v, i) => <td key={i} className="mono">{v}</td>)}</tr>] : []),
+                ...(s.touch != null && s.by_eval_touch ? [
+                  <tr key={`${p}-touch`}><td /><td /><td style={{ whiteSpace: "nowrap" }}>touch scenery</td>
+                    <td className={s.touch ? "mono bad" : "mono"}><b>{s.touch}/{s.n}</b></td>
+                    {Object.values(s.by_eval_touch).map((v, i) => <td key={i} className={v.startsWith("0/") ? "mono" : "mono bad"}>{v}</td>)}</tr>] : []),
               ])}
             </tbody>
           </table>
           {Object.values(r.scores).some((s) => s.ok_own != null) && <p className="muted small" style={{ padding: "4px 8px 0" }}>
             Own clock: the same pass after the one time shift (up to 3 s) that suits {r.legs?.length ? "each leg" : "the flight"} best. It forgives an early or late flight, not a wrong path, a wrong end or a stop cut short.</p>}
+          {(() => { const s = r.scores.Maverick_cn; return s?.touch != null && <p className="muted small" style={{ padding: "4px 8px 0" }}>
+            Touch scenery: flights whose 0.19 m drone sphere meets the scanned points. The simulator has no collisions, so they can still pass: <b>{s.ok_clear}/{s.n}</b> student
+            flights pass on schedule without contact; smallest gap {s.gap_min_m} m. An estimate: plain walls and floors have few points.</p>; })()}
           {!r.legs?.length && <p className="muted small" style={{ padding: "4px 8px" }}>The expert steers by position, so it fails every flight with 3 m position noise (challenged, extreme) by design.</p>}
         </Tile>)}
 

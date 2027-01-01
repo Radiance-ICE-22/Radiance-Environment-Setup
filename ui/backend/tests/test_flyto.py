@@ -215,6 +215,18 @@ def test_real_summary_has_both_passes(tmp_path):
     f.write_text(json.dumps(evals))
     s = mod.summarise(tmp_path, "c", "c")["S"]
     assert s["ok"] == 2 and "ok_own" not in s and "by_eval_own" not in s
+    assert "touch" not in s and "gap_min_m" not in s                           # no contacts measured: none claimed
+    for v in evals.values():                                                   # "good" flies through something, twice
+        for r in v["pilots"]["S"]["rollouts"]:
+            r.update(touch=r["ok"], gap_min_m=-0.05 if r["ok"] else 0.3)
+    f.write_text(json.dumps(evals))
+    s = mod.summarise(tmp_path, "c", "c")["S"]
+    assert (s["ok"], s["touch"], s["ok_clear"], s["gap_min_m"]) == (2, 2, 0, -0.05)
+    assert s["by_eval_touch"] == {"eval_single s0": "1/1", "eval_nominal s1": "1/3"}
+    del evals["c__eval_nominal__seed1_s1"]["pilots"]["S"]["rollouts"][1]["touch"]
+    f.write_text(json.dumps(evals))
+    s = mod.summarise(tmp_path, "c", "c")["S"]
+    assert s["ok"] == 2 and not {"touch", "ok_clear", "by_eval_touch", "gap_min_m"} & set(s)
 
 
 def test_real_run_stops_on_an_incomplete_goal_check(tmp_path, capsys):

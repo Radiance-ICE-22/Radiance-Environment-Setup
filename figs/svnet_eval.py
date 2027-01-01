@@ -21,6 +21,8 @@ same upstream deploy_roster, but:
   * next to that pass, gives the same pass on the flight's own clock ("ok_own"): the time-aligned
     error after the one constant time shift (up to 3 s) that suits the flight best, "lead_s" (+ = early).
     It forgives an early or late flight, not a wrong path, a wrong end or a stop cut short.
+  * measures each flight's smallest gap to the scenery and whether it touches ("touch", svnet_contact.py). FiGS has
+    no collisions, so a flight through an object still passes: read the passes together with the contacts.
 
 The student's inputs are the camera image, height, velocity and attitude (no goal or course), so
 on a course other than its training course it can only fly what it learned; such runs show how it
@@ -29,7 +31,7 @@ behaves from unseen views, not whether it generalises to a new goal.
     source ~/Radiance/figs/figs_env.sh
     python figs/svnet_eval.py --cohort p4_beta_wide --course circuit --method eval_nominal
     python figs/svnet_eval.py --cohort p4_beta_wide --summary          # table of all evals so far
-    python figs/svnet_eval.py --cohort p4_beta_wide --rescore          # add ok_own to flights scored before 1 Jan 2027 (CPU)
+    python figs/svnet_eval.py --cohort p4_beta_wide --rescore          # add ok_own and the contacts to older scores (CPU)
 
 GPU: one deploy (splat + commNet), ~1.3 min per rollout pair on circuit. Upstream is only called.
 """
@@ -43,6 +45,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from figs_pipeline import resolve_project_root  # noqa: E402
+from svnet_contact import FIELDS as CONTACT, aggregate_contact, contact, scenery  # noqa: E402
 from svnet_timing import own_clock  # noqa: E402
 
 
@@ -82,7 +85,7 @@ def aggregate(rows):
         v = np.array([r[k] for r in rows])
         out[k] = {"median": round(float(np.median(v)), 4), "mean": round(float(v.mean()), 4),
                   "worst": round(float(v.min() if k == "pp_within_0.3" else v.max()), 4)}
-    return {**out, **aggregate_own(rows)}
+    return {**out, **aggregate_own(rows), **aggregate_contact(rows)}
 
 
 def aggregate_own(rows):
@@ -102,8 +105,8 @@ OWN = ("own_ta_max", "lead_s", "ok_own")
 
 
 def add_own(old, new):
-    """Copy the own-clock fields of freshly scored rollouts into the stored ones. Nothing else may differ: if the
-    pass or an error does, the trajectories are not the ones that were scored, and this raises."""
+    """Copy the own-clock and contact fields of freshly scored rollouts into the stored ones. Nothing else may differ:
+    if the pass or an error does, the trajectories are not the ones that were scored, and this raises."""
     if len(old) != len(new):
         raise ValueError(f"{len(old)} flights scored, {len(new)} saved")
     out = []
@@ -111,18 +114,20 @@ def add_own(old, new):
         for k in ("ok", "ta_max", "end_dist_m"):
             if abs(float(o[k]) - float(n[k])) > 1e-3:
                 raise ValueError(f"flight {i}: {k} was {o[k]}, the saved trajectory gives {n[k]}")
-        out.append({**o, **{k: (round(n[k], 4) if isinstance(n[k], float) else n[k]) for k in OWN},
+        out.append({**o, **{k: (round(n[k], 4) if isinstance(n[k], float) else n[k]) for k in OWN + CONTACT if k in n},
                     **({"legs": [{**a, "own_ta_max": round(b["own_ta_max"], 4), "lead_s": b["lead_s"]}
                                  for a, b in zip(o["legs"], n["legs"])]} if "legs" in o else {})})
     return out
 
 
 def rescore(root, repo, cohort):
-    """Add the own-clock pass to a cohort's stored scores, from the saved trajectories. Other fields stay as they are."""
+    """Add the own-clock pass and the contacts to a cohort's stored scores, from the saved trajectories. Other fields stay as they are."""
     import torch
     ev_f = root / ".svnet_pipeline_state" / cohort / "evals.json"
-    evals, bad = json.loads(ev_f.read_text()), 0
+    evals, bad, trees = json.loads(ev_f.read_text()), 0, {}
     for tag, e in evals.items():
+        if e["scene"] not in trees:
+            trees[e["scene"]] = scenery(root, e["scene"])
         for name, d in e["pilots"].items():
             f = repo / e["dir"] / f"{'expert' if d['role'] == 'expert' else name}.pt"
             try:
@@ -133,8 +138,9 @@ def rescore(root, repo, cohort):
                     new = [score_sequence(tr, refs, e["ok_m"], e["goal_m"]) for tr in trs]
                 else:
                     new = [score_rollout(tr, e["ok_m"], e["goal_m"]) for tr in trs]
+                new = [{**n, **contact(tr, trees[e["scene"]])} for n, tr in zip(new, trs)]
                 d["rollouts"] = add_own(d["rollouts"], new)
-                d["summary"].update(aggregate_own(d["rollouts"]))
+                d["summary"] = {**aggregate_own(d["rollouts"]), **d["summary"], **aggregate_contact(d["rollouts"])}
             except (OSError, ValueError) as err:
                 bad += 1
                 print(f"! {tag} {name}: not rescored ({err})")
@@ -204,9 +210,10 @@ def run(a, root, repo, cohort_dir):
              "ok_m": a.ok_m, "goal_m": a.goal_m, "wallclock_s": round(wall, 1),
              "finished": datetime.now().isoformat(timespec="seconds"), "dir": str(out_dir.relative_to(repo)),
              "pilots": {}}
+    tree = scenery(root, a.scene)
     for name, trs in saved.items():
         pilot = a.expert if name == "expert" else name
-        rows = [score_rollout(tr, a.ok_m, a.goal_m) for tr in trs]
+        rows = [{**score_rollout(tr, a.ok_m, a.goal_m), **contact(tr, tree)} for tr in trs]
         entry["pilots"][pilot] = {"role": "expert" if name == "expert" else "student",
                                   **({} if name == "expert" or svnet_patches.thrust_label(pilot) != "nf_c"
                                      else {"c_hat_scale": svnet_patches.c_hat_scale(pilot),
@@ -230,8 +237,8 @@ def run(a, root, repo, cohort_dir):
 
 def print_summary(evals):
     hdr = (f"{'course__method':<34} {'pilot':<9} {'n':>3} {'ok':>4}  {'own':>5}  {'pp mean':>8} {'pp max':>7}  "
-           f"{'ta mean':>8} {'ta max':>7}  {'end d':>6} {'end v':>6} {'lead':>6}   (medians; max = worst rollout; "
-           f"own = ok on the flight's own clock; lead in s, + = early)")
+           f"{'ta mean':>8} {'ta max':>7}  {'end d':>6} {'end v':>6} {'lead':>6}  {'touch':>5} {'gap':>6}   (medians; max = worst rollout; "
+           f"own = ok on the flight's own clock; lead in s, + = early; touch = flights that meet the scenery, gap = smallest, m)")
     print(hdr)
     print("-" * len(hdr))
     for tag, e in evals.items():
@@ -239,10 +246,11 @@ def print_summary(evals):
             s = d["summary"]
             own = f"{s['success_own']:>2}/{s['rollouts']:<2}" if "success_own" in s else f"{'-':>5}"
             lead = f"{s['lead_s']['median']:>+6.1f}" if s.get("lead_s") else f"{'-':>6}"
+            touch = f"{s['touch']:>2}/{s['rollouts']:<2} {s['gap_min_m']['worst']:>+6.2f}" if "touch" in s else f"{'-':>5} {'-':>6}"
             print(f"{tag:<34} {p:<9} {s['rollouts']:>3} {s['success']:>2}/{s['rollouts']:<2} {own} "
                   f"{s['pp_mean']['median']:>7.3f} {s['pp_max']['worst']:>7.2f}  "
                   f"{s['ta_mean']['median']:>8.3f} {s['ta_max']['worst']:>7.2f}  "
-                  f"{s['end_dist_m']['median']:>6.2f} {s['end_speed']['median']:>6.2f} {lead}")
+                  f"{s['end_dist_m']['median']:>6.2f} {s['end_speed']['median']:>6.2f} {lead}  {touch}")
 
 
 def main():
@@ -265,7 +273,7 @@ def main():
     ap.add_argument("--pilots", help="comma-separated pilots to fly (default: the cohort's roster)")
     ap.add_argument("--summary", action="store_true", help="print the table of evals so far and exit")
     ap.add_argument("--rescore", action="store_true",
-                    help="add the own-clock pass to the stored scores from the saved trajectories (CPU) and exit")
+                    help="add the own-clock pass and the contacts to the stored scores from the saved trajectories (CPU) and exit")
     a = ap.parse_args()
 
     root = resolve_project_root(a.project_root).resolve()
