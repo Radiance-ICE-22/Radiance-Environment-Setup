@@ -138,6 +138,44 @@ def test_approach_point_moves_only_when_it_is_tight_or_blocked():
     assert crowded["approach"] == free["approach"] and crowded["gap_ok"] is False       # nowhere to go: unchanged, still flagged
 
 
+def test_approach_point_prefers_clearance_in_small_steps():
+    """A usable point with little clearance moves to a clearer one; a point a few mm short of a step still beats one that
+    is much tighter (the cart, 1 Jan 2027: 0.291 m lost to 0.154 m because the step was 0.30 m)."""
+    s, solid, cen = Q.Settings(), Q.SolidGrid(np.zeros((0, 5))), np.array([0.0, 0.0, 1.0])
+    box, a = (cen - 0.1, cen + 0.1), np.array([1.0, 0.0, 1.0])
+    cam = np.tile(np.eye(4), (4, 1, 1))
+    cam[:, :3, 3] = [[-4, -4, 1], [4, 4, 1], [-4, 4, 1], [4, -4, 1]]
+
+    class Near:                                             # clearance as a function of the place
+        n = 99
+
+        def __init__(self, f):
+            self.f = f
+
+        def query(self, P, k):
+            d = np.array([self.f(p) for p in np.atleast_2d(P)]) + s.body_radius
+            return (np.repeat(d[:, None], k, 1) if np.ndim(P) == 2 else np.full(k, d[0])), None
+
+    def run(f, **k):
+        sc = Q.Scene(cam_c2w=cam, sparse_xyz=np.zeros((9, 3)))
+        sc.kdtree = lambda: Near(f)
+        return Q.find_approach(a, cen, box, sc, solid, Q.Settings(**k))
+
+    for g in (0.25, 0.29, 1.0):                             # enough clearance: it stays
+        assert run(lambda p: g)[2] == 0
+    assert run(lambda p: 0.16)[2] == 0                      # nowhere better: it stays, still usable
+    p, v, m = run(lambda p: 0.16 + 0.5 * p[1])              # clearer towards +y: as far as 0.30 m, not further
+    assert 0.30 <= 0.16 + 0.5 * p[1] < 0.40 and v >= s.good_view and 0.2 < m < 0.6
+    assert run(lambda p: 0.16 + 0.5 * p[1], good_gap=0.15)[2] == 0
+    p, _, m = run(lambda p: 0.291 if p[1] > 0.5 else 0.10)  # too tight, and the best there is misses 0.30 m by 9 mm
+    assert p[1] > 0.5 and m > 0.4
+    p, _, _ = run(lambda p: 0.291 if p[1] > 0.5 else 0.154)
+    assert p[1] > 0.5
+    p, _, _ = run(lambda p: 0.22 if p[1] > 0.5 else 0.10)   # only 0.22 m anywhere: taken, above min_gap
+    assert p[1] > 0.5
+    assert run(lambda p: 0.10)[2] == 0                      # nothing usable: unchanged
+
+
 def test_approach_point_keeps_the_object_in_the_level_camera():
     tab, s, far = synthetic_table(), Q.Settings(), np.array([[50.0, 50.0, 0.0]] * 5)
     tab.geom, tab.clip, tab.weight = tab.geom[:360].copy(), tab.clip[:360], tab.weight[:360]

@@ -1402,6 +1402,10 @@ Accept decisions of the default query are unchanged (folded dev without the judg
   Fly to now also checks each route with the end hover included (refused routes 12 → 1 of 97).
   **Flown** (31 Dec, `fly_purple_foam_mat_view`, the same instruction): all 43 flights end with at least half of the mat in the image (0 of 43 with the 30 Dec point), 0.04 to 0.10 m from the goal, none touches
   the scenery; 30/43 by the usual pass against 35/43, all failures timing (sign test p = 0.30).
+- **Clearer approach points** (1 Jan 2027, `Settings.good_gap` 0.25 m): a point with less than 0.25 m of clearance now moves to a clearer one; until then 0.15 m was enough to stay. The search looks for 0.30 m and then gives way
+  in steps of 5 cm, not straight to 0.15 m. 0.25 m comes from 520 stored flights: 99 % came at most 0.24 m closer to the scenery than their end point, so 0.15 m would be touched by 19 % of them, 0.25 m by 0.8 %, 0.30 m by 0.6 %.
+  Of 215 right goals, **46 → 5** have less than 0.25 m; 41 points moved (median 0.32 m, largest 1.43 m), none lost clearance or the view of its object, and as many as before (57) end more than 1.5 m from it. `gap_ok` still means 0.15 m.
+  Accept decisions unchanged (65 / 60 / 1 / 0). **The route in between is now what is tight**: details in `SEMANTIC_PIPELINE_CRITIQUE.md`.
 - **Judge load timeout** 60 → 180 s: a load from a cold disk takes 83 s, so the first query after a reboot silently lost the judge.
 - **Fly to** stops on an incomplete goal check and refuses exclusions, relations, picks and distances (GALLEY_UI.md §6).
 - **Colour check** (`--judge-colour`; **on in Fly to only**, Suhan, 30 Dec; off in the query CLI and Galley's splat editor): on 48 phrases of pools 2 to 4 it lets 2 of 144 swapped colours reach 0.2 instead of 71, and rejects 3 right phrases.

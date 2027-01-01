@@ -196,7 +196,9 @@ no clock and the expert tracks the nearest course state, not the clock. With eac
 Fly to page; the usual pass is unchanged and stays the main figure; all 12 cohorts' stored scores extended with `--rescore`).
 **1 Jan, contacts:** FiGS has no collisions and no pass checks the scenery: all 43 old cart flights and all 43 circuit flights overlap sparse points. **Cart course redone** (`fly_cart`, "fly to the cart", 4.3 m, gap 0.27 m, end point set by hand):
 43/43 on schedule, no contact, ends ≤ 0.17 m; 2 h 2 min, 14 GB. **Every score now counts the flights that touch** (Suhan;
-`figs/svnet_contact.py`, fields `touch`, `gap_min_m`; passes unchanged; 9,575 stored flights extended; Fly to page). Open (ask Suhan): the approach search's 0.30 m rule missed that point by 9 mm.
+`figs/svnet_contact.py`, fields `touch`, `gap_min_m`; passes unchanged; 9,575 stored flights extended; Fly to page). **Approach points with more clearance** (Suhan, `Settings.good_gap` 0.25 m,
+from 520 flights: 99 % lose ≤ 0.24 m near their end point): under 0.25 m on 5 of 215 goals (46 before), Fly to finds the cart point by itself; decisions unchanged. Next (ask Suhan): the route search (one via point) leaves 68 of
+215 routes under 0.15 m, though a clearer way exists for all of them.
 
 **Next task:** the SV-Net student (Suhan, 11 Dec): HANDOVER.md §2. Semantics resume only with new information (a better 2D teacher / look-alike detector, then a new held-out set). Tune on dev only; pool2 is now seen, so the next test needs a new set.
 All results, named by method (never A/B/C): `docs/SEMANTIC_EXPERIMENTS.md`. Full history: `docs/report/project_chronicle.pdf`
@@ -330,7 +332,7 @@ Suhan views Galley from the laptop with a tunnel (Windows reserves 8800, and VS 
   window"; relative threshold τ = 0.50 + 0.5·(peak − 0.50); then the goal check (OWLv2 re-rank, `radiance_semantics/verify.py`; score × VLM judge ≥ 0.0373,
   `judge.py`; 0.072 without the judge; text tower from kitchen's transformers, weights in `~/Radiance/third_party/hf_cache`);
   voxel connected components (0.1 m); approach point at a configurable standoff (default 1.0 m); clearance =
-  k-th nearest sparse point minus body radius 0.19 m, min gap 0.15 m.
+  k-th nearest sparse point minus body radius 0.19 m, min gap 0.15 m (a point under 0.25 m moves to a clearer one).
 - **The five backroom queries are a development set** (they shaped the threshold). Phase 5 needs a separate
   frozen set annotated before any results are seen.
 - Upstream traps (integer cells in course files, Viper re-timing, upstream's TTE not being a distance,

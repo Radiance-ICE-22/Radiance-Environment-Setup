@@ -149,11 +149,45 @@ ends 2.4 m from the mat's centre (1.7 m before). The same 43 evaluation settings
 afterwards (15 with the 30 Dec points), **1 when every route is checked with it** (`with_hold`). That one is "workshop vacuum cleaner" (0.148 m from its 30 Dec point). The further points cost some room on the way: 26 of 97
 routes pass closer than 0.15 m, against 18 from the 30 Dec points; the office chair's has 0.034 m.
 
+**Approach points with more clearance** (1 Jan 2027, intellisense08, from `7327141`). The redone cart course (GALLEY_UI.md §6) needed an end point set by hand: the search had looked for 0.30 m of clearance, missed it by 9 mm at the
+better point, and then took the nearest one with 0.15 m. Checking every stored goal showed that this was the rare case. Of the 46 goals (of 215) with less than 0.25 m, 45 had never been searched, because a first point with 0.15 m was good enough to stay.
+
+*How much is needed?* Measured on 520 stored flights of the default student (7 cohorts, seeds 0 and 1): the smallest gap from the moment a flight is within 0.5 m of its end point, against the gap at the end point itself. Flights lose 0.06 m (median), 0.22 m (95 %), 0.24 m (99 %).
+
+| Clearance at the end point | 0.15 m | 0.20 m | 0.25 m | 0.30 m |
+| --- | --- | --- | --- | --- |
+| Flights that would touch something there | 19.4 % | 9.6 % | 0.8 % | 0.6 % |
+
+*The rule now* (`query.find_approach`, `Settings.good_gap` 0.25 m): the first point stays if it has 0.25 m and half of the object in view. Otherwise the nearest point with 0.30 m and 75 % of the object in view, then 0.30 m with half, then 0.25, 0.20 and 0.15 m with half; the first point competes at every step.
+
+| 215 right goals | Before | Now |
+| --- | --- | --- |
+| End point with under 0.20 / under 0.25 m | 36 / 46 | **4 / 5** |
+| End point with at least 0.30 m | 148 | 188 |
+| Object mostly not in the image (predicted) | 11 | 11 |
+| Distance to the object, median; goals over 1.5 m | 0.98 m; 57 | 1.11 m; 57 |
+
+41 points moved, by 0.32 m (median) and 1.43 m at most; none has less clearance or loses its object, and on all 41 (and the cart) the object is still in the rendered image. The rule was chosen on the 60 development goals and the flights; the other 155 behave the same
+(30 → 4 under 0.25 m). The five left: three phrasings of the hose reel, which cannot be seen from anywhere with clearance, and two of the lockers in a narrow aisle. A rule that trades clearance against distance in one cost was tried and dropped: it moved 99 points, some by 4 m,
+and gave up view on 23. Accept decisions are unchanged (65 / 60 / 1 / 0). "fly to the cart" now gives the hand-set point by itself (within 1 mm, route gap 0.27 m).
+
+*What it does not fix: the way there.* `fly_to.route` allows one via point and accepts a straight course from 0.15 m. On the same 215 goals, checked with the end hover:
+
+| Smallest gap on the whole route | Before | Now | Clearest way there is, now |
+| --- | --- | --- | --- |
+| under 0 (refused) | 1 | 0 | 0 |
+| under 0.15 m | 66 | 68 | **0** |
+| under 0.25 m | 160 | 160 | 64 |
+
+On the 41 moved points the route's gap is better on 12, the same on 15 and **worse on 14** (most: "round table", 0.15 → 0.08 m), because another end point needs another way. The last column is the widest path of any shape on a 0.1 m grid, an upper bound for a smooth course. So the
+route search is what limits clearance now, and there is room: that is the next step.
+
 ## What is left, from the least changed code to the most
 
-1. **Relations and exclusions** resolved with the 3D boxes ("the chair next to the tool chest"), with a frozen test set. Refused until then.
-2. **Metric crop scales:** choose each crop's size from splat depth, re-lift one scene, compare on dev. Hours of GPU.
-3. **A goal-conditioned student**, and positioning against SINGER in the report.
+1. **Clear routes:** plan Fly to's route through the free space instead of trying one via point (68 of 215 routes under 0.15 m, 0 need to be).
+2. **Relations and exclusions** resolved with the 3D boxes ("the chair next to the tool chest"), with a frozen test set. Refused until then.
+3. **Metric crop scales:** choose each crop's size from splat depth, re-lift one scene, compare on dev. Hours of GPU.
+4. **A goal-conditioned student**, and positioning against SINGER in the report.
 
 ## Papers read
 
@@ -162,4 +196,4 @@ LUDVIG (2410.14462), OWLv2 (2306.09683), SOUS VIDE (2412.16346), Dr. Splat (2502
 
 Reproduce: `semantics/scripts/critique_geometry.py`, `critique_geometry_report.py`, `critique_attributes.py`, `critique_approach_before.py`,
 `critique_approach_after.py`, `critique_colour_crops.py`, `critique_colour_ask.py`,
-`critique_view_exact.py`, `critique_flights.py`, `critique_routes.py`.
+`critique_view_exact.py`, `critique_flights.py`, `critique_routes.py`, `approach_clearance.py` (1 Jan 2027).

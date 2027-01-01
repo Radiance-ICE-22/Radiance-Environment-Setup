@@ -16,10 +16,10 @@
    the top score over the runner-up (small margin = ambiguous).
 6. Approach point: `standoff` m from the centroid, horizontally, towards the training cameras that
    looked at it; clipped into the waypoint box (camera box inset by `margin`); its gap = distance
-   to the k-th nearest sparse point minus the drone's body radius (course_tools' clearance). When that point is
-   too tight (gap < min_gap) or less than half of the object would be in the drone's level camera image (outside the
-   frame, or behind something solid), the nearest usable point around the object is taken instead (find_approach,
-   31 Dec 2026: 95 of 215 right goals moved, none is left tight, 9 are left out of the image instead of 84).
+   to the k-th nearest sparse point minus the drone's body radius (course_tools' clearance). When that point has less
+   than good_gap of clearance, or less than half of the object would be in the drone's level camera image (outside the
+   frame, or behind something solid), the nearest clearer point around the object is taken instead (find_approach,
+   SEMANTICS.md §40).
 
 Defaults since 7 Dec 2026 (Suhan; SEMANTIC_EXPERIMENTS.md §4h): floor 0.50, LERF's negatives + scene structure
 ("ceiling", "wall", "floor", "ceiling light", "window"). The callers (CLI, Galley worker) then pass the result
@@ -157,10 +157,12 @@ class Settings:
     standoff: float = 1.0
     margin: float = 0.5           # waypoint box inset from the camera box (course editor default)
     body_radius: float = 0.19     # drone bounding sphere incl. prop guards
-    min_gap: float = 0.15
+    min_gap: float = 0.15         # usable from here on (gap_ok)
+    good_gap: float = 0.25        # an approach point with less is moved if a clearer one exists: 99 % of 520 student
+                                  # flights came at most 0.24 m closer to the scenery than their end point (1 Jan 2027)
     clearance_k: int = 5
     view_cos: float = 0.82        # camera counts as "looking at" the target within ~35°
-    approach_search: bool = True  # move an approach point that is too tight or has the object out of view (find_approach)
+    approach_search: bool = True  # move an approach point that is tight or has the object out of view (find_approach)
     min_view: float = 0.5         # share of the object the drone's camera must see from the approach point (view_share)
     good_view: float = 0.75       # preferred when the point has to move anyway
     ambiguous_margin: float = 0.25
@@ -409,14 +411,16 @@ def view_share(A, centroid, box, solid, step=0.04):
 
 
 def find_approach(a, centroid, box, scene, solid, s):
-    """(point, share of the object in the drone's image, m moved). `a` itself when it is usable: gap ≥ min_gap and at least
-    min_view of the object in view. Else the nearest usable point on rings of 0.8–2.5 × standoff around the centroid, at
-    five heights, inside the waypoint box; twice the minimum gap and a better view are preferred, since a student ends up
-    to ~0.3 m off. Nothing usable: the point with the best view among those with the gap, or `a` if that is no better."""
+    """(point, share of the object in the drone's image, m moved). `a` itself when it is good: gap ≥ good_gap and at least
+    min_view of the object in view. Else the nearest point on rings of 0.8–2.5 × standoff around the centroid, at five
+    heights, inside the waypoint box, that has 5 cm more than good_gap and a good view; if there is none, the same with
+    min_view, then with 5 cm less gap at a time, down to min_gap (`a` competes, at 0 m). In steps, because a point that
+    misses one by a few mm must not lose to one that is much tighter. Nothing usable: the point with the best view among
+    those with min_gap, or `a` if that is no better."""
     v0 = float(view_share(a, centroid, box, solid)[0])
     t = scene.kdtree()
     ga = gap(a, scene, s)
-    if t is None or (v0 >= s.min_view and ga >= s.min_gap):
+    if t is None or (v0 >= s.min_view and ga >= max(s.good_gap, s.min_gap)):
         return a, v0, 0.0
     lo, hi = scene.camera_box(s.margin)
     th = np.arange(0, 2 * np.pi, np.pi / 18)
@@ -430,14 +434,17 @@ def find_approach(a, centroid, box, scene, solid, s):
         gaps = t.query(P, k=k)[0].reshape(len(P), k)[:, -1] - s.body_radius
         P, gaps = P[gaps >= s.min_gap], gaps[gaps >= s.min_gap]
     if len(P):
-        move = np.linalg.norm(P - a, axis=1)
         view = np.concatenate([view_share(p, centroid, box, solid) for p in np.array_split(P, len(P) // 256 + 1)])
-        for need_gap, need_view in ((2 * s.min_gap, s.good_view), (2 * s.min_gap, s.min_view), (s.min_gap, s.min_view)):
-            ok = (gaps >= need_gap) & (view >= need_view)
+        P, gaps, view = np.vstack([a, P]), np.append(ga, gaps), np.append(v0, view)
+        move = np.linalg.norm(P - a, axis=1)
+        best = max(s.good_gap + 0.05, s.min_gap)
+        steps = np.append(np.arange(best, s.min_gap + 1e-6, -0.05), s.min_gap)
+        for need_gap, need_view in [(best, s.good_view)] + [(g, s.min_view) for g in steps]:
+            ok = (gaps >= need_gap - 1e-9) & (view >= need_view)
             if ok.any():
                 i = int(np.argmin(np.where(ok, move, np.inf)))
                 return P[i], float(view[i]), float(move[i])
-        i = int(np.lexsort((move, -view))[0])
+        i = 1 + int(np.lexsort((move[1:], -view[1:]))[0])
         if view[i] > v0 or ga < s.min_gap:
             return P[i], float(view[i]), float(move[i])
     return a, v0, 0.0
